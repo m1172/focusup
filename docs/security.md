@@ -1,4 +1,4 @@
-# Security release preparation — 9 November 2026
+# Security release preparation — 10 November 2026
 
 These changes are local and uncommitted. Production has not been scanned, migrated, deployed or load-tested. Paid release switches remain disabled.
 
@@ -8,7 +8,7 @@ Telegram email uniqueness no longer proves identity. Login resolves the trusted 
 
 Account deletion requires verified authentication within ten minutes. Token refresh does not satisfy it. Reauthentication and cookie capability messages are translated into Uzbek, Russian and English.
 
-Android cookies use WebKit's attribute-preserving interface and asynchronous restore acknowledgements. Builds without that capability cannot switch accounts. Saved sessions now use version 2, device-only secure storage and native account IDs. Legacy snapshots are not restored; sign into Instagram again to create new snapshots. Website account names cannot select another account's credentials. Website messages are origin checked and bounded to 16 KiB. Older bridge origin information is not sufficient on its own, so native identity checks are also required.
+Android cookies use WebKit's attribute-preserving interface and asynchronous restore acknowledgements. Site-data deletion waits for WebKit completion and clears Instagram cookies across paths. Capability checks require both cookie metadata and complete site deletion. Relative Max-Age is dropped only when an absolute expiry is present; otherwise restoration is refused. Native unit tests cover attribute retention, lifetime preservation and invalid snapshot rejection. Builds without that capability cannot switch accounts. Saved sessions now use version 2, device-only secure storage and native account IDs. Legacy snapshots are not restored; sign into Instagram again to create new snapshots. Website account names cannot select another account's credentials. Website messages are origin checked and bounded to 16 KiB. Older bridge origin information is not sufficient on its own, so native identity checks are also required.
 
 Family startup checks secure credentials before allowing personal startup. Missing ordinary storage recovers a conservative supervised state; network failure keeps it supervised. Full device erasure/uninstallation and compromised operating systems are outside this recovery guarantee.
 
@@ -26,8 +26,12 @@ No physical-device tests have been performed. Verify HttpOnly remains invisible 
 
 Compatible npm audit fixes removed the app's high-severity Zod advisory and backend fast-uri advisories. Remaining low/moderate advisories affect glob/minimatch/deepmerge in Expo/Jest/ESLint tooling. Temporary exception through 9 December 2026: retain SDK 58 and the compatible test toolchain rather than accepting audit's proposed major downgrades. Re-run audits before release; inspect runtime reachability and fail CI for high/critical findings. Reassess these exceptions at expiry. This is not an exception for a reachable production vulnerability.
 
-CI now audits all three dependency trees, validates the website, and runs redacted Gitleaks scanning. Gitleaks has not been executed locally. Review findings without pasting secret values; rotate exposed credentials through the owner's approved account workflow.
+CI now audits all three dependency trees, validates the website, and runs redacted Gitleaks scanning. Local Gitleaks scanned 26 commits, added lines in the tracked working diff, and new untracked source files. One historical finding was a public PostHog project token in the example environment; the exact historical fingerprint is allowlisted, and the current example now leaves that value blank. PostHog documents this key as public at https://posthog.com/docs/feature-flags/installation. No broad secret-rule exclusions were added. Review findings without pasting secret values; rotate exposed credentials through the owner's approved account workflow.
 
 ## Deployment and recovery
 
 The owner must approve migrations/deployments and store builds/uploads separately. Never modify Apple Business settings. Preserve the previous backend artifact and database backups. Roll back application code if needed while retaining the additive redemption table; never restore replayable login behavior as a workaround. If Telegram identity conflicts occur, investigate trusted identity records without automatically merging accounts. No evidence of an actual compromise was established by this source review.
+
+## Local validation results
+
+App lint/typecheck, 71 Jest suites (571 tests), backend lint/typecheck (51 tests), Edge Deno typecheck, and the website typecheck/build passed. The Android native module compiled and its three cookie snapshot unit tests passed with Android Studio's bundled JDK and the installed SDK. These are local compile/unit checks, not store builds, uploads or physical-device acceptance. Device UI validation and trusted-ingress staging verification remain required before rollout.

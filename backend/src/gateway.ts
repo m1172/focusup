@@ -141,7 +141,7 @@ export function createGateway(config: Config): Gateway {
           email: syntheticEmail, email_confirm: true, app_metadata: { telegram_id: profile.id },
           user_metadata: { full_name: profile.name, preferred_username: profile.username, avatar_url: profile.picture },
         });
-        // A parallel first sign-in may have created it already; the address is unique, so carry on.
+        // A duplicate may be concurrent signup; the trusted mapping must still be resolved below.
         if (error && error.status !== 422) authError(error);
       }
       // Email uniqueness never proves Telegram ownership, including concurrent signup.

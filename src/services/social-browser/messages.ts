@@ -85,3 +85,13 @@ export function parseSocialWebViewEvent(raw: string, expectedPlatform: SocialApp
   }
   return null;
 }
+
+/** Source checks are supplementary: website messages never establish credential ownership. */
+export function isSocialMessageSource(source: string, platform: SocialAppId): boolean {
+  if (!isCleanPlatform(platform)) return false;
+  try {
+    const url = new URL(source);
+    const host = `${platform}.com`;
+    return url.protocol === 'https:' && !url.username && !url.password && (url.hostname === host || url.hostname.endsWith('.' + host));
+  } catch { return false; }
+}

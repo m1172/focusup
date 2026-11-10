@@ -13,7 +13,7 @@ import { generateInstagramBlockingScript } from '../../services/blockers/instagr
 import { generateBlockingScript } from '../../services/blockers';
 import { createYouTubeBlockingScript, isBlockedYouTubeNavigation, youtubeBlockedPage, YOUTUBE_BASE_URL } from '../../services/blockers/youtube';
 import { createTikTokBlockingScript, isBlockedTikTokNavigation, tiktokFeedFeature, TIKTOK_BASE_URL } from '../../services/blockers/tiktok';
-import { parseSocialWebViewEvent } from '../../services/social-browser/messages';
+import { isSocialMessageSource, parseSocialWebViewEvent } from '../../services/social-browser/messages';
 import { classifySocialBrowserNavigation, isSameDocumentLocation, normalizeSocialBrowserLink } from '../../services/social-browser/navigation';
 import { useAppTheme } from '../../theme';
 import { WebViewErrorState } from './WebViewErrorState';
@@ -199,8 +199,13 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
   };
 
   const receiveMessage = (raw: string, source: string) => {
-    try { const url = new URL(source); const host = platform === 'instagram' ? 'instagram.com' : platform === 'youtube' ? 'youtube.com' : 'tiktok.com'; if (url.protocol !== 'https:' || !(url.hostname === host || url.hostname.endsWith('.' + host))) return; } catch { return; }
-    if (raw === PAGE_READY_MESSAGE) { if (!painted) { timing('first frame (loading screen hidden)'); setPainted(true); } return; }
+    // Authentication pages can signal their first frame, but cannot change saved accounts.
+    if (raw === PAGE_READY_MESSAGE) {
+      if (classifySocialBrowserNavigation(platform, source, true) !== 'internal') return;
+      if (!painted) { timing('first frame (loading screen hidden)'); setPainted(true); }
+      return;
+    }
+    if (!isSocialMessageSource(source, platform)) return;
     const message = parseSocialWebViewEvent(raw, platform);
     if (message?.type === 'PAGE_APPEARANCE') { setPageBackground(message.backgroundColor); setIsStory(message.isStory); onAppearanceChange?.({ backgroundColor: message.backgroundColor, isStory: message.isStory }); return; }
     if (message) onEvent?.(message);

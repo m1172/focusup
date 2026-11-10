@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.webkit.CookieManagerCompat
+import androidx.webkit.WebStorageCompat
 import androidx.webkit.WebViewFeature
 import android.webkit.CookieManager
 import android.webkit.WebSettings
@@ -59,12 +60,13 @@ class FocusUpProtectionModule : Module() {
         promise.resolve(true)
       }
     }.runOnQueue(Queues.MAIN)
-    Function("supportsSecureCookies") { WebViewFeature.isFeatureSupported(WebViewFeature.GET_COOKIE_INFO) }
+    Function("supportsSecureCookies") { WebViewFeature.isFeatureSupported(WebViewFeature.GET_COOKIE_INFO) && WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA) }
     AsyncFunction("getSiteCookies") { domain: String ->
       require(domain in siteDomains && WebViewFeature.isFeatureSupported(WebViewFeature.GET_COOKIE_INFO)) { "secureCookiesUnavailable" }
       val cookies = CookieManagerCompat.getCookieInfo(CookieManager.getInstance(), "https://www.$domain/")
       val array = JSONArray()
-      cookies.forEach { raw ->
+      cookies.forEach { original ->
+        val raw = SecureCookieSnapshot.normalize(original, domain)
         val pair = raw.substringBefore(';').split('=', limit = 2)
         require(pair.size == 2 && !raw.contains('\r') && !raw.contains('\n')) { "invalidCookie" }
         array.put(JSONObject().put("name", pair[0]).put("value", pair[1]).put("domain", domain).put("raw", raw))
@@ -77,7 +79,7 @@ class FocusUpProtectionModule : Module() {
       require(items.length() <= 100) { "invalidCookies" }
       val cookies = (0 until items.length()).map { index ->
         val item = items.getJSONObject(index)
-        val raw = item.getString("raw")
+        val raw = SecureCookieSnapshot.normalize(item.getString("raw"), domain)
         require(raw.length < 16000 && !raw.contains('\r') && !raw.contains('\n')) { "invalidCookie" }
         val pieces = raw.split(';')
         require(pieces[0] == "${item.getString("name")}=${item.getString("value")}") { "invalidCookie" }
@@ -104,17 +106,9 @@ class FocusUpProtectionModule : Module() {
     }.runOnQueue(Queues.MAIN)
     // The web view's own user agent (System "http.agent" is a different, non-browser string).
     AsyncFunction("getWebViewUserAgent") { WebSettings.getDefaultUserAgent(context) }
-    AsyncFunction("clearSiteData") { domain: String ->
-      if (domain !in siteDomains) return@AsyncFunction false
-      val manager = CookieManager.getInstance()
-      siteCookies(domain).forEach { (name, _) ->
-        manager.setCookie("https://www.$domain", "$name=; Domain=.$domain; Path=/; Max-Age=0")
-        manager.setCookie("https://www.$domain", "$name=; Path=/; Max-Age=0")
-      }
-      manager.flush()
-      WebStorage.getInstance().deleteOrigin("https://www.$domain")
-      WebStorage.getInstance().deleteOrigin("https://$domain")
-      true
+    AsyncFunction("clearSiteData") { domain: String, promise: Promise ->
+      require(domain in siteDomains && WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) { "secureCookiesUnavailable" }
+      WebStorageCompat.deleteBrowsingDataForSite(WebStorage.getInstance(), domain) { promise.resolve(true) }
     }.runOnQueue(Queues.MAIN)
     AsyncFunction("hasUsageAccess") { UsageAccess.granted(context) }
     AsyncFunction("openUsageAccessSettings") { UsageAccess.openSettings(context); Unit }

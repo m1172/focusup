@@ -206,6 +206,7 @@ async function syncOnce() {
     // Offline or a server problem: keep enforcing the saved rules and try again on the next check-in.
     return;
   }
+  if (await secret.read() !== deviceSecret || useFamilyStore.getState().role === 'none') return;
   useFamilyStore.getState().setSynced(Date.now());
   if (response.state === 'released') { await releaseHere(deviceSecret, 'released', true); return; }
   if (response.state === 'revoked') { await releaseHere(deviceSecret, 'revoked', true); return; }

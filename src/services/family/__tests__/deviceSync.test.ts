@@ -170,3 +170,15 @@ test('secure device credentials recover missing Family state and keep rules offl
   expect(useFamilyStore.getState().role).toBe('child');
   expect(useFamilyStore.getState().supervision?.policy.protectedApps).toContain('instagram');
 });
+
+test('a delayed sync for an old device credential cannot replace current supervision', async () => {
+  await supervise();
+  let finish!: (value: unknown) => void;
+  mockApi.syncFamilyDevice.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  const pending = syncFamilyDevice();
+  while (!finish) await Promise.resolve();
+  mockSecrets.set('focusup.family.device.v1', 'replacement-credential');
+  finish(active(99));
+  await pending;
+  expect(useFamilyStore.getState().supervision?.revision).toBe(2);
+});
