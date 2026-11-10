@@ -9,10 +9,10 @@ import { BackButton } from '../../components/ui';
 import { useAppTheme } from '../../theme';
 
 /**
- * Onboarding is kept short: your time (with the share of free time it takes), how it works, account.
+ * Onboarding is kept short: your time, age, a plan with tips, account.
  * Authentication is the required final step.
  */
-export const ONBOARDING_STEPS = 3;
+export const ONBOARDING_STEPS = 4;
 
 /** Back button + a progress bar that grows from the previous step on mount. */
 /** `step` may be fractional (per-app questions); `from` is where the bar starts, the previous step by default. */

@@ -108,6 +108,20 @@ export const onboardingTranslations = {
     referralLabel: 'Taklif kodi',
     referralPlaceholder: 'Masalan, VAQT2026',
     referralSkip: 'O‘tkazib yuborish',
+    plan: {
+      title: 'Vaqtim’dan eng ko‘p foyda oling',
+      body: 'Hozir kuniga {{time}} ketadi. Boshlash uchun {{goal}} yaxshi maqsad. Uch qadam yordam beradi.',
+      gainLabel: 'Maqsadga yetsangiz',
+      gainHours: 'Yiliga {{hours}} soat qaytadi',
+      gainBooks: 'Buning o‘rniga o‘qish mumkin bo‘lgan kitoblar: {{count}} ta',
+      tipsTitle: 'Eng yaxshi ishlaydigan uch qadam',
+      tips: {
+        open: { title: 'Ijtimoiy tarmoqlarni Vaqtim ichida oching', body: 'Reels, Shorts va For You yashirilgan. Xabarlar, profillar va qidiruv ishlaydi.' },
+        block: { title: 'Asl ilovalarni bloklang', body: 'Himoya bo‘limida Instagram, YouTube yoki TikTok’ni qo‘shing. Asl ilova ochilsa, Vaqtim’ga qaytarasiz.' },
+        school: { title: 'Maktab jadvalini qo‘shing', body: 'Jadvallar bo‘limida dars va uy vazifasi vaqtida lentalarni yoping va kunlik limit qo‘ying.' },
+        work: { title: 'Ish jadvalini qo‘shing', body: 'Jadvallar bo‘limida ish vaqtida lentalarni yoping va kunlik limit qo‘ying.' },
+      },
+    },
   },
   ru: {
     step: 'Шаг {{step}} из {{total}}',
@@ -217,6 +231,20 @@ export const onboardingTranslations = {
     referralLabel: 'Код приглашения',
     referralPlaceholder: 'Например, VAQT2026',
     referralSkip: 'Пропустить',
+    plan: {
+      title: 'Получите от Vaqtim максимум',
+      body: 'Сейчас у вас уходит {{time}} в день. Хорошая цель на старт — {{goal}}. Помогут три шага.',
+      gainLabel: 'Если дойдёте до цели',
+      gainHours: '{{hours}} ч в год вернётся',
+      gainBooks: 'Книг, которые можно прочитать вместо этого: {{count}}',
+      tipsTitle: 'Три шага, которые работают лучше всего',
+      tips: {
+        open: { title: 'Открывайте соцсети внутри Vaqtim', body: 'Reels, Shorts и For You скрыты. Сообщения, профили и поиск работают.' },
+        block: { title: 'Заблокируйте оригинальные приложения', body: 'На вкладке «Защита» добавьте Instagram, YouTube или TikTok. Настоящее приложение будет возвращать вас в Vaqtim.' },
+        school: { title: 'Добавьте расписание на учёбу', body: 'В «Расписаниях» закройте ленты на время уроков и домашних заданий и поставьте дневной лимит.' },
+        work: { title: 'Добавьте расписание на работу', body: 'В «Расписаниях» закройте ленты на рабочие часы и поставьте дневной лимит.' },
+      },
+    },
   },
   en: {
     step: 'Step {{step}} of {{total}}',
@@ -326,5 +354,19 @@ export const onboardingTranslations = {
     referralLabel: 'Invite code',
     referralPlaceholder: 'For example, VAQT2026',
     referralSkip: 'Skip',
+    plan: {
+      title: 'Get the most out of Vaqtim',
+      body: 'You spend {{time}} a day. A goal of {{goal}} is a good start. Three steps make it work.',
+      gainLabel: 'If you reach it',
+      gainHours: '{{hours}} hours a year back',
+      gainBooks: 'Books you could read instead: {{count}}',
+      tipsTitle: 'Three steps that work best',
+      tips: {
+        open: { title: 'Open social apps inside Vaqtim', body: 'Reels, Shorts and For You are hidden. Messages, profiles and search keep working.' },
+        block: { title: 'Block the original apps', body: 'On the Protect tab, add Instagram, YouTube or TikTok. Opening the real app then brings you back to Vaqtim.' },
+        school: { title: 'Add a school schedule', body: 'Under Schedules, close feeds during lessons and homework, and set a daily limit.' },
+        work: { title: 'Add a work schedule', body: 'Under Schedules, close feeds during work hours, and set a daily limit.' },
+      },
+    },
   },
 } as const;
