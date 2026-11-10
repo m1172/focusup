@@ -89,11 +89,11 @@ export default function SettingsScreen() {
       {group(<SettingRow icon={<IconTile name="shieldCheck" tone="mint" />} title={t('family.settingsRow')} subtitle={t('family.settingsRowBody')} onPress={() => router.push('/family')} last />)}
     </View> : null}
 
-    {showPaid ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/pro', params: { source: 'settings' } })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, height: 76, paddingHorizontal: 16, borderRadius: 24, backgroundImage: c.hero, boxShadow: c.heroSh, opacity: pressed ? 0.9 : 1 })}>
+    {showPaid ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/pro', params: { source: 'settings' } })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 76, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 24, backgroundImage: c.hero, boxShadow: c.heroSh, opacity: pressed ? 0.9 : 1 })}>
       <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.heroIconBg, alignItems: 'center', justifyContent: 'center' }}><Icon name="sparkle" size={24} color="#FFFFFF" /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 22, fontWeight: '800', letterSpacing: -0.17 }}>Vaqtim Pro</Text>
-        <Text style={{ color: c.onHero, fontSize: 13, lineHeight: 18, fontWeight: '600' }}>{subscription.isPro ? t('billing.current', { tier: t(subscription.status?.tier === 'family' ? 'billing.family' : 'billing.pro') }) : t('subscription.choosePlan')}</Text>
+        <Text style={{ color: c.onHero, fontSize: 13, lineHeight: 18, fontWeight: '600' }}>{subscription.isPro ? t('billing.current', { tier: t(subscription.status?.tier === 'family' ? 'billing.family' : 'billing.pro') }) : t(FAMILY_ENABLED ? 'paywall.hint.family' : 'paywall.hint.pro')}</Text>
       </View>
       <Icon name="chevron" size={20} color="#FFFFFF" strokeWidth={2.2} />
     </Pressable> : null}

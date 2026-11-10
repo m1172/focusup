@@ -1,0 +1,70 @@
+import { FEATURE_ACCESS } from '../../../services/subscription/subscriptionService';
+import { paywallTranslations } from '../../../translations/paywall';
+import { paywallBenefits, paywallHeadline, type PaywallHeadline } from '../paywall';
+
+const languages = ['uz', 'ru', 'en'] as const;
+
+describe('paywallBenefits', () => {
+  it('sells only features that are Pro today', () => {
+    const pro = paywallBenefits('pro');
+    expect(pro.length).toBeGreaterThan(0);
+    for (const benefit of pro) expect(FEATURE_ACCESS[benefit.feature!]).toBe('pro');
+  });
+
+  it('drops a line as soon as its feature becomes free', () => {
+    const ids = paywallBenefits('pro', { ...FEATURE_ACCESS, strictMode: 'free' }).map((benefit) => benefit.id);
+    expect(ids).not.toContain('hardMode');
+    expect(ids).toContain('breaks');
+  });
+
+  it('never lists a free feature such as schedules or daily limits', () => {
+    const features = paywallBenefits('pro').map((benefit) => benefit.feature);
+    for (const [feature, access] of Object.entries(FEATURE_ACCESS)) {
+      if (access === 'free') expect(features).not.toContain(feature);
+    }
+  });
+
+  it('lists what Family gives', () => {
+    expect(paywallBenefits('family').map((benefit) => benefit.id)).toEqual(['parentPro', 'children', 'rules', 'time', 'locked']);
+  });
+
+  it('has a title and a line for every benefit in uz, ru and en', () => {
+    const ids = [...paywallBenefits('pro'), ...paywallBenefits('family')].map((benefit) => benefit.id);
+    for (const language of languages) {
+      const texts = paywallTranslations[language].benefits as Record<string, { title: string; body: string }>;
+      for (const id of ids) {
+        expect(texts[id]?.title).toBeTruthy();
+        expect(texts[id]?.body).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe('paywallHeadline', () => {
+  it('follows where the person came from', () => {
+    expect(paywallHeadline('pro', 'strict_mode')).toBe('hardMode');
+    expect(paywallHeadline('pro', 'breaks')).toBe('breaks');
+    expect(paywallHeadline('pro', 'advanced_statistics')).toBe('statistics');
+    expect(paywallHeadline('pro', 'extra_apps')).toBe('apps');
+    expect(paywallHeadline('pro', 'youtube_comments')).toBe('comments');
+  });
+
+  it('falls back to the general Pro headline', () => {
+    expect(paywallHeadline('pro')).toBe('pro');
+    expect(paywallHeadline('pro', 'settings')).toBe('pro');
+    expect(paywallHeadline('pro', 'constructor')).toBe('pro');
+    expect(paywallHeadline('pro', 'anything else')).toBe('pro');
+  });
+
+  it('always shows the Family headline for Family', () => {
+    expect(paywallHeadline('family')).toBe('family');
+    expect(paywallHeadline('family', 'strict_mode')).toBe('family');
+  });
+
+  it('has text for every headline in uz, ru and en', () => {
+    const headlines: PaywallHeadline[] = ['pro', 'hardMode', 'breaks', 'statistics', 'apps', 'comments', 'family'];
+    for (const language of languages) {
+      for (const headline of headlines) expect(paywallTranslations[language].headline[headline]).toBeTruthy();
+    }
+  });
+});

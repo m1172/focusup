@@ -2,8 +2,6 @@ export const billingTranslations = {
   uz: {
     deleteReauthTitle: 'Hisobni o‘chirishni tasdiqlang', deleteReauthBody: 'Hisobingizni o‘chirish uchun qayta kiring, so‘ng o‘chirishni takrorlang.', secureCookiesUnavailable: 'Hisob almashtirish uchun Android System WebView va Vaqtimni yangilang. Instagramga qayta kirishingiz kerak bo‘lishi mumkin.',
     pro: 'Vaqtim Pro', family: 'Vaqtim Family', subscribe: 'Obuna bo‘lish', active: 'Obuna faol', current: 'Joriy obuna · {{tier}}',
-    proDescription: 'Qattiq rejim, tanaffuslar, YouTube izohlarini yashirish va batafsil statistika.',
-    familyDescription: 'Ota-ona uchun Pro va uchtagacha farzand uchun boshqaruv. Har bir farzandga bitta qurilma.',
     activating: 'Obuna tasdiqlanmoqda. Holatni shu yerda tekshiring.',
     changeSubmitted: 'So‘rov yuborildi. Yangi reja qachon kuchga kirishini do‘kon orqali tekshiring.',
     ownership: 'Bu xarid boshqa Vaqtim hisobiga bog‘langan. O‘sha hisobga kiring yoki yordam xizmatiga yozing.',
@@ -16,8 +14,6 @@ export const billingTranslations = {
   ru: {
     deleteReauthTitle: 'Подтвердите удаление аккаунта', deleteReauthBody: 'Войдите снова, затем повторите удаление аккаунта.', secureCookiesUnavailable: 'Обновите Android System WebView и Vaqtim для переключения аккаунтов. Может потребоваться повторный вход в Instagram.',
     pro: 'Vaqtim Pro', family: 'Vaqtim Family', subscribe: 'Подписаться', active: 'Подписка активна', current: 'Текущая подписка · {{tier}}',
-    proDescription: 'Строгий режим, перерывы, скрытие комментариев YouTube и подробная статистика.',
-    familyDescription: 'Pro для родителя и управление устройствами до трёх детей. Одно устройство на ребёнка.',
     activating: 'Подписка подтверждается. Проверьте статус здесь.',
     changeSubmitted: 'Запрос отправлен. Дата перехода на новый тариф доступна в магазине.',
     ownership: 'Покупка привязана к другому аккаунту Vaqtim. Войдите в этот аккаунт или обратитесь в поддержку.',
@@ -30,8 +26,6 @@ export const billingTranslations = {
   en: {
     deleteReauthTitle: 'Confirm account deletion', deleteReauthBody: 'Sign in again, then repeat account deletion.', secureCookiesUnavailable: 'Update Android System WebView and Vaqtim to switch accounts. You may need to sign in to Instagram again.',
     pro: 'Vaqtim Pro', family: 'Vaqtim Family', subscribe: 'Subscribe', active: 'Subscription active', current: 'Current subscription · {{tier}}',
-    proDescription: 'Hard Mode, breaks, YouTube comment hiding and extended statistics.',
-    familyDescription: 'Pro for the parent and controls for up to three children, with one supervised device per child.',
     activating: 'Your subscription is awaiting confirmation. Check its status here.',
     changeSubmitted: 'Plan change submitted. Check your store subscription for the effective date.',
     ownership: 'This purchase belongs to another Vaqtim account. Sign in to that account or contact support.',

@@ -1,5 +1,5 @@
 import { type Ref, useRef, useState } from 'react';
-import { Alert, TextInput, View, type TextInputInstance } from 'react-native';
+import { Alert, Keyboard, TextInput, View, type TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { Easing, FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -52,14 +52,14 @@ export default function AddChildScreen() {
       .catch((failure) => Alert.alert(t('family.addChild.title'), familyErrorMessage(failure))).finally(() => setBusy(false));
   };
 
-  // No footer: the number pad would cover it. The button sits under the fields.
+  // No footer: the number pad would cover it. The button sits under the fields, and the pad closes once the year is typed.
   return <Screen contentStyle={{ gap: 0 }}>
     <OnboardingHeader step={1} from={0} total={PARENT_STEPS} />
     <FlowIntro icon="calendar" title={t('family.addChild.birthdayTitle')} body={t('family.addChild.subtitle')} />
     <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(240).duration(420).easing(Easing.out(Easing.cubic))} style={{ marginTop: 30, flexDirection: 'row', gap: 10 }}>
       <DateField label={t('family.addChild.day')} value={day} onChange={setDay} length={2} placeholder="15" invalid={Boolean(error)} onFilled={() => monthField.current?.focus()} />
       <DateField label={t('family.addChild.month')} value={month} onChange={setMonth} length={2} placeholder="03" invalid={Boolean(error)} onFilled={() => yearField.current?.focus()} inputRef={monthField} />
-      <DateField label={t('family.addChild.year')} value={year} onChange={setYear} length={4} placeholder="2013" invalid={Boolean(error)} inputRef={yearField} flex={1.5} />
+      <DateField label={t('family.addChild.year')} value={year} onChange={setYear} length={4} placeholder="2013" invalid={Boolean(error)} onFilled={() => Keyboard.dismiss()} inputRef={yearField} flex={1.5} />
     </Animated.View>
     {error ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 12, color: c.red, fontSize: 14, fontWeight: '600', textAlign: 'center' }}>{error}</Text> : null}
     {age !== null && !error ? <Text style={{ marginTop: 14, color: c.text2, fontSize: 15, fontWeight: '700', textAlign: 'center' }}>{t('family.rules.age', { count: age })}</Text> : null}

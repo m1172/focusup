@@ -144,14 +144,14 @@ export default function ProtectScreen() {
   const takeBreak = () => {
     if (hardModeOn && left === 0) { Alert.alert(t('ui.takeBreak'), t('ui.noBreaksLeft')); return; }
     const appId = (session ? (session.protectedPlatforms ?? session.appIds)[0] : nativeBlocked[0]) ?? AVAILABLE_APPS[0];
-    open('temporaryAccess', 'strict_mode', '/temporary-access', { appId });
+    open('temporaryAccess', 'breaks', '/temporary-access', { appId });
   };
   // The tiles are quick actions only; settings live behind the button at the top, so nothing is offered twice.
   const tiles: Tile[] = [];
   if (isFeatureAvailable('temporaryAccess', showPaid)) tiles.push({ key: 'break', title: t('ui.breakTile'), icon: 'clock', feature: 'temporaryAccess', onPress: takeBreak });
   if (isFeatureAvailable('dailyLimits')) tiles.push({ key: 'limits', title: t('ui.limitsTile'), icon: 'target', feature: 'dailyLimits', onPress: () => open('dailyLimits', 'schedules', '/daily-limits') });
   // The status page is the extra-apps native protection screen, which is Pro; in the free version it would only show a paywall.
-  if (isFeatureAvailable('nativeProtection', showPaid)) tiles.push({ key: 'status', title: t('ui.statusTile'), subtitle: t('ui.statusTileHint'), icon: 'shieldCheck', feature: 'nativeProtection', onPress: () => open('nativeProtection', 'schedules', '/protection') });
+  if (isFeatureAvailable('nativeProtection', showPaid)) tiles.push({ key: 'status', title: t('ui.statusTile'), subtitle: t('ui.statusTileHint'), icon: 'shieldCheck', feature: 'nativeProtection', onPress: () => open('nativeProtection', 'extra_apps', '/protection') });
 
   const routines = ([
     { title: t('wellbeing.sleep'), icon: 'moon', feature: 'sleepMode', route: '/sleep' },

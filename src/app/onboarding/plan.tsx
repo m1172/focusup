@@ -1,18 +1,33 @@
 import { PRO_ENABLED } from '../../config/release';
 import { router } from 'expo-router';
 import { View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import Animated, { Easing, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { Text } from '../../components/Typography';
-import { ActionButton, Card, Screen } from '../../components/ui';
-import { OnboardingHeader, StepTitle } from '../../features/onboarding/components';
-import { formatInteger } from '../../features/onboarding/dayBudget';
+import { Icon, type IconName } from '../../components/Icon';
+import { ActionButton, Card, HeroCard, Screen } from '../../components/ui';
+import { CountUp, OnboardingHeader, StepTitle } from '../../features/onboarding/components';
+import { formatInteger, reclaimedFreeDays, unitFor } from '../../features/onboarding/dayBudget';
 import { buildPlan } from '../../features/onboarding/plan';
 import { useAccountStore } from '../../store/accountStore';
 import { useAppStore } from '../../store/appStore';
 import { totalMinutes, useOnboardingStore } from '../../store/onboardingStore';
 import { useAppTheme } from '../../theme';
 import { formatDuration } from '../../utils/formatDuration';
+
+/** What the returned hours equal, on the purple card. */
+function GainFact({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  const c = useAppTheme();
+  // Icon on top, so the label has the whole width and is never cut short.
+  return <View style={{ flex: 1, minWidth: 0, gap: 8, padding: 12, borderRadius: 18, backgroundColor: c.heroChip }}>
+    <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.heroIconBg }}><Icon name={icon} size={17} color="#FFFFFF" strokeWidth={2.2} /></View>
+    <View>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: c.onHero, fontSize: 13, lineHeight: 17, fontWeight: '600' }}>{label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 22, fontWeight: '800' }}>{value}</Text>
+    </View>
+  </View>;
+}
 
 /** Step 3: what the time adds up to and three steps that get the most out of Vaqtim. Sets the daily goal. */
 export default function PlanScreen() {
@@ -24,6 +39,11 @@ export default function PlanScreen() {
   const cut = useOnboardingStore((s) => s.cut);
   const age = useOnboardingStore((s) => s.age);
   const plan = buildPlan(dailyMinutes, cut, age);
+  const freeDays = Math.round(reclaimedFreeDays(dailyMinutes, cut));
+  const words = (key: string, count: number) => {
+    const shown = formatInteger(count, locale);
+    return `${shown} ${unitFor(locale, shown, t(key, { returnObjects: true }) as string[])}`;
+  };
   const enter = (delay: number) => (reducedMotion ? undefined : FadeInDown.delay(delay).duration(450).easing(Easing.out(Easing.cubic)));
   // Last step before the account: sets the daily goal and marks the answers as committed.
   // Apps start uncleaned; the user sets them up later under Protection.
@@ -38,11 +58,24 @@ export default function PlanScreen() {
     <OnboardingHeader step={3} />
     <View style={{ marginTop: 24 }}><StepTitle title={t('onboarding.plan.title')} body={t('onboarding.plan.body', { time: formatDuration(dailyMinutes, locale), goal: formatDuration(plan.target, locale) })} /></View>
     {plan.hoursBack > 0 ? <Animated.View entering={enter(200)} style={{ marginTop: 22 }}>
-      <Card style={{ padding: 18, gap: 4, backgroundColor: c.mintSoft }}>
-        <Text style={{ color: c.mintInk, fontSize: 13, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' }}>{t('onboarding.plan.gainLabel')}</Text>
-        <Text style={{ color: c.mintInk, fontSize: 36, lineHeight: 42, fontWeight: '800', letterSpacing: -1, fontVariant: ['tabular-nums'] }}>{t('onboarding.plan.gainHours', { hours: formatInteger(plan.hoursBack, locale) })}</Text>
-        {plan.books > 0 ? <Text style={{ color: c.mintInk, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{t('onboarding.plan.gainBooks', { count: plan.books })}</Text> : null}
-      </Card>
+      <HeroCard>
+        {/* One sentence for screen readers; the number below counts up for everyone else. */}
+        <View accessible accessibilityLabel={`${t('onboarding.plan.gainLabel')}. ${t('onboarding.plan.gainHours', { hours: formatInteger(plan.hoursBack, locale) })}`}>
+          <Text style={{ color: c.onHero, fontSize: 13, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' }}>{t('onboarding.plan.gainLabel')}</Text>
+          <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <CountUp to={plan.hoursBack} duration={1500} delay={reducedMotion ? 0 : 450} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}
+              format={(value) => formatInteger(value, locale)}
+              onDone={() => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }}
+              style={{ flexShrink: 1, color: '#FFFFFF', fontSize: 64, lineHeight: 70, fontWeight: '800', letterSpacing: -2.4 }} />
+            <Text style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 30, fontWeight: '800' }}>{unitFor(locale, formatInteger(plan.hoursBack, locale), t('onboarding.hourWords', { returnObjects: true }) as string[])}</Text>
+          </View>
+          <Text style={{ color: c.onHero, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{t('onboarding.plan.gainPerYear')}</Text>
+        </View>
+        {plan.books > 0 || freeDays > 0 ? <Animated.View entering={enter(1700)} style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+          {plan.books > 0 ? <GainFact icon="book" label={t('onboarding.plan.readLabel')} value={words('onboarding.bookWords', plan.books)} /> : null}
+          {freeDays > 0 ? <GainFact icon="calendar" label={t('onboarding.plan.likeLabel')} value={words('onboarding.freeDayWords', freeDays)} /> : null}
+        </Animated.View> : null}
+      </HeroCard>
     </Animated.View> : null}
     <Text accessibilityRole="header" style={{ marginTop: 26, color: c.text, fontSize: 18, fontWeight: '800' }}>{t('onboarding.plan.tipsTitle')}</Text>
     <View style={{ marginTop: 12, gap: 12 }}>

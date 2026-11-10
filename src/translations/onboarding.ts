@@ -113,7 +113,9 @@ export const onboardingTranslations = {
       body: 'Hozir kuniga {{time}} ketadi. Boshlash uchun {{goal}} yaxshi maqsad. Uch qadam yordam beradi.',
       gainLabel: 'Maqsadga yetsangiz',
       gainHours: 'Yiliga {{hours}} soat qaytadi',
-      gainBooks: 'Buning o‘rniga o‘qish mumkin bo‘lgan kitoblar: {{count}} ta',
+      gainPerYear: 'har yili sizga qaytadi',
+      readLabel: 'O‘qish mumkin',
+      likeLabel: 'Bu teng',
       tipsTitle: 'Eng yaxshi ishlaydigan uch qadam',
       tips: {
         open: { title: 'Ijtimoiy tarmoqlarni Vaqtim ichida oching', body: 'Reels, Shorts va For You yashirilgan. Xabarlar, profillar va qidiruv ishlaydi.' },
@@ -236,7 +238,9 @@ export const onboardingTranslations = {
       body: 'Сейчас у вас уходит {{time}} в день. Хорошая цель на старт — {{goal}}. Помогут три шага.',
       gainLabel: 'Если дойдёте до цели',
       gainHours: '{{hours}} ч в год вернётся',
-      gainBooks: 'Книг, которые можно прочитать вместо этого: {{count}}',
+      gainPerYear: 'возвращается к вам каждый год',
+      readLabel: 'Можно прочитать',
+      likeLabel: 'Это как',
       tipsTitle: 'Три шага, которые работают лучше всего',
       tips: {
         open: { title: 'Открывайте соцсети внутри Vaqtim', body: 'Reels, Shorts и For You скрыты. Сообщения, профили и поиск работают.' },
@@ -359,7 +363,9 @@ export const onboardingTranslations = {
       body: 'You spend {{time}} a day. A goal of {{goal}} is a good start. Three steps make it work.',
       gainLabel: 'If you reach it',
       gainHours: '{{hours}} hours a year back',
-      gainBooks: 'Books you could read instead: {{count}}',
+      gainPerYear: 'back to you every year',
+      readLabel: 'You could read',
+      likeLabel: 'That is like',
       tipsTitle: 'Three steps that work best',
       tips: {
         open: { title: 'Open social apps inside Vaqtim', body: 'Reels, Shorts and For You are hidden. Messages, profiles and search keep working.' },
