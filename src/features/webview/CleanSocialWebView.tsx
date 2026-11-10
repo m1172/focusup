@@ -198,7 +198,8 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
     return false;
   };
 
-  const receiveMessage = (raw: string) => {
+  const receiveMessage = (raw: string, source: string) => {
+    try { const url = new URL(source); const host = platform === 'instagram' ? 'instagram.com' : platform === 'youtube' ? 'youtube.com' : 'tiktok.com'; if (url.protocol !== 'https:' || !(url.hostname === host || url.hostname.endsWith('.' + host))) return; } catch { return; }
     if (raw === PAGE_READY_MESSAGE) { if (!painted) { timing('first frame (loading screen hidden)'); setPainted(true); } return; }
     const message = parseSocialWebViewEvent(raw, platform);
     if (message?.type === 'PAGE_APPEARANCE') { setPageBackground(message.backgroundColor); setIsStory(message.isStory); onAppearanceChange?.({ backgroundColor: message.backgroundColor, isStory: message.isStory }); return; }
@@ -251,7 +252,7 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
           autoManageStatusBarEnabled={false}
           injectedJavaScriptBeforeContentLoaded={script}
           injectedJavaScript={script}
-          onMessage={(event) => receiveMessage(event.nativeEvent.data)}
+          onMessage={(event) => receiveMessage(event.nativeEvent.data, event.nativeEvent.url)}
           onLoadStart={(event) => {
             currentDocumentUrl.current = event.nativeEvent.url || currentDocumentUrl.current;
             // Android also reports in-page switches (Instagram's Messages, Search) as a load start, with loading false

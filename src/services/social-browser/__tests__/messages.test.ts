@@ -77,3 +77,7 @@ describe('Instagram account and session events', () => {
     expect(parse({ type: 'URL_CHANGED', route: 'inbox' })).toEqual({ type: 'URL_CHANGED', platform: 'instagram', route: 'inbox' });
   });
 });
+
+test('rejects oversized bridge payloads before parsing', () => {
+  expect(parseSocialWebViewEvent(' '.repeat(16385), 'instagram')).toBeNull();
+});

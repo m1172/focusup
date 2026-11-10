@@ -96,3 +96,14 @@ test('signup verification uses the current email OTP type in Supabase Auth', asy
   };
   assert.equal((await createGateway(config).verifyCode('user@example.com', '123456', 'signup')).accessToken, 'access');
 });
+
+test('Telegram email collision cannot mint a session for an unrelated account', async (t) => {
+  const original = globalThis.fetch; t.after(() => { globalThis.fetch = original; });
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith('/rpc/find_telegram_user')) return Response.json(null);
+    if (url.endsWith('/auth/v1/admin/users')) return Response.json({ code: 'email_exists', msg: 'Already exists' }, { status: 422 });
+    assert.fail('Untrusted email collision reached session creation');
+  };
+  await assert.rejects(createGateway({ ...config, SUPABASE_SECRET_KEY: 'test-server-secret' }).signInWithTelegram({ id: '123456789' }, 'example.com'), { code: 'IDENTITY_CONFLICT' });
+});

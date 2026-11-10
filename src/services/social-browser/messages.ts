@@ -41,7 +41,7 @@ function parseInstagramOnlyEvent(value: Record<string, unknown>): SocialWebViewE
 }
 
 export function parseSocialWebViewEvent(raw: string, expectedPlatform: SocialAppId): SocialWebViewEvent | null {
-  if (!isCleanPlatform(expectedPlatform)) return null;
+  if (!isCleanPlatform(expectedPlatform) || raw.length > 16384 || new TextEncoder().encode(raw).length > 16384) return null;
   try {
     const value: unknown = JSON.parse(raw);
     if (!record(value) || value.platform !== expectedPlatform || typeof value.type !== 'string') return null;

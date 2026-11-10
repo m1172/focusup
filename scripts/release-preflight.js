@@ -24,6 +24,8 @@ if (/SECRET|SERVICE_ROLE/i.test(Object.keys(env).join(' '))) problems.push('.env
 const release = fs.readFileSync(path.join(root, 'src/config/release.ts'), 'utf8');
 if (/TEMP_FORCE_PRO\s*:\s*boolean\s*=\s*true/.test(release)) problems.push('TEMP_FORCE_PRO is on in src/config/release.ts: everyone would get Pro for free.');
 const proEnabled = /PRO_ENABLED\s*:\s*boolean\s*=\s*true/.test(release);
+const familyEnabled = /FAMILY_ENABLED\s*:\s*boolean\s*=\s*true/.test(release);
+if (proEnabled !== familyEnabled) problems.push('Pro and Family must launch together. Set PRO_ENABLED and FAMILY_ENABLED consistently.');
 if (proEnabled && (!env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY || !env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY)) {
   problems.push('PRO_ENABLED is true but the RevenueCat keys are empty in .env.production.');
 }
