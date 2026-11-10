@@ -27,7 +27,7 @@ export type FamilyOverview = {
   family: { id: string; country: string; createdAt: string } | null;
   children: FamilyChild[];
 };
-export type FamilyClaim = { deviceSecret: string; confirmationCode: string; childNickname: string; parentName: string; expiresAt: string };
+export type FamilyClaim = { deviceSecret: string; childNickname: string; parentName: string };
 export type FamilyDeviceSyncRequest = {
   appliedRevision: number | null;
   report: FamilyDeviceReport | null;
@@ -35,7 +35,6 @@ export type FamilyDeviceSyncRequest = {
   usage?: FamilyUsageReport | null;
 };
 export type FamilyDeviceSync =
-  | { state: 'pending'; childNickname: string }
   | { state: 'active'; child: { nickname: string; birthDate: string }; parentName: string; revision: number; policy: unknown }
   | { state: 'released' | 'revoked' | 'unknown' };
 export type { SocialAppId };

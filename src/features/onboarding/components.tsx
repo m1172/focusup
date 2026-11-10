@@ -16,7 +16,7 @@ export const ONBOARDING_STEPS = 4;
 
 /** Back button + a progress bar that grows from the previous step on mount. */
 /** `step` may be fractional (per-app questions); `from` is where the bar starts, the previous step by default. */
-export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = true }: { step: number; from?: number; total?: number; back?: boolean }) {
+export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = true, onBack }: { step: number; from?: number; total?: number; back?: boolean; onBack?: () => void }) {
   const { t } = useTranslation();
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
@@ -26,7 +26,7 @@ export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = 
   }, [progress, reducedMotion, step, total]);
   const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
   return <View style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-    {back ? <BackButton label={t('back')} /> : <View style={{ width: 44 }} />}
+    {back ? <BackButton label={t('back')} onPress={onBack} /> : <View style={{ width: 44 }} />}
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t('onboarding.step', { step: Math.ceil(step), total })} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.off, overflow: 'hidden' }}>
       <Animated.View style={[{ height: 6, borderRadius: 3, backgroundImage: c.grad }, fill]} />
     </View>

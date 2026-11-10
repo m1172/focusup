@@ -60,15 +60,13 @@ export function familyErrorMessage(error: unknown): string {
     FAMILY_AGE_INVALID: 'family.addChild.tooOld',
     FAMILY_REVISION_CONFLICT: 'family.parent.conflict',
     FAMILY_REMOVAL_PENDING: 'family.rules.removePending',
-    FAMILY_PAIRING_ENDED: 'family.pair.ended',
-    FAMILY_PAIRING_NOT_READY: 'family.pair.expired',
     NETWORK_ERROR: 'family.parent.loadFailed',
   };
   return i18n.t(known[code] ?? 'family.parent.failed');
 }
 
 /**
- * Pairing approval, phone replacement, removal and deletion need a sign-in from the last few minutes. When the
+ * Making a pairing code, removal and deletion need a sign-in from the last few minutes. When the
  * server asks for one, the parent signs out and in again, then repeats the step. Resolves to the action's result,
  * or undefined when it needed a new sign-in (the prompt is already shown).
  */

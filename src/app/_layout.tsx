@@ -157,7 +157,7 @@ export default function RootLayout() {
     </Stack.Protected>
     <Stack.Screen name="auth/callback" />
     {/* Vaqtim Family, child's phone: entering the parent's code needs no account. */}
-    <Stack.Protected guard={familyRole === 'pending' || (FAMILY_ENABLED && familyRole === 'none' && !account.user)} redirectTo="/start">
+    <Stack.Protected guard={familyRole === 'pending' || (FAMILY_ENABLED && familyRole === 'none' && !account.user)} redirectTo={familyRole === 'child' ? '/family/supervised' : '/start'}>
       <Stack.Screen name="family/connect" />
     </Stack.Protected>
     <Stack.Screen name="privacy" /><Stack.Screen name="capabilities" />
