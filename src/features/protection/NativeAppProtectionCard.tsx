@@ -9,6 +9,7 @@ import { useAppTheme } from '../../theme';
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
 import { protectionBridge } from '../../services/protection/nativeBridge';
 import type { SocialAppId } from '../../types/app';
+import { realAppFeedName } from '../../services/protection/androidFeeds';
 import { nativeBlockState, setUpNativeAppBlock } from './nativeAppSetup';
 
 /** Status of the "Block the real app" switch: permission, Apple's app selection, and whether the block is active. */
@@ -26,8 +27,10 @@ export function NativeAppProtectionCard({ appId, name, feature, filterOn }: { ap
   // Expo Go, simulators and binaries without the native module cannot block other apps.
   if (state === 'unsupported') return null;
   const blocked = filterOn && state === 'active';
-  const title = t(blocked ? 'browser.nativeBlockedTitle' : 'browser.blockOriginal', { name });
+  const feed = realAppFeedName(appId, Platform.OS === 'android');
+  const title = blocked && feed ? t('simple.feedOnly.title', { name, feed }) : t(blocked ? 'browser.nativeBlockedTitle' : 'browser.blockOriginal', { name });
   const detail = !filterOn ? t('browser.nativeBlockOffSwitch')
+    : feed ? t(state === 'active' ? 'simple.feedOnly.active' : 'simple.feedOnly.hint', { name, feed })
     : state === 'active' ? t('browser.nativeBlockActive', { name })
       : state === 'needsSelection' ? t('browser.nativeBlockChoose', { name })
         : t('browser.nativeBlockSetup', { name, feature });

@@ -195,7 +195,7 @@ function AnswerChip({ option, onSelect, wide, multiple }: { option: AnswerOption
     <Animated.View style={[{ minHeight: wide ? 56 : 52, borderRadius: 18, paddingHorizontal: wide ? 16 : 6, paddingVertical: wide ? 10 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 10, backgroundColor: option.selected ? undefined : c.card, backgroundImage: option.selected ? c.grad : undefined, boxShadow: option.selected ? c.glow : c.sh }, press]}>
       {wide
         ? <Text numberOfLines={2} style={{ flex: 1, color: ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>{option.label}</Text>
-        : <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: ink, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{option.label}</Text>}
+        : <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85} style={{ color: ink, fontSize: 15, lineHeight: 19, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'] }}>{option.label}</Text>}
       {wide && multiple ? <View style={{ width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: option.selected ? 'rgba(255,255,255,0.22)' : undefined, borderWidth: option.selected ? 0 : 1.5, borderColor: c.off }}>
         {option.selected ? <Icon name="check" size={15} color="#FFFFFF" strokeWidth={3} /> : null}
       </View> : null}

@@ -1,6 +1,80 @@
-# iOS device QA matrix
+# Device QA matrix
 
-Validation date: 2026-10-16. Scope: iOS only. No Android build or Android device testing was performed in this pass.
+What was really looked at on a simulator, an emulator or a phone, newest first. "Seen" means the screen was opened and looked at in that build. **Nothing in this file was tested on a real phone.** The checks a real phone still has to pass are in [launch/selling-checklist.md](launch/selling-checklist.md), section E.
+
+## 10 and 11 November 2026: branch `codex/simple-and-launch-ready`
+
+Devices:
+
+- **iPhone SE (3rd generation) simulator**, iOS 17.0, 375 × 667 points (the smallest screen Vaqtim supports).
+- **iPhone 18 Pro simulator**, iOS 27.0.
+- **Android emulator** `Vaqtim_Test`, Android 16 (API 36), Pixel image, with the real YouTube app 21.32.4 from Google Play.
+
+All three ran the branch's JavaScript from a local Metro server against a local test API, with throwaway test accounts. The paid switches (`PRO_ENABLED`, `FAMILY_ENABLED`) were off, as in the code.
+
+### iPhone simulators
+
+| Device | Check | Result | Notes |
+| --- | --- | --- | --- |
+| SE | First use in Uzbek, light mode: welcome, time, age, benefit, account, the sign-up and sign-in pages, the rest of onboarding, then Home | Seen, works | Nothing is cut off on the small screen |
+| SE | Home, Protect, Sleep, Instagram's page, Settings, language choice in Uzbek, light mode | Seen, works | |
+| SE | Protect tab: tapping an app with no Screen Time available | Seen, works | The simulator has no Screen Time, so the app is **not** added and a sheet says why (rule 10) |
+| SE | Dark mode in Uzbek: Protect, Sleep, Instagram's page | Seen, works | |
+| SE | Russian: Protect, Sleep, Schedule, daily limits, Instagram's page, Settings | Seen, works after two fixes | The "always on" label and the row of weekday chips on Schedule did not fit; both were fixed and seen again |
+| SE | English: Protect, Sleep, Schedule, Instagram's page | Seen, works | |
+| SE | `focusup://family` while Family is switched off | Seen, works | Goes to Home |
+| 18 Pro | Home, Protect, Sleep, Instagram's page in Uzbek, light mode | Seen, works | |
+| Both | Screen Time prompt, Apple's app list, the shield, "Open in Vaqtim" | **Not checked** | Simulators have no Screen Time |
+
+### Android emulator
+
+| Build | Check | Result | Notes |
+| --- | --- | --- | --- |
+| Local debug build of this branch (versionCode 8) | The Android project compiles (`:app:assembleDebug`), including the changed shield text and the new notice | Passed | Android Studio's own Java is needed on this Mac; the other installed JDKs are for Intel |
+| Same | Real YouTube opens normally with Vaqtim protecting it | Seen, works | With the older build from 3 November the whole app was blocked, which is what that build should do |
+| Same | Tapping **Shorts** in the real YouTube | Seen, works | Goes back to Home, twice in a row, with the built-in IDs |
+| Same | The notice after Shorts is closed | Seen, works after a fix | Android silently dropped the notice (a Toast) because notifications are off for Vaqtim. The service now draws the notice itself; it shows without the notification permission |
+| Same | Search in the real YouTube | Seen, works | |
+| Same, with the cover | The **Shorts** button of the real YouTube 21.32.4 is covered on Home (light mode) | Seen, works | The bar shows Home, an empty place, Subscriptions, You. The bar's top line stays whole |
+| Same, with the cover | A tap on the covered place | Seen, works | The tap goes through to YouTube, Shorts opens and is closed with the notice; the cover is back at once |
+| Same, with the cover | No cover where it must not be | Seen, works after a fix | Search with the keyboard, a video page, the launcher: no cover. Under the notification shade the first version left a white patch; the service now takes the cover away while another window lies over the button, and puts it back after |
+| Same, with the cover | Dark mode, an app theme different from the phone's, Instagram's Reels button | **Not checked** | The emulator stays in light mode and has no Instagram. Instagram's button ID (`clips_tab`) is from memory |
+| Same | A normal video opened from search | Seen, works | Two ads, then the video played; about a minute on the watch page without being sent back. One of the ads was a tall phone-shaped video and was also left alone |
+| Same | `reel_time_bar` | Confirmed | It is on Home and on a normal video in 21.32.4, so it must stay out of the list |
+| Same | The Accessibility service after installing a new build over the old one | Seen, works | It stayed on |
+| Branch JavaScript | YouTube's and Instagram's pages say only Shorts or only Reels is closed in the real app | Seen, works | Earlier Instagram's row named both feeds; fixed (`realAppFeedName`) |
+| Branch JavaScript | "Vaqtim features" page: ten Instagram accounts, Post mode 5/10/15/30, the Android-only "Reels and Shorts inside the real apps" row marked experimental | Seen, works | |
+| Branch JavaScript | Home card that asks to let Vaqtim run in the background | Seen, works | |
+
+### Not checked on Android
+
+- **Instagram Reels inside the real Instagram.** Instagram is not installed on the emulator and needs the owner's sign-in. Its three IDs were never compared with the real app.
+- **TikTok.** Not installed. It should open Vaqtim's screen, like any whole-app block.
+- **Vaqtim's blocking screen on Android** (schedule, Sleep Mode, used-up limit). Its changed text compiles but was not opened on screen.
+- **The "Keep Vaqtim running" step** right after the service is turned on. The service was already on, and the test did not switch system settings off and on. The battery and auto-start screens of Samsung, Xiaomi and OnePlus phones cannot be seen on a Pixel emulator at all.
+- Post mode, Sleep Mode overnight, a restart, a night in the background.
+
+### Not checked anywhere
+
+- Purchases, restore and the paid screens with real store products.
+- Vaqtim Family with two phones, including the "one Instagram account only" rule and the moved "delete family data" link (Family is switched off).
+- Signing in to Instagram, YouTube or TikTok inside Vaqtim (needs real accounts).
+
+### Automated checks on 11 November
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed |
+| `npm test` | Passed: 82 suites, 641 tests |
+| `npm run backend:check` | Passed: 51 tests |
+| `cd website && npm run build` | Passed |
+| `npx expo-doctor` | Version 1.21.7 crashes when it starts on this Mac. The canary build of the tool passes 19 of 20 checks; the 20th is five packages not yet on the versions Expo SDK 58 expects (selling checklist, step 14) |
+| `node scripts/release-preflight.js` | Not run to the end in this folder: it needs `.env.production`, which is only in the owner's folder. Its new checks have unit tests |
+
+## October 2026: first iOS passes (history)
+
+The app was still called FocusUp. Validation date: 2026-10-16. Scope: iOS only. No Android build or Android device testing was performed in this pass.
 
 | Platform | OS version | Device | Feature | Steps | Expected | Actual | Result | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +93,7 @@ Validation date: 2026-10-16. Scope: iOS only. No Android build or Android device
 | iOS | 27.0.1 | iPhone 15 Pro (physical) | Device build/install | Run `npx expo run:ios --device <device-udid>` | Sign, install, and launch on device | Xcode timed out because Developer Mode is disabled on the paired iPhone | BLOCKED EXTERNALLY | Device testing requires the owner to enable Developer Mode in Settings → Privacy & Security, then retry. No device installation occurred. |
 | iOS | 27.0.1 | iPhone 15 Pro (physical) | Family Controls entitlement and provisioning | Install signed build and request Screen Time authorization | Entitlements are provisioned and authorization succeeds | Not reached | BLOCKED EXTERNALLY | Confirm Family Controls capability and App Group provisioning in Apple Developer account after Developer Mode is enabled. |
 
-## JavaScript validation
+### JavaScript validation
 
 | Check | Result |
 | --- | --- |
@@ -28,11 +102,11 @@ Validation date: 2026-10-16. Scope: iOS only. No Android build or Android device
 | ESLint (`npm run lint`) | PASS |
 | Jest (`npm test`) | PASS — 17 suites, 96 tests |
 
-## Out of scope
+### Out of scope
 
 Android validation was intentionally deferred to honor the iOS-only instruction. No real Screen Time protection, subscription purchase, full UI navigation, WebView provider flow, schedule callback, restart, timezone/DST, permission revocation, or real-device behavior is claimed as tested.
 
-## Native app handoff update — 2026-10-17
+### Native app handoff update — 2026-10-17
 
 - The updated iOS app and shield extensions built for iPhone 18 Pro Simulator with zero errors and two existing warnings. Shield Action now uses the public iOS 26.5+ `openParentalControlsApp` response; the host consumes a short-lived App Group destination. The extension's privacy manifest declares its App Group defaults access.
 - From FocusUp Home, tapping Instagram went directly to the website loading view, without the purple launch page.
@@ -40,14 +114,14 @@ Android validation was intentionally deferred to honor the iOS-only instruction.
 - The handoff bridge tests cover supported destinations, rejected arbitrary payloads, native errors, and binaries missing the new native method. TypeScript and ESLint passed.
 - Physical-device authorization, app selection, original Instagram shielding, the shield button handoff, and Android native execution remain unverified. To check on an authorized physical iPhone: enable native protection for Instagram, open the original Instagram app, confirm its system shield, choose Open FocusUp, then open the cleaner browser and verify that the original Instagram app is still shielded.
 
-## Full-screen browser update — 2026-10-17
+### Full-screen browser update — 2026-10-17
 
 - Rebuilt and installed the iOS app on iPhone 18 Pro Simulator: zero errors and two existing build warnings. The browser now uses a full-screen modal with controller-managed iOS status-bar visibility.
 - Checked Instagram Home and messages: headers remain below the camera cutout, the cutout area matches the website background, and the four bottom navigation items remain evenly spaced. The native session header is hidden in full-screen mode.
 - Checked Stories: no native top or bottom padding surrounds the viewer, the status bar is hidden, and the close/reply controls remain reachable. Switching between full screen and browser controls preserved the Story session and restored status-bar visibility.
 - Targeted viewport, message-validation, Instagram content, navigation, and translation tests pass (68 tests). ESLint and TypeScript pass. Physical-device and Android presentation checks remain pending.
 
-## Instagram Search update — 2026-10-17
+### Instagram Search update — 2026-10-17
 
 - On iPhone 18 Pro Simulator, tapping the bottom Search icon from Home opened Instagram's Search/Recent view automatically, with its existing search history and Cancel control.
 - The iOS input accessory toolbar (previous/next/Done) no longer covers the website's bottom navigation. The search input remained focused and editable.

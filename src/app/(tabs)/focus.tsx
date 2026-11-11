@@ -8,13 +8,16 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { Icon, type IconName } from '../../components/Icon';
 import { AppIcon } from '../../components/AppIcon';
-import { ActionButton, ProBadge, Screen, SettingRow, Sheet, tabBarBottom } from '../../components/ui';
+import { ActionButton, IconTile, ProBadge, Screen, SettingRow, Sheet, tabBarBottom, type TileTone } from '../../components/ui';
 import { useAppTheme } from '../../theme';
 import { AVAILABLE_APPS, appCatalog } from '../../features/apps/catalog';
 import { AppOrbit } from '../../features/protection/AppOrbit';
 import { ExtraProtectionSettings } from '../../features/protection/ExtraProtectionSettings';
 import { isSavingsApp, useAppConnection } from '../../features/protection/useAppConnection';
 import { nativeBlockState } from '../../features/protection/nativeAppSetup';
+import { accessPrivacy, accessSteps } from '../../features/protection/accessPrompt';
+import { AccessExplain } from '../../features/protection/AccessSheet';
+import { limitsState, schedulesState, sleepState, type RoutineState } from '../../features/protection/routineState';
 import { useAppStore } from '../../store/appStore';
 import { useWellbeingStore } from '../../store/wellbeingStore';
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
@@ -23,6 +26,7 @@ import { useSubscription } from '../../hooks/useSubscription';
 import { protectionBridge } from '../../services/protection/nativeBridge';
 import { endTemporaryAccess, reconcileProtection } from '../../services/protection/controller';
 import { breaksLeft, shortVideoBlockedApps } from '../../services/protection/engine';
+import { realAppFeedName } from '../../services/protection/androidFeeds';
 import { isOpenEndedSession } from '../../services/strict-mode/types';
 import { canUseFeature, isFeatureAvailable, type SubscriptionFeature } from '../../services/subscription/subscriptionService';
 import type { PaywallSource } from '../../services/subscription/types';
@@ -30,7 +34,7 @@ import type { SocialAppId } from '../../types/app';
 
 type Route = '/strict-mode' | '/sleep' | '/schedule' | '/daily-limits' | '/temporary-access' | '/protection' | '/configure-apps';
 type Tile = { key: string; title: string; subtitle?: string; icon: IconName; feature: SubscriptionFeature | null; onPress: () => void };
-type Routine = { title: string; icon: IconName; feature: SubscriptionFeature; route: Route };
+type Routine = { title: string; icon: IconName; tone: TileTone; feature: SubscriptionFeature; route: Route; state: RoutineState };
 
 const clock = (seconds: number) => {
   const hours = Math.floor(seconds / 3600), minutes = Math.floor((seconds % 3600) / 60), rest = seconds % 60;
@@ -40,8 +44,9 @@ const clock = (seconds: number) => {
 /**
  * Tapping an app on the ring: whether its real app is locked. "Lock it" first explains the system permission here,
  * then the system prompt (and Apple's app list) follows; an app already set up locks straight away.
+ * The same dialog turns the app off, so nobody has to find out that it can be dragged away.
  */
-function LockDialog({ appId, add, lockedApps, onClose, onLock }: { appId: SocialAppId | null; add: boolean; lockedApps: readonly SocialAppId[]; onClose: () => void; onLock: () => void }) {
+function LockDialog({ appId, add, lockedApps, onClose, onLock, onRemove }: { appId: SocialAppId | null; add: boolean; lockedApps: readonly SocialAppId[]; onClose: () => void; onLock: () => void; onRemove: () => void }) {
   const { t } = useTranslation();
   const c = useAppTheme();
   const status = useProtectionStatusStore((state) => state.status);
@@ -58,12 +63,16 @@ function LockDialog({ appId, add, lockedApps, onClose, onLock }: { appId: Social
   const state = shown ? nativeBlockState(status, shown) : 'unsupported';
   const startLock = () => { if (state === 'active') onLock(); else setAsking(true); };
 
+  // Android keeps Instagram and YouTube working with only Reels or Shorts closed, so the text says that.
+  const feed = shown ? realAppFeedName(shown, Platform.OS === 'android') : null;
   const title = !asking ? t(locked ? 'ui.appLockedTitle' : 'ui.appUnlockedTitle', { name })
     : state === 'unsupported' ? t('ui.cannotAddTitle', { name }) : t('ui.lockPermissionTitle', { name });
-  const body = !asking ? t(locked ? 'ui.appLockedBody' : 'ui.appUnlockedBody', { name })
+  const body = !asking ? (feed ? t(locked ? 'simple.feedOnly.lockedBody' : 'simple.feedOnly.unlockedBody', { name, feed }) : t(locked ? 'ui.appLockedBody' : 'ui.appUnlockedBody', { name }))
     : state === 'unsupported' ? t('ui.cannotAddBody')
-    : state === 'needsSelection' ? t('browser.nativeBlockChoose', { name })
-    : `${t(Platform.OS === 'ios' ? 'browser.nativeBlockIOSSteps' : 'browser.nativeBlockAndroidSteps', { name })}\n\n${t(Platform.OS === 'ios' ? 'wellbeing.disclosureIOS' : 'wellbeing.disclosureAndroid')}`;
+    : null;
+  // Asking for access: the same numbered steps and privacy line as everywhere else.
+  const explain = asking && (state === 'needsPermission' || state === 'needsSelection')
+    ? { steps: accessSteps(state, name, Platform.OS === 'ios'), privacy: accessPrivacy(state, Platform.OS === 'ios') } : null;
   const primary = asking
     // An app is added only with its real app blocked, so where blocking is impossible there is nothing to offer.
     ? state === 'unsupported' ? null : { title: t(state === 'needsSelection' ? 'browser.nativeBlockChooseAction' : 'wellbeing.authorize'), icon: 'shieldCheck' as const, onPress: onLock }
@@ -79,10 +88,12 @@ function LockDialog({ appId, add, lockedApps, onClose, onLock }: { appId: Social
           </View>
         </View> : null}
         <Text accessibilityRole="header" style={{ marginTop: 4, color: c.text, fontSize: 20, lineHeight: 26, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' }}>{title}</Text>
-        <Text style={{ color: c.text2, fontSize: 15, lineHeight: 21, fontWeight: '500', textAlign: 'center' }}>{body}</Text>
+        {body ? <Text style={{ color: c.text2, fontSize: 15, lineHeight: 21, fontWeight: '500', textAlign: 'center' }}>{body}</Text> : null}
+        {explain ? <AccessExplain steps={explain.steps} privacy={explain.privacy} /> : null}
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 6 }}>
           {primary ? <ActionButton title={primary.title} icon={<Icon name={primary.icon} size={18} color="#FFFFFF" strokeWidth={2.4} />} onPress={primary.onPress} /> : null}
           <ActionButton variant="secondary" title={t(asking && state !== 'unsupported' ? 'subscription.notNow' : 'ui.gotIt')} onPress={onClose} />
+          {asking ? null : <ActionButton ghost compact title={t('ui.orbitTurnOff')} onPress={onRemove} />}
         </View>
       </Pressable>
     </Pressable>
@@ -101,6 +112,9 @@ export default function ProtectScreen() {
   const apps = useAppStore((state) => state.apps);
   const temporary = useWellbeingStore((state) => state.temporary);
   const breaks = useWellbeingStore((state) => state.breaks);
+  const sleep = useWellbeingStore((state) => state.sleep);
+  const dailyLimits = useWellbeingStore((state) => state.dailyLimits);
+  const schedules = useAppStore((state) => state.schedules);
   const { session, now, remainingMs, active: hardModeOn } = useStrictMode();
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [scrollable, setScrollable] = useState(true);
@@ -146,24 +160,25 @@ export default function ProtectScreen() {
     const appId = (session ? (session.protectedPlatforms ?? session.appIds)[0] : nativeBlocked[0]) ?? AVAILABLE_APPS[0];
     open('temporaryAccess', 'breaks', '/temporary-access', { appId });
   };
-  // The tiles are quick actions only; settings live behind the button at the top, so nothing is offered twice.
+  // The tiles are quick actions only; the time rules have their own list below, so nothing is offered twice.
   const tiles: Tile[] = [];
   if (isFeatureAvailable('temporaryAccess', showPaid)) tiles.push({ key: 'break', title: t('ui.breakTile'), icon: 'clock', feature: 'temporaryAccess', onPress: takeBreak });
-  if (isFeatureAvailable('dailyLimits')) tiles.push({ key: 'limits', title: t('ui.limitsTile'), icon: 'target', feature: 'dailyLimits', onPress: () => open('dailyLimits', 'schedules', '/daily-limits') });
   // The status page is the extra-apps native protection screen, which is Pro; in the free version it would only show a paywall.
   if (isFeatureAvailable('nativeProtection', showPaid)) tiles.push({ key: 'status', title: t('ui.statusTile'), subtitle: t('ui.statusTileHint'), icon: 'shieldCheck', feature: 'nativeProtection', onPress: () => open('nativeProtection', 'extra_apps', '/protection') });
 
+  // Sleep, schedules and limits are in plain sight, each saying whether it is on, so nobody has to hunt for them.
   const routines = ([
-    { title: t('wellbeing.sleep'), icon: 'moon', feature: 'sleepMode', route: '/sleep' },
-    { title: t('schedules'), icon: 'calendar', feature: 'schedules', route: '/schedule' },
-    { title: t('ui.dailyLimits'), icon: 'target', feature: 'dailyLimits', route: '/daily-limits' },
+    { title: t('wellbeing.sleep'), icon: 'moon', tone: 'blue', feature: 'sleepMode', route: '/sleep', state: sleepState(sleep) },
+    { title: t('schedules'), icon: 'calendar', tone: 'accent', feature: 'schedules', route: '/schedule', state: schedulesState(schedules) },
+    { title: t('ui.dailyLimits'), icon: 'target', tone: 'mint', feature: 'dailyLimits', route: '/daily-limits', state: limitsState(dailyLimits) },
   ] satisfies Routine[]).filter((item) => isFeatureAvailable(item.feature));
 
-  // Free version: the only setting is per-app blocking, so the top button opens it directly instead of a one-row menu.
-  const openSettings = () => { if (routines.length) setManageOpen(true); else open(null, 'schedules', '/configure-apps'); };
+  // The top button goes straight to the per-app settings, unless there is an extra switch to show next to them.
+  const extraSwitch = isFeatureAvailable('adultContentFilter');
+  const openSettings = () => { if (extraSwitch) setManageOpen(true); else open(null, 'schedules', '/configure-apps'); };
 
   // The ring takes the height that is left, so the whole tab fits on one screen on most phones.
-  const reserved = 64 + 14 + 96 + (tiles.length ? 14 + 84 : 0) + (hardModeAvailable ? 14 + 64 : 0) + (onBreak ? 14 + 64 : 0) + tabBarBottom(insets.bottom) + 68 + 32;
+  const reserved = 64 + 14 + 96 + (tiles.length ? 14 + 84 : 0) + (routines.length ? 14 + 26 + routines.length * 58 : 0) + (hardModeAvailable ? 14 + 64 : 0) + (onBreak ? 14 + 64 : 0) + tabBarBottom(insets.bottom) + 68 + 32;
   const orbitHeight = Math.max(230, Math.min(380, windowHeight - insets.top - reserved));
   const sectionLabel = { color: c.text3, fontSize: 12, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' } as const;
 
@@ -209,6 +224,16 @@ export default function ProtectScreen() {
         </Pressable>)}
       </View>}
 
+      {routines.length ? <View style={{ gap: 8 }}>
+        <Text style={[sectionLabel, { paddingLeft: 6 }]}>{t('ui.timeManagement')}</Text>
+        <View style={{ borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh, paddingHorizontal: 14, paddingVertical: 2 }}>
+          {routines.map((item, index) => <SettingRow key={item.route} last={index === routines.length - 1}
+            icon={<IconTile name={item.icon} tone={item.state.on ? item.tone : 'neutral'} size={36} />} title={item.title} subtitle={t(item.state.key, item.state.params)}
+            badge={canUseFeature(isPro, item.feature) ? undefined : <ProBadge />}
+            onPress={() => open(item.feature, 'schedules', item.route)} />)}
+        </View>
+      </View> : null}
+
       {hardModeAvailable ? <Pressable accessibilityRole="button" accessibilityLabel={t('ui.hardMode')} onPress={() => open('strictMode', 'strict_mode', '/strict-mode')}
         style={({ pressed }) => ({ minHeight: 64, borderRadius: 32, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: hardModeOn ? undefined : c.card, backgroundImage: hardModeOn ? c.grad : undefined, boxShadow: hardModeOn ? c.glow : c.sh, opacity: pressed ? 0.85 : 1 })}>
         <Icon name="lockDot" size={22} color={hardModeOn ? '#FFFFFF' : c.ink} />
@@ -227,20 +252,13 @@ export default function ProtectScreen() {
       <View style={{ borderRadius: 20, backgroundColor: c.card2, paddingHorizontal: 14 }}>
         <SettingRow last icon={<Icon name="apps" size={22} color={c.ink} />} title={t('ui.configureApps')} subtitle={t('ui.configureAppsHint')} onPress={() => open(null, 'schedules', '/configure-apps')} />
       </View>
-      {routines.length ? <>
-        <Text style={[sectionLabel, { marginTop: 6 }]}>{t('ui.timeManagement')}</Text>
-        <View style={{ borderRadius: 20, backgroundColor: c.card2, paddingHorizontal: 14 }}>
-          {routines.map((item, index) => <SettingRow key={item.route} last={index === routines.length - 1}
-            icon={<Icon name={item.icon} size={22} color={c.ink} />} title={item.title}
-            badge={canUseFeature(isPro, item.feature) ? undefined : <ProBadge />}
-            onPress={() => open(item.feature, 'schedules', item.route)} />)}
-        </View>
-      </> : null}
       <ExtraProtectionSettings only={['adultFilter']} title={t('browser.blockingTitle')} />
     </Sheet>
 
     {sheet}
     <LockDialog appId={lockInfo?.appId ?? null} add={Boolean(lockInfo?.add)} lockedApps={reallyBlocked} onClose={() => setLockInfo(null)}
+      // The turn-off sheet opens once this dialog has closed.
+      onRemove={() => { const info = lockInfo; setLockInfo(null); if (info) setTimeout(() => disconnect(info.appId), 350); }}
       // The system permission prompt does not show while the dialog is still closing.
       onLock={() => { const info = lockInfo; setLockInfo(null); if (info) setTimeout(() => info.add ? connect(info.appId, true) : lock(info.appId, true), 350); }} />
   </Screen>;

@@ -11,8 +11,8 @@ If something here no longer matches the code, trust the code, fix this file in t
 Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps people stop endless scrolling.
 
 - **Clean social apps inside Vaqtim.** Instagram, YouTube and TikTok open in Vaqtim's own browser (a WebView) with the short-video feeds hidden: Reels, Shorts and TikTok's For You. Messages, profiles, search and single shared videos keep working.
-- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed (view IDs in `src/services/protection/androidFeeds.ts`); TikTok is blocked whole. Schedules, sleep, limits and Hard Mode block the whole app on both.
-- **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 10 minutes to post, 3 times a day).
+- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.com/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits and Hard Mode block the whole app on both.
+- **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 5, 10, 15 or 30 minutes to post, 3 times a day).
 - **Pro extras (hidden while Pro is off):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics and YouTube comment hiding.
 - **Languages:** Uzbek (default), Russian and English, everywhere: app, store listings and website.
 
@@ -76,6 +76,8 @@ Some features are switched on or off in code. Change a switch and its partner to
 | `FAMILY_ENABLED` | `src/config/release.ts` | `false` | Server secret `FAMILY_ENROLLMENT_ENABLED` (default `false`) and `FAMILY_COUNTRIES` (`UZ`); `enabled` in the `withMonitoringTool` plugin options in `app.json` (Play's `isMonitoringTool`); the launch checks in `docs/family.md` |
 | `WIDGETS_ENABLED` | `src/config/release.ts` | `false` | `quickLaunchWidget` in the `withFocusUpProtection` options and `enabled` in the `withQuickLaunchWidget` options in `app.json`; new `ios.runtimeVersion` and `android.runtimeVersion` values |
 
+`npm run release:check` fails when a switch and its partner in `app.json` disagree, when Pro is on without Family, or when the support email differs between the website, `eas.json` and `.env.production` (`scripts/release-checks.js`).
+
 iOS and Android follow the same Protect rule (rule 10): adding an app first asks for access to block the real app (Screen Time on iOS, the Accessibility service on Android). If either switch is turned off, that platform reports that it can't block apps, and its users can't add apps on the Protect tab.
 
 ---
@@ -93,7 +95,7 @@ src/services/
   blockers/              Scripts injected into the pages that hide feeds (instagram/, youtube/, tiktok/)
   social-browser/        WebView routing, page messages, Instagram account switcher, app-promo hiding
   protection/            Builds the native blocking plan (engine.ts) and calls native code (nativeBridge.ts)
-  remote-config/         Blocker rules fetched from vaqtim.com/blocker-config.json, so selectors can change without a new build
+  remote-config/         Blocker rules fetched from vaqtim.com/blocker-config.json, and Android Reels/Shorts screen and button IDs from android-feed-screens.json, so both can change without a new build
   backend/               Account session and API client
   analytics/             PostHog product analytics
 src/store/               zustand stores (persisted with AsyncStorage; secrets use SecureStore)
@@ -106,7 +108,7 @@ backend/                 Fastify API (Node 22). Production runs as a Supabase Ed
 supabase/                Migrations, Edge Functions, email templates
 website/                 vaqtim.com: Next.js static export on Cloudflare Pages, with its own package.json (see website/README.md)
 store/, store.config.json  Store listing text, screenshots and iOS export options
-scripts/                 release.sh, bump-build.js, release-preflight.js
+scripts/                 release.sh, bump-build.js, release-preflight.js (its rules are in release-checks.js, with tests)
 docs/                    Setup and launch guides (section 8)
 ```
 
@@ -182,6 +184,8 @@ Store builds are made **locally** (Xcode and Gradle), not with EAS Build. The fu
 | Telegram sign-in | `docs/launch/telegram-login.md` |
 | Website | `website/README.md` |
 | Vaqtim Family (parent and child phones) | `docs/family.md` |
+| Selling Pro and Family: every step in order | `docs/launch/selling-checklist.md` |
+| Texts for the stores at the paid launch (subscriptions, review notes, privacy, Accessibility declaration) | `docs/launch/store-drafts.md` |
 
 ---
 

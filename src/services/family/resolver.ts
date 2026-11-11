@@ -36,6 +36,11 @@ export function familyForcedFilters(appId: SocialAppId, rules: SupervisionRules 
   return forced;
 }
 
+/** The parent allowed one Instagram account: Vaqtim's account switcher stays closed on the child's phone. */
+export function familySingleAccount(rules: SupervisionRules | null): boolean {
+  return Boolean(rules?.policy.browsers.instagram?.singleAccount);
+}
+
 /** The parent's daily limit for this clean browser in minutes, or null. Breaks never lift it. */
 export function familyDailyLimit(appId: SocialAppId, rules: SupervisionRules | null): number | null {
   if (!rules || !isBrowserApp(appId)) return null;

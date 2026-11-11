@@ -4,6 +4,7 @@ import { startFamilySync } from '../services/family/deviceSync';
 import { startSupervisionNotice } from '../services/family/monitoringNotice';
 import { startFamilyAnalyticsGate } from '../services/family/analyticsGate';
 import { FamilyNotice } from '../features/family/FamilyNotice';
+import { AccessSheet } from '../features/protection/AccessSheet';
 import { useAccountStore } from '../store/accountStore';
 import { useLaunchReadiness } from '../hooks/useLaunchReadiness';
 import { canEnterApp } from '../services/backend/accessPolicy';
@@ -27,6 +28,7 @@ import { useSubscriptionStore } from '../store/subscriptionStore';
 import { useAppStore } from '../store/appStore';
 import { reconcileStrictModeState } from '../services/strict-mode/strictModeController';
 import { initializeRemoteBlockerConfig, refreshRemoteBlockerConfig } from '../services/remote-config/remoteBlockerConfig';
+import { initializeAndroidFeedScreens, refreshAndroidFeedScreens } from '../services/remote-config/androidFeedScreens';
 import { initializeNotificationHandler } from '../services/notifications/notificationService';
 import { reconcileProtection } from '../services/protection/controller';
 import { useWellbeingStore } from '../store/wellbeingStore';
@@ -103,6 +105,8 @@ export default function RootLayout() {
     };
     const reconcileStrict = () => { if (!waitingForBilling()) void reconcileStrictModeState(); };
     const reconcileNative = () => { if (!waitingForBilling() && !isClearingFocusUpData() && useAppStore.persist.hasHydrated() && useWellbeingStore.persist.hasHydrated()) void reconcileProtection().catch(() => { if (__DEV__) console.warn('[FocusUp Protection] Native plan could not be applied'); }); };
+    // Android: a newer list of Reels and Shorts screens goes to the blocking service as soon as it arrives.
+    void initializeAndroidFeedScreens().then((changed) => { if (changed) reconcileNative(); });
     const nativeHydration = useWellbeingStore.persist.onFinishHydration(reconcileNative);
     const appNativeHydration = useAppStore.persist.onFinishHydration(reconcileNative);
     const appChanges = useAppStore.subscribe((state, previous) => {
@@ -131,7 +135,7 @@ export default function RootLayout() {
     if (useAppStore.persist.hasHydrated()) reconcileStrict();
     // Schedules and sleep start and end on their own, so the plan is rechecked while the app is open.
     const reconcileTimer = setInterval(() => { if (!isClearingFocusUpData()) { reconcileStrict(); reconcileNative(); } }, 15_000);
-    const appStateListener = AppState.addEventListener('change', (state) => { if (state !== 'active') flushProductAnalytics(); if (state === 'active' && !isClearingFocusUpData()) { reconcileStrict(); void refreshRemoteBlockerConfig(); void refreshAccountSession(); void takeUsageSnapshot(); if (PRO_ENABLED) void useSubscriptionStore.getState().refresh(); reconcileNative(); } });
+    const appStateListener = AppState.addEventListener('change', (state) => { if (state !== 'active') flushProductAnalytics(); if (state === 'active' && !isClearingFocusUpData()) { reconcileStrict(); void refreshRemoteBlockerConfig(); void refreshAndroidFeedScreens().then((changed) => { if (changed) reconcileNative(); }); void refreshAccountSession(); void takeUsageSnapshot(); if (PRO_ENABLED) void useSubscriptionStore.getState().refresh(); reconcileNative(); } });
     // Signed-in devices that already allow notifications register for support replies without a prompt.
     const supportPush = useAccountStore.subscribe((state, previous) => { if (state.user && state.user.id !== previous.user?.id) void syncSupportPush(); });
     if (useAccountStore.getState().user) void syncSupportPush();
@@ -147,7 +151,7 @@ export default function RootLayout() {
     return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
   }, [hydrated]);
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
-  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><NativeHandoff enabled={appAllowed} /><OnboardingPaywall enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
+  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingPaywall enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
     <Stack.Screen name="index" /><Stack.Screen name="start" />
     <Stack.Protected guard={!completed} redirectTo="/start">
       <Stack.Screen name="onboarding/index" /><Stack.Screen name="onboarding/age" /><Stack.Screen name="onboarding/plan" /><Stack.Screen name="onboarding/account" />

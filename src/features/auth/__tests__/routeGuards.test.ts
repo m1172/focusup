@@ -23,6 +23,7 @@ jest.mock('../../../services/family/deviceSync', () => ({ startFamilySync: () =>
 jest.mock('../../../services/family/analyticsGate', () => ({ startFamilyAnalyticsGate: () => () => undefined }));
 jest.mock('../../../services/family/monitoringNotice', () => ({ startSupervisionNotice: () => () => undefined }));
 jest.mock('../../../features/family/FamilyNotice', () => ({ FamilyNotice: () => null }));
+jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () => null }));
 jest.mock('../../../store/accountStore', () => ({ useAccountStore: () => mockAccount }));
 jest.mock('../../../store/appStore', () => ({ useAppStore: (select: (value: object) => unknown) => select({ selectedLanguage: 'en', onboardingCompleted: mockCompleted }) }));
 jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: {} }));

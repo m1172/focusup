@@ -287,7 +287,7 @@ test('usage reports: totals per day and app, retries and late reports change not
   const bearer = `Bearer ${fresh}`;
   await api('/v1/family', 'POST', { country: 'UZ', consentVersion: '2026-11.2' }, bearer);
   const teen = (await api('/v1/family/children', 'POST', { nickname: 'Malika', birthDate: yearsAgo(15), consentVersion: '2026-11.2' }, bearer)).json;
-  const withLimits = policy({ browsers: { instagram: { enabled: true, followingFocus: true, hideSponsored: false, hideStories: true, messagesOnly: true } }, limits: { instagram: 45 } });
+  const withLimits = policy({ browsers: { instagram: { enabled: true, followingFocus: true, hideSponsored: false, hideStories: true, messagesOnly: true, singleAccount: true } }, limits: { instagram: 45 } });
   assert.equal((await api(`/v1/family/children/${teen.id}/policy`, 'PUT', { expectedRevision: 1, policy: withLimits }, bearer)).json.revision, 2);
   assert.equal((await api(`/v1/family/children/${teen.id}/policy`, 'PUT', { expectedRevision: 2, policy: policy({ limits: { instagram: 1 } }) }, bearer)).status, 400);
   assert.equal((await api(`/v1/family/children/${teen.id}/policy`, 'PUT', { expectedRevision: 2, policy: policy({ limits: { snapchat: 30 } }) }, bearer)).status, 400);

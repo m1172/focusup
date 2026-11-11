@@ -84,6 +84,7 @@ export const familyTranslations = {
     },
     rules: {
       instagramStories: 'Stories’ni yashirish',
+      instagramSingleAccount: 'Bitta akkaunt: akkaunt almashtirish yopiq',
       instagramMessagesOnly: 'Faqat xabarlar (bosh sahifa, Explore va Stories yopiq)',
       youtubeExplore: 'Explore va Trendlarni yopish',
       limit: 'Kunlik limit',
@@ -312,6 +313,7 @@ export const familyTranslations = {
     },
     rules: {
       instagramStories: 'Скрывать Stories',
+      instagramSingleAccount: 'Один аккаунт: переключение аккаунтов закрыто',
       instagramMessagesOnly: 'Только сообщения (главная, Explore и Stories закрыты)',
       youtubeExplore: 'Закрыть Explore и Тренды',
       limit: 'Дневной лимит',
@@ -540,6 +542,7 @@ export const familyTranslations = {
     },
     rules: {
       instagramStories: 'Hide Stories',
+      instagramSingleAccount: 'One account: account switching closed',
       instagramMessagesOnly: 'Messages only (Home, Explore and Stories closed)',
       youtubeExplore: 'Close Explore and Trending',
       limit: 'Daily limit',

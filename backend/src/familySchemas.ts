@@ -15,8 +15,8 @@ const downtime = z.strictObject({
 
 /** Clean browsers a teen may use. Reels, Shorts and For You stay blocked whatever these say. */
 const browsers = z.strictObject({
-  // hideStories, messagesOnly and hideExplore were added later; older phones never receive them unset.
-  instagram: z.strictObject({ enabled: z.boolean(), followingFocus: z.boolean(), hideSponsored: z.boolean(), hideStories: z.boolean().optional(), messagesOnly: z.boolean().optional() }).optional(),
+  // hideStories, messagesOnly, hideExplore and singleAccount were added later; older phones never receive them unset.
+  instagram: z.strictObject({ enabled: z.boolean(), followingFocus: z.boolean(), hideSponsored: z.boolean(), hideStories: z.boolean().optional(), messagesOnly: z.boolean().optional(), singleAccount: z.boolean().optional() }).optional(),
   youtube: z.strictObject({ enabled: z.boolean(), subscriptionsFocus: z.boolean(), hideSponsored: z.boolean(), hideComments: z.boolean(), hideExplore: z.boolean().optional() }).optional(),
   tiktok: z.strictObject({ enabled: z.boolean(), followingFocus: z.boolean() }).optional(),
 });

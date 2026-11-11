@@ -9,6 +9,8 @@ export const androidHealthTranslations = {
     batteryBodyGeneric: 'Telefon quvvatni tejash uchun Vaqtim’ni yopishi mumkin, shunda bloklash to‘xtaydi. Ikkita sozlama buni tuzatadi.',
     battery: '1. Quvvat: cheklovsiz',
     autoStart: '2. Avtoishga tushirishni yoqish',
+    setupTitle: 'Oxirgi qadam: Vaqtim ishlab tursin',
+    later: 'Keyinroq',
     feedNotice: 'Vaqtim Reels va Shorts’ni yopdi. Ilovaning qolgan qismi ishlaydi.',
   },
   ru: {
@@ -20,6 +22,8 @@ export const androidHealthTranslations = {
     batteryBodyGeneric: 'Телефон может закрывать Vaqtim ради экономии батареи, и блокировка останавливается. Это исправят две настройки.',
     battery: '1. Батарея: без ограничений',
     autoStart: '2. Включить автозапуск',
+    setupTitle: 'Последний шаг: пусть Vaqtim работает',
+    later: 'Позже',
     feedNotice: 'Vaqtim закрыл Reels и Shorts. Остальное в приложении работает.',
   },
   en: {
@@ -31,6 +35,8 @@ export const androidHealthTranslations = {
     batteryBodyGeneric: 'Your phone can close Vaqtim to save battery, and blocking stops with it. Two settings fix this.',
     battery: '1. Battery: no restrictions',
     autoStart: '2. Turn on auto-start',
+    setupTitle: 'Last step: keep Vaqtim running',
+    later: 'Later',
     feedNotice: 'Vaqtim closed Reels and Shorts. The rest of the app still works.',
   },
 } as const;

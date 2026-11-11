@@ -118,6 +118,11 @@ export default function FamilyScreen() {
     {!overview.enrollmentOpen ? <Note tone="amber" icon="info">{t('family.parent.closed')}</Note> : null}
     {upgrade}
     <ActionButton title={t('family.parent.addChild')} disabled={!familyPaid || !overview.enrollmentOpen || overview.children.length >= 3} onPress={() => router.push('/family/add-child')} />
-    <ActionButton variant="destructive" title={t('family.parent.deleteFamily')} disabled={busy} onPress={deleteFamily} />
+    {/* Kept small and far from "Add child", so nobody presses it by mistake; it still asks before deleting. */}
+    <View style={{ marginTop: 28, alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" disabled={busy} hitSlop={12} onPress={deleteFamily} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: busy ? 0.4 : pressed ? 0.6 : 1 })}>
+        <Text style={{ color: c.red, fontSize: 14, lineHeight: 19, fontWeight: '700' }}>{t('family.parent.deleteFamily')}</Text>
+      </Pressable>
+    </View>
   </Screen>;
 }

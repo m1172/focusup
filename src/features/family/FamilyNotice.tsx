@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useFamilyStore } from '../../store/familyStore';
@@ -7,9 +7,14 @@ import { useFamilyStore } from '../../store/familyStore';
 export function FamilyNotice() {
   const { t } = useTranslation();
   const notice = useFamilyStore((state) => state.notice);
+  // The notice being shown, so a language change while it is open doesn't put a second alert on top.
+  const shown = useRef<string | null>(null);
   useEffect(() => {
-    if (!notice) return;
-    Alert.alert(t(`family.child.notice.${notice}Title`), t(`family.child.notice.${notice}Body`), [{ text: t('family.child.notice.ok'), onPress: () => useFamilyStore.getState().dismissNotice() }], { cancelable: true, onDismiss: () => useFamilyStore.getState().dismissNotice() });
+    if (!notice) { shown.current = null; return; }
+    if (shown.current === notice) return;
+    shown.current = notice;
+    const dismiss = () => useFamilyStore.getState().dismissNotice();
+    Alert.alert(t(`family.child.notice.${notice}Title`), t(`family.child.notice.${notice}Body`), [{ text: t('family.child.notice.ok'), onPress: dismiss }], { cancelable: true, onDismiss: dismiss });
   }, [notice, t]);
   return null;
 }

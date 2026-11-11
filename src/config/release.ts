@@ -2,7 +2,8 @@
 export const PRO_ENABLED: boolean = false;
 
 /**
- * Android real-app locking uses an Accessibility service that only reads which app is in front (no screen content).
+ * Android real-app locking uses an Accessibility service. It reads which app is in front and, in Instagram and
+ * YouTube, looks up the view IDs of the Reels and Shorts screens (never text, messages or images).
  * Adding an app on the Protect tab needs it, the same as Screen Time on iOS. Google Play asks for an Accessibility
  * declaration and a short video for builds that include it (docs/launch/google-play.md). Turning this off also
  * needs `plugins/withAndroidAccessibility.js` set to `{ "enabled": false }` in app.json, and a new

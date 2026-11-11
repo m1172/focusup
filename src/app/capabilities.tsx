@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../components/Typography';
 import { AppIcon } from '../components/AppIcon';
@@ -18,7 +18,7 @@ export default function CapabilitiesScreen() {
   return <Screen contentStyle={{ gap: 14 }}>
     <BackButton label={t('back')} />
     <Heading title={t('features.title')} subtitle={t('features.subtitle')} />
-    {vaqtimFeatures({ widget: WIDGETS_ENABLED }).map(({ group, items }) => <View key={group} style={{ gap: 6 }}>
+    {vaqtimFeatures({ widget: WIDGETS_ENABLED, android: Platform.OS === 'android' }).map(({ group, items }) => <View key={group} style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {group === 'general' ? null : <AppIcon appId={group} size={22} />}
         <GroupLabel title={group === 'general' ? t('features.general') : group === 'instagram' ? 'Instagram' : group === 'youtube' ? 'YouTube' : 'TikTok'} />

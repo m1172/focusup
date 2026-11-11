@@ -1,6 +1,6 @@
 import { PRO_ENABLED } from '../../config/release';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import Animated, { Easing, FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -34,6 +34,8 @@ export default function PlanScreen() {
   const { t } = useTranslation();
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
+  // Small phones: a tighter card, so the three steps start on the first screen.
+  const small = useWindowDimensions().height < 700;
   const locale = useAppStore((s) => s.selectedLanguage);
   const dailyMinutes = useOnboardingStore(totalMinutes);
   const cut = useOnboardingStore((s) => s.cut);
@@ -56,8 +58,8 @@ export default function PlanScreen() {
   };
   return <Screen glow={380} contentStyle={{ gap: 0 }} footer={<ActionButton title={t('continue')} arrow onPress={next} />}>
     <OnboardingHeader step={3} />
-    <View style={{ marginTop: 24 }}><StepTitle title={t('onboarding.plan.title')} body={t('onboarding.plan.body', { time: formatDuration(dailyMinutes, locale), goal: formatDuration(plan.target, locale) })} /></View>
-    {plan.hoursBack > 0 ? <Animated.View entering={enter(200)} style={{ marginTop: 22 }}>
+    <View style={{ marginTop: small ? 14 : 24 }}><StepTitle title={t('onboarding.plan.title')} body={t('onboarding.plan.body', { time: formatDuration(dailyMinutes, locale), goal: formatDuration(plan.target, locale) })} /></View>
+    {plan.hoursBack > 0 ? <Animated.View entering={enter(200)} style={{ marginTop: small ? 14 : 22 }}>
       <HeroCard>
         {/* One sentence for screen readers; the number below counts up for everyone else. */}
         <View accessible accessibilityLabel={`${t('onboarding.plan.gainLabel')}. ${t('onboarding.plan.gainHours', { hours: formatInteger(plan.hoursBack, locale) })}`}>
@@ -66,18 +68,18 @@ export default function PlanScreen() {
             <CountUp to={plan.hoursBack} duration={1500} delay={reducedMotion ? 0 : 450} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}
               format={(value) => formatInteger(value, locale)}
               onDone={() => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }}
-              style={{ flexShrink: 1, color: '#FFFFFF', fontSize: 64, lineHeight: 70, fontWeight: '800', letterSpacing: -2.4 }} />
+              style={{ flexShrink: 1, color: '#FFFFFF', fontSize: small ? 46 : 64, lineHeight: small ? 52 : 70, fontWeight: '800', letterSpacing: small ? -1.6 : -2.4 }} />
             <Text style={{ color: '#FFFFFF', fontSize: 24, lineHeight: 30, fontWeight: '800' }}>{unitFor(locale, formatInteger(plan.hoursBack, locale), t('onboarding.hourWords', { returnObjects: true }) as string[])}</Text>
           </View>
           <Text style={{ color: c.onHero, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{t('onboarding.plan.gainPerYear')}</Text>
         </View>
-        {plan.books > 0 || freeDays > 0 ? <Animated.View entering={enter(1700)} style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+        {plan.books > 0 || freeDays > 0 ? <Animated.View entering={enter(1700)} style={{ flexDirection: 'row', gap: 10, marginTop: small ? 12 : 18 }}>
           {plan.books > 0 ? <GainFact icon="book" label={t('onboarding.plan.readLabel')} value={words('onboarding.bookWords', plan.books)} /> : null}
           {freeDays > 0 ? <GainFact icon="calendar" label={t('onboarding.plan.likeLabel')} value={words('onboarding.freeDayWords', freeDays)} /> : null}
         </Animated.View> : null}
       </HeroCard>
     </Animated.View> : null}
-    <Text accessibilityRole="header" style={{ marginTop: 26, color: c.text, fontSize: 18, fontWeight: '800' }}>{t('onboarding.plan.tipsTitle')}</Text>
+    <Text accessibilityRole="header" style={{ marginTop: small ? 16 : 26, color: c.text, fontSize: 18, fontWeight: '800' }}>{t('onboarding.plan.tipsTitle')}</Text>
     <View style={{ marginTop: 12, gap: 12 }}>
       {plan.tips.map((tip, i) => <Animated.View key={tip} entering={enter(320 + i * 120)}>
         <Card style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, padding: 16 }}>

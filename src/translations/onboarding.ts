@@ -23,7 +23,7 @@ export const onboardingTranslations = {
     basisEstimate: 'Javobingiz asosida.',
     scrolling: 'Scroll qilinmoqda',
     dailyLive: 'Bu kunlik {{hours}} soat bo‘sh vaqtingizning {{percent}}%i.',
-    rangeUnder: '{{time}} dan kam',
+    rangeUnder: '{{time}}dan kam',
     rangeOver: '{{time}}+',
     fineTune: 'Aniqroq tanlash uchun suring',
     calc: ['Kundalik odatlaringiz ko‘rib chiqilmoqda…', '24 soatingiz taqsimlanmoqda…', 'Hammasi jamlanmoqda…'],

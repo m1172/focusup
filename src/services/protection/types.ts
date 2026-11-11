@@ -34,6 +34,8 @@ export type NativeProtectionPlan = {
   feedsOnly?: SocialAppId[];
   /** Android: view IDs of each app's short-video screen. */
   feedScreens?: Partial<Record<SocialAppId, string[]>>;
+  /** Android: the Reels/Shorts button of each app's bottom bar, which the service covers (see androidFeeds.ts). */
+  feedButtons?: Partial<Record<SocialAppId, { id: string; child?: number; light?: string; dark?: string }[]>>;
   /** Android: the short message shown when Vaqtim leaves a Reels/Shorts screen. */
   feedNotice?: string;
 };

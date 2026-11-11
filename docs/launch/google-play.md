@@ -173,7 +173,7 @@ Answer **Yes** to "Does your app collect or share any of the required user data 
 
 Not collected: location, financial info, health, photos and videos, audio, files, calendar, contacts, web browsing history. Data sent to service providers that process it for us (Supabase, PostHog, Expo, Telegram support relay) counts as **not shared** under Google's definitions.
 
-When paid plans launch, add **Financial info → Purchase history** (purchases through Google Play).
+When paid plans launch, add the rows in [store-drafts.md §5](store-drafts.md#5-google-play-data-safety-what-changes) (purchase history, and for Vaqtim Family the child's birth date and daily minutes).
 
 ### Sensitive permissions
 
@@ -181,22 +181,7 @@ When paid plans launch, add **Financial info → Purchase history** (purchases t
 
 **Accessibility API declaration** (Play Console asks when the build includes an Accessibility service):
 
-- Is the app's core functionality based on Accessibility? **No.** It is one optional feature.
-- Description to paste:
-
-```
-Vaqtim uses the AccessibilityService API only for an optional feature that the user turns on: when the user adds an app on the Protect tab and allows it, Vaqtim detects when the original Instagram, YouTube or TikTok app comes to the foreground and shows a Vaqtim screen that opens the filtered version inside Vaqtim instead.
-
-The service only listens to TYPE_WINDOW_STATE_CHANGED events to read the package name of the foreground app; canRetrieveWindowContent is false, so it cannot read screen content. It does not read, store or transmit messages, passwords or typed text, and no accessibility data leaves the device. Before the user is sent to Android settings, Vaqtim shows an in-app disclosure explaining this. The user can turn the feature off at any time in Vaqtim, and the service off in Android settings.
-```
-
-- **Video** (Google asks for a short screen recording, uploaded to YouTube as unlisted). Record on an Android phone:
-  1. Open Vaqtim → Protect tab → tap Instagram to add it.
-  2. Show the in-app disclosure dialog, then tap continue.
-  3. Show Android settings → Accessibility → turn on "Vaqtim protection".
-  4. Return to Vaqtim; Instagram shows as locked.
-  5. Open the real Instagram app; the Vaqtim screen appears and opens the clean version.
-  6. Turn it off again: drag Instagram out on the Protect tab.
+The text to paste and the video script are in [store-drafts.md §6](store-drafts.md#6-google-play-accessibility-declaration-replaces-the-old-text). The declaration that used to be here said the service cannot read screen content (`canRetrieveWindowContent` false). That stopped being true when Vaqtim began closing Reels and Shorts inside the real Instagram and YouTube: the service now looks up the view IDs of those two screens. Do not submit the old wording with a build that has this feature.
 
 **Usage access (`PACKAGE_USAGE_STATS`)**: used during onboarding to show how much time the user spent on Instagram, YouTube and TikTok, after the user grants it in Android settings. If Play Console asks, explain exactly that.
 

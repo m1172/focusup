@@ -22,6 +22,10 @@ Everything needed to publish the iOS app, the Android app and vaqtim.com, in ord
 | 16 | TestFlight and Play internal test; then closed test (12 testers × 14 days for personal Play accounts) | You | After 15 |
 | 17 | Submit for review | You | After 16 |
 
+## Selling Pro and Family (after 1.0)
+
+The free app above ships first. The paid launch has its own list, in order, with who does each step: [selling-checklist.md](selling-checklist.md). The texts to paste into the stores are in [store-drafts.md](store-drafts.md). The support address is `vaqtim.app@gmail.com` everywhere (website, `eas.json`); `npm run release:check` fails if they differ.
+
 ## Decided
 
 - **Google Play account:** personal, so the 12-tester, 14-day closed test is required. Start it as soon as the first Android build passes internal testing.

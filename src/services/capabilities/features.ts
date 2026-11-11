@@ -7,7 +7,7 @@ export type FeatureStatus = 'available' | 'experimental' | 'notAvailable';
 export type FeatureGroup = 'instagram' | 'youtube' | 'tiktok' | 'general';
 export type FeatureItem = { key: string; status: FeatureStatus; alwaysOn?: boolean };
 
-export function vaqtimFeatures(options: { widget: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
+export function vaqtimFeatures(options: { widget: boolean; android?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
   return [
     { group: 'instagram', items: [
       { key: 'reels', status: 'available', alwaysOn: true },
@@ -33,6 +33,8 @@ export function vaqtimFeatures(options: { widget: boolean }): { group: FeatureGr
     ] },
     { group: 'general', items: [
       { key: 'blockApps', status: 'available' },
+      // Android only. Experimental: it depends on screen IDs that Instagram and YouTube can change.
+      ...(options.android ? [{ key: 'realAppFeeds', status: 'experimental' as const }] : []),
       { key: 'schedules', status: 'available' },
       { key: 'sleep', status: 'available' },
       { key: 'dailyLimits', status: 'available' },

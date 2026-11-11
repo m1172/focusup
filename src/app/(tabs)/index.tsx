@@ -222,7 +222,7 @@ export default function DashboardScreen() {
       </View>
       {PRO_ENABLED && comparison !== undefined ? <View style={{ marginTop: 12 }}><HeroTrend percent={comparison} label={t('ui.vsLastWeek')} /></View> : null}
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-        <HeroFact icon="calendar" label={t('savings.perYear')} value={yearText} />
+        {potential > 0 ? <HeroFact icon="calendar" label={t('savings.perYear')} value={yearText} /> : null}
         <HeroFact icon="shieldCheck" label={t('savings.blockedToday')} value={formatInteger(today.blocked, locale)} />
       </View>
     </HeroCard></Animated.View>

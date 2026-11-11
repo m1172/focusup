@@ -11,8 +11,14 @@ describe('Vaqtim features page', () => {
     expect(all.filter((item) => item.alwaysOn).map((item) => item.key)).toEqual(['reels', 'shorts', 'forYou']);
   });
 
+  it('lists Reels and Shorts inside the real apps on Android only, as experimental', () => {
+    const item = (android: boolean) => vaqtimFeatures({ widget: false, android }).flatMap((group) => group.items).find((entry) => entry.key === 'realAppFeeds');
+    expect(item(true)?.status).toBe('experimental');
+    expect(item(false)).toBeUndefined();
+  });
+
   it('has text for every item in uz, ru and en', () => {
-    const keys = vaqtimFeatures({ widget: true }).flatMap((group) => group.items.map((item) => item.key));
+    const keys = vaqtimFeatures({ widget: true, android: true }).flatMap((group) => group.items.map((item) => item.key));
     for (const locale of ['uz', 'ru', 'en'] as const) for (const key of keys) expect(featuresTranslations[locale].item).toHaveProperty(key);
   });
 });
