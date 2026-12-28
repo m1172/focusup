@@ -17,4 +17,7 @@ export function timeAgo(t: TFunction, at: string | number | null, now = Date.now
   return t('family.parent.daysAgo', { count: Math.floor(minutes / 1440) });
 }
 
+/** Starts each sentence with a capital, for texts that open with "your parent" when the parent has no name. */
+export const sentences = (text: string) => text.replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
+
 export const appNames = (apps: SocialAppId[]) => apps.map((app) => appCatalog[app]?.name ?? app).join(', ');

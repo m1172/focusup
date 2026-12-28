@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Text } from './Typography';
 import { Icon, type IconName } from './Icon';
+import { useShowsChildrenTab } from '../features/family/childrenTab';
 import { useAppTheme } from '../theme';
 
 export type TabKey = 'home' | 'protect' | 'children' | 'stats' | 'settings';
@@ -24,11 +25,12 @@ function activeFromPath(path: string): TabKey {
   return 'home';
 }
 
-/** Floating 68px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 30px radius, 16px side inset, blurred surface. */
-/** `showChildren`: the parent's Children tab (Vaqtim Family). */
-export function BottomNavigation({ active, onSelect, showChildren = false }: { active?: TabKey; onSelect?: (key: TabKey) => void; showChildren?: boolean }) {
+/** Floating 68px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 30px radius, 16px side inset. The surface is solid, so page text never shows through the labels. */
+/** The parent's Children tab (Vaqtim Family) shows only on a parent's phone, the same on every screen that draws the bar. */
+export function BottomNavigation({ active, onSelect }: { active?: TabKey; onSelect?: (key: TabKey) => void }) {
   const c = useAppTheme(); const insets = useSafeAreaInsets(); const { t } = useTranslation();
   const pathname = usePathname();
+  const showChildren = useShowsChildrenTab();
   const current = active ?? activeFromPath(pathname);
   return <View accessibilityRole="tablist" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom - 8, 12), height: 68, borderRadius: 30, backgroundColor: c.nav, boxShadow: c.navSh, flexDirection: 'row', alignItems: 'stretch', paddingHorizontal: 6, zIndex: 15 }}>
     {tabs.filter((tab) => tab.key !== 'children' || showChildren).map((tab) => {

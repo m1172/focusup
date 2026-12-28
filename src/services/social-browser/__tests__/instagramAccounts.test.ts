@@ -1,4 +1,5 @@
 import { useInstagramAccountsStore } from '../../../store/instagramAccountsStore';
+import { useFamilyStore } from '../../../store/familyStore';
 import { addInstagramAccount, instagramAccountDetected, MAX_INSTAGRAM_ACCOUNTS, removeInstagramAccount, switchInstagramAccount } from '../instagramAccounts';
 
 const mockSecure = new Map<string, string>();
@@ -20,6 +21,7 @@ jest.mock('../../protection/nativeBridge', () => ({
 }));
 
 const session = (user: string) => JSON.stringify([
+  { name: 'ds_user_id', value: String([...user].reduce((sum, ch) => sum * 31 + ch.charCodeAt(0), 0)), domain: '.instagram.com' },
   { name: 'sessionid', value: `${user}-session-${'x'.repeat(3000)}`, domain: '.instagram.com', path: '/', mockSecure: true, httpOnly: true },
   { name: 'csrftoken', value: `${user}-csrf`, domain: '.instagram.com', path: '/', mockSecure: true, httpOnly: false },
 ]);
@@ -89,8 +91,31 @@ describe('Instagram account switcher', () => {
     expect(usernames()).toEqual(['alice']);
   });
 
+  it('adds and switches nothing when a parent allowed one account', async () => {
+    const policy = { schemaVersion: 1 as const, protectedApps: [], downtime: [], browsers: { instagram: { enabled: true, followingFocus: false, hideSponsored: false, singleAccount: true } } };
+    useFamilyStore.setState({ role: 'child', supervision: { childNickname: 'A', parentName: 'B', birthDate: '2011-03-15', policy, revision: 1 } });
+    useInstagramAccountsStore.setState({ slots: [{ id: 'a', username: 'alice', avatar: '', savedAt: 0 }, { id: 'b', username: 'bob', avatar: '', savedAt: 0 }], activeId: 'a' });
+    expect(await addInstagramAccount()).toBe(false);
+    expect(await switchInstagramAccount('b')).toBe(false);
+    expect(useInstagramAccountsStore.getState().activeId).toBe('a');
+    useFamilyStore.setState({ role: 'none', supervision: null });
+  });
+
   it(`stops at ${MAX_INSTAGRAM_ACCOUNTS} accounts`, async () => {
     useInstagramAccountsStore.setState({ slots: Array.from({ length: MAX_INSTAGRAM_ACCOUNTS }, (_, index) => ({ id: String(index), username: `user${index}`, avatar: '', savedAt: 0 })), activeId: '0' });
     expect(await addInstagramAccount()).toBe(false);
   });
+});
+
+test('a forged username cannot overwrite another native account session', async () => {
+  mockSecure.clear(); useInstagramAccountsStore.setState({ slots: [], activeId: null });
+  mockCookies = session('alice'); await instagramAccountDetected('alice', '');
+  const alice = state().activeId!;
+  await addInstagramAccount(); mockCookies = session('bob'); await instagramAccountDetected('bob', '');
+  const bob = state().activeId!;
+  await switchInstagramAccount(alice);
+  await instagramAccountDetected('bob', '', Date.now() + 120000);
+  expect(state().activeId).toBe(alice);
+  await switchInstagramAccount(bob);
+  expect(mockCookies).toBe(session('bob'));
 });

@@ -1,4 +1,4 @@
-import { buildNativePlan, createTemporaryAccess, localDayKey, POSTS_PER_DAY, postsLeft, protectionReason } from '../engine';
+import { buildNativePlan, createTemporaryAccess, localDayKey, POST_MODE_CHOICES, postModeMinutes, POSTS_PER_DAY, postsLeft, protectionReason } from '../engine';
 import { defaultSleepPlan } from '../../../store/wellbeingStore';
 
 jest.mock('../../../config/release', () => ({ PRO_ENABLED: false }));
@@ -25,5 +25,13 @@ describe('Post mode', () => {
     expect(postsLeft({ day: '', count: 0 }, now)).toBe(POSTS_PER_DAY);
     expect(postsLeft({ day: localDayKey(now), count: POSTS_PER_DAY }, now)).toBe(0);
     expect(postsLeft({ day: localDayKey(now), count: POSTS_PER_DAY }, new Date(2026, 10, 10, 9))).toBe(POSTS_PER_DAY);
+  });
+
+  it('lets the person pick 5, 10, 15 or 30 minutes and nothing else', () => {
+    expect([...POST_MODE_CHOICES]).toEqual([5, 10, 15, 30]);
+    for (const minutes of POST_MODE_CHOICES) expect(postModeMinutes(minutes)).toBe(minutes);
+    for (const odd of [undefined, 0, 7, 60, 120, '15', NaN]) expect(postModeMinutes(odd)).toBe(10);
+    // Every choice is long enough for iOS, which can't schedule less than 5 minutes.
+    for (const minutes of POST_MODE_CHOICES) expect(() => createTemporaryAccess('instagram', minutes, 5, now.getTime(), 'post')).not.toThrow();
   });
 });

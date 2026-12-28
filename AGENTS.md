@@ -11,9 +11,9 @@ If something here no longer matches the code, trust the code, fix this file in t
 Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps people stop endless scrolling.
 
 - **Clean social apps inside Vaqtim.** Instagram, YouTube and TikTok open in Vaqtim's own browser (a WebView) with the short-video feeds hidden: Reels, Shorts and TikTok's For You. Messages, profiles, search and single shared videos keep working.
-- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed (view IDs in `src/services/protection/androidFeeds.ts`); TikTok is blocked whole. Schedules, sleep, limits and Hard Mode block the whole app on both.
-- **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 10 minutes to post, 3 times a day).
-- **Pro extras (hidden while Pro is off):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics and YouTube comment hiding.
+- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.com/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits, Hard Mode and an app blocked by a parent (Vaqtim Family) block the whole app on both.
+- **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 5, 10, 15 or 30 minutes to post, 3 times a day).
+- **Pro extras (switched on for 1.1.0, from the `release/1.1-all-features` branch):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics and YouTube comment hiding.
 - **Languages:** Uzbek (default), Russian and English, everywhere: app, store listings and website.
 
 | Item | Value |
@@ -34,11 +34,13 @@ Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps peo
 These come straight from the project owner. Following them matters more than finishing a task.
 
 ### Money, accounts and stores
-1. **Vaqtim stays free.** Don't add a price, in-app purchases or subscriptions, and don't switch on `PRO_ENABLED`, unless the owner asks for it in the conversation.
+1. **Vaqtim's existing free features stay free.** The owner approved Pro ($1.99/month, $14.99/year) and Family ($3.99/month, $29.99/year) through Apple and Google. Family includes Pro for the parent and up to three children with one supervised device each. Launch both together after Family and billing pass device QA and the owner approves release. See `docs/subscriptions-setup.md`.
 2. **Never touch App Store Connect's Business section:** agreements, tax forms, DAC7, bank accounts. The developer account (team `GH6PP8FUU8`) also hosts other apps. If a submission is blocked by one of these, tell the owner what's missing and stop.
 3. **Never type passwords, card numbers or 2FA codes.** If a store console, Apple ID or Google sign-in asks for one, the owner signs in themselves.
 4. **Don't build or upload to the stores until the owner says the fixes are done.** That covers TestFlight archives and uploads, Play `.aab` uploads and `npm run release`. Finish the code, run the checks, then ask. Put several fixes into one build.
 5. **Production changes need the owner's OK first:** an over-the-air update (`npm run update:publish`), a website deploy, a backend or Supabase deploy, or a database migration.
+
+21. **Security release gate:** security migrations, native cookie checks, and trusted-ingress staging verification must pass before the security release. See `docs/security.md`. Never enable trusted client-IP headers without proving the gateway overwrites them. On 25 November 2026 the owner chose to deploy the server part (migrations `202611090002`, `202611090003` and the API) to production without the staging test, with `EDGE_TRUSTED_CLIENT_IP_HEADER` left off. The staging test is still required before that header is ever turned on, and the native cookie checks still gate the 1.1.0 store release.
 
 ### Code and git
 6. **Commit or push only when the owner asks.** Don't commit straight to `main`; work on a branch.
@@ -67,12 +69,14 @@ Some features are switched on or off in code. Change a switch and its partner to
 
 | Switch | File | Now | Partner that must match |
 |---|---|---|---|
-| `PRO_ENABLED` | `src/config/release.ts` | `false` | `FEATURE_ACCESS` in `src/services/subscription/subscriptionService.ts`, RevenueCat keys, store products |
+| `PRO_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | `FAMILY_ENABLED` (they launch together; `npm run release:check` fails otherwise), `FEATURE_ACCESS` in `src/services/subscription/subscriptionService.ts`, RevenueCat keys, store products, the paywall rules and store checklists in `docs/subscriptions-setup.md` |
 | `IOS_APP_BLOCKING` | `src/config/release.ts` | `true` | `familyControls` in the `withFocusUpProtection` plugin options in `app.json`; give `ios.runtimeVersion` a new value |
 | `ANDROID_APP_BLOCKING` | `src/config/release.ts` | `true` | `enabled` in the `withAndroidAccessibility` plugin options in `app.json`; give `android.runtimeVersion` a new value; Google Play needs an Accessibility declaration and a video |
 | `WEBSITE_BLOCKING` | `src/config/release.ts` | `false` | iOS applies the web filter to every web view, including Vaqtim's own, which showed "Website Not Allowed" |
-| `FAMILY_ENABLED` | `src/config/release.ts` | `false` | Server secret `FAMILY_ENROLLMENT_ENABLED` (default `false`) and `FAMILY_COUNTRIES` (`UZ`); `enabled` in the `withMonitoringTool` plugin options in `app.json` (Play's `isMonitoringTool`); the launch checks in `docs/family.md` |
-| `WIDGETS_ENABLED` | `src/config/release.ts` | `false` | `quickLaunchWidget` in the `withFocusUpProtection` options and `enabled` in the `withQuickLaunchWidget` options in `app.json`; new `ios.runtimeVersion` and `android.runtimeVersion` values |
+| `FAMILY_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | Server secret `FAMILY_ENROLLMENT_ENABLED` (default `false`) and `FAMILY_COUNTRIES` (`UZ`); `enabled` in the `withMonitoringTool` plugin options in `app.json` (Play's `isMonitoringTool`); the launch checks in `docs/family.md` |
+| `WIDGETS_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | `quickLaunchWidget` in the `withFocusUpProtection` options and `enabled` in the `withQuickLaunchWidget` options in `app.json`; new `ios.runtimeVersion` and `android.runtimeVersion` values |
+
+`npm run release:check` fails when a switch and its partner in `app.json` disagree, when Pro is on without Family, or when the support email differs between the website, `eas.json` and `.env.production` (`scripts/release-checks.js`).
 
 iOS and Android follow the same Protect rule (rule 10): adding an app first asks for access to block the real app (Screen Time on iOS, the Accessibility service on Android). If either switch is turned off, that platform reports that it can't block apps, and its users can't add apps on the Protect tab.
 
@@ -91,7 +95,7 @@ src/services/
   blockers/              Scripts injected into the pages that hide feeds (instagram/, youtube/, tiktok/)
   social-browser/        WebView routing, page messages, Instagram account switcher, app-promo hiding
   protection/            Builds the native blocking plan (engine.ts) and calls native code (nativeBridge.ts)
-  remote-config/         Blocker rules fetched from vaqtim.com/blocker-config.json, so selectors can change without a new build
+  remote-config/         Blocker rules fetched from vaqtim.com/blocker-config.json, and Android Reels/Shorts screen and button IDs from android-feed-screens.json, so both can change without a new build
   backend/               Account session and API client
   analytics/             PostHog product analytics
 src/store/               zustand stores (persisted with AsyncStorage; secrets use SecureStore)
@@ -104,7 +108,7 @@ backend/                 Fastify API (Node 22). Production runs as a Supabase Ed
 supabase/                Migrations, Edge Functions, email templates
 website/                 vaqtim.com: Next.js static export on Cloudflare Pages, with its own package.json (see website/README.md)
 store/, store.config.json  Store listing text, screenshots and iOS export options
-scripts/                 release.sh, bump-build.js, release-preflight.js
+scripts/                 release.sh, bump-build.js, release-preflight.js (its rules are in release-checks.js, with tests)
 docs/                    Setup and launch guides (section 8)
 ```
 
@@ -148,7 +152,7 @@ Store builds are made **locally** (Xcode and Gradle), not with EAS Build. The fu
 
 - `npm run release` bumps the build number, runs `release:check`, regenerates the native folders, builds, and uploads to TestFlight and Play internal testing. Pass `--ios` or `--android` for one platform, or `--no-bump` to rebuild the same number.
 - Build numbers: `ios.buildNumber` and `android.versionCode` in `app.json`. Every upload needs a higher number.
-- **Over-the-air updates** (`npm run update:publish "<message>"`, channel `production`) only reach builds with the same runtime version. iOS uses `ios.runtimeVersion` (now `1.0.0-screentime`) and Android uses `android.runtimeVersion` (now `1.0.0-accessibility`), so builds made before Screen Time or the Accessibility service was switched on never get updates meant for later builds. JavaScript-only fixes can ship this way. Native changes need a new store build.
+- **Over-the-air updates** (`npm run update:publish "<message>"`, channel `production`) only reach builds with the same runtime version. Both platforms use `1.1.0-pro-family` since 1.1.0 (before that iOS used `1.0.0-screentime` and Android `1.0.0-accessibility`), so older builds never get updates meant for a build with billing, Family and widgets. JavaScript-only fixes can ship this way. Native changes need a new store build.
 - Known local build problems:
   - `pod install` needs `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
   - Gradle can run out of memory. Use `-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"`.
@@ -174,12 +178,14 @@ Store builds are made **locally** (Xcode and Gradle), not with EAS Build. The fu
 | Native blocking (Screen Time / Accessibility) | `docs/native-protection.md` |
 | What works today, per feature | `docs/product-capabilities.md` |
 | Backend and Supabase | `docs/backend-setup.md`, `docs/production-deployment.md` |
-| Subscriptions (for later; Pro is off) | `docs/subscriptions-setup.md` |
+| Subscriptions (Pro and Family) | `docs/subscriptions-setup.md` |
 | Logs and crash reports | `docs/observability.md` |
 | Device test checklist | `docs/device-qa-matrix.md` |
 | Telegram sign-in | `docs/launch/telegram-login.md` |
 | Website | `website/README.md` |
 | Vaqtim Family (parent and child phones) | `docs/family.md` |
+| Selling Pro and Family: every step in order | `docs/launch/selling-checklist.md` |
+| Texts for the stores at the paid launch (subscriptions, review notes, privacy, Accessibility declaration) | `docs/launch/store-drafts.md` |
 
 ---
 

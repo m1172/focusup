@@ -39,6 +39,8 @@ export default function StrictModeScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [emergencyStartedAt, setEmergencyStartedAt] = useState<number | null>(null);
   const [turnOffOpen, setTurnOffOpen] = useState(false);
+  // Without any added app there is nothing to lock: say so and lead to Protect instead of showing a dead button.
+  const nothingToLock = !selectedApps.length && !nativeApps.length;
   const openEnded = isOpenEndedSession(session);
   const emergencyRemaining = emergencyStartedAt ? Math.max(0, 30 - Math.floor((now - emergencyStartedAt) / 1000)) : 0;
   const startsAtLabel = session?.endsAt ? new Date(session.endsAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : '';
@@ -88,7 +90,7 @@ export default function StrictModeScreen() {
   ]);
 
   return (
-    <Screen glow={c.isDark ? 420 : 380} contentStyle={{ gap: 0 }} footer={!active ? <ActionButton title={t('strictStart')} icon={<Icon name="lock" size={20} color="#FFFFFF" strokeWidth={2} />} onPress={askStart} disabled={!selectedApps.length} /> : undefined}>
+    <Screen glow={c.isDark ? 420 : 380} contentStyle={{ gap: 0 }} footer={!active ? nothingToLock ? <ActionButton title={t('ui.openProtect')} onPress={() => { router.dismissTo('/(tabs)/focus'); }} /> : <ActionButton title={t('strictStart')} icon={<Icon name="lock" size={20} color="#FFFFFF" strokeWidth={2} />} onPress={askStart} disabled={!selectedApps.length} /> : undefined}>
       <View style={{ marginTop: 2 }}><BackButton label={t('back')} /></View>
 
       {active && session ? (
@@ -135,6 +137,7 @@ export default function StrictModeScreen() {
           </View>
           <Text accessibilityRole="header" style={{ marginTop: 26, textAlign: 'center', color: c.text, fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1.12 }}>{t('strict')}</Text>
           <Text style={{ marginTop: 10, marginHorizontal: 20, textAlign: 'center', color: c.text2, fontSize: 16, lineHeight: 24, fontWeight: '500' }}>{t('ui.strictBody')}</Text>
+          {nothingToLock ? <Note tone="amber" icon="info" style={{ marginTop: 22 }}>{t('ui.addAppFirst')}</Note> : null}
 
           <View accessibilityRole="radiogroup" style={{ marginTop: 44, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {options.map((option) => {
@@ -153,10 +156,10 @@ export default function StrictModeScreen() {
             })}
           </View>
 
-          <View style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, backgroundColor: c.soft, boxShadow: c.ringSoft || undefined }}>
+          {nothingToLock ? null : <View style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, backgroundColor: c.soft, boxShadow: c.ringSoft || undefined }}>
             <Icon name="clock" size={22} color={c.ink} />
             <Text style={{ flex: 1, color: c.ink, fontSize: 14, lineHeight: 19, fontWeight: '600' }}>{t(selectedDuration === HARD_MODE_OPEN_MINUTES ? 'ui.strictLockNoteOpen' : 'ui.strictLockNote')}</Text>
-          </View>
+          </View>}
 
           {nativeApps.length > 0 ? <View style={{ marginTop: 12, gap: 8 }}>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: appsOpen }} onPress={() => setAppsOpen(!appsOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.card, boxShadow: c.sh }}>

@@ -16,3 +16,12 @@ export function isScheduleActive(schedule: FocusSchedule, day: number, minuteOfD
   if (minuteOfDay < end) return schedule.weekdays.includes((day + 6) % 7);
   return false;
 }
+
+/** Moves a clock time to the next (or previous) step on the grid, going round midnight. An unreadable time starts from the fallback. */
+export function stepClock(value: string, direction: 1 | -1, stepMinutes = 15, fallback = '09:00'): string {
+  const parsed = parseClock(value);
+  const current = Number.isFinite(parsed) ? parsed : parseClock(fallback);
+  const next = direction > 0 ? (Math.floor(current / stepMinutes) + 1) * stepMinutes : (Math.ceil(current / stepMinutes) - 1) * stepMinutes;
+  const minutes = ((next % 1440) + 1440) % 1440;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+}

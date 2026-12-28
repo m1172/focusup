@@ -48,7 +48,7 @@ function EstimateStep() {
       : a.to === Infinity ? t('onboarding.rangeOver', { time: formatDuration(a.from, locale) })
         : `${formatDuration(a.from, locale)}–${formatDuration(a.to, locale)}`,
   }));
-  return <Screen glow={300} contentStyle={{ gap: 0 }} footer={<ActionButton title={t('continue')} arrow onPress={() => { setMinutes(minutes); router.push('/onboarding/how-it-works'); }} />}>
+  return <Screen glow={300} contentStyle={{ gap: 0 }} footer={<ActionButton title={t('continue')} arrow onPress={() => { setMinutes(minutes); router.push('/onboarding/age'); }} />}>
     <OnboardingHeader step={1} />
     <View style={{ marginTop: 22, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {ONBOARDING_APPS.map((id, i) => <Animated.View key={id} entering={reducedMotion ? undefined : ZoomIn.delay(60 + i * 90).springify().damping(13)} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 34, paddingLeft: 4, paddingRight: 12, borderRadius: 17, backgroundColor: c.apps[id].bg }}>
@@ -109,7 +109,7 @@ function MeasureStep({ onManual }: { onManual: () => void }) {
     return () => { alive = false; sub.remove(); };
   }, [load]);
   const footer = state.kind === 'ready'
-    ? <ActionButton title={t('continue')} arrow onPress={() => router.push('/onboarding/how-it-works')} />
+    ? <ActionButton title={t('continue')} arrow onPress={() => router.push('/onboarding/age')} />
     : <View style={{ gap: 6 }}>
       <ActionButton title={t('onboarding.allowUsage')} icon={<Icon name="lock" size={19} color="#FFFFFF" strokeWidth={2.2} />} disabled={state.kind !== 'intro'} onPress={() => { asked.current = true; void androidUsage.openSettings(); }} />
       <ActionButton ghost title={t('onboarding.enterManually')} onPress={onManual} />

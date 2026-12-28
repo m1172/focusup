@@ -12,7 +12,7 @@ import { currentSupervisionRules, useFamilyStore } from '../../store/familyStore
 import { isRemoteFeatureEnabled, useRemoteBlockerConfigStore } from '../../store/remoteBlockerConfigStore';
 import { familyBrowserAccess, nextDowntimeBoundary, type BrowserAccess } from '../../services/family/resolver';
 import type { SocialAppId } from '../../types/app';
-import { formatClock } from './format';
+import { formatClock, sentences } from './format';
 
 /** Whether family rules let this browser open now. Re-checked at every downtime boundary, on return and each minute. */
 export function useFamilyBrowserAccess(appId: SocialAppId): BrowserAccess {
@@ -56,7 +56,7 @@ export function FamilyBrowserBlocked({ appId, reason }: { appId: SocialAppId; re
         </View>
       </View>
       <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, lineHeight: 30, fontWeight: '800', textAlign: 'center' }}>{t(`family.browser.${reason}Title`, { name })}</Text>
-      <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{t(`family.browser.${reason}Body`, { name, parent: parentName || t('family.child.yourParent') })}</Text>
+      <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{sentences(t(`family.browser.${reason}Body`, { name, parent: parentName || t('family.child.yourParent') }))}</Text>
       {boundary?.kind === 'end' ? <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{t('family.browser.until', { time: formatClock(boundary.at) })}</Text> : null}
     </View>
     <ActionButton title={t('back')} onPress={leave} />

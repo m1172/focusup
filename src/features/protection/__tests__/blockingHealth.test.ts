@@ -1,4 +1,4 @@
-import { blockingIssue, makerName } from '../blockingHealth';
+import { blockingIssue, keepRunningStep, makerName } from '../blockingHealth';
 
 const base = { android: true, wantedApps: ['instagram' as const], supported: true, authorized: true, background: { batteryRestricted: false, hasAutoStart: true, maker: 'xiaomi' } };
 
@@ -15,5 +15,13 @@ describe('blocking health on Android', () => {
   it('names the phone maker', () => {
     expect(makerName('samsung')).toBe('Samsung');
     expect(makerName('')).toBe('');
+  });
+  it('offers the keep-running step once, on Android, only when battery saving is a risk', () => {
+    const restricted = { batteryRestricted: true, hasAutoStart: false, maker: 'samsung' };
+    expect(keepRunningStep({ android: true, background: restricted, shown: false })).toEqual({ maker: 'samsung', hasAutoStart: false });
+    expect(keepRunningStep({ android: true, background: restricted, shown: true })).toBeNull();
+    expect(keepRunningStep({ android: false, background: restricted, shown: false })).toBeNull();
+    expect(keepRunningStep({ android: true, background: base.background, shown: false })).toBeNull();
+    expect(keepRunningStep({ android: true, background: null, shown: false })).toBeNull();
   });
 });

@@ -41,8 +41,9 @@ function ChildCard({ child }: { child: FamilyChild }) {
         <Text numberOfLines={1} style={{ color: c.text, fontSize: 18, fontWeight: '800' }}>{child.nickname}</Text>
         <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('family.rules.age', { count: ageOn(child.birthDate) })}</Text>
         <Text numberOfLines={2} style={{ color: c.text3, fontSize: 12, fontWeight: '600' }}>{seen ? t('family.parent.lastContact', { time: seen }) : t('family.parent.neverContacted')}</Text>
+        {/* Under the name, so a long status never squeezes the name or the last contact. */}
+        <View style={{ flexDirection: 'row', marginTop: 8 }}><Pill label={t(`family.status.${state}`)} variant={statusVariant[state]} /></View>
       </View>
-      <Pill label={t(`family.status.${state}`)} variant={statusVariant[state]} />
     </View>
 
     {under13 ? <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.tab.blockingOnly')}</Text>

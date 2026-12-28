@@ -6,6 +6,7 @@ import type { BlockingSwitch, FocusSchedule, Locale, SocialAppId, SocialAppSetti
 import type { DiagnosticsByPlatform, WebViewDiagnostics } from '../types/social';
 import { currentSupervisionRules } from './familyStore';
 import { familyBlockedApps, familyForcedFilters } from '../services/family/resolver';
+import type { FirstStepsStage } from '../features/home/firstSteps';
 
 type AppState = {
   onboardingCompleted: boolean;
@@ -18,6 +19,12 @@ type AppState = {
   goalNotifications: boolean;
   completionNotifications: boolean;
   webViewDiagnostics: DiagnosticsByPlatform;
+  /** Home's "Start here" card. Kept on this phone only, never backed up. */
+  firstSteps: FirstStepsStage;
+  /** A clean app has been opened inside Vaqtim at least once on this phone. */
+  cleanAppOpened: boolean;
+  /** The person closed the Pro and Family card on Home. */
+  planHintClosed: boolean;
   setLanguage: (language: Locale) => void;
   setTheme: (mode: ThemeMode) => void;
   setAppEnabled: (appId: SocialAppId, enabled: boolean) => void;
@@ -35,6 +42,9 @@ type AppState = {
   setGoalNotifications: (enabled: boolean) => void;
   setCompletionNotifications: (enabled: boolean) => void;
   setWebViewDiagnostics: (appId: SocialAppId, diagnostics: WebViewDiagnostics | null) => void;
+  setFirstSteps: (stage: FirstStepsStage) => void;
+  markCleanAppOpened: () => void;
+  closePlanHint: () => void;
 };
 
 export const supportedAppIds: SocialAppId[] = ['instagram', 'youtube', 'tiktok'];
@@ -68,6 +78,9 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   goalNotifications: true,
   completionNotifications: false,
   webViewDiagnostics: {},
+  firstSteps: 'new',
+  cleanAppOpened: false,
+  planHintClosed: false,
   setLanguage: (selectedLanguage) => set({ selectedLanguage }),
   setTheme: (themeMode) => set({ themeMode }),
   setAppEnabled: (appId, enabled) => set((state) => {
@@ -105,6 +118,9 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   setGoalNotifications: (goalNotifications) => set({ goalNotifications }),
   setCompletionNotifications: (completionNotifications) => set({ completionNotifications }),
   setWebViewDiagnostics: (appId, diagnostics) => set((state) => ({ webViewDiagnostics: { ...state.webViewDiagnostics, [appId]: diagnostics ?? undefined } })),
+  setFirstSteps: (firstSteps) => set((state) => state.firstSteps === firstSteps ? state : { firstSteps }),
+  markCleanAppOpened: () => set((state) => state.cleanAppOpened ? state : { cleanAppOpened: true }),
+  closePlanHint: () => set({ planHintClosed: true }),
 }), {
   name: 'focusup-preferences-v1',
   storage: createJSONStorage(() => AsyncStorage),
@@ -119,6 +135,9 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
     dailyGoalMinutes: state.dailyGoalMinutes,
     goalNotifications: state.goalNotifications,
     completionNotifications: state.completionNotifications,
+    firstSteps: state.firstSteps,
+    cleanAppOpened: state.cleanAppOpened,
+    planHintClosed: state.planHintClosed,
   }),
   migrate: (persisted, version) => {
     const state = (persisted ?? {}) as Partial<AppState>;

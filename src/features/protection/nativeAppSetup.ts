@@ -6,6 +6,7 @@ import { useProtectionStatusStore } from '../../store/protectionStatusStore';
 import type { SocialAppId } from '../../types/app';
 import type { NativeProtectionStatus } from '../../services/protection/types';
 import { isFamilyDevice } from '../../store/familyStore';
+import { accessPrivacy, accessSteps, askAccess, type AccessRequest } from './accessPrompt';
 
 /** `active` means FocusUp can block the original app: permission granted and, on iOS, the app picked in Apple's list. */
 export type NativeBlockState = 'unsupported' | 'needsPermission' | 'needsSelection' | 'active';
@@ -49,13 +50,21 @@ const confirm = (title: string, message: string, action: string) => new Promise<
   ], { cancelable: true, onDismiss: () => resolve(false) });
 });
 
-/** The explanation shown right before the system permission request. Resolves false only where it may be declined. */
-export const explainPermission = (title: string, message: string, action: string = i18n.t('wellbeing.authorize')) => {
-  if (!permissionMessageMustContinue()) return confirm(title, message, action);
+/** The access page when it is mounted; the same words in a system alert otherwise. */
+const explain = (request: Omit<AccessRequest, 'mustContinue'>, asksSystem: boolean): Promise<boolean> => {
+  const mustContinue = asksSystem && permissionMessageMustContinue();
+  const page = askAccess({ ...request, mustContinue });
+  if (page) return page;
+  const message = [request.body, request.steps.join('\n'), request.privacy].filter(Boolean).join('\n\n');
+  if (!mustContinue) return confirm(request.title, message, request.action);
   return new Promise<boolean>((resolve) => {
-    Alert.alert(title, message, [{ text: action, onPress: () => resolve(true) }], { cancelable: false });
+    Alert.alert(request.title, message, [{ text: request.action, onPress: () => resolve(true) }], { cancelable: false });
   });
 };
+
+/** The explanation shown right before the system permission request. Resolves false only where it may be declined. */
+export const explainPermission = (title: string, privacy: string, action: string = i18n.t('wellbeing.authorize')) =>
+  explain({ title, steps: [], privacy, action }, true);
 
 /** A supervised iPhone asks for the child authorization; every other phone keeps the personal one. */
 async function requestAuthorizationForThisPhone(): Promise<boolean> {
@@ -84,15 +93,14 @@ export async function setUpNativeAppBlock(appId: SocialAppId, name: string, opti
   if (state === 'unsupported' || state === 'active') return state;
   // Turning a filter on explains why the app gets blocked; the settings card only names the step.
   const title = i18n.t(options.feature ? 'browser.nativeBlockFirst' : 'wellbeing.disclosureTitle', { name });
-  const reason = options.feature ? `${i18n.t('browser.nativeBlockFirstBody', { name, feature: options.feature })}\n\n` : '';
+  const ios = Platform.OS === 'ios';
+  const body = options.feature ? i18n.t('browser.nativeBlockFirstBody', { name, feature: options.feature }) : undefined;
   if (state === 'needsPermission') {
-    const steps = i18n.t(Platform.OS === 'ios' ? 'browser.nativeBlockIOSSteps' : 'browser.nativeBlockAndroidSteps', { name });
-    const disclosure = i18n.t(Platform.OS === 'ios' ? 'wellbeing.disclosureIOS' : 'wellbeing.disclosureAndroid');
-    if (!options.confirmed && !await explainPermission(title, `${reason}${steps}\n\n${disclosure}`)) return 'cancelled';
+    if (!options.confirmed && !await explain({ title, body, steps: accessSteps('needsPermission', name, ios), privacy: accessPrivacy('needsPermission', ios), action: i18n.t('wellbeing.authorize') }, true)) return 'cancelled';
     if (!await requestAuthorizationForThisPhone()) return 'needsPermission';
     status = await refreshStatus();
     if (nativeBlockState(status, appId) === 'needsPermission') return 'needsPermission';
-  } else if (!options.confirmed && !await confirm(title, `${reason}${i18n.t('browser.nativeBlockChoose', { name })}`, i18n.t('browser.nativeBlockChooseAction'))) return 'cancelled';
+  } else if (!options.confirmed && !await explain({ title, body, steps: accessSteps('needsSelection', name, ios), action: i18n.t('browser.nativeBlockChooseAction') }, false)) return 'cancelled';
   // A picked app is ready even when the status cannot say so yet (builds before `selectedPlatforms`).
   let picked = false;
   if (nativeBlockState(status, appId) === 'needsSelection') {

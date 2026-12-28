@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../components/Typography';
@@ -57,6 +57,7 @@ export default function FamilyChildScreen() {
   const c = useAppTheme();
   const { childId } = useLocalSearchParams<{ childId: string }>();
   const child = useFamilyChild(childId);
+  const familyPaid = useFamilyParentStore((state) => state.overview?.familyPaid === true);
   const load = useFamilyParentStore((state) => state.load);
   const replaceChild = useFamilyParentStore((state) => state.replaceChild);
   // Unsaved edits; until the parent changes something the saved rules are shown.
@@ -80,7 +81,7 @@ export default function FamilyChildScreen() {
   const band = ageBand(child.birthDate);
   const state = childState(child);
   const report = child.device?.report ?? null;
-  const update = (next: Partial<FamilyPolicy>) => { setMessage(null); setDraft({ ...draft, ...next }, editedFrom ?? child.policy.revision); };
+  const update = (next: Partial<FamilyPolicy>) => { if (!familyPaid) return; setMessage(null); setDraft({ ...draft, ...next }, editedFrom ?? child.policy.revision); };
   const setLimit = (app: BrowserApp, minutes: number | null) => {
     const limits = { ...draft.limits };
     if (minutes === null) delete limits[app]; else limits[app] = minutes;
@@ -99,7 +100,7 @@ export default function FamilyChildScreen() {
   const timesValid = draft.downtime.every((item) => CLOCK.test(item.start) && CLOCK.test(item.end) && item.start !== item.end && item.weekdays.length > 0);
 
   const save = () => {
-    if (!timesValid) return;
+    if (!familyPaid || !timesValid) return;
     setBusy(true);
     void accountApi().saveFamilyPolicy(child.id, editedFrom ?? child.policy.revision, normalizePolicy(draft, child.birthDate))
       .then((record) => { replaceChild({ id: child.id, policy: record }); setDraft(null); setMessage(t('family.rules.saved')); })
@@ -111,6 +112,17 @@ export default function FamilyChildScreen() {
         setMessage(familyErrorMessage(error));
       }).finally(() => setBusy(false));
   };
+  const clearRules = () => Alert.alert(t('billing.clearRules'), t('billing.clearConfirm'), [
+    { text: t('cancel'), style: 'cancel' },
+    { text: t('billing.clearRules'), style: 'destructive', onPress: () => {
+      setBusy(true);
+      void accountApi().saveFamilyPolicy(child.id, child.policy.revision, {
+        schemaVersion: 1, protectedApps: [], browsers: child.policy.policy.browsers, downtime: [],
+      }).then((policy) => { replaceChild({ id: child.id, policy }); setDraft(null); })
+        .catch((error) => Alert.alert(t('billing.clearRules'), familyErrorMessage(error)))
+        .finally(() => setBusy(false));
+    } },
+  ]);
   const remove = () => Alert.alert(t('family.rules.removeTitle'), t('family.rules.removeBody', { name: child.nickname }), [
     { text: t('cancel'), style: 'cancel' },
     { text: t('family.rules.removeSupervision'), style: 'destructive', onPress: () => {
@@ -124,7 +136,8 @@ export default function FamilyChildScreen() {
   ]);
 
   const seen = child.device ? timeAgo(t, child.device.lastSeenAt) : null;
-  return <Screen contentStyle={{ gap: 18 }}>
+  // The bedtime fields sit low on the page: keep them above the keyboard.
+  return <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 18 }}>
     <PageHeader icon="shield" tone="mint" title={child.nickname} subtitle={t('family.rules.age', { count: ageOn(child.birthDate) })} />
 
     <Panel label={t('family.rules.phone')}>
@@ -139,12 +152,12 @@ export default function FamilyChildScreen() {
       {report?.platform === 'ios' && report.missingApps.length ? <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.iosPickerNote')}</Text> : null}
       {report ? <Text style={{ color: c.text3, fontSize: 13 }}>{t('family.rules.timezone', { zone: report.timezone })}</Text> : null}
       {!child.device ? <Text style={{ color: c.text2, fontSize: 14 }}>{t('family.rules.noPhone')}</Text> : <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.replaceBody')}</Text>}
-      {!child.removalPending ? <ActionButton compact secondary title={t(child.device ? 'family.rules.replacePhone' : 'family.rules.pairPhone')} onPress={() => router.push({ pathname: '/family/pair/[childId]', params: { childId: child.id } })} /> : null}
+      {familyPaid && !child.removalPending ? <ActionButton compact secondary title={t(child.device ? 'family.rules.replacePhone' : 'family.rules.pairPhone')} onPress={() => router.push({ pathname: '/family/pair/[childId]', params: { childId: child.id } })} /> : null}
     </Panel>
 
-    {child.device && band !== 'child' ? <FamilyUsagePanel child={child} /> : null}
+    {familyPaid && child.device && band !== 'child' ? <FamilyUsagePanel child={child} /> : null}
 
-    {!child.removalPending ? <>
+    {!child.removalPending ? <View style={{ gap: 18 }} pointerEvents={familyPaid ? 'auto' : 'none'}>
       <Panel label={t('family.rules.protectedApps')}>
         <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.protectedAppsHint')}</Text>
         {ALL_PLATFORMS.map((app) => <Row key={app} title={appCatalog[app].name} value={draft.protectedApps.includes(app)} onChange={(on) => toggleApp(app, on)} />)}
@@ -159,6 +172,7 @@ export default function FamilyChildScreen() {
             <Row sub title={t('family.rules.instagramSponsored')} value={draft.browsers.instagram.hideSponsored} onChange={(hideSponsored) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, hideSponsored } } })} />
             <Row sub title={t('family.rules.instagramStories')} value={Boolean(draft.browsers.instagram.hideStories)} onChange={(hideStories) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, hideStories } } })} />
             <Row sub title={t('family.rules.instagramMessagesOnly')} value={Boolean(draft.browsers.instagram.messagesOnly)} onChange={(messagesOnly) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, messagesOnly } } })} />
+            <Row sub title={t('family.rules.instagramSingleAccount')} value={Boolean(draft.browsers.instagram.singleAccount)} onChange={(singleAccount) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, singleAccount } } })} />
             <LimitPicker app="instagram" value={draft.limits?.instagram ?? null} onChange={(minutes) => setLimit('instagram', minutes)} />
           </> : null}
           <Row title={t('family.rules.allow', { name: 'YouTube' })} value={Boolean(draft.browsers.youtube?.enabled)} onChange={(enabled) => update({ browsers: { ...draft.browsers, youtube: { subscriptionsFocus: true, hideSponsored: true, hideComments: false, ...draft.browsers.youtube, enabled } } })} />
@@ -174,8 +188,10 @@ export default function FamilyChildScreen() {
             <Row sub title={t('family.rules.tiktokFollowing')} value={draft.browsers.tiktok.followingFocus} onChange={(followingFocus) => update({ browsers: { ...draft.browsers, tiktok: { ...draft.browsers.tiktok!, followingFocus } } })} />
             <LimitPicker app="tiktok" value={draft.limits?.tiktok ?? null} onChange={(minutes) => setLimit('tiktok', minutes)} />
           </> : null}
-          <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.limitHint')}</Text>
-          <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.adsNote')}</Text>
+          {Object.values(draft.browsers).some((browser) => browser?.enabled) ? <>
+            <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.limitHint')}</Text>
+            <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.adsNote')}</Text>
+          </> : null}
         </>}
       </Panel>
 
@@ -208,8 +224,12 @@ export default function FamilyChildScreen() {
       </Panel>
 
       {message ? <Note tone={message === t('family.rules.saved') ? 'mint' : 'amber'} icon="info">{message}</Note> : null}
-      <ActionButton title={t('family.rules.save')} disabled={!dirty || !timesValid || busy} onPress={save} />
+      <ActionButton title={t('family.rules.save')} disabled={!familyPaid || !dirty || !timesValid || busy} onPress={save} />
+    </View> : null}
+    {!familyPaid && !child.removalPending ? <>
+      <Note tone="amber" icon="info">{t('billing.familyRequired')}</Note>
+      <ActionButton secondary title={t('billing.clearRules')} disabled={busy} onPress={clearRules} />
     </> : null}
     <ActionButton variant="destructive" title={t('family.rules.removeSupervision')} disabled={busy || child.removalPending} onPress={remove} />
-  </Screen>;
+  </Screen></KeyboardAvoidingView>;
 }

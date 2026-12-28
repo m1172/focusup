@@ -7,7 +7,7 @@ import { ALL_PLATFORMS } from '../protection/engine';
  */
 export type FamilyDowntime = { id: string; name: string; start: string; end: string; weekdays: number[]; apps: SocialAppId[] };
 export type FamilyBrowsers = {
-  instagram?: { enabled: boolean; followingFocus: boolean; hideSponsored: boolean; hideStories?: boolean; messagesOnly?: boolean };
+  instagram?: { enabled: boolean; followingFocus: boolean; hideSponsored: boolean; hideStories?: boolean; messagesOnly?: boolean; singleAccount?: boolean };
   youtube?: { enabled: boolean; subscriptionsFocus: boolean; hideSponsored: boolean; hideComments: boolean; hideExplore?: boolean };
   tiktok?: { enabled: boolean; followingFocus: boolean };
 };
@@ -37,7 +37,7 @@ export function isFamilyPolicy(value: unknown): value is FamilyPolicy {
   if (value.limits !== undefined && !(object(value.limits) && Object.entries(value.limits).every(([app, minutes]) => (BROWSER_APPS as string[]).includes(app) && Number.isInteger(minutes) && (minutes as number) >= FAMILY_LIMIT_MINUTES.min && (minutes as number) <= FAMILY_LIMIT_MINUTES.max))) return false;
   const browsers = value.browsers;
   if (!object(browsers) || !Object.keys(browsers).every((key) => (BROWSER_APPS as string[]).includes(key))) return false;
-  if (browsers.instagram !== undefined && !booleans(browsers.instagram, ['enabled', 'followingFocus', 'hideSponsored'], ['hideStories', 'messagesOnly'])) return false;
+  if (browsers.instagram !== undefined && !booleans(browsers.instagram, ['enabled', 'followingFocus', 'hideSponsored'], ['hideStories', 'messagesOnly', 'singleAccount'])) return false;
   if (browsers.youtube !== undefined && !booleans(browsers.youtube, ['enabled', 'subscriptionsFocus', 'hideSponsored', 'hideComments'], ['hideExplore'])) return false;
   if (browsers.tiktok !== undefined && !booleans(browsers.tiktok, ['enabled', 'followingFocus'])) return false;
   if (!Array.isArray(value.downtime) || value.downtime.length > 8) return false;

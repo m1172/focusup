@@ -37,17 +37,30 @@ function deviceApi(deviceSecret: string | null) {
   return createBackendClient({ baseUrl: endpoint, allowInsecureHttp: __DEV__, getAuthorization: () => deviceSecret ? `Device ${deviceSecret}` : null });
 }
 
-/** Step 1 on the child's phone: redeem the parent's code. Returns the confirmation code the parent must type. */
-export async function claimFamilyCode(code: string): Promise<string> {
-  if (!isBackendConfigured()) throw new BackendError(503, 'NOT_CONFIGURED', 'Vaqtim is not connected.');
-  if (Platform.OS !== 'ios' && Platform.OS !== 'android') throw new BackendError(400, 'UNSUPPORTED_PLATFORM', 'Use an iPhone or Android phone.');
-  const claimed = await deviceApi(null).claimFamilyPairing(code, Platform.OS);
-  await secret.write(claimed.deviceSecret);
-  useFamilyStore.getState().setPending({ childNickname: claimed.childNickname.slice(0, 40), parentName: claimed.parentName.slice(0, 80), confirmationCode: claimed.confirmationCode, expiresAt: Date.parse(claimed.expiresAt) || Date.now() + 600_000 });
-  return claimed.confirmationCode;
+let recovering: Promise<void> | null = null;
+export function recoverFamilyCredentials(): Promise<void> {
+  if (recovering) return recovering;
+  recovering = (async () => {
+    if (!useFamilyStore.persist.hasHydrated()) await useFamilyStore.persist.rehydrate();
+    const credential = await secret.read();
+    if (credential && useFamilyStore.getState().role === 'none') {
+      useFamilyStore.getState().setSupervision({ childNickname: '', parentName: '', birthDate: '2015-01-01', revision: 1, policy: { schemaVersion: 1, protectedApps: ['instagram', 'youtube', 'tiktok'], browsers: {}, downtime: [] } });
+    }
+  })().finally(() => { recovering = null; });
+  return recovering;
 }
 
-/** Leaves the "waiting for the parent" step on this phone. The unused claim expires on the server. */
+/** The child's phone redeems the parent's code with the child's own name; the phone is supervised right away. */
+export async function claimFamilyCode(code: string, name: string): Promise<void> {
+  if (!isBackendConfigured()) throw new BackendError(503, 'NOT_CONFIGURED', 'Vaqtim is not connected.');
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') throw new BackendError(400, 'UNSUPPORTED_PLATFORM', 'Use an iPhone or Android phone.');
+  const claimed = await deviceApi(null).claimFamilyPairing(code, Platform.OS, name.trim().slice(0, 40));
+  await secret.write(claimed.deviceSecret);
+  useFamilyStore.getState().setPending({ childNickname: claimed.childNickname.slice(0, 40), parentName: claimed.parentName.slice(0, 80) });
+  await syncFamilyDevice();
+}
+
+/** Leaves a claim whose first check-in could not finish (for example offline). */
 export async function cancelPendingPairing() {
   if (useFamilyStore.getState().role !== 'pending') return;
   await secret.remove().catch(() => undefined);
@@ -193,12 +206,12 @@ async function syncOnce() {
     // Offline or a server problem: keep enforcing the saved rules and try again on the next check-in.
     return;
   }
+  if (await secret.read() !== deviceSecret || useFamilyStore.getState().role === 'none') return;
   useFamilyStore.getState().setSynced(Date.now());
-  if (response.state === 'pending') return;
   if (response.state === 'released') { await releaseHere(deviceSecret, 'released', true); return; }
   if (response.state === 'revoked') { await releaseHere(deviceSecret, 'revoked', true); return; }
   if (response.state === 'unknown') {
-    // The family was deleted, or the parent never confirmed this phone in time.
+    // The family was deleted.
     if (store.role === 'pending') { await secret.remove().catch(() => undefined); useFamilyStore.getState().release(null); return; }
     await releaseHere(deviceSecret, 'released', false);
     return;

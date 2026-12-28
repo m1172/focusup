@@ -1,6 +1,7 @@
 package expo.modules.focusupprotection
 
 import android.content.Context
+import android.graphics.Color
 import org.json.JSONObject
 import org.json.JSONArray
 import java.util.Calendar
@@ -81,6 +82,22 @@ object ProtectionPolicy {
   fun feedScreens(context: Context, platform: String): List<String> {
     val prefix = (packages[platform] ?: return emptyList()) + ":id/"
     return strings(plan(context).optJSONObject("feedScreens")?.optJSONArray(platform)).filter { it.startsWith(prefix) && it.length < 200 }
+  }
+
+  /** A Reels/Shorts button to cover: its own view ID, or its bar's ID plus its place among the bar's tappable items. */
+  data class FeedButton(val id: String, val child: Int, val light: Int, val dark: Int)
+  private val colourPattern = Regex("^#[0-9A-Fa-f]{6}$")
+  private fun colour(value: String, fallback: Int): Int = if (colourPattern.matches(value)) runCatching { Color.parseColor(value) }.getOrDefault(fallback) else fallback
+  /** Buttons to cover in the app's bottom bar; IDs of other apps are ignored. */
+  fun feedButtons(context: Context, platform: String): List<FeedButton> {
+    val prefix = (packages[platform] ?: return emptyList()) + ":id/"
+    val list = plan(context).optJSONObject("feedButtons")?.optJSONArray(platform) ?: return emptyList()
+    return (0 until minOf(list.length(), 4)).mapNotNull { index ->
+      val item = list.optJSONObject(index) ?: return@mapNotNull null
+      val id = item.optString("id")
+      if (!id.startsWith(prefix) || id.length >= 200) return@mapNotNull null
+      FeedButton(id, item.optInt("child", -1).coerceIn(-1, 11), colour(item.optString("light"), Color.WHITE), colour(item.optString("dark"), Color.BLACK))
+    }
   }
 
   fun feedNotice(context: Context): String = plan(context).optString("feedNotice").take(120)

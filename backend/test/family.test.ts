@@ -56,7 +56,13 @@ async function database() {
     } catch (error) { throw familyDatabaseError(error as { message?: string }); }
     finally { await db.exec('reset role'); }
   };
-  return { db, rpc };
+  // The database keeps the newest snapshot, so each call must be later than the one before.
+  let clock = 0;
+  const setTier = (tier: 'family' | 'free', verifiedAt = (clock = Math.max(clock + 1, Date.now()))) => rpc('billing_save', {
+    p_user: PARENT, p_environment: 'PRODUCTION',
+    p_snapshot: { tier, expiresAt: tier === 'family' ? new Date(Date.now() + 86_400_000).toISOString() : null, verifiedAt },
+  });
+  return { db, rpc, setTier };
 }
 
 const yearsAgo = (years: number, days = 0) => { const date = new Date(); date.setUTCFullYear(date.getUTCFullYear() - years); date.setUTCDate(date.getUTCDate() - days); return date.toISOString().slice(0, 10); };
@@ -73,7 +79,8 @@ function edgeClient(rpc: FamilyRpc, hints: string[][] = []) {
 }
 
 test('family pairing, policies, replacement, removal and adult release work end to end', async (t) => {
-  const { db, rpc } = await database(); t.after(() => db.close());
+  const { db, rpc, setTier } = await database(); t.after(() => db.close());
+  await setTier('family');
   const hints: string[][] = [];
   const api = edgeClient(rpc, hints);
   const bearer = `Bearer ${fresh}`;
@@ -94,6 +101,12 @@ test('family pairing, policies, replacement, removal and adult release work end 
   assert.deepEqual(young.policy.policy.protectedApps, ['instagram', 'youtube', 'tiktok']);
   assert.equal(young.policy.revision, 1);
 
+  const extraChild = { nickname: 'Third child', birthDate: yearsAgo(12), consentVersion: '2026-11.2' };
+  const extra = await api('/v1/family/children', 'POST', extraChild, bearer);
+  assert.equal(extra.status, 201);
+  assert.equal((await api('/v1/family/children', 'POST', extraChild, bearer)).json.error.code, 'FAMILY_CHILD_LIMIT');
+  await api(`/v1/family/children/${extra.json.id}`, 'DELETE', undefined, bearer);
+
   // Policies: strict shape, revision checks, and no social browsers under 13.
   const savePolicy = (childId: string, expectedRevision: number, value: object, auth = bearer) => api(`/v1/family/children/${childId}/policy`, 'PUT', { expectedRevision, policy: value }, auth);
   assert.equal((await savePolicy(young.id, 1, policy({ browsers: { youtube: { enabled: true, subscriptionsFocus: true, hideSponsored: true, hideComments: false } } }))).json.error.code, 'FAMILY_UNDER_13_BROWSING');
@@ -108,29 +121,23 @@ test('family pairing, policies, replacement, removal and adult release work end 
   assert.equal((await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, other)).json.error.code, 'FAMILY_CHILD_NOT_FOUND');
   assert.equal((await api(`/v1/family/children/${teen.id}`, 'DELETE', undefined, other)).json.error.code, 'FAMILY_CHILD_NOT_FOUND');
 
-  // Pairing: single-use code, then the parent confirms the code the phone shows, with a fresh sign-in.
+  // Pairing: a single-use code made with a fresh sign-in. The child's phone redeems it with their own name and is supervised at once.
+  assert.equal((await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, `Bearer ${stale}`)).json.error.code, 'REAUTH_REQUIRED');
   const pairing = (await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer)).json;
   assert.match(pairing.code, /^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
   assert.equal((await api('/v1/family/device/claim', 'POST', { code: 'AAAA-AAAA', platform: 'ios' })).json.error.code, 'FAMILY_PAIRING_INVALID');
-  const claimed = (await api('/v1/family/device/claim', 'POST', { code: pairing.code.toLowerCase().replace('-', ' '), platform: 'ios' })).json;
+  const claimed = (await api('/v1/family/device/claim', 'POST', { code: pairing.code.toLowerCase().replace('-', ' '), platform: 'ios', name: ' Aziza ' })).json;
   assert.match(claimed.deviceSecret, /^vqd1_[A-Za-z0-9_-]{43}$/);
-  assert.match(claimed.confirmationCode, /^\d{6}$/);
-  assert.equal(claimed.childNickname, 'Malika'); assert.equal(claimed.parentName, 'Dilnoza');
+  assert.equal(Object.hasOwn(claimed, 'confirmationCode'), false);
+  assert.equal(claimed.childNickname, 'Aziza'); assert.equal(claimed.parentName, 'Dilnoza');
   assert.equal((await api('/v1/family/device/claim', 'POST', { code: pairing.code, platform: 'ios' })).json.error.code, 'FAMILY_PAIRING_INVALID');
   const phone = `Device ${claimed.deviceSecret}`;
   const sync = (auth: string, body: object = { appliedRevision: null, report: null, pushToken: null }) => api('/v1/family/device/sync', 'POST', body, auth);
-  assert.equal((await sync(phone)).json.state, 'pending');
-
-  const approve = (code: string, auth = bearer, childId = teen.id) => api(`/v1/family/children/${childId}/pairing/approve`, 'POST', { confirmationCode: code }, auth);
-  const wrong = claimed.confirmationCode === '000000' ? '111111' : '000000';
-  assert.equal((await approve(claimed.confirmationCode, `Bearer ${stale}`)).json.error.code, 'REAUTH_REQUIRED');
-  assert.equal((await approve(wrong)).json.error.code, 'FAMILY_CONFIRMATION_MISMATCH');
-  assert.equal((await approve(claimed.confirmationCode, bearer, young.id)).json.error.code, 'FAMILY_PAIRING_NOT_READY');
-  assert.deepEqual((await approve(claimed.confirmationCode)).json, { replaced: false });
+  assert.equal((await api('/v1/family/device/claim', 'POST', { code: pairing.code, platform: 'ios', name: 'x'.repeat(41) })).status, 400);
 
   // The phone gets only its own child's rules and cannot use parent routes.
   const active = (await sync(phone, { appliedRevision: 1, report, pushToken: 'ExponentPushToken[phoneA]' })).json;
-  assert.equal(active.state, 'active'); assert.equal(active.revision, 2); assert.equal(active.child.nickname, 'Malika');
+  assert.equal(active.state, 'active'); assert.equal(active.revision, 2); assert.equal(active.child.nickname, 'Aziza');
   assert.equal(active.parentName, 'Dilnoza');
   assert.equal(Object.hasOwn(active, 'secret_hash'), false);
   assert.equal((await api('/v1/family', 'GET', undefined, phone)).status, 401);
@@ -151,14 +158,16 @@ test('family pairing, policies, replacement, removal and adult release work end 
   child = (await api('/v1/family', 'GET', undefined, bearer)).json.children.find((item: { id: string }) => item.id === teen.id);
   assert.equal(child.device.appliedRevision, 3);
 
-  // Five wrong confirmation codes end the pairing.
+  // A new code replaces the unused one; a claim without a name keeps the saved name.
   const second = (await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer)).json;
-  const secondClaim = (await api('/v1/family/device/claim', 'POST', { code: second.code, platform: 'android' })).json;
-  const notIt = secondClaim.confirmationCode === '000000' ? '111111' : '000000';
-  for (let attempt = 0; attempt < 4; attempt++) assert.equal((await approve(notIt)).json.error.code, 'FAMILY_CONFIRMATION_MISMATCH');
-  assert.equal((await approve(notIt)).json.error.code, 'FAMILY_PAIRING_ENDED');
-  assert.equal((await approve(secondClaim.confirmationCode)).json.error.code, 'FAMILY_PAIRING_NOT_READY');
-  assert.equal((await sync(`Device ${secondClaim.deviceSecret}`)).json.state, 'unknown');
+  await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer);
+  assert.equal((await api('/v1/family/device/claim', 'POST', { code: second.code, platform: 'android' })).json.error.code, 'FAMILY_PAIRING_INVALID');
+
+  // A code made while Family was paid stops working when the subscription ends, and starts no supervision.
+  const unpaid = (await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer)).json;
+  await setTier('free');
+  assert.equal((await api('/v1/family/device/claim', 'POST', { code: unpaid.code, platform: 'ios' })).json.error.code, 'FAMILY_SUBSCRIPTION_REQUIRED');
+  await setTier('family');
 
   // Expired codes cannot be claimed.
   const expiring = (await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer)).json;
@@ -168,7 +177,7 @@ test('family pairing, policies, replacement, removal and adult release work end 
   // Replacing the phone revokes the old one; it is told so and can confirm.
   const third = (await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer)).json;
   const newPhone = (await api('/v1/family/device/claim', 'POST', { code: third.code, platform: 'android' })).json;
-  assert.deepEqual((await approve(newPhone.confirmationCode)).json, { replaced: true });
+  assert.equal(newPhone.childNickname, 'Aziza');
   assert.equal((await sync(phone)).json.state, 'revoked');
   assert.equal((await api('/v1/family/device/release', 'POST', undefined, phone)).status, 200);
   assert.equal((await sync(phone)).json.state, 'unknown');
@@ -178,6 +187,16 @@ test('family pairing, policies, replacement, removal and adult release work end 
 
   // Under 18 the child cannot end supervision; from 18 they can.
   assert.equal((await api('/v1/family/device/end-supervision', 'POST', undefined, replacement)).json.error.code, 'FAMILY_NOT_ADULT');
+
+  // Expiry preserves supervision and rejects an old paid snapshot arriving late.
+  const expiredAt = Date.now() + 1;
+  await setTier('free', expiredAt);
+  await setTier('family', expiredAt - 1);
+  assert.equal((await api('/v1/family', 'GET', undefined, bearer)).json.familyPaid, false);
+  assert.equal((await sync(replacement)).json.revision, 3);
+  assert.equal((await savePolicy(teen.id, 3, policy())).json.error.code, 'FAMILY_SUBSCRIPTION_REQUIRED');
+  assert.equal((await savePolicy(teen.id, 3, policy({ protectedApps: [], downtime: [] }))).json.revision, 4);
+  assert.deepEqual((await sync(replacement)).json.policy.protectedApps, []);
 
   // Removing supervision needs a fresh sign-in; the phone is released on its next contact.
   assert.equal((await api(`/v1/family/children/${teen.id}`, 'DELETE', undefined, `Bearer ${stale}`)).json.error.code, 'REAUTH_REQUIRED');
@@ -190,11 +209,11 @@ test('family pairing, policies, replacement, removal and adult release work end 
   // A child without a phone goes at once.
   assert.deepEqual((await api(`/v1/family/children/${young.id}`, 'DELETE', undefined, bearer)).json, { state: 'removed' });
 
+  await setTier('family', expiredAt + 1);
   // Turning 18: the supervised person ends it themselves.
   const adult = (await api('/v1/family/children', 'POST', { nickname: 'Sardor', birthDate: yearsAgo(17), consentVersion: '2026-11.2' }, bearer)).json;
   const adultCode = (await api(`/v1/family/children/${adult.id}/pairing`, 'POST', undefined, bearer)).json;
   const adultPhone = (await api('/v1/family/device/claim', 'POST', { code: adultCode.code, platform: 'ios' })).json;
-  await approve(adultPhone.confirmationCode, bearer, adult.id);
   await db.query("update public.family_children set birth_date = current_date - interval '18 years' where id = $1", [adult.id]);
   assert.deepEqual((await api('/v1/family/device/end-supervision', 'POST', undefined, `Device ${adultPhone.deviceSecret}`)).json, { state: 'released' });
 
@@ -212,7 +231,8 @@ test('family pairing, policies, replacement, removal and adult release work end 
 });
 
 test('family tables and functions are closed to app users; deleting the account removes the family', async (t) => {
-  const { db, rpc } = await database(); t.after(() => db.close());
+  const { db, rpc, setTier } = await database(); t.after(() => db.close());
+  await setTier('family');
   const api = edgeClient(rpc);
   await api('/v1/family', 'POST', { country: 'UZ', consentVersion: '2026-11.2' }, `Bearer ${fresh}`);
   await api('/v1/family/children', 'POST', { nickname: 'Ali', birthDate: yearsAgo(9), consentVersion: '2026-11.2' }, `Bearer ${fresh}`);
@@ -221,6 +241,8 @@ test('family tables and functions are closed to app users; deleting the account 
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [PARENT]);
     await assert.rejects(db.query('select * from public.family_children'), /permission denied/);
     await assert.rejects(db.query('select * from public.family_devices'), /permission denied/);
+    await assert.rejects(db.query('select * from public.billing_subscriptions'), /permission denied/);
+    await assert.rejects(db.query("select public.billing_save($1, 'PRODUCTION', '{}'::jsonb)", [PARENT]), /permission denied/);
     await assert.rejects(db.query('select public.family_overview($1)', [PARENT]), /permission denied/);
     await assert.rejects(db.query("select public.family_device_sync('x', null, null, null)"), /permission denied/);
     await db.exec('reset role');
@@ -230,7 +252,8 @@ test('family tables and functions are closed to app users; deleting the account 
 });
 
 test('family enrollment stays closed until switched on, and Fastify enforces the same checks', async (t) => {
-  const { db, rpc } = await database(); t.after(() => db.close());
+  const { db, rpc, setTier } = await database(); t.after(() => db.close());
+  await setTier('family');
   const closed = { ...config, FAMILY_ENROLLMENT_ENABLED: 'false' as const };
   const handler = createEdgeHandler(closed, async () => undefined, gateway, undefined, undefined, null, rpc, async () => undefined);
   const setup = await handler(new Request(base + '/v1/family', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${fresh}` }, body: JSON.stringify({ country: 'UZ', consentVersion: '2026-11.2' }) }));
@@ -266,18 +289,18 @@ test('family helpers: codes, sign-in time and path matching', () => {
 });
 
 test('usage reports: totals per day and app, retries and late reports change nothing, 7 days kept', async (t) => {
-  const { db, rpc } = await database(); t.after(() => db.close());
+  const { db, rpc, setTier } = await database(); t.after(() => db.close());
+  await setTier('family');
   const api = edgeClient(rpc);
   const bearer = `Bearer ${fresh}`;
   await api('/v1/family', 'POST', { country: 'UZ', consentVersion: '2026-11.2' }, bearer);
   const teen = (await api('/v1/family/children', 'POST', { nickname: 'Malika', birthDate: yearsAgo(15), consentVersion: '2026-11.2' }, bearer)).json;
-  const withLimits = policy({ browsers: { instagram: { enabled: true, followingFocus: true, hideSponsored: false, hideStories: true, messagesOnly: true } }, limits: { instagram: 45 } });
+  const withLimits = policy({ browsers: { instagram: { enabled: true, followingFocus: true, hideSponsored: false, hideStories: true, messagesOnly: true, singleAccount: true } }, limits: { instagram: 45 } });
   assert.equal((await api(`/v1/family/children/${teen.id}/policy`, 'PUT', { expectedRevision: 1, policy: withLimits }, bearer)).json.revision, 2);
   assert.equal((await api(`/v1/family/children/${teen.id}/policy`, 'PUT', { expectedRevision: 2, policy: policy({ limits: { instagram: 1 } }) }, bearer)).status, 400);
   assert.equal((await api(`/v1/family/children/${teen.id}/policy`, 'PUT', { expectedRevision: 2, policy: policy({ limits: { snapchat: 30 } }) }, bearer)).status, 400);
   const pairing = (await api(`/v1/family/children/${teen.id}/pairing`, 'POST', undefined, bearer)).json;
   const claimed = (await api('/v1/family/device/claim', 'POST', { code: pairing.code, platform: 'android' })).json;
-  await api(`/v1/family/children/${teen.id}/pairing/approve`, 'POST', { confirmationCode: claimed.confirmationCode }, bearer);
   const phone = `Device ${claimed.deviceSecret}`;
   const today = new Date().toISOString().slice(0, 10);
   const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);

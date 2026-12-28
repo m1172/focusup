@@ -34,6 +34,8 @@ export type NativeProtectionPlan = {
   feedsOnly?: SocialAppId[];
   /** Android: view IDs of each app's short-video screen. */
   feedScreens?: Partial<Record<SocialAppId, string[]>>;
+  /** Android: the Reels/Shorts button of each app's bottom bar, which the service covers (see androidFeeds.ts). */
+  feedButtons?: Partial<Record<SocialAppId, { id: string; child?: number; light?: string; dark?: string }[]>>;
   /** Android: the short message shown when Vaqtim leaves a Reels/Shorts screen. */
   feedNotice?: string;
 };
@@ -53,6 +55,7 @@ export type NativeProtectionBridge = {
   applyPlan(json: string): Promise<void>;
   clearBrowserData(): Promise<boolean>;
   /** Builds before the account switcher do not have these three. Cookies cross as a JSON string. */
+  supportsSecureCookies?: () => boolean;
   getSiteCookies?: (domain: string) => Promise<string>;
   /** Android: the web view's default user agent. */
   getWebViewUserAgent?: () => Promise<string>;

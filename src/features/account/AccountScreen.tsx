@@ -1,6 +1,8 @@
+import { runSensitive } from '../family/parentData';
+import { PRO_ENABLED } from '../../config/release';
 import { useAppStore } from '../../store/appStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
@@ -53,7 +55,7 @@ export function AccountScreen() {
   const { t } = useTranslation();
   const { user, ready, recoveryRequired } = useAccountStore();
   useEffect(() => { void accountSession.initialize().catch(() => undefined); }, []);
-  return <PostHogMaskView style={{ flex: 1 }}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><Screen>
+  return <PostHogMaskView style={{ flex: 1 }}><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding"><Screen>
     <PageHeader back={!recoveryRequired} icon="key" tone="blue" title={t('cloudAuth.title')} subtitle={t('cloudAuth.intro')} />
     {!isBackendConfigured() ? <Card><Body>{t('cloudAuth.unavailable')}</Body></Card> : !ready ? <ActivityIndicator accessibilityLabel={t('cloudAuth.loading')} /> : user && recoveryRequired ? <ResetPasswordForm /> : user ? <SignedInAccount key={user.id} userId={user.id} /> : <SignedOutAccount />}
     <Note tone="accent" icon="shieldCheck">{t('cloudAuth.localNote')}</Note>
@@ -115,7 +117,8 @@ function SignedInAccount({ userId }: { userId: string }) {
   const unavailable = busy || loading;
   // The cloud account goes first; then nothing of it stays on this phone (same wipe as "Clear FocusUp data").
   const deleteEverything = async () => {
-    await accountApi().deleteAccount();
+    const deleted = await runSensitive(async () => { await accountApi().deleteAccount(); return true; }, true);
+    if (!deleted) return;
     try { await clearFocusUpData(); } catch { await forgetAccountSession(); }
     if (router.canDismiss()) router.dismissAll(); router.replace('/');
   };
@@ -143,7 +146,7 @@ function SignedInAccount({ userId }: { userId: string }) {
     </View>
 
     <Card style={{ gap: 18, borderWidth: 1, borderColor: c.redSoft }}>
-      <CardHeader icon="close" tone="red" title={t('cloudAuth.deleteAccount')} subtitle={t('cloudAuth.deleteAccountDescription')} />
+      <CardHeader icon="close" tone="red" title={t('cloudAuth.deleteAccount')} subtitle={PRO_ENABLED ? `${t('cloudAuth.deleteAccountDescription')} ${t('billing.deleteNotice')}` : t('cloudAuth.deleteAccountDescription')} />
       <View style={{ gap: 12 }}>
         <AuthField disabled={busy} label={t('cloudAuth.deleteAccountHint')} value={deleteText} onChange={setDeleteText} maxLength={6} />
         <ActionButton variant="destructive" disabled={busy || deleteText !== 'DELETE'} title={t('cloudAuth.deleteAccount')} onPress={() => confirm('cloudAuth.deleteAccountConfirm', 'cloudAuth.deleteAccountDescription', deleteEverything, true)} />

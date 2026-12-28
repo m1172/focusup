@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Config } from './config.ts';
 import { ApiError } from './errors.ts';
 import type { Identity } from './gateway.ts';
-import { addChildSchema, approvePairingSchema, childParamsSchema, claimSchema, deviceSyncSchema, familySetupSchema, savePolicySchema, starterFamilyPolicy } from './familySchemas.ts';
+import { addChildSchema, childParamsSchema, claimSchema, deviceSyncSchema, familySetupSchema, savePolicySchema, starterFamilyPolicy } from './familySchemas.ts';
 
 /**
  * Vaqtim Family routes, shared by the Fastify app and the production Edge Function so both
@@ -42,14 +42,14 @@ const DEVICE_SECRET = /^vqd1_[A-Za-z0-9_-]{43}$/;
 
 const errors: Record<string, [number, string]> = {
   FAMILY_REQUIRED: [409, 'Set up Vaqtim Family first.'],
-  FAMILY_CHILD_LIMIT: [409, 'A family can have up to 8 children.'],
+  FAMILY_SUBSCRIPTION_REQUIRED: [403, 'An active Vaqtim Family subscription is required.'],
+  FAMILY_CHILD_LIMIT: [409, 'A family can have up to 3 children.'],
   FAMILY_AGE_INVALID: [400, 'Children must be under 18.'],
   FAMILY_CHILD_NOT_FOUND: [404, 'This child is not in your family.'],
   FAMILY_REVISION_CONFLICT: [409, 'These rules changed. Load the latest rules before saving again.'],
   FAMILY_REMOVAL_PENDING: [409, 'Supervision is being removed for this child.'],
   FAMILY_UNDER_13_BROWSING: [400, 'Children under 13 cannot use social browsers in Vaqtim.'],
   FAMILY_PAIRING_INVALID: [400, 'This code is wrong or has expired. Ask your parent for a new code.'],
-  FAMILY_PAIRING_NOT_READY: [409, 'The child’s phone has not entered the code yet, or the code expired.'],
   FAMILY_NOT_RELEASED: [409, 'This phone is still supervised.'],
   FAMILY_NOT_ADULT: [403, 'Supervision can be ended here from age 18.'],
   FAMILY_DEVICE_REVOKED: [401, 'This phone is no longer connected to a family.'],
@@ -108,10 +108,6 @@ export function newPairingCode(random: (length: number) => Uint8Array = (length)
     }
   }
   return code;
-}
-function newConfirmationCode() {
-  const values = crypto.getRandomValues(new Uint32Array(1));
-  return String(values[0]! % 1_000_000).padStart(6, '0');
 }
 function newDeviceSecret() { return `vqd1_${base64url(crypto.getRandomValues(new Uint8Array(32)))}`; }
 
@@ -172,7 +168,8 @@ export function createFamilyApi({ config, rpc, limit, hint = async () => undefin
   const route = (method: FamilyRoute['method'], path: string, auth: FamilyRoute['auth'], perMinute: number, run: FamilyRoute['run'], body = false) => {
     const name = `${method.toLowerCase()}-${path.replace(/^\/v1\/family\/?/, '').replace(/:[a-zA-Z]+/g, 'id').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'root'}`;
     routes.push({ method, path, auth, body, limit: perMinute, run: async (request) => {
-      const who = auth === 'parent' ? `parent:${parent(request).id}` : auth === 'device' ? `device:${deviceSecret(request.authorization)}` : 'everyone';
+      const verifiedDevice = auth === 'device' ? await call('family_rate_identity', { p_secret_hash: await sha256(deviceSecret(request.authorization)) }) : null;
+      const who = auth === 'parent' ? `parent:${parent(request).id}` : auth === 'device' ? typeof verifiedDevice === 'string' ? verifiedDevice : `unverified-device:${parseInt((await sha256(deviceSecret(request.authorization))).slice(0, 8), 16) % 256}` : 'everyone';
       await limit(`edge:family:${name}:${await subject(who)}`.slice(0, 160), perMinute);
       return run(request);
     } });
@@ -207,7 +204,8 @@ export function createFamilyApi({ config, rpc, limit, hint = async () => undefin
   }, true);
   route('DELETE', '/v1/family/children/:childId', 'parent', 5, async (request) => ({ data: await call('family_remove_child', { p_parent: freshParent(request).id, p_child: child(request) }) }));
   route('POST', '/v1/family/children/:childId/pairing', 'parent', 10, async (request) => {
-    const user = parent(request);
+    // The code is all a phone needs to become supervised, so creating one needs a recent sign-in.
+    const user = freshParent(request);
     const childId = child(request);
     requireEnrollment();
     const code = newPairingCode();
@@ -215,24 +213,14 @@ export function createFamilyApi({ config, rpc, limit, hint = async () => undefin
     return { status: 201, data: { code: `${code.slice(0, 4)}-${code.slice(4)}`, expiresAt: started.expiresAt } };
   });
   route('DELETE', '/v1/family/children/:childId/pairing', 'parent', 20, async (request) => ({ data: await call('family_cancel_pairing', { p_parent: parent(request).id, p_child: child(request) }) }));
-  route('POST', '/v1/family/children/:childId/pairing/approve', 'parent', 10, async (request) => {
-    const user = freshParent(request);
-    const childId = child(request);
-    const body = approvePairingSchema.parse(request.body);
-    const result = await call('family_approve_pairing', { p_parent: user.id, p_child: childId, p_confirmation_hash: await codeHash('confirm', body.confirmationCode) }) as { ok: boolean; attemptsLeft?: number; replaced?: boolean };
-    if (!result.ok) throw new ApiError(400, result.attemptsLeft ? 'FAMILY_CONFIRMATION_MISMATCH' : 'FAMILY_PAIRING_ENDED', result.attemptsLeft ? 'The code does not match the child’s phone.' : 'Too many wrong codes. Start pairing again.');
-    return { data: { replaced: Boolean(result.replaced) } };
-  }, true);
-
   // The child's phone. Claiming is public: the code itself is the proof, and it works once.
   route('POST', '/v1/family/device/claim', 'public', 60, async (request) => {
     const body = claimSchema.parse(request.body);
     requireEnrollment();
     const secret = newDeviceSecret();
-    // Shown on the child's phone; the parent types it to prove they are looking at the right phone.
-    const confirmationCode = newConfirmationCode();
-    const claimed = await call('family_claim_pairing', { p_code_hash: await codeHash('pairing', body.code), p_secret_hash: await sha256(secret), p_confirmation_hash: await codeHash('confirm', confirmationCode), p_platform: body.platform }) as { childNickname: string; parentName: string; expiresAt: string };
-    return { status: 201, data: { deviceSecret: secret, confirmationCode, childNickname: claimed.childNickname, parentName: claimed.parentName, expiresAt: claimed.expiresAt } };
+    // The code is the proof and works once; the phone is supervised from this moment.
+    const claimed = await call('family_claim_pairing', { p_code_hash: await codeHash('pairing', body.code), p_secret_hash: await sha256(secret), p_platform: body.platform, p_nickname: body.name ?? null }) as { childNickname: string; parentName: string; replaced: boolean };
+    return { status: 201, data: { deviceSecret: secret, childNickname: claimed.childNickname, parentName: claimed.parentName } };
   }, true);
   route('POST', '/v1/family/device/sync', 'device', 30, async (request) => {
     const secret = deviceSecret(request.authorization);

@@ -4,10 +4,24 @@
  * Update this list whenever a feature ships or is switched off.
  */
 export type FeatureStatus = 'available' | 'experimental' | 'notAvailable';
-export type FeatureGroup = 'instagram' | 'youtube' | 'tiktok' | 'general';
+export type FeatureGroup = 'instagram' | 'youtube' | 'tiktok' | 'general' | 'pro' | 'family';
 export type FeatureItem = { key: string; status: FeatureStatus; alwaysOn?: boolean };
 
-export function vaqtimFeatures(options: { widget: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
+/** Paid plans appear only once they can be bought (PRO_ENABLED and FAMILY_ENABLED), under their own headings. */
+export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pro?: boolean; family?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
+  const paid: { group: FeatureGroup; items: FeatureItem[] }[] = [];
+  if (options.pro) paid.push({ group: 'pro', items: [
+    { key: 'hardMode', status: 'available' },
+    { key: 'breaks', status: 'available' },
+    { key: 'extraApps', status: 'available' },
+    // A website filter like the others: it can miss comments when YouTube changes its page.
+    { key: 'youtubeComments', status: 'experimental' },
+    { key: 'advancedStats', status: 'available' },
+  ] });
+  if (options.family) paid.push({ group: 'family', items: [
+    { key: 'familyRules', status: 'available' },
+    { key: 'familyUsage', status: 'available' },
+  ] });
   return [
     { group: 'instagram', items: [
       { key: 'reels', status: 'available', alwaysOn: true },
@@ -33,6 +47,8 @@ export function vaqtimFeatures(options: { widget: boolean }): { group: FeatureGr
     ] },
     { group: 'general', items: [
       { key: 'blockApps', status: 'available' },
+      // Android only. Experimental: it depends on screen IDs that Instagram and YouTube can change.
+      ...(options.android ? [{ key: 'realAppFeeds', status: 'experimental' as const }] : []),
       { key: 'schedules', status: 'available' },
       { key: 'sleep', status: 'available' },
       { key: 'dailyLimits', status: 'available' },
@@ -45,5 +61,6 @@ export function vaqtimFeatures(options: { widget: boolean }): { group: FeatureGr
       { key: 'snapchat', status: 'notAvailable' },
       { key: 'systemGrayscale', status: 'notAvailable' },
     ] },
+    ...paid,
   ];
 }
