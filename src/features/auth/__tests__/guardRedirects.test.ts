@@ -1,10 +1,12 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, createElement, type ComponentType, type ReactElement } from 'react';
+import { act, createElement, useEffect, type ComponentType, type ReactElement } from 'react';
 import { router, Slot } from 'expo-router';
 import RootLayout from '../../../app/_layout';
 import type { SessionState } from '../../../services/backend/sessionManager';
 import type { FamilyRole } from '../../../store/familyStore';
+import { useOnboardingStore } from '../../../store/onboardingStore';
+import { leaveAuth } from '../navigation';
 import { useEntryRedirect } from '../useEntryRedirect';
 
 /**
@@ -32,17 +34,21 @@ jest.mock('../../../store/accountStore', () => {
   const useAccountStore = Object.assign(() => mockPhone((state) => state.account), { subscribe: () => () => undefined, getState: () => mockPhone.getState().account });
   return { mockPhone, useAccountStore };
 });
+let mockLaunchDestination = 'home';
 // A function, because the mocks below run before this file's constants exist.
 function mockIdleStore() { return { subscribe: () => () => undefined, persist: { hasHydrated: () => false, onFinishHydration: () => () => undefined } }; }
 jest.mock('../../../store/appStore', () => ({ useAppStore: Object.assign((select: (value: object) => unknown) => {
   const completed = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.completed);
   return select({ selectedLanguage: 'en', themeMode: 'system', onboardingCompleted: completed });
-}, mockIdleStore()) }));
+}, mockIdleStore(), { getState: () => {
+  const { mockPhone } = jest.requireMock('../../../store/accountStore');
+  return { onboardingCompleted: mockPhone.getState().completed, completeOnboarding: () => mockPhone.setState({ completed: true }) };
+} }) }));
 jest.mock('../../../store/familyStore', () => ({ useFamilyStore: Object.assign((select: (value: object) => unknown) => {
   const role = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.role);
   return select({ role });
 }, mockIdleStore(), { getState: () => ({ role: 'none' }) }) }));
-jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: mockIdleStore() }));
+jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: Object.assign(mockIdleStore(), { getState: () => ({ launchDestination: mockLaunchDestination }) }) }));
 jest.mock('../../../store/subscriptionStore', () => ({ useSubscriptionStore: Object.assign({ getState: () => ({ initialize: async () => undefined, isInitialized: false }) }, mockIdleStore()) }));
 jest.mock('../../../hooks/useLaunchReadiness', () => ({ useLaunchReadiness: () => true }));
 jest.mock('../../../hooks/useNativeAppHandoff', () => ({ useNativeAppHandoff: () => undefined }));
@@ -69,7 +75,6 @@ jest.mock('../../../components/AnalyticsObserver', () => ({ AnalyticsObserver: (
 jest.mock('../../../components/AppErrorBoundary', () => ({ AppErrorBoundary: ({ error }: { error: Error }) => { throw error; } }));
 jest.mock('../../../features/family/FamilyNotice', () => ({ FamilyNotice: () => null }));
 jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () => null }));
-jest.mock('../../../features/onboarding/OnboardingPaywall', () => ({ OnboardingPaywall: () => null }));
 jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
 jest.mock('../../../features/webview/browserUserAgent', () => ({ loadBrowserUserAgent: async () => undefined }));
 jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
@@ -116,13 +121,19 @@ async function open(person: Phone, location: string, followLaunchScreen = false)
   const Empty = () => null;
   function Launch() {
     const { account, completed, role } = phone((state) => state);
-    useEntryRedirect({ hydrated: followLaunchScreen, account, completed, destination: 'home', familyRole: role });
+    useEntryRedirect({ hydrated: followLaunchScreen, account, completed, destination: mockLaunchDestination, familyRole: role });
+    return null;
+  }
+  // The last onboarding step leaves through the app's own leaveAuth, as useLeaveWhenSignedIn does.
+  function AccountStep() {
+    const signedInUser = phone((state) => state.account.user);
+    useEffect(() => { if (signedInUser) void leaveAuth(true); }, [signedInUser]);
     return null;
   }
   const files: Record<string, ComponentType> = Object.fromEntries(screenFiles(join(__dirname, '../../../app')).map((file) => [file, Empty]));
   await act(async () => {
     renderer = createRoot();
-    renderer.render(createElement(ExpoRoot, { context: inMemoryContext({ ...files, _layout: RootLayout, '(tabs)/_layout': Slot as ComponentType, index: Launch, start: Launch }), location }));
+    renderer.render(createElement(ExpoRoot, { context: inMemoryContext({ ...files, _layout: RootLayout, '(tabs)/_layout': Slot as ComponentType, index: Launch, start: Launch, 'onboarding/account': AccountStep }), location }));
   });
   await act(async () => { phone.setState(person); });
 }
@@ -225,4 +236,58 @@ test('a phone that becomes supervised leaves the pairing screen for the supervis
   expect(shown()).toBe('family/connect');
   await act(async () => { phone.setState(people.child); });
   expect(shown()).toBe('family/supervised');
+});
+
+describe('the paywall after onboarding', () => {
+  const paywalls = () => stack().filter((name) => name === 'pro').length;
+  const paywallPending = () => useOnboardingStore.getState().paywallPending;
+  /** plan.tsx: the answers are saved first, then someone without an account goes on to the account step. */
+  const signUpFromOnboarding = async () => {
+    await open(people.newUser, '/', true);
+    for (const step of ['/onboarding', '/onboarding/age', '/onboarding/plan'] as const) await act(async () => { router.push(step); });
+    await act(async () => { useOnboardingStore.getState().commit(true); router.push('/onboarding/account'); });
+    expect(shown()).toBe('onboarding/account');
+    await act(async () => { phone.setState({ account: signedIn }); });
+  };
+  /** plan.tsx for someone who already has an account. */
+  const finishPlanSignedIn = async () => {
+    await open({ ...people.newUser, account: signedIn }, '/', true);
+    for (const step of ['/onboarding/age', '/onboarding/plan'] as const) await act(async () => { router.push(step); });
+    await act(async () => { useOnboardingStore.getState().commit(true); phone.setState({ completed: true }); router.replace('/'); });
+  };
+  afterEach(async () => { mockLaunchDestination = 'home'; await act(async () => { useOnboardingStore.getState().clearPaywall(); }); });
+
+  test.each([
+    ['a new user signs up from onboarding', signUpFromOnboarding],
+    ['a signed-in user finishes the plan', finishPlanSignedIn],
+  ])('opens once on top of Home when %s, and closing it returns to Home', async (_label, finish) => {
+    await finish();
+    expect(stack().slice(-2)).toEqual(['(tabs)', 'pro']);
+    expect(paywalls()).toBe(1);
+    expect(paywallPending()).toBe(false);
+    await act(async () => { router.back(); });
+    expect(shown()).toBe('(tabs)');
+    await act(async () => { router.push('/account'); });
+    await act(async () => { router.back(); });
+    expect(shown()).toBe('(tabs)');
+    expect(paywalls()).toBe(0);
+  });
+
+  test('waits for Home when the app opens a social app first', async () => {
+    mockLaunchDestination = 'youtube';
+    await signUpFromOnboarding();
+    expect(shown()).toBe('browser/[appId]');
+    expect(paywallPending()).toBe(true);
+    await act(async () => { router.replace('/(tabs)'); });
+    expect(stack().slice(-2)).toEqual(['(tabs)', 'pro']);
+  });
+
+  test('never opens on a supervised child phone', async () => {
+    useOnboardingStore.getState().commit(true);
+    await open(people.child, '/', true);
+    expect(shown()).toBe('(tabs)');
+    await act(async () => { phone.setState({ account: signedIn, completed: true }); });
+    expect(shown()).toBe('(tabs)');
+    expect(paywalls()).toBe(0);
+  });
 });
