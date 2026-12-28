@@ -9,7 +9,7 @@ type Entry = { hydrated: boolean; account: SessionState; completed: boolean; des
 /**
  * The launch screen moves on to the right first screen as soon as saved settings and the account are loaded.
  *
- * It can stay under Home after onboarding, so it moves on again only when the destination changes. A refreshed
+ * It can stay under other screens, so it moves on again only when the destination changes. A refreshed
  * session is a new account object with the same destination, and must not replace the screen that is open.
  */
 export function useEntryRedirect({ hydrated, account, completed, destination, familyRole }: Entry) {

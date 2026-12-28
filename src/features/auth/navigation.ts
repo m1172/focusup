@@ -40,5 +40,8 @@ export async function leaveAuth(fromOnboarding: boolean) {
   const account = useAccountStore.getState();
   if (!account.user) { router.replace('/auth/sign-in'); return; }
   const destination = entryDestination(account, useAppStore.getState().onboardingCompleted, useWellbeingStore.getState().launchDestination);
+  // Sign-up opens on top of the launch screen. Close down to it first, so replacing it leaves nothing under Home
+  // for Back (or a swipe back) to return to. Onboarding keeps it: its first step can go back.
+  if (destination !== '/onboarding' && router.canDismiss()) router.dismissAll();
   router.replace(destination ?? '/');
 }
