@@ -5,9 +5,9 @@ import { useSubscriptionStore } from '../../store/subscriptionStore';
 import { useWellbeingStore } from '../../store/wellbeingStore';
 import type { SocialAppId } from '../../types/app';
 import { track } from '../analytics/localAnalytics';
-import { activeRoutines, blockedWebsites, breaksLeft, buildNativePlan, createTemporaryAccess, localDayKey, POST_MODE_MINUTES, postsLeft, shortVideoBlockedApps } from './engine';
+import { activeRoutines, blockedWebsites, breaksLeft, buildNativePlan, createTemporaryAccess, localDayKey, postModeMinutes, postsLeft, shortVideoBlockedApps } from './engine';
 import { protectionBridge } from './nativeBridge';
-import { ANDROID_FEED_SCREENS, feedOnlyApps } from './androidFeeds';
+import { androidFeedButtons, androidFeedScreens, feedOnlyApps } from './androidFeeds';
 import i18n from '../../i18n';
 import { scheduleWellbeingNotifications } from '../notifications/wellbeingNotifications';
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
@@ -37,7 +37,8 @@ export function reconcileProtection(requireNative = false): Promise<boolean> {
     plan.utcOffsetMinutes = new Date().getTimezoneOffset();
     // Android works like the real app with Reels/Shorts taken out; schedules, sleep, limits and Hard Mode still block the whole app.
     plan.feedsOnly = feedOnlyApps(plan.baseline, Platform.OS === 'android');
-    plan.feedScreens = Platform.OS === 'android' ? ANDROID_FEED_SCREENS : {};
+    plan.feedScreens = Platform.OS === 'android' ? androidFeedScreens() : {};
+    plan.feedButtons = Platform.OS === 'android' ? androidFeedButtons() : {};
     plan.feedNotice = plan.feedsOnly.length ? i18n.t('androidHealth.feedNotice') : '';
     const json = JSON.stringify(plan);
     const status = await protectionBridge.getStatus();
@@ -82,10 +83,11 @@ export async function startTemporaryAccess(platform: SocialAppId, minutes: numbe
   if (previous) recordCompletion(previous);
 }
 /**
- * Post mode (free): opens the real app for POST_MODE_MINUTES so the person can post, a few times a day.
+ * Post mode (free): opens the real app for the time the person picked (5 to 30 minutes), a few times a day.
  * Not on supervised phones, not in Hard Mode, and not while a strict routine covers the app.
  */
-export async function startPostMode(platform: SocialAppId): Promise<void> {
+export async function startPostMode(platform: SocialAppId, requested?: number): Promise<void> {
+  const minutes = postModeMinutes(requested);
   const app = useAppStore.getState(), wellbeing = useWellbeingStore.getState();
   if (isFamilyDevice()) throw new Error('supervised');
   if (postsLeft(wellbeing.posts) === 0) throw new Error('noPostsLeft');
@@ -93,13 +95,13 @@ export async function startPostMode(platform: SocialAppId): Promise<void> {
   if (hardMode || activeRoutines(app.schedules).some((routine) => routine.strict && routine.apps.includes(platform) && !routine.allowedApps?.includes(platform))) throw new Error('strictActive');
   const status = await protectionBridge.getStatus();
   if (!status.supported || !status.authorized) throw new Error('nativeUnavailable');
-  const access = createTemporaryAccess(platform, POST_MODE_MINUTES, Platform.OS === 'ios' ? 5 : 1, Date.now(), 'post');
+  const access = createTemporaryAccess(platform, minutes, Platform.OS === 'ios' ? 5 : 1, Date.now(), 'post');
   const previous = wellbeing.temporary;
   wellbeing.setTemporary(access);
   try { lastPlan = ''; await reconcileProtection(true); }
   catch { useWellbeingStore.getState().setTemporary(previous); throw new Error('nativeUnavailable'); }
   useWellbeingStore.getState().recordPost(localDayKey());
-  void track({ type: 'PROTECTION_EVENT', event: 'temporary_access_started', platform, durationMs: POST_MODE_MINUTES * 60_000, timestamp: access.startedAt });
+  void track({ type: 'PROTECTION_EVENT', event: 'temporary_access_started', platform, durationMs: minutes * 60_000, timestamp: access.startedAt });
   if (previous) recordCompletion(previous);
 }
 function recordCompletion(access: NonNullable<ReturnType<typeof useWellbeingStore.getState>['temporary']>) {

@@ -50,17 +50,17 @@ export function recoverFamilyCredentials(): Promise<void> {
   return recovering;
 }
 
-/** Step 1 on the child's phone: redeem the parent's code. Returns the confirmation code the parent must type. */
-export async function claimFamilyCode(code: string): Promise<string> {
+/** The child's phone redeems the parent's code with the child's own name; the phone is supervised right away. */
+export async function claimFamilyCode(code: string, name: string): Promise<void> {
   if (!isBackendConfigured()) throw new BackendError(503, 'NOT_CONFIGURED', 'Vaqtim is not connected.');
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') throw new BackendError(400, 'UNSUPPORTED_PLATFORM', 'Use an iPhone or Android phone.');
-  const claimed = await deviceApi(null).claimFamilyPairing(code, Platform.OS);
+  const claimed = await deviceApi(null).claimFamilyPairing(code, Platform.OS, name.trim().slice(0, 40));
   await secret.write(claimed.deviceSecret);
-  useFamilyStore.getState().setPending({ childNickname: claimed.childNickname.slice(0, 40), parentName: claimed.parentName.slice(0, 80), confirmationCode: claimed.confirmationCode, expiresAt: Date.parse(claimed.expiresAt) || Date.now() + 600_000 });
-  return claimed.confirmationCode;
+  useFamilyStore.getState().setPending({ childNickname: claimed.childNickname.slice(0, 40), parentName: claimed.parentName.slice(0, 80) });
+  await syncFamilyDevice();
 }
 
-/** Leaves the "waiting for the parent" step on this phone. The unused claim expires on the server. */
+/** Leaves a claim whose first check-in could not finish (for example offline). */
 export async function cancelPendingPairing() {
   if (useFamilyStore.getState().role !== 'pending') return;
   await secret.remove().catch(() => undefined);
@@ -208,11 +208,10 @@ async function syncOnce() {
   }
   if (await secret.read() !== deviceSecret || useFamilyStore.getState().role === 'none') return;
   useFamilyStore.getState().setSynced(Date.now());
-  if (response.state === 'pending') return;
   if (response.state === 'released') { await releaseHere(deviceSecret, 'released', true); return; }
   if (response.state === 'revoked') { await releaseHere(deviceSecret, 'revoked', true); return; }
   if (response.state === 'unknown') {
-    // The family was deleted, or the parent never confirmed this phone in time.
+    // The family was deleted.
     if (store.role === 'pending') { await secret.remove().catch(() => undefined); useFamilyStore.getState().release(null); return; }
     await releaseHere(deviceSecret, 'released', false);
     return;

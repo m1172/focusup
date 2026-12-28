@@ -1,9 +1,11 @@
 <!-- Window changes tell Vaqtim which app is open. In Instagram and YouTube it also looks up the view IDs of the
-     Reels and Shorts screens (not text, messages or images) so it can leave just those screens. -->
+     Reels and Shorts screens (not text, messages or images) so it can leave just those screens, and the place of
+     the Reels/Shorts button so it can cover it. The window list is only used to take the cover away while a keyboard, the notification shade or a dialog
+     is over the button. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-  android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+  android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged|typeWindowContentChanged|typeViewScrolled"
   android:accessibilityFeedbackType="feedbackGeneric"
-  android:accessibilityFlags="flagReportViewIds"
+  android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
   android:canRetrieveWindowContent="true"
   android:canPerformGestures="false"
   android:notificationTimeout="200"

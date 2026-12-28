@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isFamilyPolicy, normalizePolicy, type FamilyPolicy, type SupervisionRules } from '../policy';
-import { familyDailyLimit, familyForcedFilters } from '../resolver';
+import { familyDailyLimit, familyForcedFilters, familySingleAccount } from '../resolver';
 import { appendAnalyticsEvent, resetAnalyticsCacheForTests } from '../../analytics/eventStore';
 import { getLocalDateKey } from '../../../utils/date';
 
@@ -37,6 +37,15 @@ describe('family limits and browsing modes', () => {
     expect(familyDailyLimit('instagram', teen)).toBe(45);
     expect(familyDailyLimit('youtube', teen)).toBeNull();
     expect(familyDailyLimit('instagram', null)).toBeNull();
+  });
+
+  it('closes the Instagram account switcher only when the parent asked for one account', () => {
+    const one: SupervisionRules = { ...teen, policy: { ...policy, browsers: { instagram: { enabled: true, followingFocus: false, hideSponsored: false, singleAccount: true } } } };
+    expect(isFamilyPolicy(one.policy)).toBe(true);
+    expect(isFamilyPolicy({ ...policy, browsers: { instagram: { enabled: true, followingFocus: false, hideSponsored: false, singleAccount: 1 } } })).toBe(false);
+    expect(familySingleAccount(one)).toBe(true);
+    expect(familySingleAccount(teen)).toBe(false);
+    expect(familySingleAccount(null)).toBe(false);
   });
 
   it('keeps limits only for browsers the child can open', () => {

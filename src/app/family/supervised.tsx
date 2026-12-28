@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { Icon } from '../../components/Icon';
 import { ActionButton, Note, Screen } from '../../components/ui';
+import { OnboardingHeader } from '../../features/onboarding/components';
+import { CHILD_STEPS, FlowIntro, LockedApps } from '../../features/family/flow';
 import { PageHeader, Panel } from '../../features/settings/components';
 import { appNames, formatClock, timeAgo } from '../../features/family/format';
 import { appCatalog } from '../../features/apps/catalog';
@@ -25,6 +27,8 @@ export default function SupervisedScreen() {
   const lastSyncAt = useFamilyStore((state) => state.lastSyncAt);
   const status = useProtectionStatusStore((state) => state.status);
   const [busy, setBusy] = useState(false);
+  // The child can look at the rules first; the setup card stays at the top until blocking works.
+  const [later, setLater] = useState(false);
   useFocusEffect(useCallback(() => {
     void protectionBridge.getStatus().then((value) => useProtectionStatusStore.getState().setStatus(value));
     void syncFamilyDevice();
@@ -58,6 +62,18 @@ export default function SupervisedScreen() {
       void endSupervisionAsAdult().then(() => router.replace('/start')).catch(() => Alert.alert(t('family.child.endSupervision'), t('family.child.endFailed'))).finally(() => setBusy(false));
     } },
   ]);
+
+  // Step 4 of connecting: one full screen that asks for the permission to block, in plain words.
+  if (!later && !unsupported && (needsPermission || toChoose.length)) return <Screen contentStyle={{ gap: 0 }} footer={<View style={{ gap: 8 }}>
+    {needsPermission ? <ActionButton title={t('family.child.setupAction')} icon={<Icon name="shieldCheck" size={19} color="#FFFFFF" strokeWidth={2.2} />} disabled={busy} onPress={allow} />
+      : toChoose.map((app) => <ActionButton key={app} title={t('family.child.chooseApp', { name: appCatalog[app].name })} disabled={busy} onPress={() => choose(app)} />)}
+    <ActionButton ghost title={t('family.child.later')} onPress={() => setLater(true)} />
+  </View>}>
+    <OnboardingHeader step={4} total={CHILD_STEPS} back={false} />
+    <FlowIntro icon="shieldCheck" tone="mint" title={t(needsPermission ? 'family.child.setupTitle' : 'family.child.chooseTitle')} body={t(needsPermission ? 'family.child.setupBody' : 'family.child.chooseBody')} />
+    <View style={{ marginTop: 34 }}><LockedApps apps={required} /></View>
+    <View style={{ marginTop: 30 }}><Note tone="accent" icon="info">{t(Platform.OS === 'ios' ? 'family.child.setupIOS' : 'family.child.setupAndroid')}</Note></View>
+  </Screen>;
 
   return <Screen contentStyle={{ gap: 18 }}>
     <PageHeader icon="shieldCheck" tone="mint" title={t('family.child.supervisedBy', { parent })} subtitle={synced ? t('family.child.lastSync', { time: synced }) : t('family.child.neverSynced')} />

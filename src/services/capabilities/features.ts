@@ -8,7 +8,7 @@ export type FeatureGroup = 'instagram' | 'youtube' | 'tiktok' | 'general' | 'pro
 export type FeatureItem = { key: string; status: FeatureStatus; alwaysOn?: boolean };
 
 /** Paid plans appear only once they can be bought (PRO_ENABLED and FAMILY_ENABLED), under their own headings. */
-export function vaqtimFeatures(options: { widget: boolean; pro?: boolean; family?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
+export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pro?: boolean; family?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
   const paid: { group: FeatureGroup; items: FeatureItem[] }[] = [];
   if (options.pro) paid.push({ group: 'pro', items: [
     { key: 'hardMode', status: 'available' },
@@ -46,6 +46,8 @@ export function vaqtimFeatures(options: { widget: boolean; pro?: boolean; family
     ] },
     { group: 'general', items: [
       { key: 'blockApps', status: 'available' },
+      // Android only. Experimental: it depends on screen IDs that Instagram and YouTube can change.
+      ...(options.android ? [{ key: 'realAppFeeds', status: 'experimental' as const }] : []),
       { key: 'schedules', status: 'available' },
       { key: 'sleep', status: 'available' },
       { key: 'dailyLimits', status: 'available' },

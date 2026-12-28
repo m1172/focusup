@@ -171,6 +171,7 @@ export default function FamilyChildScreen() {
             <Row sub title={t('family.rules.instagramSponsored')} value={draft.browsers.instagram.hideSponsored} onChange={(hideSponsored) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, hideSponsored } } })} />
             <Row sub title={t('family.rules.instagramStories')} value={Boolean(draft.browsers.instagram.hideStories)} onChange={(hideStories) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, hideStories } } })} />
             <Row sub title={t('family.rules.instagramMessagesOnly')} value={Boolean(draft.browsers.instagram.messagesOnly)} onChange={(messagesOnly) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, messagesOnly } } })} />
+            <Row sub title={t('family.rules.instagramSingleAccount')} value={Boolean(draft.browsers.instagram.singleAccount)} onChange={(singleAccount) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, singleAccount } } })} />
             <LimitPicker app="instagram" value={draft.limits?.instagram ?? null} onChange={(minutes) => setLimit('instagram', minutes)} />
           </> : null}
           <Row title={t('family.rules.allow', { name: 'YouTube' })} value={Boolean(draft.browsers.youtube?.enabled)} onChange={(enabled) => update({ browsers: { ...draft.browsers, youtube: { subscriptionsFocus: true, hideSponsored: true, hideComments: false, ...draft.browsers.youtube, enabled } } })} />

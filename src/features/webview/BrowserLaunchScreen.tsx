@@ -7,7 +7,7 @@ import { FocusLogo } from '../../components/FocusLogo';
 /** `post`: Post mode, which opens the real app for a few minutes so the person can post there. */
 export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }: {
   name: string; onOpen: () => void; onOpenLink: () => void; onLeave: () => void;
-  post?: { minutes: number; left: number; busy: boolean; onPress: () => void };
+  post?: { minutes: number; choices: readonly number[]; onMinutes: (minutes: number) => void; left: number; busy: boolean; onPress: () => void };
 }) {
   const { t } = useTranslation();
   return <View style={styles.screen}>
@@ -28,6 +28,13 @@ export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }:
           <Text style={styles.primaryText}>{t('browser.openApp', { name })}</Text><Ionicons name="arrow-forward" size={20} color="#32223F" />
         </Pressable>
         {post ? <View style={styles.post}>
+          {post.left > 0 ? <View accessibilityRole="radiogroup" accessibilityLabel={t('browser.postModeTime')} style={styles.chips}>
+            {post.choices.map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: value === post.minutes }}
+              accessibilityLabel={t('browser.postModeChip', { minutes: value })} onPress={() => post.onMinutes(value)} hitSlop={4}
+              style={[styles.chip, value === post.minutes && styles.chipOn]}>
+              <Text style={[styles.chipText, value === post.minutes && styles.chipTextOn]}>{t('browser.postModeChip', { minutes: value })}</Text>
+            </Pressable>)}
+          </View> : null}
           <Pressable accessibilityRole="button" accessibilityHint={t('browser.postModeHint', { minutes: post.minutes })} disabled={post.busy || post.left === 0} onPress={post.onPress}
             style={({ pressed }) => [styles.button, styles.ghost, (pressed || post.busy) && styles.pressed, post.left === 0 && styles.disabled]}>
             <Ionicons name="add-circle-outline" size={20} color="#E0D9E7" /><Text style={styles.secondaryText}>{t('browser.postMode', { name, minutes: post.minutes })}</Text>
@@ -55,6 +62,11 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   ghost: { backgroundColor: 'transparent' },
   disabled: { opacity: 0.45 },
-  post: { gap: 2 },
+  post: { gap: 6, marginTop: 6 },
+  chips: { flexDirection: 'row', gap: 6 },
+  chip: { flex: 1, minHeight: 40, borderRadius: 20, borderWidth: 1, borderColor: '#5B5065', alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: '#4A4054', borderColor: '#D7C3EA' },
+  chipText: { color: '#B5ACBD', fontSize: 14, fontWeight: '600' },
+  chipTextOn: { color: '#FFFFFF', fontWeight: '800' },
   postNote: { color: '#B5ACBD', fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });

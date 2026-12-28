@@ -1,0 +1,48 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActionButton, Sheet } from '../../components/ui';
+import { androidBackground } from '../../services/device-background/androidBackground';
+import { keepRunningStep, makerName } from './blockingHealth';
+
+// Once per app run: "Later" is respected, and the card on Home keeps reminding.
+let shown = false;
+
+/**
+ * Android setup: right after an app is added, one step that keeps the phone from closing Vaqtim to save battery.
+ * Call `offer()` after a successful add and render `sheet` once.
+ */
+export function useKeepRunningStep() {
+  const { t } = useTranslation();
+  const [step, setStep] = useState<{ maker: string; hasAutoStart: boolean } | null>(null);
+
+  const offer = useCallback(() => {
+    if (Platform.OS !== 'android' || shown) return;
+    void androidBackground.status().then((background) => {
+      const next = keepRunningStep({ android: true, background, shown });
+      if (!next) return;
+      shown = true;
+      setStep(next);
+    });
+  }, []);
+
+  // Back from Settings: close the step once the battery setting is fixed.
+  useEffect(() => {
+    if (!step) return undefined;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      void androidBackground.status().then((background) => { if (background && !background.batteryRestricted) setStep(null); });
+    });
+    return () => sub.remove();
+  }, [step]);
+
+  const maker = step ? makerName(step.maker) : '';
+  const sheet = <Sheet visible={Boolean(step)} onClose={() => setStep(null)} title={t('androidHealth.setupTitle')}
+    message={maker ? t('androidHealth.batteryBody', { maker }) : t('androidHealth.batteryBodyGeneric')}>
+    <ActionButton compact title={t('androidHealth.battery')} onPress={() => { void androidBackground.openBattery(); }} />
+    {step?.hasAutoStart ? <ActionButton compact secondary title={t('androidHealth.autoStart')} onPress={() => { void androidBackground.openAutoStart(); }} /> : null}
+    <ActionButton compact ghost title={t('androidHealth.later')} onPress={() => setStep(null)} />
+  </Sheet>;
+
+  return { offer, sheet };
+}

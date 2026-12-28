@@ -30,7 +30,7 @@ export default function ProtectionScreen() {
   const fail = () => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed'));
   const authorize = () => void explainPermission(t('wellbeing.disclosureTitle'), t(Platform.OS === 'ios' ? 'wellbeing.disclosureIOS' : 'wellbeing.disclosureAndroid')).then((agreed) => { if (agreed) void protectionBridge.requestAuthorization().then(refresh).catch(fail); });
   const toggle = async (platform: SocialAppId, enabled: boolean) => {
-    if (!canUseFeature(isPro, 'nativeProtection')) { router.push('/pro'); return; }
+    if (!canUseFeature(isPro, 'nativeProtection')) { router.push({ pathname: '/pro', params: { source: 'extra_apps' } }); return; }
     if (isPlatformLocked(platform)) { Alert.alert(t('strictActive'), t('strictCannotChange')); return; }
     setBusy(true);
     try {
@@ -42,7 +42,7 @@ export default function ProtectionScreen() {
       refresh();
     } catch { fail(); } finally { setBusy(false); }
   };
-  if (!canUseFeature(isPro, 'nativeProtection')) return <Screen><BackButton label={t('back')} /><Heading title={t('wellbeing.nativeTitle')} subtitle={t(Platform.OS === 'ios' ? 'wellbeing.chooseNativeHintIOS' : 'wellbeing.chooseNativeHintAndroid')} /><Card><Text style={{ color: c.text, lineHeight: 22 }}>{t('wellbeing.proRequired')}</Text><ActionButton title={t('subscription.viewPro')} onPress={() => router.push('/pro')} /><ActionButton secondary title={t('wellbeing.capabilities')} onPress={() => router.push('/capabilities')} /></Card></Screen>;
+  if (!canUseFeature(isPro, 'nativeProtection')) return <Screen><BackButton label={t('back')} /><Heading title={t('wellbeing.nativeTitle')} subtitle={t(Platform.OS === 'ios' ? 'wellbeing.chooseNativeHintIOS' : 'wellbeing.chooseNativeHintAndroid')} /><Card><Text style={{ color: c.text, lineHeight: 22 }}>{t('wellbeing.proRequired')}</Text><ActionButton title={t('subscription.viewPro')} onPress={() => router.push({ pathname: '/pro', params: { source: 'extra_apps' } })} /><ActionButton secondary title={t('wellbeing.capabilities')} onPress={() => router.push('/capabilities')} /></Card></Screen>;
   return <Screen><BackButton label={t('back')} /><Heading title={t('wellbeing.nativeTitle')} subtitle={t(Platform.OS === 'ios' ? 'wellbeing.chooseNativeHintIOS' : 'wellbeing.chooseNativeHintAndroid')} />
     <Card><Text style={{ color: c.text, lineHeight: 21 }}>{t(!status.supported ? 'wellbeing.nativeUnavailable' : status.authorized ? 'wellbeing.nativeVerified' : 'wellbeing.permission')}</Text>{status.supported && !status.authorized ? <ActionButton title={t('wellbeing.setup')} onPress={authorize} /> : null}</Card>
     <Card style={{ paddingVertical: 5 }}>{ALL_PLATFORMS.map((id, index) => { const reason = protectionReason(id, { baseline: wellbeing.nativeApps, routines: app.schedules, sleep: wellbeing.sleep, strict: app.strictSession, temporary: wellbeing.temporary, isPro }); return <SettingRow key={id} title={appCatalog[id].name} subtitle={t(!status.authorized ? 'wellbeing.nativeDisabled' : reason === 'temporary' ? 'wellbeing.temporary' : status.protectedPlatforms?.includes(id) ? `wellbeing.${reason}` : 'wellbeing.unprotected')} right={<Toggle label={appCatalog[id].name} value={wellbeing.nativeApps.includes(id)} disabled={busy} onChange={(value) => { void toggle(id, value); }} />} last={index === ALL_PLATFORMS.length - 1} />; })}</Card>

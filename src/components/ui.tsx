@@ -34,7 +34,8 @@ export function Screen({ children, scroll = true, style, contentStyle, footer, n
     <ScreenStatusBar />
     {showGlow ? <BackgroundGlow height={glow} /> : null}
     {scroll ? <ScrollView style={styles.screen} contentContainerStyle={{ flexGrow: 1, paddingBottom: tabbed ? tabBarBottom(insets.bottom) + 68 + 24 : footer ? 20 : insets.bottom + 24 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"><Animated.View key={focusCycle} entering={contentAnimation} style={[styles.content, contentStyle]}>{children}</Animated.View></ScrollView> : <Animated.View key={focusCycle} entering={contentAnimation} style={styles.screen}>{children}</Animated.View>}
-    {navigation ? <BottomNavigation /> : null}
+    {/* Inside the tabs the layout already draws the bar; a second one here would show through it. */}
+    {navigation && !segments.includes('(tabs)') ? <BottomNavigation /> : null}
     {footer ? <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 0) + 20 }}>{footer}</View> : null}
   </SafeAreaView>;
 }

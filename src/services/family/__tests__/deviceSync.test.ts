@@ -45,23 +45,29 @@ beforeEach(() => {
 });
 
 const supervise = async () => {
-  mockApi.claimFamilyPairing.mockResolvedValue({ deviceSecret: secret, confirmationCode: '123456', childNickname: 'Ali', parentName: 'Dilnoza', expiresAt: new Date(Date.now() + 600_000).toISOString() });
-  await claimFamilyCode('ABCD-EFGH');
+  mockApi.claimFamilyPairing.mockResolvedValue({ deviceSecret: secret, childNickname: 'Ali', parentName: 'Dilnoza' });
   mockApi.syncFamilyDevice.mockResolvedValue(active());
-  await syncFamilyDevice();
+  await claimFamilyCode('ABCD-EFGH', 'Ali');
 };
 
-test('claiming keeps the secret out of app storage and waits for the parent', async () => {
-  mockApi.claimFamilyPairing.mockResolvedValue({ deviceSecret: secret, confirmationCode: '123456', childNickname: 'Ali', parentName: 'Dilnoza', expiresAt: new Date(Date.now() + 600_000).toISOString() });
-  await claimFamilyCode('abcd-efgh');
-  expect(mockApi.claimFamilyPairing).toHaveBeenCalledWith('abcd-efgh', 'ios');
+test('claiming sends the child’s name, keeps the secret out of app storage and is supervised at once', async () => {
+  await supervise();
+  expect(mockApi.claimFamilyPairing).toHaveBeenCalledWith('ABCD-EFGH', 'ios', 'Ali');
   expect(mockSecrets.get('focusup.family.device.v1')).toBe(secret);
-  expect(useFamilyStore.getState()).toMatchObject({ role: 'pending', pending: { confirmationCode: '123456' } });
+  expect(useFamilyStore.getState()).toMatchObject({ role: 'child', supervision: { parentName: 'Dilnoza' } });
   expect(JSON.stringify(useFamilyStore.getState())).not.toContain(secret);
-  mockApi.syncFamilyDevice.mockResolvedValue({ state: 'pending', childNickname: 'Ali' });
-  await syncFamilyDevice();
-  expect(useFamilyStore.getState().role).toBe('pending');
   expect(mockCalls).toContain(`syncFamilyDevice:Device ${secret}`);
+});
+
+test('a claim whose first check-in could not finish stays pending and finishes on the next one', async () => {
+  mockApi.claimFamilyPairing.mockResolvedValue({ deviceSecret: secret, childNickname: 'Ali', parentName: 'Dilnoza' });
+  mockApi.syncFamilyDevice.mockRejectedValue(new BackendError(0, 'NETWORK_ERROR', 'offline'));
+  await claimFamilyCode('ABCD-EFGH', ' Ali ');
+  expect(mockApi.claimFamilyPairing).toHaveBeenCalledWith('ABCD-EFGH', 'ios', 'Ali');
+  expect(useFamilyStore.getState().role).toBe('pending');
+  mockApi.syncFamilyDevice.mockResolvedValue(active());
+  await syncFamilyDevice();
+  expect(useFamilyStore.getState().role).toBe('child');
 });
 
 test('reports Applied only after native blocking accepted the rules, then tells the parent at once', async () => {
@@ -115,7 +121,7 @@ test('removal: the server is told first, then the family rules are lifted', asyn
   expect(reconcileProtection).toHaveBeenCalled();
 });
 
-test('a replaced phone is told so; an unconfirmed claim just ends', async () => {
+test('a replaced phone is told so; a claim the server no longer knows just ends', async () => {
   await supervise();
   mockApi.syncFamilyDevice.mockResolvedValue({ state: 'revoked' });
   mockApi.releaseFamilyDevice.mockResolvedValue({ ok: true });
@@ -123,7 +129,7 @@ test('a replaced phone is told so; an unconfirmed claim just ends', async () => 
   expect(useFamilyStore.getState()).toMatchObject({ role: 'none', notice: 'revoked' });
 
   mockSecrets.set('focusup.family.device.v1', secret);
-  useFamilyStore.setState({ role: 'pending', pending: { childNickname: 'Ali', parentName: '', confirmationCode: '123456', expiresAt: Date.now() }, notice: null });
+  useFamilyStore.setState({ role: 'pending', pending: { childNickname: 'Ali', parentName: '' }, notice: null });
   mockApi.syncFamilyDevice.mockResolvedValue({ state: 'unknown' });
   await syncFamilyDevice();
   expect(useFamilyStore.getState()).toMatchObject({ role: 'none', notice: null });

@@ -36,7 +36,7 @@ export default function TemporaryAccessScreen() {
 
   const allow = async () => {
     if (busy || blocked) return;
-    if (!isPro) { router.back(); router.push('/pro'); return; }
+    if (!isPro) { router.back(); router.push({ pathname: '/pro', params: { source: 'breaks' } }); return; }
     setBusy(true);
     try { await startTemporaryAccess(appId, minutes); router.back(); }
     catch (error) {

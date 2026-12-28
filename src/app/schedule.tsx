@@ -14,6 +14,7 @@ import { canUseFeature } from '../services/subscription/subscriptionService';
 import { isFilterAdjustable } from '../services/blockers/effective';
 import { AppIcon } from '../components/AppIcon';
 import { PlatformPicker } from '../components/PlatformPicker';
+import { TimeStepper } from '../components/TimeStepper';
 import { appCatalog } from '../features/apps/catalog';
 import { activeRoutines } from '../services/protection/engine';
 import { parseClock } from '../services/schedules/time';
@@ -118,13 +119,13 @@ export default function ScheduleScreen() {
               </View>
               <Toggle label={`${label} ${t('schedules')}`} value={schedule.enabled} onChange={(value) => onToggle(schedule, value)} />
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
               <View style={{ flexDirection: 'row', gap: 6, flexShrink: 1 }}>{schedule.apps.map((appId) => <AppIcon key={appId} appId={appId} size={26} />)}</View>
               {schedule.weekdays.length === 7
                 ? <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700' }}>{t('ui.everyDay')}</Text>
-                : <View style={{ flexDirection: 'row', gap: 4 }}>{[1, 2, 3, 4, 5, 6, 0].map((day, index) => {
+                : <View style={{ flexDirection: 'row', gap: 3 }}>{[1, 2, 3, 4, 5, 6, 0].map((day, index) => {
                   const on = schedule.weekdays.includes(day);
-                  return <View key={day} accessibilityLabel={t(days[day])} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: on ? c.soft : c.card2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: on ? c.ink : c.text3, fontSize: 11, fontWeight: '800' }}>{letters[index]}</Text></View>;
+                  return <View key={day} accessibilityLabel={t(days[day])} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: on ? c.soft : c.card2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: on ? c.ink : c.text3, fontSize: 11, fontWeight: '800' }}>{letters[index]}</Text></View>;
                 })}</View>}
             </View>
           </Pressable>;
@@ -143,7 +144,7 @@ export default function ScheduleScreen() {
         <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700' }}>{t('design.routineName')}</Text>
         <TextInput value={name} onChangeText={setName} placeholder={t('work')} placeholderTextColor={c.faint} style={{ color: c.text, fontFamily: 'Manrope-500', backgroundColor: c.surface, borderRadius: 18, paddingHorizontal: 16, height: 54, borderWidth: 1, borderColor: c.border }} />
         <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700' }}>{t('design.routineTime')}</Text>
-        <View style={{ flexDirection: 'row', gap: 10 }}>{timeFields.map((field) => <View key={field.label} style={{ flex: 1, gap: 5 }}><Text style={{ color: c.muted, fontSize: 12 }}>{field.label}</Text><TextInput value={field.value} onChangeText={field.onChangeText} placeholder="09:00" keyboardType="numbers-and-punctuation" maxLength={5} style={{ color: c.text, fontFamily: 'Manrope-600', backgroundColor: c.surface, borderRadius: 18, paddingHorizontal: 16, height: 54, borderWidth: 1, borderColor: c.border }} /></View>)}</View>
+        <Card style={{ paddingVertical: 4, gap: 0 }}>{timeFields.map((field, index) => <TimeStepper key={field.label} last={index === timeFields.length - 1} label={field.label} value={field.value} onChange={field.onChangeText} />)}</Card>
         <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700' }}>{t('design.routineDays')}</Text><View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}>{[1, 2, 3, 4, 5, 6, 0].map((index) => <Pressable key={index} accessibilityRole="checkbox" accessibilityState={{ checked: weekdays.includes(index) }} accessibilityLabel={t(days[index])} onPress={() => toggleValue(weekdays, index, setWeekdays)} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: weekdays.includes(index) ? c.primary : c.surface }}><Text style={{ color: weekdays.includes(index) ? '#fff' : c.muted, fontSize: 11, fontWeight: '700' }}>{t(days[index])}</Text></Pressable>)}</View>
         <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700' }}>{t('apps')}</Text>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAppPicker }} onPress={() => setShowAppPicker(!showAppPicker)}><Card style={{ flexDirection: 'row', alignItems: 'center', minHeight: 72, gap: 10 }}><View style={{ flexDirection: 'row', gap: 6, flex: 1 }}>{appIds.map((id) => <AppIcon key={id} appId={id} size={32} />)}</View><Ionicons name={showAppPicker ? 'chevron-up' : 'chevron-forward'} size={20} color={c.faint} /></Card></Pressable>

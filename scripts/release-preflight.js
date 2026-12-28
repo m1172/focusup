@@ -1,6 +1,7 @@
 // Stops a store build that would ship with development settings. Run by `npm run release:check`.
 const fs = require('fs');
 const path = require('path');
+const { readSwitches, switchProblems, supportEmailProblems, readSiteSupportEmail } = require('./release-checks');
 
 const root = path.join(__dirname, '..');
 const problems = [];
@@ -22,10 +23,8 @@ for (const key of ['EXPO_PUBLIC_API_URL', 'EXPO_PUBLIC_TERMS_URL', 'EXPO_PUBLIC_
 if (/SECRET|SERVICE_ROLE/i.test(Object.keys(env).join(' '))) problems.push('.env.production contains a secret-looking key; only public values belong there.');
 
 const release = fs.readFileSync(path.join(root, 'src/config/release.ts'), 'utf8');
-if (/TEMP_FORCE_PRO\s*:\s*boolean\s*=\s*true/.test(release)) problems.push('TEMP_FORCE_PRO is on in src/config/release.ts: everyone would get Pro for free.');
-const proEnabled = /PRO_ENABLED\s*:\s*boolean\s*=\s*true/.test(release);
-const familyEnabled = /FAMILY_ENABLED\s*:\s*boolean\s*=\s*true/.test(release);
-if (proEnabled !== familyEnabled) problems.push('Pro and Family must launch together. Set PRO_ENABLED and FAMILY_ENABLED consistently.');
+const switches = readSwitches(release);
+const proEnabled = switches.PRO_ENABLED === true;
 if (proEnabled && (!env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY || !env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY)) {
   problems.push('PRO_ENABLED is true but the RevenueCat keys are empty in .env.production.');
 }
@@ -39,14 +38,18 @@ for (const [name, prefix] of [['EXPO_PUBLIC_REVENUECAT_IOS_API_KEY', 'appl_'], [
 }
 
 const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).expo;
-// Google Play: a build that lets parents supervise a child's phone must declare isMonitoringTool, and only such a build.
-const monitoringTool = (app.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === './plugins/withMonitoringTool') ?? [])[1]?.enabled === true;
-if (familyEnabled !== monitoringTool) problems.push(`FAMILY_ENABLED is ${familyEnabled} but withMonitoringTool is ${monitoringTool ? 'on' : 'off'} in app.json. Change both together.`);
+// A switch and its partner in app.json must agree (AGENTS.md, section 3).
+problems.push(...switchProblems(switches, app));
+const eas = JSON.parse(fs.readFileSync(path.join(root, 'eas.json'), 'utf8'));
+problems.push(...supportEmailProblems({
+  site: readSiteSupportEmail(fs.readFileSync(path.join(root, 'website/src/content/site.ts'), 'utf8')),
+  others: { 'eas.json': eas.build?.production?.env?.EXPO_PUBLIC_SUPPORT_EMAIL, '.env.production': env.EXPO_PUBLIC_SUPPORT_EMAIL },
+}));
 const gradleProps = path.join(require('os').homedir(), '.gradle', 'gradle.properties');
 const signing = fs.existsSync(gradleProps) && /^FOCUSUP_UPLOAD_STORE_FILE=/m.test(fs.readFileSync(gradleProps, 'utf8'));
 if (!signing) warnings.push('No Android upload key in ~/.gradle/gradle.properties: the .aab will be debug-signed and Google Play will reject it.');
 
-console.log(`Vaqtim ${app.version} (iOS build ${app.ios.buildNumber}, Android versionCode ${app.android.versionCode}), Pro ${proEnabled ? 'on' : 'off'}, Family ${familyEnabled ? 'on' : 'off'}`);
+console.log(`Vaqtim ${app.version} (iOS build ${app.ios.buildNumber}, Android versionCode ${app.android.versionCode}), Pro ${proEnabled ? 'on' : 'off'}, Family ${switches.FAMILY_ENABLED ? 'on' : 'off'}`);
 warnings.forEach((w) => console.warn(`warning: ${w}`));
 if (problems.length) {
   problems.forEach((p) => console.error(`error: ${p}`));

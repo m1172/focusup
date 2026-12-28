@@ -4,11 +4,11 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { isBirthDate, isFamilyPolicy, type FamilyPolicy, type SupervisionRules } from '../services/family/policy';
 
 /**
- * This phone's place in Vaqtim Family. `pending`: the child entered a code and waits for the parent.
+ * This phone's place in Vaqtim Family. `pending`: the child entered a code and the first check-in has not finished yet.
  * `child`: supervised. The device secret itself is in SecureStore (services/family/deviceSync.ts), never here.
  */
 export type FamilyRole = 'none' | 'pending' | 'child';
-export type PendingPairing = { childNickname: string; parentName: string; confirmationCode: string; expiresAt: number };
+export type PendingPairing = { childNickname: string; parentName: string };
 export type Supervision = { childNickname: string; parentName: string; birthDate: string; policy: FamilyPolicy; revision: number };
 /** Shown once after the family rules were lifted from this phone. */
 export type FamilyNotice = 'released' | 'revoked' | 'ended';
@@ -48,7 +48,7 @@ function validSupervision(value: unknown): value is Supervision {
 function validPending(value: unknown): value is PendingPairing {
   if (!value || typeof value !== 'object') return false;
   const item = value as PendingPairing;
-  return typeof item.childNickname === 'string' && typeof item.parentName === 'string' && /^\d{6}$/.test(item.confirmationCode) && Number.isFinite(item.expiresAt);
+  return typeof item.childNickname === 'string' && typeof item.parentName === 'string';
 }
 
 export const useFamilyStore = create<FamilyState>()(persist((set) => ({

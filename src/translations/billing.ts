@@ -2,19 +2,6 @@ export const billingTranslations = {
   uz: {
     deleteReauthTitle: 'Hisobni o‘chirishni tasdiqlang', deleteReauthBody: 'Hisobingizni o‘chirish uchun qayta kiring, so‘ng o‘chirishni takrorlang.', secureCookiesUnavailable: 'Hisob almashtirish uchun Android System WebView va Vaqtimni yangilang. Instagramga qayta kirishingiz kerak bo‘lishi mumkin.',
     pro: 'Vaqtim Pro', family: 'Vaqtim Family', subscribe: 'Obuna bo‘lish', active: 'Obuna faol', current: 'Joriy obuna · {{tier}}',
-    includesTitle: 'Obunaga nimalar kiradi',
-    proIncludes: [
-      'Qattiq rejim: tanlagan vaqtingiz davomida bloklar va filtrlarni o‘chirib bo‘lmaydi',
-      'Tanaffuslar: bloklangan ilovani bir necha daqiqaga oching, so‘ng u yana yopiladi',
-      'YouTube izohlarini yashirish',
-      'Hafta, oy va yil bo‘yicha statistika',
-    ],
-    familyIncludes: [
-      'Ota-ona uchun Vaqtim Pro’dagi hamma narsa',
-      'Uchtagacha farzand, har biriga bitta nazoratdagi telefon',
-      'Farzand telefonida ilovalarni bloklash, kunlik limit va dam olish vaqtini belgilash',
-      'Farzandning Vaqtim brauzerlaridagi kunlik vaqti, oxirgi 7 kun',
-    ],
     freeNote: 'Vaqtim’dan foydalanish uchun obuna shart emas. Ilovalarni bloklash, lenta filtrlari, jadvallar, uyqu rejimi va kunlik limitlar bepul qoladi.',
     billedMonthly: '{{name}} · har oy {{price}}', billedAnnual: '{{name}} · har yil {{price}}',
     renewIos: 'To‘lov xarid tasdiqlanganda Apple hisobingizdan olinadi. Obuna joriy davr tugashidan kamida 24 soat oldin bekor qilinmasa, avtomatik uzayadi. Obunani Sozlamalar → ismingiz → Obunalar bo‘limida boshqaring yoki bekor qiling.',
@@ -32,19 +19,6 @@ export const billingTranslations = {
   ru: {
     deleteReauthTitle: 'Подтвердите удаление аккаунта', deleteReauthBody: 'Войдите снова, затем повторите удаление аккаунта.', secureCookiesUnavailable: 'Обновите Android System WebView и Vaqtim для переключения аккаунтов. Может потребоваться повторный вход в Instagram.',
     pro: 'Vaqtim Pro', family: 'Vaqtim Family', subscribe: 'Подписаться', active: 'Подписка активна', current: 'Текущая подписка · {{tier}}',
-    includesTitle: 'Что входит в подписку',
-    proIncludes: [
-      'Строгий режим: блокировки и фильтры нельзя выключить в течение выбранного времени',
-      'Перерывы: откройте заблокированное приложение на несколько минут, затем оно снова закроется',
-      'Скрытие комментариев YouTube',
-      'Статистика за неделю, месяц и год',
-    ],
-    familyIncludes: [
-      'Всё из Vaqtim Pro для родителя',
-      'До трёх детей, по одному подконтрольному телефону на ребёнка',
-      'Блокировка приложений, дневные лимиты и время отдыха на телефоне ребёнка',
-      'Время ребёнка в браузерах Vaqtim по дням за последние 7 дней',
-    ],
     freeNote: 'Подписка не нужна, чтобы пользоваться Vaqtim. Блокировка приложений, фильтры лент, расписания, режим сна и дневные лимиты остаются бесплатными.',
     billedMonthly: '{{name}} · {{price}} каждый месяц', billedAnnual: '{{name}} · {{price}} каждый год',
     renewIos: 'Оплата списывается с вашего аккаунта Apple при подтверждении покупки. Подписка продлевается автоматически, если не отменить её не позднее чем за 24 часа до конца текущего периода. Управлять подпиской и отменить её можно в Настройках → ваше имя → Подписки.',
@@ -62,19 +36,6 @@ export const billingTranslations = {
   en: {
     deleteReauthTitle: 'Confirm account deletion', deleteReauthBody: 'Sign in again, then repeat account deletion.', secureCookiesUnavailable: 'Update Android System WebView and Vaqtim to switch accounts. You may need to sign in to Instagram again.',
     pro: 'Vaqtim Pro', family: 'Vaqtim Family', subscribe: 'Subscribe', active: 'Subscription active', current: 'Current subscription · {{tier}}',
-    includesTitle: 'What you get',
-    proIncludes: [
-      'Hard Mode: your blocks and filters can’t be turned off for the time you choose',
-      'Breaks: open a blocked app for a few minutes, then it locks again',
-      'Hide YouTube comments',
-      'Statistics by week, month and year',
-    ],
-    familyIncludes: [
-      'Everything in Vaqtim Pro for the parent',
-      'Up to three children, one supervised phone each',
-      'Block apps and set daily limits and downtime on your child’s phone',
-      'Your child’s daily time in Vaqtim’s browsers for the last 7 days',
-    ],
     freeNote: 'You don’t need a subscription to use Vaqtim. App blocking, feed filters, schedules, Sleep Mode and daily limits stay free.',
     billedMonthly: '{{name}} · {{price}} every month', billedAnnual: '{{name}} · {{price}} every year',
     renewIos: 'Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel it in Settings → your name → Subscriptions.',

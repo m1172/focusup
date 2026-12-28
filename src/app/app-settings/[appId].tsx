@@ -70,6 +70,7 @@ export default function AppSettingsScreen() {
   useEffect(() => () => { if (flashTimer.current) clearTimeout(flashTimer.current); }, []);
   const showPaid = PRO_ENABLED && familyParent === null;
   const [lockedFeature, setLockedFeature] = useState<{ title: string; source: PaywallSource } | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const visibleEnabled = locked ? true : enabled;
   const locale = useAppStore((state) => state.selectedLanguage);
   const usualSource = useOnboardingStore((state) => state.source);
@@ -190,6 +191,8 @@ export default function AppSettingsScreen() {
   const feedFixed = Boolean(shortVideo) && !canUseFeature(isPro, 'shortVideoControl');
   const feedAccess = shortVideo ? { feature: 'shortVideoControl' as const, source: filterFeatures[shortVideo]?.source ?? 'instagram_clean_browsing' } : undefined;
   const showFeedPro = () => { if (feedAccess) setLockedFeature({ title: t('ui.blockFeed', { feature: shortVideoName }), source: feedAccess.source }); };
+  const moreFilters = visibleFilters.filter((filter) => filter !== shortVideo || isFeatureAvailable('shortVideoControl'));
+  const moreOn = moreFilters.filter((filter) => Boolean(filters[filter])).length;
   const sectionLabel = { color: c.text3, fontSize: 13, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase', paddingHorizontal: 6, marginTop: 4 } as const;
   return (
     <Screen glow={300} glowDarkOnly contentStyle={{ gap: 12 }}>
@@ -202,6 +205,33 @@ export default function AppSettingsScreen() {
       <AlertBanner visible={Boolean(banner)} title={banner?.title ?? ''} message={banner?.message ?? ''} />
       {locked ? <Note tone="amber" icon="lock">{t('strictCannotChange')}</Note> : null}
       {familyParent !== null ? <Note tone="mint" icon="lock">{t('family.child.lockedBy', { parent: familyParent || t('family.child.yourParent') })}</Note> : null}
+
+      {/* Free core: one switch. Turning it on asks to block the real app; turning it off goes behind the typing step. */}
+      <Text accessibilityRole="header" style={sectionLabel}>{t('ui.scrollBlocking')}</Text>
+      <View style={{ padding: 8, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 8, paddingVertical: 8 }}>
+          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: connectedOn || feedFixed ? c.mintSoft : c.soft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={appId === 'youtube' ? 'shorts' : 'reels'} size={20} color={connectedOn || feedFixed ? c.mintInk : c.ink} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={{ color: c.text, fontSize: 16, lineHeight: 20, fontWeight: '700' }}>{t('ui.blockFeed', { feature: shortVideoName })}</Text>
+            <Text style={{ color: c.text2, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{locked ? t('strictLockedLabel') : feedFixed ? t('ui.blockFeedAlways') : t('ui.blockFeedHint')}</Text>
+          </View>
+          {locked ? <Icon name="lock" size={16} color={c.text3} /> : null}
+          {feedFixed ? <Pressable accessibilityRole="button" disabled={!isFeatureAvailable('shortVideoControl')} onPress={showFeedPro}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: c.mintSoft, flexShrink: 0 }}>
+            <Icon name="lock" size={13} color={c.mintInk} strokeWidth={2.4} />
+            <Text style={{ color: c.mintInk, fontSize: 13, fontWeight: '800' }}>{t('ui.alwaysOn')}</Text>
+          </Pressable> : <View>
+            <Toggle label={t('ui.blockFeed', { feature: shortVideoName })} value={connectedOn} disabled={locked} onDisabledPress={explainLock}
+              onChange={(next) => { if (next) { if (singleFilter) enableShortVideo(); else enableMaster(); } else setTurnOff({ filter: null }); }} />
+            <CelebrationBurst trigger={bursts.master ?? 0} />
+          </View>}
+        </View>
+      </View>
+
+      {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => setTurnOff({ filter: null, blocking })} /> : null}
+      {savingsApp ? <NativeAppProtectionCard appId={appId} name={app.name} feature={shortVideoName} filterOn={nativeBlockOn} /> : null}
 
       {savingsApp ? <View style={{ gap: 16, padding: 18, borderRadius: 28, backgroundColor: c.card, backgroundImage: perDay > 0 ? 'radial-gradient(80% 90% at 100% 0%, rgba(22,185,133,0.16), rgba(22,185,133,0) 70%)' : undefined, boxShadow: c.sh }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -231,41 +261,23 @@ export default function AppSettingsScreen() {
             </View>)}
           </View>
           <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17, fontWeight: '600' }}>{t('savings.basis', { time: formatDuration(Math.round(usualTotal), locale) })}</Text>
-        </> : <Text style={{ color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '700' }}>{t('savings.receiptNone', { feature: shortVideoName })}</Text>}
+        </> : <Text style={{ color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '700' }}>{visibleEnabled ? t('savings.receiptNone', { feature: shortVideoName }) : t('savings.receiptOff')}</Text>}
       </View> : null}
-
-      {/* Free core: one switch. Turning it on asks to block the real app; turning it off goes behind the typing step. */}
-      <Text accessibilityRole="header" style={sectionLabel}>{t('ui.scrollBlocking')}</Text>
-      <View style={{ padding: 8, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 8, paddingVertical: 8 }}>
-          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: connectedOn || feedFixed ? c.mintSoft : c.soft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={appId === 'youtube' ? 'shorts' : 'reels'} size={20} color={connectedOn || feedFixed ? c.mintInk : c.ink} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={{ color: c.text, fontSize: 16, lineHeight: 20, fontWeight: '700' }}>{t('ui.blockFeed', { feature: shortVideoName })}</Text>
-            <Text style={{ color: c.text2, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{locked ? t('strictLockedLabel') : feedFixed ? t('ui.blockFeedAlways') : t('ui.blockFeedHint')}</Text>
-          </View>
-          {locked ? <Icon name="lock" size={16} color={c.text3} /> : null}
-          {feedFixed ? <Pressable accessibilityRole="button" disabled={!isFeatureAvailable('shortVideoControl')} onPress={showFeedPro}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: c.mintSoft }}>
-            <Icon name="lock" size={13} color={c.mintInk} strokeWidth={2.4} />
-            <Text style={{ color: c.mintInk, fontSize: 13, fontWeight: '800' }}>{t('ui.alwaysOn')}</Text>
-          </Pressable> : <View>
-            <Toggle label={t('ui.blockFeed', { feature: shortVideoName })} value={connectedOn} disabled={locked} onDisabledPress={explainLock}
-              onChange={(next) => { if (next) { if (singleFilter) enableShortVideo(); else enableMaster(); } else setTurnOff({ filter: null }); }} />
-            <CelebrationBurst trigger={bursts.master ?? 0} />
-          </View>}
-        </View>
-      </View>
-
-      {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => setTurnOff({ filter: null, blocking })} /> : null}
-      {savingsApp ? <NativeAppProtectionCard appId={appId} name={app.name} feature={shortVideoName} filterOn={nativeBlockOn} /> : null}
 
       {singleFilter ? null : <>
         {/* While Pro is off the short-video block can't be turned off; it is shown above as "Always on", not again here with a Pro badge. */}
-        <Text accessibilityRole="header" style={sectionLabel}>{t('features.moreFilters')}</Text>
-        <View style={{ padding: 8, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
-          {visibleFilters.filter((filter) => filter !== shortVideo || isFeatureAvailable('shortVideoControl')).map((filter, index) => {
+        {/* Closed at first, so the screen opens on the one switch that matters. */}
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen((open) => !open)}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh, opacity: pressed ? 0.7 : 1 })}>
+          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="sliders" size={20} color={c.ink} /></View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={{ color: c.text, fontSize: 16, lineHeight: 20, fontWeight: '700' }}>{t('features.moreFilters')}</Text>
+            <Text style={{ color: c.text2, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{moreOn ? t('simple.filtersOn', { count: moreOn }) : t('simple.off')}</Text>
+          </View>
+          <View style={{ transform: [{ rotate: moreOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={c.text3} /></View>
+        </Pressable>
+        {moreOpen ? <View style={{ padding: 8, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
+          {moreFilters.map((filter, index) => {
             const unsupported = filter === 'ads' || filter === 'sponsoredContent';
             const strictBaseline = appId === 'instagram' ? filter === 'reels' : appId === 'tiktok' ? filter === 'forYou' : appId === 'youtube' && filter === 'shorts';
             const access = feedFixed && filter === shortVideo ? feedAccess : filterFeatures[filter];
@@ -302,7 +314,7 @@ export default function AppSettingsScreen() {
               </Pressable>
             );
           })}
-        </View>
+        </View> : null}
       </>}
 
       <Note icon="circleCheck">{t(appId === 'instagram' ? 'ui.instagramInfo' : appId === 'tiktok' ? 'ui.tiktokInfo' : 'ui.youtubeInfo')}</Note>

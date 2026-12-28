@@ -14,6 +14,16 @@ Android cookies use WebKit's attribute-preserving interface and asynchronous res
 
 Family startup checks secure credentials before allowing personal startup. Missing ordinary storage recovers a conservative supervised state; network failure keeps it supervised. Full device erasure/uninstallation and compromised operating systems are outside this recovery guarantee.
 
+## Android Accessibility: what it reads (added 11 November 2026)
+
+The Android service now has `canRetrieveWindowContent=true` so it can leave the Reels and Shorts screens inside the real Instagram and YouTube. It asks the system two things only: is a view with one of a few known IDs visible (`findAccessibilityNodeInfosByViewId`), and where on screen is the Reels or Shorts button of the bottom bar, found by a known ID. To cover that button it draws a plain patch over it (an accessibility overlay that takes no touches and no focus), and it reads the layer, type and frame of the windows on screen (`flagRetrieveInteractiveWindows`) only to take the patch away under a keyboard, the notification shade or a dialog. It does not read text, messages, typed input or images, takes no screenshots, performs no gestures (`canPerformGestures=false`), and sends nothing off the phone. Its only action is the system Back action.
+
+The ID list is data, never code. It comes from the app or from `vaqtim.com/android-feed-screens.json`, and is checked twice: in JavaScript (`validateAndroidFeedFile`: https only, 8 KB at most, known apps only, at most 8 IDs per app, each starting with that app's own package and then only letters, digits and underscores; one bad entry rejects the whole file) and again in Kotlin (`ProtectionPolicy.feedScreens`: the app's own package prefix, under 200 characters). So a changed file can only make Vaqtim go back on a screen of Instagram or YouTube, or stop doing so; it cannot point the service at another app. An empty list blocks the whole app again.
+
+The optional `buttons` list in the same file is checked the same way (at most 4 per app, the app's own package prefix, a place of 0 to 11, colours as `#RRGGBB`, no other keys), and again in Kotlin (`ProtectionPolicy.feedButtons`). The service also refuses to cover anything wider than half the screen or taller than a sixth of it. So the worst a changed file can do is draw a small patch that takes no touches inside Instagram or YouTube, or remove it. It cannot cover a screen, catch a tap or draw over another app.
+
+The in-app access page and the Android settings description say this in plain words in all three languages. The Play declaration must match: use the text in [launch/store-drafts.md](launch/store-drafts.md).
+
 ## Required staging gate
 
 EDGE_TRUSTED_CLIENT_IP_HEADER is disabled by default. Enable cf-connecting-ip ONLY after testing that the managed gateway overwrites arbitrary caller-supplied copies, through every supported domain. Test simultaneous unrelated callers, forwarded-header forgery, absent/malformed headers, rotating invalid device secrets, and normal sync under abuse. Do not deploy this rate-limit change before that gate passes. There is no verified ingress identity in this local environment.

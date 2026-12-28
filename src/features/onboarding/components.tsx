@@ -9,14 +9,14 @@ import { BackButton } from '../../components/ui';
 import { useAppTheme } from '../../theme';
 
 /**
- * Onboarding is kept short: your time (with the share of free time it takes), how it works, account.
+ * Onboarding is kept short: your time, age, a plan with tips, account.
  * Authentication is the required final step.
  */
-export const ONBOARDING_STEPS = 3;
+export const ONBOARDING_STEPS = 4;
 
 /** Back button + a progress bar that grows from the previous step on mount. */
 /** `step` may be fractional (per-app questions); `from` is where the bar starts, the previous step by default. */
-export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = true }: { step: number; from?: number; total?: number; back?: boolean }) {
+export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = true, onBack }: { step: number; from?: number; total?: number; back?: boolean; onBack?: () => void }) {
   const { t } = useTranslation();
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
@@ -26,7 +26,7 @@ export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = 
   }, [progress, reducedMotion, step, total]);
   const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
   return <View style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-    {back ? <BackButton label={t('back')} /> : <View style={{ width: 44 }} />}
+    {back ? <BackButton label={t('back')} onPress={onBack} /> : <View style={{ width: 44 }} />}
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t('onboarding.step', { step: Math.ceil(step), total })} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.off, overflow: 'hidden' }}>
       <Animated.View style={[{ height: 6, borderRadius: 3, backgroundImage: c.grad }, fill]} />
     </View>
@@ -195,7 +195,7 @@ function AnswerChip({ option, onSelect, wide, multiple }: { option: AnswerOption
     <Animated.View style={[{ minHeight: wide ? 56 : 52, borderRadius: 18, paddingHorizontal: wide ? 16 : 6, paddingVertical: wide ? 10 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 10, backgroundColor: option.selected ? undefined : c.card, backgroundImage: option.selected ? c.grad : undefined, boxShadow: option.selected ? c.glow : c.sh }, press]}>
       {wide
         ? <Text numberOfLines={2} style={{ flex: 1, color: ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>{option.label}</Text>
-        : <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: ink, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{option.label}</Text>}
+        : <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85} style={{ color: ink, fontSize: 15, lineHeight: 19, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'] }}>{option.label}</Text>}
       {wide && multiple ? <View style={{ width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: option.selected ? 'rgba(255,255,255,0.22)' : undefined, borderWidth: option.selected ? 0 : 1.5, borderColor: c.off }}>
         {option.selected ? <Icon name="check" size={15} color="#FFFFFF" strokeWidth={3} /> : null}
       </View> : null}

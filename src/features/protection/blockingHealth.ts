@@ -15,6 +15,15 @@ export function blockingIssue(input: { android: boolean; wantedApps: SocialAppId
   return null;
 }
 
+/**
+ * Android setup: right after an app is added, the "keep Vaqtim running" step shows when battery saving could stop
+ * the blocking. Once per app run, so "Later" is respected; the card on Home stays as the reminder.
+ */
+export function keepRunningStep(input: { android: boolean; background: BackgroundStatus | null; shown: boolean }): { maker: string; hasAutoStart: boolean } | null {
+  if (!input.android || input.shown || !input.background?.batteryRestricted) return null;
+  return { maker: input.background.maker, hasAutoStart: input.background.hasAutoStart };
+}
+
 /** "xiaomi" → "Xiaomi"; unknown makers get no name. */
 export function makerName(maker: string): string {
   const clean = maker.trim();

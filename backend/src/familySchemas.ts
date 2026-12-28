@@ -15,8 +15,8 @@ const downtime = z.strictObject({
 
 /** Clean browsers a teen may use. Reels, Shorts and For You stay blocked whatever these say. */
 const browsers = z.strictObject({
-  // hideStories, messagesOnly and hideExplore were added later; older phones never receive them unset.
-  instagram: z.strictObject({ enabled: z.boolean(), followingFocus: z.boolean(), hideSponsored: z.boolean(), hideStories: z.boolean().optional(), messagesOnly: z.boolean().optional() }).optional(),
+  // hideStories, messagesOnly, hideExplore and singleAccount were added later; older phones never receive them unset.
+  instagram: z.strictObject({ enabled: z.boolean(), followingFocus: z.boolean(), hideSponsored: z.boolean(), hideStories: z.boolean().optional(), messagesOnly: z.boolean().optional(), singleAccount: z.boolean().optional() }).optional(),
   youtube: z.strictObject({ enabled: z.boolean(), subscriptionsFocus: z.boolean(), hideSponsored: z.boolean(), hideComments: z.boolean(), hideExplore: z.boolean().optional() }).optional(),
   tiktok: z.strictObject({ enabled: z.boolean(), followingFocus: z.boolean() }).optional(),
 });
@@ -47,10 +47,9 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
 export const familySetupSchema = z.strictObject({ country: z.string().regex(/^[A-Z]{2}$/), consentVersion });
 export const addChildSchema = z.strictObject({ nickname: z.string().trim().min(1).max(40), birthDate: isoDate, consentVersion });
 export const savePolicySchema = z.strictObject({ expectedRevision: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER - 1), policy: familyPolicySchema });
-export const approvePairingSchema = z.strictObject({ confirmationCode: z.string().regex(/^\d{6}$/) });
 export const childParamsSchema = z.strictObject({ childId: z.uuid() });
 /** Codes are shown as ABCD-EFGH; spaces, dashes and lower case are accepted. */
-export const claimSchema = z.strictObject({ code: z.string().max(20).transform((value) => value.toUpperCase().replace(/[\s-]/g, '')).pipe(z.string().regex(/^[A-HJKMNP-Z2-9]{8}$/)), platform: z.enum(['ios', 'android']) });
+export const claimSchema = z.strictObject({ code: z.string().max(20).transform((value) => value.toUpperCase().replace(/[\s-]/g, '')).pipe(z.string().regex(/^[A-HJKMNP-Z2-9]{8}$/)), platform: z.enum(['ios', 'android']), name: z.string().trim().max(40).optional() });
 
 /** The phone's own report. Only permission and blocking state; never browsing data. */
 const report = z.strictObject({

@@ -57,7 +57,14 @@ export function createTemporaryAccess(platform: SocialAppId, minutes: number, mi
  * real app for a few minutes, a few times a day, for everyone (free). Strict routines still win.
  */
 export const POST_MODE_MINUTES = 10;
+/** The times a person can pick; the shortest is the least iOS can schedule. */
+export const POST_MODE_CHOICES = [5, 10, 15, 30] as const;
 export const POSTS_PER_DAY = 3;
+
+/** Only the listed times are accepted; anything else falls back to the usual one. */
+export function postModeMinutes(value: unknown): number {
+  return (POST_MODE_CHOICES as readonly unknown[]).includes(value) ? value as number : POST_MODE_MINUTES;
+}
 
 export function postsLeft(posts: { day: string; count: number }, now = new Date()): number {
   return Math.max(0, POSTS_PER_DAY - (posts.day === localDayKey(now) ? posts.count : 0));

@@ -1,4 +1,5 @@
 import { useInstagramAccountsStore } from '../../../store/instagramAccountsStore';
+import { useFamilyStore } from '../../../store/familyStore';
 import { addInstagramAccount, instagramAccountDetected, MAX_INSTAGRAM_ACCOUNTS, removeInstagramAccount, switchInstagramAccount } from '../instagramAccounts';
 
 const mockSecure = new Map<string, string>();
@@ -88,6 +89,16 @@ describe('Instagram account switcher', () => {
     expect(await removeInstagramAccount('a')).toBe(false);
     expect(await removeInstagramAccount('b')).toBe(true);
     expect(usernames()).toEqual(['alice']);
+  });
+
+  it('adds and switches nothing when a parent allowed one account', async () => {
+    const policy = { schemaVersion: 1 as const, protectedApps: [], downtime: [], browsers: { instagram: { enabled: true, followingFocus: false, hideSponsored: false, singleAccount: true } } };
+    useFamilyStore.setState({ role: 'child', supervision: { childNickname: 'A', parentName: 'B', birthDate: '2011-03-15', policy, revision: 1 } });
+    useInstagramAccountsStore.setState({ slots: [{ id: 'a', username: 'alice', avatar: '', savedAt: 0 }, { id: 'b', username: 'bob', avatar: '', savedAt: 0 }], activeId: 'a' });
+    expect(await addInstagramAccount()).toBe(false);
+    expect(await switchInstagramAccount('b')).toBe(false);
+    expect(useInstagramAccountsStore.getState().activeId).toBe('a');
+    useFamilyStore.setState({ role: 'none', supervision: null });
   });
 
   it(`stops at ${MAX_INSTAGRAM_ACCOUNTS} accounts`, async () => {

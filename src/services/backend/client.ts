@@ -81,9 +81,9 @@ export function createBackendClient(options: Options) {
     sendSupportMessage: (body: string, context?: string) => request<SupportMessage>('/v1/support/messages', 'POST', { body, ...(context ? { context } : {}) }),
     saveSupportPushToken: (token: string, platform: 'ios' | 'android') => request<void>('/v1/support/push-token', 'PUT', { token, platform }),
     removeSupportPushToken: (token: string) => request<void>('/v1/support/push-token', 'DELETE', { token }),
-    // Vaqtim Family, parent side. Pairing approval, removal and deletion need a recent sign-in (REAUTH_REQUIRED).
     getSubscription: () => request<SubscriptionStatus>('/v1/me/subscription'),
     refreshSubscription: () => request<SubscriptionStatus>('/v1/me/subscription/refresh', 'POST'),
+    // Vaqtim Family, parent side. Making a pairing code, removal and deletion need a recent sign-in (REAUTH_REQUIRED).
     getFamily: () => request<FamilyOverview>('/v1/family'),
     setUpFamily: (country: string, consentVersion: string) => request<FamilyOverview>('/v1/family', 'POST', { country, consentVersion }),
     deleteFamily: () => request<{ deleted: boolean }>('/v1/family', 'DELETE'),
@@ -92,9 +92,8 @@ export function createBackendClient(options: Options) {
     removeFamilyChild: (childId: string) => request<{ state: 'pending' | 'removed' }>(`/v1/family/children/${encodeURIComponent(childId)}`, 'DELETE'),
     startFamilyPairing: (childId: string) => request<{ code: string; expiresAt: string }>(`/v1/family/children/${encodeURIComponent(childId)}/pairing`, 'POST'),
     cancelFamilyPairing: (childId: string) => request<{ ok: boolean }>(`/v1/family/children/${encodeURIComponent(childId)}/pairing`, 'DELETE'),
-    approveFamilyPairing: (childId: string, confirmationCode: string) => request<{ replaced: boolean }>(`/v1/family/children/${encodeURIComponent(childId)}/pairing/approve`, 'POST', { confirmationCode }),
     // Vaqtim Family, child phone. Claiming needs no account; the others send `Device <secret>` (getAuthorization).
-    claimFamilyPairing: (code: string, platform: 'ios' | 'android') => request<FamilyClaim>('/v1/family/device/claim', 'POST', { code, platform }, false),
+    claimFamilyPairing: (code: string, platform: 'ios' | 'android', name: string) => request<FamilyClaim>('/v1/family/device/claim', 'POST', { code, platform, name }, false),
     syncFamilyDevice: (body: FamilyDeviceSyncRequest) => request<FamilyDeviceSync>('/v1/family/device/sync', 'POST', body),
     releaseFamilyDevice: () => request<{ ok: boolean }>('/v1/family/device/release', 'POST'),
     endFamilySupervision: () => request<{ state: 'released' }>('/v1/family/device/end-supervision', 'POST'),

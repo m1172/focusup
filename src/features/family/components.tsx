@@ -20,3 +20,16 @@ export function BigCode({ code, label }: { code: string; label: string }) {
     <Text selectable adjustsFontSizeToFit numberOfLines={1} style={{ color: c.text, fontSize: 40, lineHeight: 48, fontWeight: '800', letterSpacing: 4, paddingHorizontal: 12 }}>{code}</Text>
   </View>;
 }
+
+/** Numbered instructions, one short sentence each. */
+export function NumberedSteps({ steps }: { steps: string[] }) {
+  const c = useAppTheme();
+  return <View style={{ gap: 12 }}>
+    {steps.map((step, index) => <View key={step} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft }}>
+        <Text style={{ color: c.primary, fontSize: 15, fontWeight: '800' }}>{index + 1}</Text>
+      </View>
+      <Text style={{ flex: 1, color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '600' }}>{step}</Text>
+    </View>)}
+  </View>;
+}
