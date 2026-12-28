@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../store/appStore';
 import { useAccountStore } from '../store/accountStore';
 import { entryDestination } from '../services/backend/accessPolicy';
+import { useEntryRedirect } from '../features/auth/useEntryRedirect';
 import { isBackendConfigured } from '../services/backend/accountSession';
 import { useWellbeingStore } from '../store/wellbeingStore';
 import { useFamilyStore } from '../store/familyStore';
@@ -57,11 +58,7 @@ export default function SplashScreen() {
     update();
     return () => { a(); b(); };
   }, []);
-  useEffect(() => {
-    if (!hydrated || !account.ready) return;
-    const target = entryDestination(account, completed, destination, familyRole);
-    if (target) router.replace(target);
-  }, [account, completed, destination, hydrated, familyRole]);
+  useEntryRedirect({ hydrated, account, completed, destination, familyRole });
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: c.bg }}>
