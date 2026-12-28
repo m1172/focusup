@@ -65,6 +65,6 @@ export async function unregisterSupportPush(api: PushApi | null): Promise<void> 
   await write({ asked: saved.asked });
   if (!api) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  await Promise.race([api.removeSupportPushToken(saved.registered.token).catch(() => undefined), new Promise((resolve) => { timer = setTimeout(resolve, 3000); })]);
+  await Promise.race([api.removeSupportPushToken(saved.registered.token).catch(() => undefined), new Promise((resolve) => { timer = setTimeout(() => resolve(undefined), 3000); })]);
   clearTimeout(timer);
 }

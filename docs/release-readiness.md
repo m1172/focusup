@@ -6,7 +6,7 @@ Audit date: 19 October 2026. This document records verified evidence and remaini
 >
 > - **Support email:** resolved in the files. The website (`website/src/content/site.ts`) and `eas.json` both say `vaqtim.app@gmail.com`, and `npm run release:check` now fails if `eas.json` or `.env.production` names a different address. The app itself never reads `EXPO_PUBLIC_SUPPORT_EMAIL` (support is the in-app chat). Whether mail to that address is answered is the owner's to check.
 > - **Release switches:** `npm run release:check` now also fails when a switch in `src/config/release.ts` and its partner in `app.json` disagree, or when Pro is on without Family (`scripts/release-checks.js`).
-> - **Packages:** `npx expo install --check` on 11 November wants expo-linking ~58.0.16, expo-notifications ~58.1.8, expo-router ~58.0.30, expo-sharing ~58.0.22 and react-native-safe-area-context ~5.11.1. Not changed yet: do it right before the next store build (checklist step 14). The newest `expo-doctor` (1.21.7) crashes on start on this Mac; the canary passes 19 of 20 checks, the failing one being these versions.
+> - **Packages:** `npx expo install --check` on 11 November wants expo-linking ~58.0.16, expo-notifications ~58.1.8, expo-router ~58.0.30, expo-sharing ~58.0.22 and react-native-safe-area-context ~5.11.1. Updated on 28 December on the branch `chore/update-dependencies` (checklist step 14); `expo-doctor` 1.21.9 then passes 20 of 20 checks.
 > - **Android:** an emulator is now available and was used; see the QA matrix. The Accessibility service reads view IDs in Instagram and YouTube, so the Play declaration changed ([launch/store-drafts.md](launch/store-drafts.md)).
 
 ## Release behavior
