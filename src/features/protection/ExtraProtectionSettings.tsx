@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { GroupLabel, IconTile, ProBadge, SettingRow, Toggle } from '../../components/ui';
+import { GroupLabel, IconTile, ListCard, ProBadge, SettingRow, Toggle } from '../../components/ui';
 import type { IconName } from '../../components/Icon';
-import { useAppTheme } from '../../theme';
 import { useShallow } from 'zustand/react/shallow';
 import { useWellbeingStore } from '../../store/wellbeingStore';
 import { useSubscription } from '../../hooks/useSubscription';
@@ -20,10 +19,9 @@ const rows: { key: Key; feature: SubscriptionFeature; icon: IconName; iosOnly: b
 ];
 
 /** Device extras: Apple's adult-website filter and uninstall protection (Pro), and grayscale in the clean browser (free). */
-/** `only` picks some of the rows, `title` replaces the group label. */
-export function ExtraProtectionSettings({ only, title }: { only?: Key[]; title?: string } = {}) {
+/** `only` picks some of the rows, `title` replaces the group label, null leaves it out. */
+export function ExtraProtectionSettings({ only, title }: { only?: Key[]; title?: string | null } = {}) {
   const { t } = useTranslation();
-  const c = useAppTheme();
   const isPro = useSubscription().isPro;
   const values = useWellbeingStore(useShallow((state) => ({ adultFilter: state.adultFilter, uninstallProtection: state.uninstallProtection, grayscale: state.grayscale })));
   const [turnOff, setTurnOff] = useState<Key | null>(null);
@@ -48,8 +46,8 @@ export function ExtraProtectionSettings({ only, title }: { only?: Key[]; title?:
   };
 
   return <View style={{ gap: 6 }}>
-    <GroupLabel title={title ?? t('ui.groupExtraProtection')} />
-    <View style={{ paddingVertical: 4, paddingHorizontal: 12, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
+    {title === null ? null : <GroupLabel title={title ?? t('ui.groupExtraProtection')} />}
+    <ListCard>
       {visible.map((row, index) => {
         const unsupported = row.iosOnly && Platform.OS !== 'ios';
         const locked = !canUseFeature(isPro, row.feature);
@@ -62,7 +60,7 @@ export function ExtraProtectionSettings({ only, title }: { only?: Key[]; title?:
           right={<Toggle label={t(`ui.${row.key}`)} value={value} disabled={unsupported || busy}
             onChange={(next) => { if (next) turnOn(row); else if (row.native) setTurnOff(row.key); else set(row.key, false); }} />} />;
       })}
-    </View>
+    </ListCard>
     <TurnOffSheet visible={turnOff !== null} name={turnOff ? t(`ui.${turnOff}`) : ''} minutesPerDay={0}
       onKeep={() => setTurnOff(null)} onTurnOff={() => { if (turnOff) set(turnOff, false); setTurnOff(null); }} />
   </View>;

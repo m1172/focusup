@@ -45,12 +45,12 @@ export function BlockingHealthCard() {
   const tone = off ? { bg: c.redSoft, fg: c.red } : { bg: c.amberSoft, fg: c.amber };
   const names = off ? issue.apps.map((id) => appCatalog[id]?.name ?? id).join(', ') : '';
   const maker = issue.kind === 'battery' ? makerName(issue.maker) : '';
-  return <View accessibilityRole="alert" style={{ gap: 12, padding: 18, borderRadius: 24, backgroundColor: tone.bg }}>
+  return <View accessibilityRole="alert" style={{ gap: 10, padding: 14, borderRadius: 18, backgroundColor: tone.bg }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <Icon name={off ? 'lockOpen' : 'bell'} size={22} color={tone.fg} strokeWidth={2.2} />
-      <Text style={{ flex: 1, color: tone.fg, fontSize: 17, fontWeight: '800' }}>{t(off ? 'androidHealth.offTitle' : 'androidHealth.batteryTitle')}</Text>
+      <Icon name={off ? 'lockOpen' : 'bell'} size={18} color={tone.fg} strokeWidth={2.2} />
+      <Text style={{ flex: 1, color: tone.fg, fontSize: 15, fontWeight: '700' }}>{t(off ? 'androidHealth.offTitle' : 'androidHealth.batteryTitle')}</Text>
     </View>
-    <Text style={{ color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '500' }}>
+    <Text style={{ color: c.text, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>
       {off ? t('androidHealth.offBody', { apps: names }) : maker ? t('androidHealth.batteryBody', { maker }) : t('androidHealth.batteryBodyGeneric')}
     </Text>
     {off ? <ActionButton compact title={t('androidHealth.turnOn')} onPress={() => { void protectionBridge.requestAuthorization().finally(refresh); }} />

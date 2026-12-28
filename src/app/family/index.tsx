@@ -4,15 +4,14 @@ import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { Icon } from '../../components/Icon';
-import { ActionButton, Note, Pill, Screen, Toggle } from '../../components/ui';
-import { PageHeader, Panel } from '../../features/settings/components';
+import { ActionButton, Note, Pill, Screen, Toggle, TopBar } from '../../components/ui';
+import { Panel } from '../../features/settings/components';
 import { familyErrorMessage, runSensitive, useFamilyParentStore } from '../../features/family/parentData';
 import { NumberedSteps } from '../../features/family/components';
 import { PaywallBenefits } from '../../features/subscription/PaywallView';
 import { timeAgo } from '../../features/family/format';
 import { accountApi } from '../../services/backend/accountSession';
 import { childState, statusVariant } from '../../features/family/status';
-import { ageOn } from '../../services/family/policy';
 import { PRO_ENABLED } from '../../config/release';
 import { useAppTheme } from '../../theme';
 
@@ -44,45 +43,45 @@ export default function FamilyScreen() {
     } },
   ]);
 
-  const header = <PageHeader icon="shieldCheck" tone="mint" title={t('family.parent.title')} subtitle={t('family.parent.subtitle')} />;
-  if (!overview) return <Screen contentStyle={{ gap: 18 }}>
+  const header = <TopBar title={t('family.parent.title')} />;
+  if (!overview) return <Screen>
     {header}
-    {failed ? <Panel><Text style={{ color: c.text2, fontSize: 15 }}>{t('family.parent.loadFailed')}</Text><ActionButton compact secondary title={t('family.parent.retry')} onPress={() => { void load(); }} /></Panel>
+    {failed ? <Panel><Text style={{ color: c.text2, fontSize: 14 }}>{t('family.parent.loadFailed')}</Text><ActionButton compact secondary title={t('family.parent.retry')} onPress={() => { void load(); }} /></Panel>
       : <ActivityIndicator accessibilityLabel={t('cloudAuth.loading')} />}
   </Screen>;
 
   // Before paying: what Family gives and how it works, one button to the plan. The consent form comes after.
-  if (!overview.family && PRO_ENABLED && !familyPaid) return <Screen contentStyle={{ gap: 18 }}
+  if (!overview.family && PRO_ENABLED && !familyPaid) return <Screen
     footer={overview.enrollmentOpen ? <ActionButton arrow title={t('paywall.landing.button')} onPress={() => router.push({ pathname: '/pro', params: { tier: 'family', source: 'family' } })} /> : undefined}>
     {header}
     <PaywallBenefits tier="family" />
     <Panel label={t('paywall.landing.stepsTitle')}><NumberedSteps steps={t('paywall.landing.steps', { returnObjects: true }) as string[]} /></Panel>
-    <Panel label={t('family.parent.notIncludedTitle')}><Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.parent.notIncluded')}</Text></Panel>
+    <Panel label={t('family.parent.notIncludedTitle')}><Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.parent.notIncluded')}</Text></Panel>
     {!overview.enrollmentOpen ? <Note tone="amber" icon="info">{t('family.parent.closed')}</Note> : null}
   </Screen>;
 
   if (!overview.family) {
     const country = overview.countries[0] ?? 'UZ';
     const countryName = (t(`family.parent.countries.${country}`, { defaultValue: country }) as string);
-    return <Screen contentStyle={{ gap: 18 }}>
+    return <Screen>
       {header}
       {familyPaid ? <Note icon="circleCheck">{t('paywall.landing.paid')}</Note> : null}
-      <Panel label={t('family.parent.introTitle')}>
+      <Panel>
         {(t('family.parent.introPoints', { returnObjects: true }) as string[]).map((point) => <View key={point} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-          <Icon name="circleCheck" size={20} color={c.mint} strokeWidth={2.2} />
-          <Text style={{ flex: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{point}</Text>
+          <Icon name="circleCheck" size={18} color={c.mint} strokeWidth={2.2} />
+          <Text style={{ flex: 1, color: c.text, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{point}</Text>
         </View>)}
       </Panel>
-      <Panel label={t('family.parent.notIncludedTitle')}><Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.parent.notIncluded')}</Text></Panel>
+      <Panel label={t('family.parent.notIncludedTitle')}><Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.parent.notIncluded')}</Text></Panel>
       <Panel label={t('family.parent.consentTitle')}>
-        <Text style={{ color: c.text, fontSize: 14, lineHeight: 21 }}>{t('family.parent.consentBody')}</Text>
+        <Text style={{ color: c.text, fontSize: 13, lineHeight: 18 }}>{t('family.parent.consentBody')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text style={{ flex: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '700' }}>{t('family.parent.consentCheck')}</Text>
+          <Text style={{ flex: 1, color: c.text, fontSize: 14, lineHeight: 19, fontWeight: '600' }}>{t('family.parent.consentCheck')}</Text>
           <Toggle label={t('family.parent.consentCheck')} value={agreed} onChange={setAgreed} />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-          <Text style={{ color: c.text2, fontSize: 14, fontWeight: '600' }}>{t('family.parent.countryLabel')}</Text>
-          <Text style={{ color: c.text, fontSize: 14, fontWeight: '700' }}>{countryName}</Text>
+          <Text style={{ color: c.text2, fontSize: 13, fontWeight: '500' }}>{t('family.parent.countryLabel')}</Text>
+          <Text style={{ color: c.text, fontSize: 13, fontWeight: '600' }}>{countryName}</Text>
         </View>
       </Panel>
       {!overview.enrollmentOpen ? <Note tone="amber" icon="info">{t('family.parent.closed')}</Note> : null}
@@ -91,29 +90,26 @@ export default function FamilyScreen() {
     </Screen>;
   }
 
-  return <Screen contentStyle={{ gap: 18 }}>
+  return <Screen>
     {header}
-    <Panel label={t('family.parent.childrenLabel')} padded={false}>
+    <Panel padded={false}>
       {overview.children.length ? overview.children.map((child, index) => {
         const state = childState(child);
         const seen = child.device ? timeAgo(t, child.device.lastSeenAt) : null;
-        // The status sits under the name, so a long status never cuts the name or the last contact short.
         return <Pressable key={child.id} accessibilityRole="button" accessibilityLabel={`${child.nickname}, ${t(`family.status.${state}`)}`}
           onPress={() => router.push({ pathname: '/family/child/[childId]', params: { childId: child.id } })}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: index === overview.children.length - 1 ? 0 : 1, borderBottomColor: c.line, opacity: pressed ? 0.6 : 1 })}>
-          <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft }}>
-            <Text style={{ color: c.primary, fontSize: 19, fontWeight: '800' }}>{child.nickname.trim().charAt(0).toUpperCase() || '?'}</Text>
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: index === overview.children.length - 1 ? 0 : 1, borderBottomColor: c.line, opacity: pressed ? 0.6 : 1 })}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft }}>
+            <Text style={{ color: c.primary, fontSize: 14, fontWeight: '700' }}>{child.nickname.trim().charAt(0).toUpperCase() || '?'}</Text>
           </View>
-          <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-            <View>
-              <Text numberOfLines={1} style={{ color: c.text, fontSize: 17, lineHeight: 22, fontWeight: '800' }}>{child.nickname}</Text>
-              <Text numberOfLines={2} style={{ color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{`${t('family.rules.age', { count: ageOn(child.birthDate) })} · ${seen ? t('family.parent.lastContact', { time: seen }) : t('family.parent.neverContacted')}`}</Text>
-            </View>
-            <View style={{ flexDirection: 'row' }}><Pill label={t(`family.status.${state}`)} variant={statusVariant[state]} /></View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{child.nickname}</Text>
+            <Text numberOfLines={2} style={{ color: c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{seen ? t('family.parent.lastContact', { time: seen }) : t('family.parent.neverContacted')}</Text>
           </View>
-          <Icon name="chevron" size={18} color={c.text3} strokeWidth={2.2} />
+          <View style={{ maxWidth: '42%' }}><Pill label={t(`family.status.${state}`)} variant={statusVariant[state]} /></View>
+          <Icon name="chevron" size={16} color={c.text3} strokeWidth={2.2} />
         </Pressable>;
-      }) : <Text style={{ color: c.text2, fontSize: 15, paddingVertical: 18 }}>{t('family.parent.noChildren')}</Text>}
+      }) : <Text style={{ color: c.text2, fontSize: 14, paddingVertical: 18 }}>{t('family.parent.noChildren')}</Text>}
     </Panel>
     {!overview.enrollmentOpen ? <Note tone="amber" icon="info">{t('family.parent.closed')}</Note> : null}
     {upgrade}
@@ -121,7 +117,7 @@ export default function FamilyScreen() {
     {/* Kept small and far from "Add child", so nobody presses it by mistake; it still asks before deleting. */}
     <View style={{ marginTop: 28, alignItems: 'center' }}>
       <Pressable accessibilityRole="button" disabled={busy} hitSlop={12} onPress={deleteFamily} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: busy ? 0.4 : pressed ? 0.6 : 1 })}>
-        <Text style={{ color: c.red, fontSize: 14, lineHeight: 19, fontWeight: '700' }}>{t('family.parent.deleteFamily')}</Text>
+        <Text style={{ color: c.red, fontSize: 13, lineHeight: 18, fontWeight: '600' }}>{t('family.parent.deleteFamily')}</Text>
       </Pressable>
     </View>
   </Screen>;

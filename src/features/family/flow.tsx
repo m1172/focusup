@@ -23,10 +23,10 @@ type Tone = 'accent' | 'mint' | 'blue' | 'amber';
 
 /** Below this window height the keyboard would cover a field that sits under the big icon. */
 const TYPING_ICON_MIN_HEIGHT = 840;
-/** Below this one the icon shrinks, and typing steps sit closer to the top, so the text and button stay in view. */
+/** Below this one typing steps sit closer to the top, so the text and button stay in view. */
 const SHORT_HEIGHT = 740;
 
-/** A big round icon on a soft halo, then the step's title and one short sentence. `typing` steps drop the icon when the keyboard needs the room. */
+/** A small icon tile, then the step's title and one short sentence. `typing` steps drop the icon when the keyboard needs the room. */
 export function FlowIntro({ icon, tone = 'accent', title, body, typing = false }: { icon: IconName; tone?: Tone; title: string; body?: string; typing?: boolean }) {
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
@@ -34,12 +34,11 @@ export function FlowIntro({ icon, tone = 'accent', title, body, typing = false }
   const height = useWindowDimensions().height;
   if (typing && height < TYPING_ICON_MIN_HEIGHT) return <View style={{ marginTop: height < SHORT_HEIGHT ? 0 : 18 }}><StepTitle title={title} body={body} delay={80} /></View>;
   const short = height < SHORT_HEIGHT;
-  const size = short ? 56 : 88;
-  return <View style={{ gap: short ? 12 : 22 }}>
-    <Animated.View entering={reducedMotion ? undefined : ZoomIn.duration(420).easing(Easing.out(Easing.back(1.5)))} style={{ marginTop: short ? 4 : 18, width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View pointerEvents="none" style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundImage: c.lockHalo }} />
-      <View style={{ width: size, height: size, borderRadius: short ? 19 : 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors[1], backgroundImage: tone === 'accent' ? c.grad : undefined, boxShadow: c.sh }}>
-        <Icon name={icon} size={short ? 28 : 42} color="#FFFFFF" strokeWidth={2.1} />
+  const size = 52;
+  return <View style={{ gap: short ? 10 : 14 }}>
+    <Animated.View entering={reducedMotion ? undefined : ZoomIn.duration(420).easing(Easing.out(Easing.back(1.5)))} style={{ marginTop: short ? 4 : 14, width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: size, height: size, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors[1], backgroundImage: tone === 'accent' ? c.grad : undefined }}>
+        <Icon name={icon} size={26} color="#FFFFFF" strokeWidth={2.1} />
       </View>
     </Animated.View>
     <StepTitle title={title} body={body} delay={80} />
@@ -54,9 +53,9 @@ export function PointList({ points, delay = 200 }: { points: { icon: IconName; t
     {points.map((point, index) => {
       const [bg, fg] = { accent: [c.soft, c.accent], mint: [c.mintSoft, c.mintInk], blue: [c.blueSoft, c.blue], amber: [c.amberSoft, c.amber] }[point.tone ?? 'accent'];
       return <Animated.View key={point.text} entering={reducedMotion ? undefined : FadeInDown.delay(delay + index * 90).duration(420).easing(Easing.out(Easing.cubic))}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 20, backgroundColor: c.card, boxShadow: c.sh }}>
-        <View style={{ width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: bg }}><Icon name={point.icon} size={21} color={fg} strokeWidth={2.2} /></View>
-        <Text style={{ flex: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{point.text}</Text>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: c.card, boxShadow: c.sh }}>
+        <View style={{ width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: bg }}><Icon name={point.icon} size={17} color={fg} strokeWidth={2.2} /></View>
+        <Text style={{ flex: 1, color: c.text, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{point.text}</Text>
       </Animated.View>;
     })}
   </View>;
@@ -71,7 +70,7 @@ export function CodeInput({ value, onChange, label, invalid = false }: { value: 
     const current = index === Math.min(value.length, CODE_LENGTH - 1);
     return <View key={index} style={{ flex: 1, maxWidth: 44, aspectRatio: 0.78, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card, borderWidth: 2,
       borderColor: invalid ? c.red : current ? c.accent : char ? c.line : 'transparent', boxShadow: c.sh }}>
-      <Text style={{ color: c.text, fontSize: 24, fontWeight: '800' }}>{char}</Text>
+      <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>{char}</Text>
     </View>;
   };
   return <Pressable accessibilityLabel={label} accessibilityValue={{ text: value.split('').join(' ') }} onPress={() => input.current?.focus()} style={{ gap: 10 }}>
@@ -89,10 +88,10 @@ export function CodeInput({ value, onChange, label, invalid = false }: { value: 
 export function LockedApps({ apps }: { apps: SocialAppId[] }) {
   const c = useAppTheme();
   return <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18 }}>
-    {apps.map((app) => <View key={app} style={{ width: 60, height: 60 }}>
-      <AppIcon appId={app} size={60} />
-      <View style={{ position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: c.text, borderWidth: 2, borderColor: c.bg }}>
-        <Icon name="lock" size={13} color={c.bg} strokeWidth={2.6} />
+    {apps.map((app) => <View key={app} style={{ width: 44, height: 44 }}>
+      <AppIcon appId={app} size={44} />
+      <View style={{ position: 'absolute', right: -5, bottom: -5, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.text, borderWidth: 2, borderColor: c.bg }}>
+        <Icon name="lock" size={10} color={c.bg} strokeWidth={2.6} />
       </View>
     </View>)}
   </View>;

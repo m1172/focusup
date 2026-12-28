@@ -58,11 +58,11 @@ export function SignInScreen() {
     animationKey={mode}
     footer={configured ? <AuthFooter disabled={busy} prompt={t('cloudAuth.noAccount')} action={t('cloudAuth.register')} onPress={() => router.replace({ pathname: '/auth/sign-up', params: fromOnboarding ? { from: 'onboarding' } : {} })} /> : null}
   >
-    <View style={{ marginTop: 18, alignSelf: 'flex-start' }}><FocusLogo size={56} /></View>
-    <AuthTitle style={{ marginTop: 22 }} title={t('cloudAuth.signInTitle')} subtitle={t('cloudAuth.signInSubtitle')} />
+    <View style={{ marginTop: 18, alignSelf: 'flex-start' }}><FocusLogo size={44} /></View>
+    <AuthTitle style={{ marginTop: 16 }} title={t('cloudAuth.signInTitle')} subtitle={t('cloudAuth.signInSubtitle')} />
     {configured ? <>
-      <AuthSocialButtons {...social} busy={busy} run={run} onUnavailable={setError} top={26} spacing={24} />
-      <View style={{ marginTop: 24, gap: 12 }}>
+      <AuthSocialButtons {...social} busy={busy} run={run} onUnavailable={setError} top={20} spacing={18} />
+      <View style={{ marginTop: 18, gap: 10 }}>
         <AuthInput kind="email" label={t('cloudAuth.email')} placeholder="email@example.com" value={email} onChange={setEmail} disabled={busy} returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
         <AuthInput kind="password" inputRef={passwordRef} label={t('cloudAuth.password')} placeholder={t('cloudAuth.password')} value={password} onChange={setPassword} disabled={busy} returnKeyType="go" onSubmitEditing={submit} />
       </View>

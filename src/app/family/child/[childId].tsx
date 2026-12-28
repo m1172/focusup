@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../components/Typography';
-import { ActionButton, Note, Pill, Screen, Toggle } from '../../../components/ui';
-import { PageHeader, Panel } from '../../../features/settings/components';
-import { FamilyField } from '../../../features/family/components';
+import { ActionButton, Note, Pill, Screen, Toggle, TopBar } from '../../../components/ui';
+import { Panel } from '../../../features/settings/components';
+import { TimeStepper } from '../../../components/TimeStepper';
 import { appNames, timeAgo } from '../../../features/family/format';
 import { familyErrorMessage, runSensitive, useFamilyChild, useFamilyParentStore } from '../../../features/family/parentData';
 import { childState, statusVariant } from '../../../features/family/status';
@@ -30,14 +30,14 @@ function LimitPicker({ app, value, onChange }: { app: BrowserApp; value: number 
   const { t } = useTranslation();
   const c = useAppTheme();
   return <View style={{ gap: 6, paddingLeft: 14 }}>
-    <Text style={{ color: c.text2, fontSize: 14, fontWeight: '600' }}>{t('family.rules.limit')}</Text>
+    <Text style={{ color: c.text2, fontSize: 13, fontWeight: '500' }}>{t('family.rules.limit')}</Text>
     <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {LIMIT_OPTIONS.map((option) => {
         const selected = option === value;
         const label = option === null ? t('family.rules.noLimit') : t('family.rules.minutes', { count: option });
         return <Pressable key={`${app}-${option}`} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={label} onPress={() => onChange(option)}
           style={{ minHeight: 34, paddingHorizontal: 12, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.accent : c.card2 }}>
-          <Text style={{ color: selected ? '#FFFFFF' : c.text2, fontSize: 13, fontWeight: '800' }}>{label}</Text>
+          <Text style={{ color: selected ? '#FFFFFF' : c.text2, fontSize: 12, fontWeight: '600' }}>{label}</Text>
         </Pressable>;
       })}
     </View>
@@ -47,7 +47,7 @@ function LimitPicker({ app, value, onChange }: { app: BrowserApp; value: number 
 function Row({ title, value, onChange, sub = false }: { title: string; value: boolean; onChange: (value: boolean) => void; sub?: boolean }) {
   const c = useAppTheme();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: sub ? 14 : 0 }}>
-    <Text style={{ flex: 1, color: sub ? c.text2 : c.text, fontSize: sub ? 14 : 16, lineHeight: 20, fontWeight: sub ? '600' : '700' }}>{title}</Text>
+    <Text style={{ flex: 1, color: sub ? c.text2 : c.text, fontSize: sub ? 13 : 15, lineHeight: sub ? 18 : 21, fontWeight: sub ? '500' : '600' }}>{title}</Text>
     <Toggle label={title} value={value} onChange={onChange} />
   </View>;
 }
@@ -77,7 +77,7 @@ export default function FamilyChildScreen() {
   }, [load]));
   const dirty = useMemo(() => Boolean(child && draft && JSON.stringify(draft) !== JSON.stringify(child.policy.policy)), [child, draft]);
 
-  if (!child || !draft) return <Screen contentStyle={{ gap: 18 }}><PageHeader icon="shield" title={t('family.parent.title')} /></Screen>;
+  if (!child || !draft) return <Screen><TopBar title={t('family.parent.title')} /></Screen>;
   const band = ageBand(child.birthDate);
   const state = childState(child);
   const report = child.device?.report ?? null;
@@ -136,36 +136,31 @@ export default function FamilyChildScreen() {
   ]);
 
   const seen = child.device ? timeAgo(t, child.device.lastSeenAt) : null;
-  // The bedtime fields sit low on the page: keep them above the keyboard.
-  return <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 18 }}>
-    <PageHeader icon="shield" tone="mint" title={child.nickname} subtitle={t('family.rules.age', { count: ageOn(child.birthDate) })} />
+  return <Screen>
+    <TopBar title={`${child.nickname} · ${t('family.rules.age', { count: ageOn(child.birthDate) })}`} />
 
     <Panel label={t('family.rules.phone')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <Pill label={t(`family.status.${state}`)} variant={statusVariant[state]} />
-        <Text style={{ flexShrink: 1, color: c.text2, fontSize: 13, fontWeight: '600' }}>{seen ? t('family.parent.lastContact', { time: seen }) : t('family.parent.neverContacted')}</Text>
+        <Text style={{ flexShrink: 1, color: c.text2, fontSize: 12, fontWeight: '500' }}>{seen ? t('family.parent.lastContact', { time: seen }) : t('family.parent.neverContacted')}</Text>
       </View>
-      {child.removalPending ? <Text style={{ color: c.text2, fontSize: 14 }}>{t('family.rules.removePending')}</Text> : null}
-      {report ? <Text style={{ color: report.authorized ? c.mintInk : c.red, fontSize: 14, fontWeight: '700' }}>{t(report.authorized ? 'family.rules.permissionsOk' : 'family.rules.permissionsMissing')}</Text> : null}
-      {report?.platform === 'ios' && report.member === 'individual' ? <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.rules.notChildAccount')}</Text> : null}
-      {report?.missingApps.length ? <Text style={{ color: c.text, fontSize: 14, lineHeight: 20 }}>{t('family.rules.missingApps', { apps: appNames(report.missingApps) })}</Text> : null}
-      {report?.platform === 'ios' && report.missingApps.length ? <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.iosPickerNote')}</Text> : null}
-      {report ? <Text style={{ color: c.text3, fontSize: 13 }}>{t('family.rules.timezone', { zone: report.timezone })}</Text> : null}
-      {!child.device ? <Text style={{ color: c.text2, fontSize: 14 }}>{t('family.rules.noPhone')}</Text> : <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.replaceBody')}</Text>}
+      {child.removalPending ? <Text style={{ color: c.text2, fontSize: 13 }}>{t('family.rules.removePending')}</Text> : null}
+      {report && !report.authorized ? <Text style={{ color: c.red, fontSize: 13, fontWeight: '600' }}>{t('family.rules.permissionsMissing')}</Text> : null}
+      {report?.platform === 'ios' && report.member === 'individual' ? <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.notChildAccount')}</Text> : null}
+      {report?.missingApps.length ? <Text style={{ color: c.text, fontSize: 13, lineHeight: 18 }}>{t('family.rules.missingApps', { apps: appNames(report.missingApps) })}</Text> : null}
+      {report?.platform === 'ios' && report.missingApps.length ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17 }}>{t('family.rules.iosPickerNote')}</Text> : null}
       {familyPaid && !child.removalPending ? <ActionButton compact secondary title={t(child.device ? 'family.rules.replacePhone' : 'family.rules.pairPhone')} onPress={() => router.push({ pathname: '/family/pair/[childId]', params: { childId: child.id } })} /> : null}
     </Panel>
 
     {familyPaid && child.device && band !== 'child' ? <FamilyUsagePanel child={child} /> : null}
 
-    {!child.removalPending ? <View style={{ gap: 18 }} pointerEvents={familyPaid ? 'auto' : 'none'}>
+    {!child.removalPending ? <View style={{ gap: 14 }} pointerEvents={familyPaid ? 'auto' : 'none'}>
       <Panel label={t('family.rules.protectedApps')}>
-        <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.protectedAppsHint')}</Text>
         {ALL_PLATFORMS.map((app) => <Row key={app} title={appCatalog[app].name} value={draft.protectedApps.includes(app)} onChange={(on) => toggleApp(app, on)} />)}
       </Panel>
 
       <Panel label={t('family.rules.browsers')}>
-        {band === 'child' ? <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.rules.browsersUnder13')}</Text> : <>
-          <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.browsersHint')}</Text>
+        {band === 'child' ? <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.browsersUnder13')}</Text> : <>
           <Row title={t('family.rules.allow', { name: 'Instagram' })} value={Boolean(draft.browsers.instagram?.enabled)} onChange={(enabled) => update({ browsers: { ...draft.browsers, instagram: { followingFocus: true, hideSponsored: true, ...draft.browsers.instagram, enabled } } })} />
           {draft.browsers.instagram?.enabled ? <>
             <Row sub title={t('family.rules.instagramFollowing')} value={draft.browsers.instagram.followingFocus} onChange={(followingFocus) => update({ browsers: { ...draft.browsers, instagram: { ...draft.browsers.instagram!, followingFocus } } })} />
@@ -188,31 +183,27 @@ export default function FamilyChildScreen() {
             <Row sub title={t('family.rules.tiktokFollowing')} value={draft.browsers.tiktok.followingFocus} onChange={(followingFocus) => update({ browsers: { ...draft.browsers, tiktok: { ...draft.browsers.tiktok!, followingFocus } } })} />
             <LimitPicker app="tiktok" value={draft.limits?.tiktok ?? null} onChange={(minutes) => setLimit('tiktok', minutes)} />
           </> : null}
-          {Object.values(draft.browsers).some((browser) => browser?.enabled) ? <>
-            <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.limitHint')}</Text>
-            <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.adsNote')}</Text>
-          </> : null}
+          {draft.browsers.instagram?.enabled || draft.browsers.youtube?.enabled ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17 }}>{t('family.rules.adsNote')}</Text> : null}
         </>}
       </Panel>
 
       <Panel label={t('family.rules.downtime')}>
-        <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.rules.downtimeHint')}</Text>
         {draft.downtime.map((item) => <View key={item.id} style={{ gap: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: c.text, fontSize: 16, fontWeight: '800' }}>{item.name}</Text>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => update({ downtime: draft.downtime.filter((other) => other.id !== item.id) })}><Text style={{ color: c.red, fontSize: 14, fontWeight: '700' }}>{t('family.rules.removeDowntime')}</Text></Pressable>
+            <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{item.name}</Text>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => update({ downtime: draft.downtime.filter((other) => other.id !== item.id) })}><Text style={{ color: c.red, fontSize: 13, fontWeight: '600' }}>{t('family.rules.removeDowntime')}</Text></Pressable>
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <FamilyField label={t('family.rules.start')} value={item.start} maxLength={5} keyboardType="numbers-and-punctuation" onChangeText={(start) => setDowntime(item.id, { start })} />
-            <FamilyField label={t('family.rules.end')} value={item.end} maxLength={5} keyboardType="numbers-and-punctuation" onChangeText={(end) => setDowntime(item.id, { end })} />
+          <View>
+            <TimeStepper label={t('family.rules.start')} value={item.start} onChange={(start) => setDowntime(item.id, { start })} />
+            <TimeStepper last label={t('family.rules.end')} value={item.end} onChange={(end) => setDowntime(item.id, { end })} />
           </View>
-          <View accessibilityRole="toolbar" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <View accessibilityRole="toolbar" style={{ flexDirection: 'row', gap: 4 }}>
             {WEEK.map((day) => {
               const on = item.weekdays.includes(day);
               const label = (t('family.weekdays', { returnObjects: true }) as string[])[day]!;
               return <Pressable key={day} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label} onPress={() => setDowntime(item.id, { weekdays: on ? item.weekdays.filter((value) => value !== day) : [...item.weekdays, day].sort() })}
-                style={{ minWidth: 40, height: 36, paddingHorizontal: 8, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.accent : c.card2 }}>
-                <Text style={{ color: on ? '#FFFFFF' : c.text2, fontSize: 13, fontWeight: '800' }}>{label}</Text>
+                style={{ flex: 1, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.accent : c.card2 }}>
+                <Text style={{ color: on ? '#FFFFFF' : c.text2, fontSize: 12, fontWeight: '700' }}>{label}</Text>
               </Pressable>;
             })}
           </View>
@@ -231,5 +222,5 @@ export default function FamilyChildScreen() {
       <ActionButton secondary title={t('billing.clearRules')} disabled={busy} onPress={clearRules} />
     </> : null}
     <ActionButton variant="destructive" title={t('family.rules.removeSupervision')} disabled={busy || child.removalPending} onPress={remove} />
-  </Screen></KeyboardAvoidingView>;
+  </Screen>;
 }

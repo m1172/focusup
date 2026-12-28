@@ -12,7 +12,7 @@ import { setAccessPromptHost, type PendingAccess } from './accessPrompt';
 export function AccessExplain({ steps, privacy }: { steps: string[]; privacy?: string }) {
   // On a short screen the disclosure comes first: Google Play wants it seen before the button is pressed, not after scrolling.
   const short = useWindowDimensions().height < 740;
-  const note = privacy ? <Note tone="mint" icon="eyeOff" style={{ padding: 14 }} textStyle={{ fontSize: 13, lineHeight: 18 }}>{privacy}</Note> : null;
+  const note = privacy ? <Note tone="mint" icon="eyeOff" style={{ padding: 12 }} textStyle={{ fontSize: 12, lineHeight: 17 }}>{privacy}</Note> : null;
   // In a sheet with a height limit this part scrolls, so the buttons stay on screen on small phones and with large text.
   return <ScrollView style={{ alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 14 }} alwaysBounceVertical={false}>
     {short ? note : null}
@@ -71,11 +71,11 @@ export function AccessSheet() {
 
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={decline} onDismiss={finish}>
     <Pressable accessible={canDecline} accessibilityLabel={t('subscription.notNow')} onPress={decline} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.4)' }}>
-      <Pressable onPress={(event) => event.stopPropagation()} style={{ gap: 14, maxHeight: height - insets.top - 12, backgroundColor: c.card, paddingTop: 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 20, borderTopLeftRadius: 30, borderTopRightRadius: 30, boxShadow: c.sheetSh }}>
+      <Pressable onPress={(event) => event.stopPropagation()} style={{ gap: 14, maxHeight: height - insets.top - 12, backgroundColor: c.card, paddingTop: 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: c.sheetSh }}>
         <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.off, alignSelf: 'center' }} />
         <View style={{ gap: 6 }}>
-          <Text accessibilityRole="header" style={{ color: c.text, fontSize: 20, lineHeight: 26, fontWeight: '800', letterSpacing: -0.4 }}>{shown?.title ?? ''}</Text>
-          {shown?.body ? <Text style={{ color: c.text2, fontSize: 15, lineHeight: 21, fontWeight: '500' }}>{shown.body}</Text> : null}
+          <Text accessibilityRole="header" style={{ color: c.text, fontSize: 17, lineHeight: 22, fontWeight: '700', letterSpacing: -0.34 }}>{shown?.title ?? ''}</Text>
+          {shown?.body ? <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{shown.body}</Text> : null}
         </View>
         <AccessExplain steps={shown?.steps ?? []} privacy={shown?.privacy} />
         <View style={{ gap: 10, marginTop: 2 }}>

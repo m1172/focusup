@@ -244,10 +244,10 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
 
   if (!app?.supported) return <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}><Text style={{ color: c.text, padding: 24 }}>{t('unavailable')}</Text></SafeAreaView>;
   if (limitReached) return <SafeAreaView style={{ flex: 1, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
-    <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, fontWeight: '800', textAlign: 'center' }}>{t('ui.limitReached')}</Text>
-    <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{t(familyLimit ? 'family.limitReachedBody' : 'ui.dailyLimitsBody')}</Text>
+    <Text accessibilityRole="header" style={{ color: c.text, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{t('ui.limitReached')}</Text>
+    <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, textAlign: 'center' }}>{t(familyLimit ? 'family.limitReachedBody' : 'ui.dailyLimitsBody')}</Text>
     <Pressable accessibilityRole="button" onPress={leaveBrowser} style={{ paddingHorizontal: 24, paddingVertical: 14, borderRadius: 22, backgroundColor: c.soft }}>
-      <Text style={{ color: c.ink, fontSize: 16, fontWeight: '800' }}>{t('browser.leave')}</Text>
+      <Text style={{ color: c.ink, fontSize: 15, fontWeight: '700' }}>{t('browser.leave')}</Text>
     </Pressable>
   </SafeAreaView>;
 
@@ -259,13 +259,12 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
       <View style={{ flex: 1 }}>
         {!fullScreen && !appearance.isStory ? <BrowserTopStrip key={`strip-${openCount}`} active={active && pageReady && !showProtection && !linkSheetVisible}
           background={appearance.backgroundColor} count={seen} unit={appId === 'instagram' ? 'posts' : 'videos'} /> : null}
-        <BrowserSessionBar key={openCount} active={active && pageReady && !showProtection && !linkSheetVisible}
-          visible={canShowPaid && !fullScreen && appId === 'instagram' && pageReady && currentRoute === 'feed'}
+        <BrowserSessionBar visible={canShowPaid && !fullScreen && appId === 'instagram' && pageReady && currentRoute === 'feed'
+          && !(cleanModeEnabled && activeFilters.sponsoredPosts && (activeFilters.suggestedPosts || !pro))}
           ads={contentCounts.ads} suggested={contentCounts.suggested}
-          filtered={cleanModeEnabled && Boolean(activeFilters.sponsoredPosts) && (Boolean(activeFilters.suggestedPosts) || !pro)}
-          onBlock={blockDetectedContent} onLeave={leaveBrowser} />
+          background={appearance.backgroundColor} dark={isDarkColor(appearance.backgroundColor)} onBlock={blockDetectedContent} />
         {!fullScreen && showHomeCleanMessage ? <View style={{ backgroundColor: c.primarySoft, paddingHorizontal: 14, paddingVertical: 10 }}>
-          <Text style={{ color: c.text, fontSize: 12, lineHeight: 18 }}>{t('youtubeHomeCleanMessage')}</Text>
+          <Text style={{ color: c.text, fontSize: 12, lineHeight: 17 }}>{t('youtubeHomeCleanMessage')}</Text>
         </View> : null}
         <CleanSocialWebView ref={webRef} platform={appId} initialUrl={initialUrl}
           fullScreen coverTop={fullScreen || appearance.isStory} onAppearanceChange={setAppearance} active={active}

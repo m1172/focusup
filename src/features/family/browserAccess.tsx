@@ -48,16 +48,16 @@ export function FamilyBrowserBlocked({ appId, reason }: { appId: SocialAppId; re
   const boundary = reason === 'downtime' ? nextDowntimeBoundary(currentSupervisionRules()) : null;
   const name = appCatalog[appId]?.name ?? '';
   const leave = () => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)'); };
-  return <Screen contentStyle={{ gap: 22, paddingTop: 40 }}>
+  return <Screen contentStyle={{ gap: 18, paddingTop: 36 }}>
     <View style={{ alignItems: 'center', gap: 14 }}>
-      <View><AppIcon appId={appId} size={84} />
-        <View style={{ position: 'absolute', right: -6, bottom: -6, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: reason === 'blockerUnavailable' ? c.redSoft : c.soft, borderWidth: 3, borderColor: c.background }}>
-          <Icon name={reason === 'downtime' ? 'moon' : reason === 'blockerUnavailable' ? 'close' : 'lock'} size={18} color={reason === 'blockerUnavailable' ? c.red : c.ink} strokeWidth={2.4} />
+      <View><AppIcon appId={appId} size={56} />
+        <View style={{ position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: reason === 'blockerUnavailable' ? c.redSoft : c.soft, borderWidth: 2, borderColor: c.background }}>
+          <Icon name={reason === 'downtime' ? 'moon' : reason === 'blockerUnavailable' ? 'close' : 'lock'} size={13} color={reason === 'blockerUnavailable' ? c.red : c.ink} strokeWidth={2.4} />
         </View>
       </View>
-      <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, lineHeight: 30, fontWeight: '800', textAlign: 'center' }}>{t(`family.browser.${reason}Title`, { name })}</Text>
-      <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{sentences(t(`family.browser.${reason}Body`, { name, parent: parentName || t('family.child.yourParent') }))}</Text>
-      {boundary?.kind === 'end' ? <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{t('family.browser.until', { time: formatClock(boundary.at) })}</Text> : null}
+      <Text accessibilityRole="header" style={{ color: c.text, fontSize: 18, lineHeight: 23, fontWeight: '700', textAlign: 'center' }}>{t(`family.browser.${reason}Title`, { name })}</Text>
+      <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, textAlign: 'center' }}>{sentences(t(`family.browser.${reason}Body`, { name, parent: parentName || t('family.child.yourParent') }))}</Text>
+      {boundary?.kind === 'end' ? <Text style={{ color: c.text, fontSize: 14, fontWeight: '600' }}>{t('family.browser.until', { time: formatClock(boundary.at) })}</Text> : null}
     </View>
     <ActionButton title={t('back')} onPress={leave} />
   </Screen>;

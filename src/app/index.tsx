@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { FocusLogo } from '../components/FocusLogo';
-import { Icon } from '../components/Icon';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../store/appStore';
 import { useAccountStore } from '../store/accountStore';
@@ -40,7 +39,7 @@ export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   // Small phones: a smaller logo and name, so the promise is never pushed under the buttons.
   const small = useWindowDimensions().height < 740;
-  const logo = small ? 80 : 112;
+  const logo = small ? 64 : 80;
   const language = useAppStore((state) => state.selectedLanguage);
   const setLanguage = useAppStore((state) => state.setLanguage);
   const account = useAccountStore();
@@ -77,15 +76,11 @@ export default function SplashScreen() {
           <PulseRing logo={logo} size={logo * 2.7} delay={2400} restingOpacity={0.28} />
           <FocusLogo size={logo} />
         </View>
-        <Text accessibilityRole="header" style={{ marginTop: small ? 16 : 28, color: c.text, fontSize: small ? 34 : 42, lineHeight: small ? 40 : 48, fontWeight: '800', letterSpacing: -1.68, textAlign: 'center' }}>Vaqt<Text style={{ color: c.accent, fontWeight: '800' }}>im</Text></Text>
-        <Text style={{ marginTop: small ? 8 : 12, maxWidth: 320, color: c.text, fontSize: small ? 19 : 22, lineHeight: small ? 25 : 30, fontWeight: '700', letterSpacing: -0.44, textAlign: 'center' }}>{t('tagline')}</Text>
-        <View style={{ marginTop: small ? 12 : 24, maxWidth: 320, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <Icon name="shieldCheck" size={20} color={c.mint} strokeWidth={2} />
-          <Text style={{ flexShrink: 1, color: c.text2, fontSize: 15, lineHeight: 22, fontWeight: '500', textAlign: 'center' }}>{t('promise')}</Text>
-        </View>
+        <Text accessibilityRole="header" style={{ marginTop: small ? 14 : 22, color: c.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.84, textAlign: 'center' }}>Vaqt<Text style={{ color: c.accent, fontWeight: '700' }}>im</Text></Text>
+        <Text style={{ marginTop: 6, maxWidth: 300, color: c.text2, fontSize: 16, lineHeight: 22, fontWeight: '500', textAlign: 'center' }}>{t('tagline')}</Text>
       </View>
 
-      <View style={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 20, gap: 18, alignItems: 'stretch' }}>
+      <View style={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 16, gap: 12, alignItems: 'stretch' }}>
         <ActionButton
           title={completed ? t('home') : t('start')}
           arrow
@@ -95,11 +90,11 @@ export default function SplashScreen() {
         {FAMILY_ENABLED && !completed && !account.user && isBackendConfigured() ? <ActionButton variant="outline" title={t('family.child.connectButton')} onPress={() => router.push('/family/connect')} /> : null}
         {/* Someone who already has an account signs in here and skips onboarding (see leaveAuth). */}
         {!completed && !account.user && isBackendConfigured() ? <Pressable accessibilityRole="button" onPress={() => { useFamilyStore.getState().choosePersonal(); router.push('/auth/sign-in'); }} hitSlop={8}
-          style={({ pressed }) => ({ alignSelf: 'center', minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, marginVertical: -12, paddingHorizontal: 12, opacity: pressed ? 0.6 : 1 })}>
-          <Text style={{ color: c.text2, fontSize: 15, fontWeight: '600' }}>{t('cloudAuth.haveAccount')}</Text>
-          <Text style={{ color: c.accent, fontSize: 15, fontWeight: '800' }}>{t('cloudAuth.signIn')}</Text>
+          style={({ pressed }) => ({ alignSelf: 'center', minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 12, opacity: pressed ? 0.6 : 1 })}>
+          <Text style={{ color: c.text2, fontSize: 14, fontWeight: '500' }}>{t('cloudAuth.haveAccount')}</Text>
+          <Text style={{ color: c.accent, fontSize: 14, fontWeight: '700' }}>{t('cloudAuth.signIn')}</Text>
         </Pressable> : null}
-        <View accessibilityRole="radiogroup" style={{ alignSelf: 'center', flexDirection: 'row', padding: 4, borderRadius: 16, backgroundColor: c.seg }}>
+        <View accessibilityRole="radiogroup" style={{ alignSelf: 'center', flexDirection: 'row', padding: 3, borderRadius: 13, backgroundColor: c.seg }}>
           {(['uz', 'ru', 'en'] as const).map((lang) => {
             const selected = language === lang;
             return <Pressable
@@ -107,9 +102,9 @@ export default function SplashScreen() {
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => { void Haptics.selectionAsync(); setLanguage(lang); }}
-              style={{ width: 54, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.segOn : 'transparent', boxShadow: selected ? c.segSh : undefined }}
+              style={{ width: 48, height: 28, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.segOn : 'transparent', boxShadow: selected ? c.segSh : undefined }}
             >
-              <Text style={{ color: selected ? c.text : c.text2, fontSize: 13, fontWeight: selected ? '800' : '700', letterSpacing: 0.26 }}>{lang.toUpperCase()}</Text>
+              <Text style={{ color: selected ? c.text : c.text2, fontSize: 12, fontWeight: selected ? '700' : '500', letterSpacing: 0.26 }}>{lang.toUpperCase()}</Text>
             </Pressable>;
           })}
         </View>

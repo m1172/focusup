@@ -25,10 +25,10 @@ export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = 
     progress.value = withTiming(step / total, { duration: reducedMotion ? 0 : 700, easing: Easing.out(Easing.cubic) });
   }, [progress, reducedMotion, step, total]);
   const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
-  return <View style={{ height: 44, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+  return <View style={{ height: 40, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
     {back ? <BackButton label={t('back')} onPress={onBack} /> : <View style={{ width: 44 }} />}
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={t('onboarding.step', { step: Math.ceil(step), total })} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.off, overflow: 'hidden' }}>
-      <Animated.View style={[{ height: 6, borderRadius: 3, backgroundImage: c.grad }, fill]} />
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={t('onboarding.step', { step: Math.ceil(step), total })} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: c.off, overflow: 'hidden' }}>
+      <Animated.View style={[{ height: 4, borderRadius: 2, backgroundImage: c.grad }, fill]} />
     </View>
     <View style={{ width: 44 }} />
   </View>;
@@ -40,9 +40,9 @@ export function StepTitle({ title, body, delay = 0, centered = false }: { title:
   const reducedMotion = useReducedMotion();
   const enter = (d: number) => (reducedMotion ? undefined : FadeInDown.delay(delay + d).duration(500).easing(Easing.out(Easing.cubic)));
   const textAlign = centered ? 'center' as const : undefined;
-  return <View style={{ gap: 10 }}>
-    <Animated.View entering={enter(0)}><Text accessibilityRole="header" style={{ textAlign, color: c.text, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.9 }}>{title}</Text></Animated.View>
-    {body ? <Animated.View entering={enter(90)}><Text style={{ textAlign, color: c.text2, fontSize: 16, lineHeight: 23, fontWeight: '500' }}>{body}</Text></Animated.View> : null}
+  return <View style={{ gap: 6 }}>
+    <Animated.View entering={enter(0)}><Text accessibilityRole="header" style={{ textAlign, color: c.text, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.44 }}>{title}</Text></Animated.View>
+    {body ? <Animated.View entering={enter(90)}><Text style={{ textAlign, color: c.text2, fontSize: 15, lineHeight: 21, fontWeight: '500' }}>{body}</Text></Animated.View> : null}
   </View>;
 }
 
@@ -153,7 +153,7 @@ export function RulerPicker({ min, max, step, value, onChange, isMajor, majorLab
         const major = isMajor(valueAt(i));
         return <View key={i} style={{ width: TICK, alignItems: 'center' }}>
           <View style={{ marginTop: major ? 8 : 16, width: 2, height: major ? 34 : 18, borderRadius: 1, backgroundColor: major ? c.text3 : c.off }} />
-          {major ? <Text numberOfLines={1} style={{ position: 'absolute', top: 50, width: 48, left: TICK / 2 - 24, textAlign: 'center', color: c.text3, fontSize: 12, fontWeight: '700' }}>{majorLabel(valueAt(i))}</Text> : null}
+          {major ? <Text numberOfLines={1} style={{ position: 'absolute', top: 50, width: 48, left: TICK / 2 - 24, textAlign: 'center', color: c.text3, fontSize: 12, fontWeight: '600' }}>{majorLabel(valueAt(i))}</Text> : null}
         </View>;
       })}
     </ScrollView> : null}
@@ -193,10 +193,10 @@ function AnswerChip({ option, onSelect, wide, multiple }: { option: AnswerOption
     onPressOut={() => { if (!reducedMotion) scale.set(withSpring(1, { damping: 10, stiffness: 320 })); }}
     onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onSelect(option.value); }}
   >
-    <Animated.View style={[{ minHeight: wide ? 56 : 52, borderRadius: 18, paddingHorizontal: wide ? 16 : 6, paddingVertical: wide ? 10 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 10, backgroundColor: option.selected ? undefined : c.card, backgroundImage: option.selected ? c.grad : undefined, boxShadow: option.selected ? c.glow : c.sh }, press]}>
+    <Animated.View style={[{ minHeight: 46, borderRadius: 14, paddingHorizontal: wide ? 16 : 6, paddingVertical: wide ? 10 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 10, backgroundColor: option.selected ? undefined : c.card, backgroundImage: option.selected ? c.grad : undefined, boxShadow: option.selected ? c.glow : c.sh }, press]}>
       {wide
-        ? <Text numberOfLines={2} style={{ flex: 1, color: ink, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>{option.label}</Text>
-        : <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85} style={{ color: ink, fontSize: 15, lineHeight: 19, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'] }}>{option.label}</Text>}
+        ? <Text numberOfLines={2} style={{ flex: 1, color: ink, fontSize: 14, lineHeight: 19, fontWeight: '600' }}>{option.label}</Text>
+        : <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85} style={{ color: ink, fontSize: 14, lineHeight: 19, fontWeight: '600', textAlign: 'center', fontVariant: ['tabular-nums'] }}>{option.label}</Text>}
       {wide && multiple ? <View style={{ width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: option.selected ? 'rgba(255,255,255,0.22)' : undefined, borderWidth: option.selected ? 0 : 1.5, borderColor: c.off }}>
         {option.selected ? <Icon name="check" size={15} color="#FFFFFF" strokeWidth={3} /> : null}
       </View> : null}
@@ -204,7 +204,7 @@ function AnswerChip({ option, onSelect, wide, multiple }: { option: AnswerOption
   </Pressable>;
 }
 
-const WHEEL_ROW = 52;
+const WHEEL_ROW = 44;
 const WHEEL_ROWS = 5;
 
 /**
@@ -238,7 +238,7 @@ export function WheelPicker({ min, max, value, onChange, format, accessibilityLa
     onAccessibilityAction={(event) => nudge(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
     style={{ height: WHEEL_ROW * WHEEL_ROWS }}
   >
-    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: pad, height: WHEEL_ROW, borderRadius: 18, backgroundColor: c.soft, boxShadow: c.isDark ? c.ringSoft : undefined }} />
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: pad, height: WHEEL_ROW, borderRadius: 14, backgroundColor: c.soft, boxShadow: c.isDark ? c.ringSoft : undefined }} />
     <ScrollView
       ref={scroller}
       showsVerticalScrollIndicator={false}
@@ -256,7 +256,7 @@ export function WheelPicker({ min, max, value, onChange, format, accessibilityLa
       {Array.from({ length: count }, (_, i) => {
         const distance = Math.abs(valueAt(i) - value);
         return <Pressable key={i} accessible={false} onPress={() => scroller.current?.scrollTo({ y: i * WHEEL_ROW, animated: true })} style={{ height: WHEEL_ROW, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: distance === 0 ? c.ink : c.text2, fontSize: distance === 0 ? 32 : 24 - Math.min(2, distance) * 2, fontWeight: '800', opacity: distance === 0 ? 1 : Math.max(0.2, 0.7 - distance * 0.2), fontVariant: ['tabular-nums'] }}>{format(valueAt(i))}</Text>
+          <Text style={{ color: distance === 0 ? c.ink : c.text2, fontSize: distance === 0 ? 22 : 18 - Math.min(2, distance), fontWeight: '700', opacity: distance === 0 ? 1 : Math.max(0.2, 0.7 - distance * 0.2), fontVariant: ['tabular-nums'] }}>{format(valueAt(i))}</Text>
         </Pressable>;
       })}
     </ScrollView>

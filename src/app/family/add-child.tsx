@@ -20,10 +20,10 @@ function DateField({ label, value, onChange, length, placeholder, invalid, onFil
 }) {
   const c = useAppTheme();
   return <View style={{ flex, gap: 8 }}>
-    <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700', textAlign: 'center' }}>{label}</Text>
+    <Text style={{ color: c.text2, fontSize: 12, fontWeight: '600', textAlign: 'center' }}>{label}</Text>
     <TextInput ref={inputRef} accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={c.text3} keyboardType="number-pad" maxLength={length}
       onChangeText={(text) => { const clean = digits(text, length); onChange(clean); if (clean.length === length) onFilled?.(); }}
-      style={{ minHeight: 64, borderRadius: 20, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 24, fontFamily: 'Manrope-800', textAlign: 'center', fontVariant: ['tabular-nums'], borderWidth: 2, borderColor: invalid ? c.red : 'transparent' }} />
+      style={{ minHeight: 52, borderRadius: 16, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 18, fontFamily: 'Manrope-700', textAlign: 'center', fontVariant: ['tabular-nums'], borderWidth: 1.5, borderColor: invalid ? c.red : 'transparent' }} />
   </View>;
 }
 
@@ -61,10 +61,10 @@ export default function AddChildScreen() {
       <DateField label={t('family.addChild.month')} value={month} onChange={setMonth} length={2} placeholder="03" invalid={Boolean(error)} onFilled={() => yearField.current?.focus()} inputRef={monthField} />
       <DateField label={t('family.addChild.year')} value={year} onChange={setYear} length={4} placeholder="2013" invalid={Boolean(error)} onFilled={() => Keyboard.dismiss()} inputRef={yearField} flex={1.5} />
     </Animated.View>
-    {error ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 12, color: c.red, fontSize: 14, fontWeight: '600', textAlign: 'center' }}>{error}</Text> : null}
-    {age !== null && !error ? <Text style={{ marginTop: 14, color: c.text2, fontSize: 15, fontWeight: '700', textAlign: 'center' }}>{t('family.rules.age', { count: age })}</Text> : null}
+    {error ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 12, color: c.red, fontSize: 13, fontWeight: '500', textAlign: 'center' }}>{error}</Text> : null}
+    {age !== null && !error ? <Text style={{ marginTop: 14, color: c.text2, fontSize: 14, fontWeight: '600', textAlign: 'center' }}>{t('family.rules.age', { count: age })}</Text> : null}
     {age !== null && age < 13 ? <View style={{ marginTop: 14 }}><Note tone="mint" icon="info">{t('family.addChild.under13')}</Note></View> : null}
     <View style={{ marginTop: 18 }}><ActionButton title={busy ? t('cloudAuth.loading') : t('family.addChild.add')} arrow disabled={!validDate || Boolean(error) || busy} onPress={add} /></View>
-    <View style={{ marginTop: 18 }}><Note tone="accent" icon="lock">{t('family.addChild.startsBlocked')}</Note></View>
+    <Text style={{ marginTop: 14, color: c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500', textAlign: 'center' }}>{t('family.addChild.startsBlocked')}</Text>
   </Screen></KeyboardAvoidingView>;
 }

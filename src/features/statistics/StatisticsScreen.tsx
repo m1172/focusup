@@ -6,8 +6,8 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Heading, Screen, SectionTitle, Segmented, Sheet, SheetActions } from '../../components/ui';
-import { HeroBars, HeroCard, HeroDuration, type HeroBar } from '../../components/HeroStat';
+import { Heading, HeroCard, ListCard, Screen, SectionTitle, Segmented, Sheet, SheetActions } from '../../components/ui';
+import { HeroBars, HeroDuration, type HeroBar } from '../../components/HeroStat';
 import { Icon, type IconName } from '../../components/Icon';
 import { AppIcon } from '../../components/AppIcon';
 import { appCatalog } from '../apps/catalog';
@@ -68,7 +68,7 @@ export function StatisticsScreen() {
       return { key: item.timestamp, label, value: item.durationMs, current };
     });
   const count = Math.max(1, bars.length);
-  const barWidth = count <= 7 ? 34 : Math.max(4, Math.floor((HERO_INNER_WIDTH - (count - 1) * 3) / count));
+  const barWidth = count <= 7 ? 28 : Math.max(4, Math.floor((HERO_INNER_WIDTH - (count - 1) * 3) / count));
 
   const platforms = statistics.platforms.filter((entry) => entry.durationMs > 0).sort((a, b) => b.durationMs - a.durationMs);
   const platformRows = platforms.length > 0 ? platforms : (['instagram', 'youtube', 'tiktok'] as const).map((platform) => ({ platform, durationMs: 0 }));
@@ -83,7 +83,7 @@ export function StatisticsScreen() {
   ];
 
   return (
-    <Screen glow={340} contentStyle={{ gap: 14 }}>
+    <Screen>
       <Heading size="large" title={t('stats')} />
       {isFeatureAvailable('advancedStatistics') ? <Segmented<Period>
         value={visiblePeriod}
@@ -94,33 +94,33 @@ export function StatisticsScreen() {
         }}
       /> : null}
 
-      <HeroCard style={{ paddingVertical: 20 }}>
-        <Text style={{ color: c.onHero, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{t(`ui.savedPeriod.${visiblePeriod}`)}</Text>
-        <View style={{ marginTop: 4 }}><HeroDuration durationMs={statistics.cleanModeDurationMs} size={48} /></View>
+      <HeroCard>
+        <Text style={{ color: c.onHero, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{t(`ui.usedPeriod.${visiblePeriod}`)}</Text>
+        <HeroDuration durationMs={statistics.cleanModeDurationMs} />
         <View style={{ marginTop: 14 }}>
-          <HeroBars height={84} barWidth={barWidth} radius={Math.min(11, Math.floor(barWidth / 2))} bars={bars} accessibilityLabel={`${t('cleanModeUsageChart')}: ${formatDurationMs(statistics.cleanModeDurationMs, locale)}`} />
+          <HeroBars height={64} barWidth={barWidth} radius={Math.min(8, Math.floor(barWidth / 2))} bars={bars} accessibilityLabel={`${t('cleanModeUsageChart')}: ${formatDurationMs(statistics.cleanModeDurationMs, locale)}`} />
         </View>
       </HeroCard>
 
-      <View style={{ paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
-        {platformRows.map((row, index) => <View key={row.platform} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: index === 0 ? 52 : 53, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
-          <AppIcon appId={row.platform} size={36} />
-          <Text numberOfLines={1} style={{ width: 78, color: c.text, fontSize: 15, fontWeight: '700' }}>{appCatalog[row.platform]?.name ?? row.platform}</Text>
-          <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c.card2, overflow: 'hidden' }}>
+      <ListCard>
+        {platformRows.map((row, index) => <View key={row.platform} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 48, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
+          <AppIcon appId={row.platform} size={28} />
+          <Text numberOfLines={1} style={{ width: 78, color: c.text, fontSize: 14, fontWeight: '600' }}>{appCatalog[row.platform]?.name ?? row.platform}</Text>
+          <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c.card2, overflow: 'hidden' }}>
             <View style={{ width: `${Math.round(row.durationMs / maxPlatform * 100)}%`, height: '100%', borderRadius: 4, backgroundImage: c.grad }} />
           </View>
-          <Text style={{ width: 56, textAlign: 'right', color: c.text, fontSize: 14, fontWeight: '800' }}>{formatDurationMs(row.durationMs, locale)}</Text>
+          <Text style={{ width: 56, textAlign: 'right', color: c.text, fontSize: 13, fontWeight: '600' }}>{formatDurationMs(row.durationMs, locale)}</Text>
         </View>)}
-      </View>
+      </ListCard>
 
-      {/* Nothing saved yet: "0 minutes of reading" would say nothing. */}
+      {/* No time yet: "0 minutes of reading" would say nothing. */}
       {totalMinutes > 0 && isFeatureAvailable('advancedInsights') ? <View style={{ gap: 10 }}>
-        <SectionTitle size={18} title={t('ui.withThisTime')} />
+        <SectionTitle title={t('ui.withThisTime')} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          {equivalents.map((item) => <View key={item.icon} style={{ flex: 1, minWidth: 0, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 22, backgroundColor: item.bg, boxShadow: item.ring || undefined, gap: 8 }}>
-            <Icon name={item.icon} size={26} color={item.fg} />
+          {equivalents.map((item) => <View key={item.icon} style={{ flex: 1, minWidth: 0, padding: 12, borderRadius: 16, backgroundColor: item.bg, boxShadow: item.ring || undefined, gap: 6 }}>
+            <Icon name={item.icon} size={20} color={item.fg} />
             {/* Cards are ~83px wide: long single words (e.g. "тренировок") step down instead of breaking mid-word. */}
-            <Text style={{ color: c.text, fontWeight: '800', ...(Math.max(...item.label.split(/\s+/).map((word) => word.length)) > 9 ? { fontSize: 12, lineHeight: 17 } : { fontSize: 14, lineHeight: 19 }) }}>{item.label}</Text>
+            <Text style={{ color: c.text, fontWeight: '600', ...(Math.max(...item.label.split(/\s+/).map((word) => word.length)) > 9 ? { fontSize: 12, lineHeight: 17 } : { fontSize: 13, lineHeight: 18 }) }}>{item.label}</Text>
           </View>)}
         </View>
       </View> : null}

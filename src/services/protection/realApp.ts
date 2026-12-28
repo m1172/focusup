@@ -1,10 +1,10 @@
 import { Linking } from 'react-native';
 import type { SocialAppId } from '../../types/app';
 
-/** The real app's own link first; the website (which the real app usually claims) if that fails. */
+/** The real app's own link first; the website if that fails (it can open in a browser, so it comes last). Some Android builds of YouTube only know `vnd.youtube`. */
 const REAL_APP_URLS: Partial<Record<SocialAppId, string[]>> = {
   instagram: ['instagram://app', 'https://www.instagram.com/'],
-  youtube: ['youtube://', 'https://www.youtube.com/'],
+  youtube: ['youtube://', 'vnd.youtube://www.youtube.com/', 'https://www.youtube.com/'],
   tiktok: ['snssdk1233://', 'https://www.tiktok.com/'],
 };
 

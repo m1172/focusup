@@ -24,23 +24,22 @@ export default function OnboardingAccountScreen() {
   return <Screen glow={420} contentStyle={{ gap: 0, flexGrow: 1 }}>
     <OnboardingHeader step={4} />
     <Animated.View entering={enter(0)} style={{ marginTop: 28, alignItems: 'center' }}>
-      <View style={{ width: 76, height: 76 }}>
-        {c.logoHalo ? <View pointerEvents="none" style={{ position: 'absolute', left: -62, top: -62, width: 200, height: 200, borderRadius: 100, backgroundImage: c.logoHalo }} /> : null}
-        <FocusLogo size={76} />
+      <View style={{ width: 56, height: 56 }}>
+        {c.logoHalo ? <View pointerEvents="none" style={{ position: 'absolute', left: -52, top: -52, width: 160, height: 160, borderRadius: 80, backgroundImage: c.logoHalo }} /> : null}
+        <FocusLogo size={56} />
       </View>
     </Animated.View>
-    <View style={{ marginTop: 24 }}><StepTitle centered title={t('cloudAuth.onboardingTitle')} body={t('cloudAuth.onboardingBody')} delay={80} /></View>
+    <View style={{ marginTop: 16 }}><StepTitle centered title={t('cloudAuth.onboardingTitle')} body={t('cloudAuth.onboardingBody')} delay={80} /></View>
 
     <View style={{ flex: 1, minHeight: 28 }} />
 
-    <Animated.View entering={enter(380)} style={{ gap: 12 }}>
+    <Animated.View entering={enter(380)} style={{ gap: 10 }}>
       {!isBackendConfigured() ? <AuthUnavailable /> : null}
       <ProviderButtons {...available} busy={busy} run={run} />
       {available.providers.length ? <OrDivider label={t('cloudAuth.or')} /> : null}
       <ProviderButton provider="email" disabled={busy} title={t('cloudAuth.continueEmail')} onPress={() => openAuth('/auth/sign-up')} />
       <AuthError message={error} />
       <SwitchAuthLink disabled={busy} prompt={t('cloudAuth.haveAccount')} action={t('cloudAuth.signIn')} onPress={() => openAuth('/auth/sign-in')} />
-
     </Animated.View>
   </Screen>;
 }

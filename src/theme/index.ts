@@ -42,7 +42,7 @@ export type AppPalette = DesignTokens & {
 
 const light: DesignTokens = {
   bg: '#F7F8FC', card: '#FFFFFF', card2: '#F0F1F8',
-  text: '#0E1020', text2: '#5A5F76', text3: '#9096AC',
+  text: '#0E1020', text2: '#5A5F76', text3: '#737991',
   accent: '#5B50F0', ink: '#4338CA', soft: '#EEEDFF',
   mint: '#12B886', mintInk: '#0A7F5F', mintSoft: '#E1F7EE',
   blue: '#3D7BFF', blueSoft: '#E8F0FF',
@@ -54,7 +54,7 @@ const light: DesignTokens = {
   grad: 'linear-gradient(135deg, #6558F5 0%, #4338CA 100%)',
   hero: 'linear-gradient(150deg, #6558F5 0%, #4B40E0 55%, #3A32C4 100%)',
   bgGlow: 'radial-gradient(60% 100% at 50% 0%, rgba(110,98,255,0.14), rgba(110,98,255,0) 70%)',
-  sh: '0px 1px 2px rgba(24,28,70,0.04), 0px 10px 28px rgba(24,28,70,0.07)',
+  sh: '0px 1px 2px rgba(24,28,70,0.05), 0px 4px 14px rgba(24,28,70,0.05)',
   glow: '0px 10px 24px rgba(79,70,229,0.30)',
   sw: '0px 2px 8px rgba(79,70,229,0.30)',
   heroSh: '0px 18px 40px rgba(79,70,229,0.28)',
@@ -82,7 +82,7 @@ const light: DesignTokens = {
 
 const dark: DesignTokens = {
   bg: '#080B12', card: '#121722', card2: '#1A2030',
-  text: '#F2F4FA', text2: '#A3A9BD', text3: '#6C7289',
+  text: '#F2F4FA', text2: '#A3A9BD', text3: '#8188A0',
   accent: '#8277FF', ink: '#A9A2FF', soft: '#1B1A3A',
   mint: '#34D3A0', mintInk: '#5FE3B8', mintSoft: '#0F2A25',
   blue: '#6C9CFF', blueSoft: '#14223F',
@@ -144,7 +144,7 @@ export function shadows(...layers: (string | false | undefined)[]): string {
 }
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
-export const radius = { sm: 12, md: 16, lg: 20, xl: 24, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 18, xl: 20, pill: 999 } as const;
 
 export function useAppTheme(): AppPalette {
   const mode = useAppStore((state) => state.themeMode);

@@ -23,8 +23,8 @@ export default function AgeScreen() {
   const next = () => { useOnboardingStore.getState().setAge(age); router.push('/onboarding/plan'); };
   return <Screen glow={300} contentStyle={{ gap: 0 }} footer={<ActionButton title={t('continue')} arrow onPress={next} />}>
     <OnboardingHeader step={2} />
-    <View style={{ marginTop: 24 }}><StepTitle title={t('onboarding.ageTitle')} body={t('onboarding.ageBody')} /></View>
-    <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(200).duration(550).easing(Easing.out(Easing.cubic))} style={{ marginTop: 28 }}>
+    <View style={{ marginTop: 18 }}><StepTitle title={t('onboarding.ageTitle')} body={t('onboarding.ageBody')} /></View>
+    <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(200).duration(550).easing(Easing.out(Easing.cubic))} style={{ marginTop: 20 }}>
       <WheelPicker min={MIN_AGE} max={MAX_AGE} value={age} onChange={setAge} format={format} accessibilityLabel={t('onboarding.ageTitle')} />
     </Animated.View>
   </Screen>;

@@ -14,20 +14,19 @@ export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }:
   const short = useWindowDimensions().height < 740;
   return <View style={styles.screen}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('browser.leave')} onPress={onLeave} style={styles.back}>
-      <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
+      <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
     </Pressable>
     <ScrollView contentContainerStyle={[styles.content, short && styles.contentShort]}>
       <View style={[styles.hero, short && styles.heroShort]}>
-        <FocusLogo size={short ? 60 : 84} />
+        <FocusLogo size={short ? 48 : 56} />
         <Text accessibilityRole="header" style={styles.title}>{t('browser.launchTitle', { name })}</Text>
-        <Text style={styles.body}>{t('browser.launchBody')}</Text>
       </View>
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" onPress={onOpenLink} style={({ pressed }) => [styles.button, styles.secondary, pressed && styles.pressed]}>
-          <Ionicons name="link-outline" size={20} color="#D8D1E1" /><Text style={styles.secondaryText}>{t('browser.openLink')}</Text>
+          <Ionicons name="link-outline" size={18} color="#D8D1E1" /><Text style={styles.secondaryText}>{t('browser.openLink')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={onOpen} style={({ pressed }) => [styles.button, styles.primary, pressed && styles.pressed]}>
-          <Text style={styles.primaryText}>{t('browser.openApp', { name })}</Text><Ionicons name="arrow-forward" size={20} color="#32223F" />
+          <Text style={styles.primaryText}>{t('browser.openApp', { name })}</Text><Ionicons name="arrow-forward" size={18} color="#32223F" />
         </Pressable>
         {post ? <View style={styles.post}>
           {post.left > 0 ? <View accessibilityRole="radiogroup" accessibilityLabel={t('browser.postModeTime')} style={styles.chips}>
@@ -39,7 +38,7 @@ export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }:
           </View> : null}
           <Pressable accessibilityRole="button" accessibilityHint={t('browser.postModeHint', { minutes: post.minutes })} disabled={post.busy || post.left === 0} onPress={post.onPress}
             style={({ pressed }) => [styles.button, styles.ghost, (pressed || post.busy) && styles.pressed, post.left === 0 && styles.disabled]}>
-            <Ionicons name="add-circle-outline" size={20} color="#E0D9E7" /><Text style={styles.secondaryText}>{t('browser.postMode', { name, minutes: post.minutes })}</Text>
+            <Ionicons name="add-circle-outline" size={18} color="#E0D9E7" /><Text style={styles.secondaryText}>{t('browser.postMode', { name, minutes: post.minutes })}</Text>
           </Pressable>
           <Text style={styles.postNote}>{post.left === 0 ? t('browser.postModeNone') : t('browser.postModeLeft', { count: post.left })}</Text>
         </View> : null}
@@ -51,26 +50,25 @@ export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }:
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#302538' },
   back: { width: 48, height: 48, marginLeft: 8, alignItems: 'center', justifyContent: 'center' },
-  content: { flexGrow: 1, paddingHorizontal: 28, paddingTop: 72, paddingBottom: 48, justifyContent: 'space-between', gap: 60 },
+  content: { flexGrow: 1, paddingHorizontal: 28, paddingTop: 64, paddingBottom: 40, justifyContent: 'space-between', gap: 40 },
   contentShort: { paddingTop: 0, paddingBottom: 12, gap: 20 },
-  hero: { alignItems: 'center', gap: 20 },
+  hero: { alignItems: 'center', gap: 12 },
   heroShort: { gap: 10 },
-  title: { color: '#FFFFFF', fontSize: 24, lineHeight: 32, fontWeight: '800', textAlign: 'center' },
-  body: { color: '#B5ACBD', fontSize: 17, lineHeight: 25, textAlign: 'center' },
-  actions: { alignSelf: 'center', width: '100%', maxWidth: 300, gap: 12 },
-  button: { minHeight: 54, paddingVertical: 14, paddingHorizontal: 20, borderRadius: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  title: { color: '#FFFFFF', fontSize: 18, lineHeight: 23, fontWeight: '700', textAlign: 'center' },
+  actions: { alignSelf: 'center', width: '100%', maxWidth: 300, gap: 10 },
+  button: { minHeight: 48, paddingVertical: 11, paddingHorizontal: 18, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   secondary: { backgroundColor: '#403B46', borderWidth: 1, borderColor: '#81738C' },
   primary: { backgroundColor: '#D7C3EA', borderWidth: 1, borderColor: '#EEE3F8' },
-  secondaryText: { color: '#E0D9E7', fontSize: 17, fontWeight: '600', textAlign: 'center' },
-  primaryText: { color: '#32223F', fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  secondaryText: { color: '#E0D9E7', fontSize: 15, fontWeight: '500', textAlign: 'center' },
+  primaryText: { color: '#32223F', fontSize: 15, fontWeight: '600', textAlign: 'center' },
   pressed: { opacity: 0.75 },
   ghost: { backgroundColor: 'transparent' },
   disabled: { opacity: 0.45 },
   post: { gap: 6, marginTop: 6 },
   chips: { flexDirection: 'row', gap: 6 },
-  chip: { flex: 1, minHeight: 40, borderRadius: 20, borderWidth: 1, borderColor: '#5B5065', alignItems: 'center', justifyContent: 'center' },
+  chip: { flex: 1, minHeight: 34, borderRadius: 17, borderWidth: 1, borderColor: '#5B5065', alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: '#4A4054', borderColor: '#D7C3EA' },
-  chipText: { color: '#B5ACBD', fontSize: 14, fontWeight: '600' },
-  chipTextOn: { color: '#FFFFFF', fontWeight: '800' },
-  postNote: { color: '#B5ACBD', fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  chipText: { color: '#B5ACBD', fontSize: 13, fontWeight: '500' },
+  chipTextOn: { color: '#FFFFFF', fontWeight: '700' },
+  postNote: { color: '#B5ACBD', fontSize: 12, lineHeight: 17, textAlign: 'center' },
 });

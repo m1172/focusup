@@ -15,10 +15,8 @@ import { yearlyValue } from '../savings/savings';
 import { HOLD_TO_ENABLE_MS, TURN_OFF_WAIT_MS, formatCountdown, phraseMatches, secondsLeft, typingProgress } from './turnOffFriction';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const PILL_W = 148;
-const PILL_H = 40;
 
-/** Hold-to-charge gesture shared by the pill and the round badge: fills `progress` 0→1 over HOLD_TO_ENABLE_MS with haptic ticks; letting go early drains it. */
+/** Hold-to-charge gesture of the round badge: fills `progress` 0→1 over HOLD_TO_ENABLE_MS with haptic ticks; letting go early drains it. */
 function useHoldCharge(onDone: () => void, disabled: boolean, onDisabledPress?: () => void, duration = HOLD_TO_ENABLE_MS) {
   const onDoneRef = useRef(onDone);
   useEffect(() => { onDoneRef.current = onDone; }, [onDone]);
@@ -54,40 +52,6 @@ function useHoldCharge(onDone: () => void, disabled: boolean, onDisabledPress?: 
   return { progress, scale, holding, start, cancel };
 }
 
-/**
- * "Charge" button: holding it sweeps a gradient across with a haptic tick each quarter, and turns the
- * protection on once full (HOLD_TO_ENABLE_MS). Letting go early drains it.
- */
-export function HoldToEnable({ label, onEnabled, disabled = false, onDisabledPress }: { label: string; onEnabled: () => void; disabled?: boolean; onDisabledPress?: () => void }) {
-  const c = useAppTheme();
-  const { t } = useTranslation();
-  const { progress, scale, holding, start, cancel } = useHoldCharge(onEnabled, disabled, onDisabledPress);
-  const fill = useAnimatedStyle(() => ({ width: progress.get() * PILL_W }));
-  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
-  const face = (color: string) => <View style={{ width: PILL_W, height: PILL_H, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-    <Icon name="shield" size={16} color={color} strokeWidth={2.4} />
-    <Text numberOfLines={1} style={{ color, fontSize: 13, fontWeight: '800' }}>{t(holding ? 'friction.holding' : 'friction.holdToTurnOn')}</Text>
-  </View>;
-  return <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={`${label}, ${t('friction.holdToTurnOn')}`}
-    accessibilityState={{ disabled }}
-    // Screen-reader users can't hold; turning protection on needs no friction, so activation enables directly.
-    accessibilityActions={[{ name: 'activate' }]}
-    onAccessibilityAction={() => { if (!disabled) onEnabled(); }}
-    onPressIn={start}
-    onPressOut={cancel}
-    hitSlop={6}
-    style={{ flexShrink: 0, opacity: disabled ? 0.5 : 1 }}
-  >
-    <Animated.View style={[{ width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2, overflow: 'hidden', backgroundColor: c.soft, borderWidth: 1.5, borderColor: holding ? c.accent : c.soft }, pop]}>
-      {face(c.ink)}
-      {/* The same face in white, revealed by the growing gradient, so the label changes colour as the charge passes it. */}
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden', backgroundImage: c.grad }, fill]}>{face('#FFFFFF')}</Animated.View>
-    </Animated.View>
-  </Pressable>;
-}
-
 function Particle({ index, count, progress, color }: { index: number; count: number; progress: ReturnType<typeof useSharedValue<number>>; color: string }) {
   const angle = (index / count) * Math.PI * 2;
   const distance = index % 2 ? 30 : 42;
@@ -114,8 +78,8 @@ export function CelebrationBurst({ trigger }: { trigger: number }) {
   </View>;
 }
 
-const BADGE = 188;
-const BADGE_CORE = 136;
+const BADGE = 136;
+const BADGE_CORE = 98;
 const CHARGE_STROKE = 10;
 const CHARGE_R = (BADGE - CHARGE_STROKE) / 2;
 const CHARGE_CIRC = 2 * Math.PI * CHARGE_R;
@@ -160,15 +124,15 @@ export function HoldCircle({ label, holdingLabel, doneLabel, done, onDone }: { l
         <AnimatedCircle cx={BADGE / 2} cy={BADGE / 2} r={CHARGE_R} stroke={done ? c.mint : c.accent} strokeWidth={CHARGE_STROKE} strokeLinecap="round" fill="none" strokeDasharray={`${CHARGE_CIRC} ${CHARGE_CIRC}`} animatedProps={charge} />
       </Svg>
       <Animated.View style={[{ width: BADGE_CORE, height: BADGE_CORE, borderRadius: BADGE_CORE / 2, alignItems: 'center', justifyContent: 'center', backgroundImage: done ? BADGE_TONES.on.core : c.grad, boxShadow: done ? BADGE_TONES.on.glow : c.glow }, pop]}>
-        <Icon name={done ? 'check' : 'shieldCheck'} size={56} color="#FFFFFF" strokeWidth={done ? 3 : 2} />
+        <Icon name={done ? 'check' : 'shieldCheck'} size={40} color="#FFFFFF" strokeWidth={done ? 3 : 2} />
       </Animated.View>
     </Pressable>
-    <Text accessibilityLiveRegion="polite" style={{ color: done ? c.mintInk : c.text, fontSize: 17, fontWeight: '800', textAlign: 'center' }}>{caption}</Text>
+    <Text accessibilityLiveRegion="polite" style={{ color: done ? c.mintInk : c.text, fontSize: 15, fontWeight: '700', textAlign: 'center' }}>{caption}</Text>
   </View>;
 }
 
-const RING = 176;
-const RING_STROKE = 14;
+const RING = 128;
+const RING_STROKE = 10;
 const RING_R = (RING - RING_STROKE) / 2;
 const RING_CIRC = 2 * Math.PI * RING_R;
 
@@ -192,10 +156,10 @@ function CountdownRing({ endsAt, left }: { endsAt: number; left: number }) {
     </Svg>
     {left > 0
       ? <View style={{ alignItems: 'center' }}>
-          <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 46, lineHeight: 52, fontWeight: '800', letterSpacing: -1.5, fontVariant: ['tabular-nums'] }}>{formatCountdown(left)}</Text>
-          <Text style={{ color: c.red, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, opacity: 0.8 }}>{t('friction.thinkLabel')}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 26, lineHeight: 32, fontWeight: '700', letterSpacing: -0.5, fontVariant: ['tabular-nums'] }}>{formatCountdown(left)}</Text>
+          <Text style={{ color: c.red, fontSize: 12, fontWeight: '700', letterSpacing: 0.6, opacity: 0.8 }}>{t('friction.thinkLabel')}</Text>
         </View>
-      : <Icon name="lock" size={44} color={c.red} strokeWidth={2.2} />}
+      : <Icon name="lock" size={32} color={c.red} strokeWidth={2.2} />}
   </View>;
 }
 
@@ -204,7 +168,7 @@ function TypingTarget({ phrase, input }: { phrase: string; input: string }) {
   const c = useAppTheme();
   const { correct, mistake } = typingProgress(input, phrase);
   const next = phrase.slice(correct, correct + 1);
-  return <Text selectable={false} style={{ fontSize: 19, lineHeight: 29, fontWeight: '700', letterSpacing: -0.2, color: c.text3 }}>
+  return <Text selectable={false} style={{ fontSize: 16, lineHeight: 22, fontWeight: '600', letterSpacing: -0.17, color: c.text3 }}>
     <Text style={{ color: c.mintInk }}>{phrase.slice(0, correct)}</Text>
     {next ? <Text style={mistake ? { color: c.red, backgroundColor: c.redSoft } : { color: c.text, textDecorationLine: 'underline', textDecorationColor: c.accent }}>{next}</Text> : null}
     <Text>{phrase.slice(correct + 1)}</Text>
@@ -214,9 +178,9 @@ function TypingTarget({ phrase, input }: { phrase: string; input: string }) {
 /** The big safe choice, in the same green as a protected badge. */
 function KeepOnButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
-  return <Pressable accessibilityRole="button" accessibilityLabel={t('friction.keepOn')} onPress={onPress} style={({ pressed }) => ({ height: 58, borderRadius: 29, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundImage: BADGE_TONES.on.core, boxShadow: `${BADGE_TONES.on.glow}, inset 0px 2px 0px rgba(255,255,255,0.25)`, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-    <Icon name="shieldCheck" size={22} color="#FFFFFF" strokeWidth={2.3} />
-    <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', letterSpacing: -0.2 }}>{t('friction.keepOn')}</Text>
+  return <Pressable accessibilityRole="button" accessibilityLabel={t('friction.keepOn')} onPress={onPress} style={({ pressed }) => ({ height: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundImage: BADGE_TONES.on.core, boxShadow: `${BADGE_TONES.on.glow}, inset 0px 2px 0px rgba(255,255,255,0.25)`, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+    <Icon name="shieldCheck" size={18} color="#FFFFFF" strokeWidth={2.3} />
+    <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '700', letterSpacing: -0.18 }}>{t('friction.keepOn')}</Text>
   </Pressable>;
 }
 
@@ -224,8 +188,8 @@ function KeepOnButton({ onPress }: { onPress: () => void }) {
 function LeaveButton({ title, enabled, danger, onPress }: { title: string; enabled: boolean; danger: boolean; onPress: () => void }) {
   const c = useAppTheme();
   const solid = danger && enabled;
-  return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !enabled }} disabled={!enabled} onPress={onPress} style={({ pressed }) => ({ height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', borderWidth: solid ? 0 : 1.5, borderColor: danger ? c.redSoft : c.line, backgroundColor: solid ? c.red : 'transparent', opacity: enabled ? (pressed ? 0.7 : 1) : 0.55 })}>
-    <Text style={{ color: solid ? '#FFFFFF' : danger ? c.red : c.text, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{title}</Text>
+  return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !enabled }} disabled={!enabled} onPress={onPress} style={({ pressed }) => ({ height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', borderWidth: solid ? 0 : 1.5, borderColor: danger ? c.redSoft : c.line, backgroundColor: solid ? c.red : 'transparent', opacity: enabled ? (pressed ? 0.7 : 1) : 0.55 })}>
+    <Text style={{ color: solid ? '#FFFFFF' : danger ? c.red : c.text, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{title}</Text>
   </Pressable>;
 }
 
@@ -295,9 +259,9 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={keep}>
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Pressable accessibilityLabel={t('friction.keepOn')} onPress={keep} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.45)' }}>
-        <Pressable onPress={(event) => event.stopPropagation()} style={{ flexShrink: 1, marginTop: insets.top + 8, backgroundColor: c.card, borderTopLeftRadius: 34, borderTopRightRadius: 34, boxShadow: c.sheetSh, overflow: 'hidden' }}>
+        <Pressable onPress={(event) => event.stopPropagation()} style={{ flexShrink: 1, marginTop: insets.top + 8, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: c.sheetSh, overflow: 'hidden' }}>
           {/* Scrolls only when the keyboard leaves too little room for the whole sheet. */}
-          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 18, paddingTop: 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 18 }}>
+          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 14, paddingTop: 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 18 }}>
           <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.off, alignSelf: 'center' }} />
 
           {/* Step dots in the middle, close (= keep it on) on the right. */}
@@ -310,34 +274,34 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
             </Pressable>
           </View>
 
-          {step === 'phrase' ? (focused ? null : <View style={{ alignSelf: 'center', width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: c.redSoft }}>
-            <View style={{ width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', backgroundImage: BADGE_TONES.off.core, boxShadow: `${BADGE_TONES.off.glow}, inset 0px 2px 0px rgba(255,255,255,0.28)` }}>
-              <Icon name="eye" size={32} color="#FFFFFF" strokeWidth={2.2} />
+          {step === 'phrase' ? (focused ? null : <View style={{ alignSelf: 'center', width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: c.redSoft }}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundImage: BADGE_TONES.off.core, boxShadow: `${BADGE_TONES.off.glow}, inset 0px 2px 0px rgba(255,255,255,0.28)` }}>
+              <Icon name="eye" size={21} color="#FFFFFF" strokeWidth={2.2} />
             </View>
           </View>) : <CountdownRing endsAt={endsAt} left={left} />}
 
           <View style={{ alignItems: 'center', gap: 6 }}>
-            <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.6, textAlign: 'center' }}>{t(step === 'wait' ? 'friction.waitTitle' : 'friction.offTitle')}</Text>
+            <Text accessibilityRole="header" style={{ color: c.text, fontSize: 18, lineHeight: 23, fontWeight: '700', letterSpacing: -0.36, textAlign: 'center' }}>{t(step === 'wait' ? 'friction.waitTitle' : 'friction.offTitle')}</Text>
             {step === 'wait'
-              ? <Text style={{ color: left > 0 ? c.text2 : c.red, fontSize: 15, lineHeight: 21, fontWeight: '600', textAlign: 'center' }}>{t(left > 0 ? 'friction.waitBody' : 'friction.unlocked')}</Text>
+              ? <Text style={{ color: left > 0 ? c.text2 : c.red, fontSize: 14, lineHeight: 19, fontWeight: '500', textAlign: 'center' }}>{t(left > 0 ? 'friction.waitBody' : 'friction.unlocked')}</Text>
               : minutesPerDay > 0
-                ? <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, fontWeight: '600', textAlign: 'center' }}>
-                    <Text style={{ color: c.red, fontWeight: '800' }}>{t('friction.lose', { time: formatDuration(Math.round(minutesPerDay), locale) })}</Text>{' '}{t('friction.perDayWord')}
+                ? <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500', textAlign: 'center' }}>
+                    <Text style={{ color: c.red, fontWeight: '700' }}>{t('friction.lose', { time: formatDuration(Math.round(minutesPerDay), locale) })}</Text>{' '}{t('friction.perDayWord')}
                     {'  ·  '}
-                    <Text style={{ color: c.red, fontWeight: '800' }}>{t('friction.lossYearValue', { hours: formatInteger(year.hours, locale) })}</Text>{' '}{t('friction.perYearWord')}
+                    <Text style={{ color: c.red, fontWeight: '700' }}>{t('friction.lossYearValue', { hours: formatInteger(year.hours, locale) })}</Text>{' '}{t('friction.perYearWord')}
                   </Text>
-                : <Text style={{ color: c.text2, fontSize: 15, lineHeight: 21, fontWeight: '600', textAlign: 'center' }}>{t('friction.offCostNoNumber', { name })}</Text>}
+                : <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500', textAlign: 'center' }}>{t('friction.offCostNoNumber', { name })}</Text>}
           </View>
 
-          {step === 'phrase' ? <Pressable accessibilityRole="button" accessibilityLabel={t('friction.typePhrase')} onPress={() => input.current?.focus()} style={{ gap: 14, padding: 18, borderRadius: 24, borderWidth: 2, borderColor: cardBorder, backgroundColor: c.card2 }}>
+          {step === 'phrase' ? <Pressable accessibilityRole="button" accessibilityLabel={t('friction.typePhrase')} onPress={() => input.current?.focus()} style={{ gap: 10, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: cardBorder, backgroundColor: c.card2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="key" size={14} color={c.text3} strokeWidth={2.4} />
-              <Text style={{ flex: 1, color: c.text3, fontSize: 12, fontWeight: '800', letterSpacing: 0.4 }}>{t(focused || text ? 'friction.typePhraseShort' : 'friction.tapToType')}</Text>
-              <Text style={{ color: matches ? c.mintInk : progress.mistake ? c.red : c.text3, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{t('friction.typed', { done: progress.correct, total: phrase.length })}</Text>
+              <Text style={{ flex: 1, color: c.text3, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }}>{t(focused || text ? 'friction.typePhraseShort' : 'friction.tapToType')}</Text>
+              <Text style={{ color: matches ? c.mintInk : progress.mistake ? c.red : c.text3, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{t('friction.typed', { done: progress.correct, total: phrase.length })}</Text>
             </View>
             <TypingTarget phrase={phrase} input={text} />
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.off, overflow: 'hidden' }}>
-              <View style={{ width: `${(progress.correct / phrase.length) * 100}%`, height: 8, borderRadius: 4, backgroundColor: progress.mistake ? c.red : c.mint }} />
+            <View style={{ height: 5, borderRadius: 3, backgroundColor: c.off, overflow: 'hidden' }}>
+              <View style={{ width: `${(progress.correct / phrase.length) * 100}%`, height: 5, borderRadius: 3, backgroundColor: progress.mistake ? c.red : c.mint }} />
             </View>
             <TextInput
               ref={input}
@@ -354,11 +318,11 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
               autoCapitalize="none"
               autoComplete="off"
               accessibilityLabel={t('friction.typePhrase')}
-              style={{ minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: matches ? c.mint : progress.mistake ? c.red : focused ? c.accent : c.line, backgroundColor: c.card, color: c.text, fontSize: 16, lineHeight: 22, fontFamily: 'Manrope-500', textAlignVertical: 'top' }}
+              style={{ minHeight: 50, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: matches ? c.mint : progress.mistake ? c.red : focused ? c.accent : c.line, backgroundColor: c.card, color: c.text, fontSize: 15, lineHeight: 21, fontFamily: 'Manrope-500', textAlignVertical: 'top' }}
             />
             {pasteBlocked ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="info" size={14} color={c.red} strokeWidth={2.4} />
-              <Text style={{ flex: 1, color: c.red, fontSize: 12, lineHeight: 16, fontWeight: '700' }}>{t('friction.noPaste')}</Text>
+              <Text style={{ flex: 1, color: c.red, fontSize: 12, lineHeight: 17, fontWeight: '600' }}>{t('friction.noPaste')}</Text>
             </View> : null}
           </Pressable> : null}
 

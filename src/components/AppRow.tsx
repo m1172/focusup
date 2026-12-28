@@ -35,7 +35,7 @@ export function AppRow({ appId, onPress }: { appId: SocialAppId; onPress?: () =>
       {cleaned ? <View style={{ position: 'absolute', right: -5, bottom: -5, width: 20, height: 20, borderRadius: 10, backgroundColor: c.mint, boxShadow: `0px 0px 0px 3px ${c.card}`, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={11} color="#FFFFFF" strokeWidth={3.5} /></View> : null}
     </View>
     <View style={{ flex: 1, minWidth: 0 }}>
-      <Text style={{ color: c.text, fontSize: 17, lineHeight: 22, fontWeight: '800', letterSpacing: -0.17 }}>{app.name}</Text>
+      <Text style={{ color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '700', letterSpacing: -0.15 }}>{app.name}</Text>
       <View style={{ marginTop: 4 }}><Pill label={cleaned ? t('cleaned') : t('off')} variant={cleaned ? 'success' : 'muted'} /></View>
     </View>
     {onPress ? <Icon name="chevron" size={20} color={c.text3} strokeWidth={2.2} /> : null}

@@ -58,8 +58,8 @@ function NativeHandoff({ enabled }: { enabled: boolean }) {
 }
 
 export default function RootLayout() {
-  // The break sheet needs about 580 points; on a short phone 65% of the screen would cut its buttons off.
-  const breakSheet = Math.min(0.95, Math.max(0.65, 580 / Math.max(1, useWindowDimensions().height)));
+  // The break sheet needs about 440 points; on a short phone half of the screen would cut its buttons off.
+  const breakSheet = Math.min(0.95, Math.max(0.5, 440 / Math.max(1, useWindowDimensions().height)));
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
   const hydrated = useLaunchReadiness();
@@ -172,7 +172,7 @@ export default function RootLayout() {
     </Stack.Protected>
     <Stack.Protected guard={appAllowed} redirectTo="/start">
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="app-settings/[appId]" /><Stack.Screen name="configure-apps" />
+      <Stack.Screen name="app-settings/[appId]" />
       {/* The page is drawn by BrowserLayer above the stack, so this route must not be a native modal, which would cover it. */}
       <Stack.Screen name="browser/[appId]" options={{ animation: 'fade', animationDuration: 120, statusBarHidden: Platform.OS === 'ios' }} />
       <Stack.Screen name="permissions" /><Stack.Screen name="language" /><Stack.Screen name="theme" />
@@ -188,7 +188,7 @@ export default function RootLayout() {
         <Stack.Screen name="family/index" /><Stack.Screen name="family/add-child" /><Stack.Screen name="family/child/[childId]" /><Stack.Screen name="family/pair/[childId]" />
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="/(tabs)">
-        <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 30 }} />
+        <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 24 }} />
         <Stack.Screen name="strict-mode" /><Stack.Screen name="protection" /><Stack.Screen name="pro" />
       </Stack.Protected>
     </Stack.Protected>

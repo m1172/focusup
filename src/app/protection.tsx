@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Platform, Pressable, TextInput, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { BackButton, ActionButton, Card, Heading, Screen, SettingRow, Toggle } from '../components/ui';
+import { ActionButton, Card, Heading, ListCard, Screen, SettingRow, Toggle, TopBar } from '../components/ui';
 import { AppIcon } from '../components/AppIcon';
 import { appCatalog } from '../features/apps/catalog';
 import { ALL_PLATFORMS, protectionReason } from '../services/protection/engine';
@@ -42,12 +42,37 @@ export default function ProtectionScreen() {
       refresh();
     } catch { fail(); } finally { setBusy(false); }
   };
-  if (!canUseFeature(isPro, 'nativeProtection')) return <Screen><BackButton label={t('back')} /><Heading title={t('wellbeing.nativeTitle')} subtitle={t(Platform.OS === 'ios' ? 'wellbeing.chooseNativeHintIOS' : 'wellbeing.chooseNativeHintAndroid')} /><Card><Text style={{ color: c.text, lineHeight: 22 }}>{t('wellbeing.proRequired')}</Text><ActionButton title={t('subscription.viewPro')} onPress={() => router.push({ pathname: '/pro', params: { source: 'extra_apps' } })} /><ActionButton secondary title={t('wellbeing.capabilities')} onPress={() => router.push('/capabilities')} /></Card></Screen>;
-  return <Screen><BackButton label={t('back')} /><Heading title={t('wellbeing.nativeTitle')} subtitle={t(Platform.OS === 'ios' ? 'wellbeing.chooseNativeHintIOS' : 'wellbeing.chooseNativeHintAndroid')} />
-    <Card><Text style={{ color: c.text, lineHeight: 21 }}>{t(!status.supported ? 'wellbeing.nativeUnavailable' : status.authorized ? 'wellbeing.nativeVerified' : 'wellbeing.permission')}</Text>{status.supported && !status.authorized ? <ActionButton title={t('wellbeing.setup')} onPress={authorize} /> : null}</Card>
-    <Card style={{ paddingVertical: 5 }}>{ALL_PLATFORMS.map((id, index) => { const reason = protectionReason(id, { baseline: wellbeing.nativeApps, routines: app.schedules, sleep: wellbeing.sleep, strict: app.strictSession, temporary: wellbeing.temporary, isPro }); return <SettingRow key={id} title={appCatalog[id].name} subtitle={t(!status.authorized ? 'wellbeing.nativeDisabled' : reason === 'temporary' ? 'wellbeing.temporary' : status.protectedPlatforms?.includes(id) ? `wellbeing.${reason}` : 'wellbeing.unprotected')} right={<Toggle label={appCatalog[id].name} value={wellbeing.nativeApps.includes(id)} disabled={busy} onChange={(value) => { void toggle(id, value); }} />} last={index === ALL_PLATFORMS.length - 1} />; })}</Card>
-    <Card><Heading size="card" title={t('wellbeing.access')} subtitle={t('wellbeing.accessDescription')} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{wellbeing.nativeApps.map((id) => <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: selected === id }} onPress={() => setSelected(id)} style={{ padding: 8, borderWidth: 1, borderRadius: 12, borderColor: selected === id ? c.primary : c.border }}><AppIcon appId={id} size={30} /></Pressable>)}</View><View style={{ flexDirection: 'row', gap: 8 }}>{(Platform.OS === 'ios' ? [15, 30] : [5, 10]).map((value) => <ActionButton key={value} secondary title={t('wellbeing.minutes', { count: value })} onPress={() => setMinutes(String(value))} style={{ flex: 1 }} />)}</View><TextInput accessibilityLabel={t('wellbeing.custom')} value={minutes} onChangeText={setMinutes} keyboardType="number-pad" maxLength={3} style={{ color: c.text, fontSize: 16, fontFamily: 'Manrope-600', padding: 12, borderWidth: 1, borderColor: c.border, borderRadius: 12 }} />{Platform.OS === 'ios' ? <Text style={{ color: c.muted, fontSize: 12 }}>{t('wellbeing.nativeMinimum')}</Text> : null}<ActionButton title={t('wellbeing.access')} disabled={busy || !status.authorized || !wellbeing.nativeApps.includes(selected) || isPlatformLocked(selected)} onPress={() => { setBusy(true); void startTemporaryAccess(selected, Number(minutes)).then(() => router.replace('/(tabs)/focus')).catch(fail).finally(() => setBusy(false)); }} /></Card>
-    {Platform.OS === 'ios' ? <Card><ActionButton secondary disabled={!status.supported || !status.authorized || busy || wellbeing.nativeApps.some((id) => isPlatformLocked(id))} title={t('wellbeing.allowedApps')} onPress={() => { void protectionBridge.selectApps('__allowed').then(() => { resetProtectionController(); return reconcileProtection(); }).catch(fail); }} /><Text style={{ color: c.muted, fontSize: 12 }}>{t('wellbeing.systemAllowedHint')}</Text><SettingRow title={t('wellbeing.liveActivity')} subtitle={t('wellbeing.liveActivityHint')} right={<Toggle label={t('wellbeing.liveActivity')} value={wellbeing.liveActivity} disabled={!status.supported} onChange={wellbeing.setLiveActivity} />} /></Card> : null}
-    <ActionButton secondary title={t('back')} onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/focus')} />
+  if (!canUseFeature(isPro, 'nativeProtection')) return <Screen>
+    <TopBar title={t('ui.statusTile')} />
+    <Card style={{ gap: 12 }}><Text style={{ color: c.text, fontSize: 14, lineHeight: 19 }}>{t('wellbeing.proRequired')}</Text><ActionButton compact title={t('subscription.viewPro')} onPress={() => router.push({ pathname: '/pro', params: { source: 'extra_apps' } })} /></Card>
+  </Screen>;
+  const breakDisabled = busy || !status.authorized || !wellbeing.nativeApps.includes(selected) || isPlatformLocked(selected);
+  return <Screen>
+    <TopBar title={t('ui.statusTile')} />
+    {status.supported && status.authorized ? null : <Card style={{ gap: 12 }}>
+      <Text style={{ color: c.text, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{t(status.supported ? 'wellbeing.permission' : 'wellbeing.nativeUnavailable')}</Text>
+      {status.supported ? <ActionButton compact title={t('wellbeing.setup')} onPress={authorize} /> : null}
+    </Card>}
+    <ListCard>{ALL_PLATFORMS.map((id, index) => {
+      const reason = protectionReason(id, { baseline: wellbeing.nativeApps, routines: app.schedules, sleep: wellbeing.sleep, strict: app.strictSession, temporary: wellbeing.temporary, isPro });
+      // The state is written only when there is one: without access the card above already says why nothing is protected.
+      const state = !status.authorized ? undefined : reason === 'temporary' ? t('wellbeing.temporary') : status.protectedPlatforms?.includes(id) ? t(`wellbeing.${reason}`) : undefined;
+      return <SettingRow key={id} icon={<AppIcon appId={id} size={30} />} title={appCatalog[id].name} subtitle={state} last={index === ALL_PLATFORMS.length - 1}
+        right={<Toggle label={appCatalog[id].name} value={wellbeing.nativeApps.includes(id)} disabled={busy} onChange={(value) => { void toggle(id, value); }} />} />;
+    })}</ListCard>
+    {wellbeing.nativeApps.length ? <Card style={{ gap: 12 }}>
+      <Heading size="card" title={t('wellbeing.access')} />
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{wellbeing.nativeApps.map((id) => <Pressable key={id} accessibilityRole="radio" accessibilityLabel={appCatalog[id].name} accessibilityState={{ checked: selected === id }} onPress={() => setSelected(id)} style={{ padding: 6, borderWidth: 1.5, borderRadius: 12, borderColor: selected === id ? c.accent : c.line }}><AppIcon appId={id} size={28} /></Pressable>)}</View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {(Platform.OS === 'ios' ? [15, 30] : [5, 10]).map((value) => <ActionButton key={value} compact secondary title={t('wellbeing.minutes', { count: value })} onPress={() => setMinutes(String(value))} style={{ flex: 1 }} />)}
+        <TextInput accessibilityLabel={t('wellbeing.custom')} value={minutes} onChangeText={setMinutes} keyboardType="number-pad" maxLength={3} style={{ width: 72, textAlign: 'center', color: c.text, fontSize: 15, fontFamily: 'Manrope-600', borderRadius: 14, backgroundColor: c.card2 }} />
+      </View>
+      {Platform.OS === 'ios' ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17 }}>{t('wellbeing.nativeMinimum')}</Text> : null}
+      <ActionButton compact title={t('wellbeing.access')} disabled={breakDisabled} onPress={() => { setBusy(true); void startTemporaryAccess(selected, Number(minutes)).then(() => router.replace('/(tabs)/focus')).catch(fail).finally(() => setBusy(false)); }} />
+    </Card> : null}
+    {Platform.OS === 'ios' && status.supported ? <ListCard>
+      <SettingRow title={t('wellbeing.allowedApps')} subtitle={t('wellbeing.systemAllowedHint')} onPress={!status.authorized || busy || wellbeing.nativeApps.some((id) => isPlatformLocked(id)) ? undefined : () => { void protectionBridge.selectApps('__allowed').then(() => { resetProtectionController(); return reconcileProtection(); }).catch(fail); }} />
+      <SettingRow last title={t('wellbeing.liveActivity')} right={<Toggle label={t('wellbeing.liveActivity')} value={wellbeing.liveActivity} onChange={wellbeing.setLiveActivity} />} />
+    </ListCard> : null}
   </Screen>;
 }

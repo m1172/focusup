@@ -56,8 +56,8 @@ export function SignUpScreen() {
     <AuthBack />
     <AuthTitle style={{ marginTop: 16 }} title={t('cloudAuth.signUpTitle')} subtitle={t('cloudAuth.signUpSubtitle')} />
     {configured ? <>
-      <AuthSocialButtons {...social} busy={busy} run={run} onUnavailable={setError} top={24} spacing={18} />
-      <View style={{ marginTop: 18, gap: 12 }}>
+      <AuthSocialButtons {...social} busy={busy} run={run} onUnavailable={setError} top={20} spacing={16} />
+      <View style={{ marginTop: 16, gap: 10 }}>
         <AuthInput kind="email" label={t('cloudAuth.email')} placeholder="email@example.com" value={email} onChange={setEmail} disabled={busy} returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
         <AuthInput kind="newPassword" inputRef={passwordRef} label={t('cloudAuth.password')} placeholder={t('cloudAuth.passwordMin')} value={password} onChange={setPassword} disabled={busy} returnKeyType="go" onSubmitEditing={submit} />
       </View>

@@ -13,8 +13,3 @@ export const appCatalog: Record<SocialAppId, { name: string; descriptionKey: str
 
 /** The apps FocusUp offers right now, in display order. The rest of the catalog stays for saved settings. */
 export const AVAILABLE_APPS = ['instagram', 'youtube', 'tiktok'] as const satisfies readonly SocialAppId[];
-
-export function filterLabelKey(appId: SocialAppId, filter: string): string {
-  const labels: Record<string, string> = { homeFeed: 'wellbeing.feed', reels: 'reels', explore: 'explore', recommendations: 'recommendations', suggestedPosts: 'suggestedPosts', ads: 'ads', sponsoredPosts: 'ads', sponsoredContent: 'ads', shorts: 'shorts', homeRecommendations: 'homeRecommendations', comments: 'comments', forYou: 'ui.forYou', following: 'ui.following' };
-  return labels[filter] ?? filter;
-}

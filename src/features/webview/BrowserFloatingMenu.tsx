@@ -91,7 +91,7 @@ export function BrowserFloatingMenu(props: Props) {
   const screenMode = props.expanded ? <Pressable accessibilityRole="button" accessibilityLabel={t(props.fullScreen ? 'browser.showControls' : 'browser.fullScreen')}
     onPress={props.onToggleFullScreen} style={({ pressed }) => [styles.screenMode, pressed && { opacity: 0.7 }]}>
     <Ionicons name={props.fullScreen ? 'contract-outline' : 'expand-outline'} size={20} color="#FFFFFF" />
-    <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>{t(props.fullScreen ? 'browser.showControls' : 'browser.fullScreen')}</Text>
+    <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>{t(props.fullScreen ? 'browser.showControls' : 'browser.fullScreen')}</Text>
   </Pressable> : null;
   const toolbar = props.expanded ? <View style={styles.toolbar}>
     {actions.map((action) => <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label}

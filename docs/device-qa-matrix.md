@@ -2,6 +2,67 @@
 
 What was really looked at on a simulator, an emulator or a phone, newest first. "Seen" means the screen was opened and looked at in that build. **Nothing in this file was tested on a real phone.** The checks a real phone still has to pass are in [launch/selling-checklist.md](launch/selling-checklist.md), section E.
 
+## 28 December 2026: branch `claude/simple-redesign` (simpler pages, smaller type)
+
+Devices:
+
+- **iPhone 17 simulator**, iOS 27.2, mostly in Uzbek and Russian, dark mode.
+- **Android emulator** `Vaqtim_Redesign`, Android 16, English, with the preinstalled YouTube app 19.17.42. Some pages also at 360 × 640 points.
+
+Both ran the branch's JavaScript from a local Metro server against a local test API with throwaway accounts. Pro, Family and widgets were on, as in the code. The plan (free or Family) came from the test API, not from a store.
+
+### Works on both
+
+| Check | Notes |
+| --- | --- |
+| Sign-in and sign-out | |
+| Instagram, YouTube and TikTok inside Vaqtim, "Open a link" | Not signed in to any of them |
+| Sleep Mode: switch on, save | The switch moved from the header into the first row; in the header it was easy to miss |
+| The app's pages opened one by one and looked at after the redesign | |
+
+### iPhone simulator
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Protect tab with no Screen Time | Works | The app is not added and a sheet says why |
+| Notifications permission and switch, support chat | Works | |
+| Language change to Russian, dark theme | Works | |
+| Switches in rows with VoiceOver | Fixed | The row hid the switch from VoiceOver (`SettingRow` in `src/components/ui.tsx`). Read from the accessibility tree, not with VoiceOver itself |
+| Screen Time prompt, Apple's app list, shield | **Not checked** | Simulators have no Screen Time |
+
+### Android emulator
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| New user: welcome, time, age, benefit, email sign-up, Home | Works | "Allow usage access" was not followed into Android's settings |
+| Protect switch, notice, Accessibility service on, app added | Works | |
+| Shorts button covered in the real YouTube | Works | This YouTube is too old to load videos, so closing an open Shorts feed was not seen this time |
+| A schedule blocks the real YouTube and opens Vaqtim's page | Works | |
+| Post mode opens the real YouTube | Fixed | It opened Chrome; `realApp.ts` now uses `vnd.youtube://` |
+| Filter off (typed sentence and one minute) and on again | Works | |
+| Schedule: add, edit, delete. Daily limit: set | Works | Reaching a limit was not checked |
+| Break: start, countdown | Works | |
+| Hard Mode: start, settings locked, turn off after one minute | Works | |
+| Free account | Works | Pro badges only on Break, Hard Mode and Status; they open the paywall |
+| Delete account | Works | The account is gone from the server and the app starts over |
+| Statistics | Fixed | Time spent inside Vaqtim was labelled "Saved today"; it now says "In Vaqtim today" |
+
+### Vaqtim Family, iPhone as the parent and Android as the child
+
+| Check | Result |
+| --- | --- |
+| Consent, add a child, code, child enters the code and a name | Works; the parent's page changed by itself |
+| Child's phone: the real YouTube and YouTube inside Vaqtim are closed | Works |
+| Parent allows YouTube inside Vaqtim | Works; it was open on the child's phone within seconds |
+| Parent removes supervision | Works; the child's phone says so and the rules are gone |
+
+### Not checked
+
+- Purchases, restore, prices and the Terms and Privacy links on the paywall: no store products or legal addresses in the test setup.
+- Google, Apple and Telegram sign-in; signing in to Instagram, YouTube or TikTok; the Instagram account switcher.
+- Push messages, widgets, a restart, a night in the background.
+- The real Instagram and TikTok apps.
+
 ## 10 and 11 November 2026: branch `codex/simple-and-launch-ready`
 
 Devices:
