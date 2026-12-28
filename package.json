@@ -83,6 +83,14 @@
     "backend:check": "npm --prefix backend run lint && npm --prefix backend run typecheck && npm --prefix backend test",
     "update:publish": "npx eas-cli@latest update --channel production --environment production --message"
   },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "jest-environment-jsdom": {
+      "parse5": "^8.1.1"
+    }
+  },
   "private": true,
   "expo": {
     "install": {
