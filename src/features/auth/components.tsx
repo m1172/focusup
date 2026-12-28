@@ -1,4 +1,3 @@
-import { leaveAuth } from './navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
@@ -8,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { Icon } from '../../components/Icon';
 import { useAppTheme } from '../../theme';
-import { useAccountStore } from '../../store/accountStore';
 import { accountApi, accountSession, isBackendConfigured } from '../../services/backend/accountSession';
 import { signInWithApple, signInWithProvider } from '../../services/backend/authentication';
 import type { OAuthProvider } from '../../services/backend/types';
@@ -41,12 +39,7 @@ export function useFromOnboarding() {
 }
 
 export { leaveAuth } from './navigation';
-/** Any successful sign-in on an auth page (email, code, Apple, OAuth) leaves the page. */
-export function useLeaveWhenSignedIn(fromOnboarding: boolean) {
-  const user = useAccountStore((state) => state.user);
-  useEffect(() => { void accountSession.initialize().catch(() => undefined); }, []);
-  useEffect(() => { if (user) void leaveAuth(fromOnboarding); }, [user, fromOnboarding]);
-}
+export { useLeaveWhenSignedIn } from './useLeaveWhenSignedIn';
 
 type FieldKind = 'text' | 'email' | 'password' | 'code';
 export function AuthField({ label, value, onChange, kind = 'text', maxLength = 128, disabled = false, newPassword = false, onSubmit }: { label: string; value: string; onChange: (text: string) => void; kind?: FieldKind; maxLength?: number; disabled?: boolean; newPassword?: boolean; onSubmit?: () => void }) {

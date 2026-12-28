@@ -5,12 +5,13 @@ import { useAccountStore } from '../../../store/accountStore';
 import { useWellbeingStore } from '../../../store/wellbeingStore';
 import { useOnboardingStore } from '../../../store/onboardingStore';
 
-jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { replace: jest.fn(), canDismiss: jest.fn(() => true), dismissAll: jest.fn() } }));
 const mockGetSettings = jest.fn();
 jest.mock('../../../services/backend/accountSession', () => ({ accountApi: () => ({ getSettings: mockGetSettings }) }));
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'user@example.com' };
 
 beforeEach(() => {
+  jest.mocked(router.dismissAll).mockClear();
   mockGetSettings.mockReset().mockResolvedValue({ revision: 0, payload: null, updatedAt: null });
   takeReturningSignIn();
   useAccountStore.setState({ ready: true, user: null, recoveryRequired: false });
@@ -37,6 +38,7 @@ test('existing guests signing in enter Home without replaying onboarding', async
   useAppStore.setState({ onboardingCompleted: true });
   useAccountStore.setState({ user });
   await leaveAuth(false);
+  expect(router.dismissAll).toHaveBeenCalledTimes(1);
   expect(router.replace).toHaveBeenCalledWith('/(tabs)');
 });
 
@@ -44,6 +46,7 @@ test('a new account signing in before setup goes to onboarding', async () => {
   useAccountStore.setState({ user });
   await leaveAuth(false);
   expect(useAppStore.getState().onboardingCompleted).toBe(false);
+  expect(router.dismissAll).not.toHaveBeenCalled();
   expect(router.replace).toHaveBeenCalledWith('/onboarding');
 });
 

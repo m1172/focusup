@@ -1,13 +1,13 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, createElement, useEffect, type ComponentType, type ReactElement } from 'react';
+import { act, createElement, type ComponentType, type ReactElement } from 'react';
 import { router, Slot } from 'expo-router';
 import RootLayout from '../../../app/_layout';
 import type { SessionState } from '../../../services/backend/sessionManager';
 import type { FamilyRole } from '../../../store/familyStore';
 import { useOnboardingStore } from '../../../store/onboardingStore';
-import { leaveAuth } from '../navigation';
 import { useEntryRedirect } from '../useEntryRedirect';
+import { useLeaveWhenSignedIn } from '../useLeaveWhenSignedIn';
 
 /**
  * Runs the real root layout inside the real Expo Router and checks where a closed guard sends each kind of user
@@ -31,7 +31,7 @@ jest.mock('../../../store/accountStore', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- Jest mock factories cannot capture module imports.
   const { create } = require('zustand') as typeof import('zustand');
   const mockPhone = create(() => ({ account: { ready: true, user: null, recoveryRequired: false }, completed: false, role: 'none' }));
-  const useAccountStore = Object.assign(() => mockPhone((state) => state.account), { subscribe: () => () => undefined, getState: () => mockPhone.getState().account });
+  const useAccountStore = Object.assign((select: (account: object) => unknown = (account) => account) => mockPhone((state) => select(state.account)), { subscribe: () => () => undefined, getState: () => mockPhone.getState().account });
   return { mockPhone, useAccountStore };
 });
 let mockLaunchDestination = 'home';
@@ -52,7 +52,7 @@ jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: Object.as
 jest.mock('../../../store/subscriptionStore', () => ({ useSubscriptionStore: Object.assign({ getState: () => ({ initialize: async () => undefined, isInitialized: false }) }, mockIdleStore()) }));
 jest.mock('../../../hooks/useLaunchReadiness', () => ({ useLaunchReadiness: () => true }));
 jest.mock('../../../hooks/useNativeAppHandoff', () => ({ useNativeAppHandoff: () => undefined }));
-jest.mock('../../../services/backend/accountSession', () => ({ isBackendConfigured: () => true, refreshAccountSession: async () => undefined }));
+jest.mock('../../../services/backend/accountSession', () => ({ isBackendConfigured: () => true, refreshAccountSession: async () => undefined, accountSession: { initialize: async () => undefined } }));
 jest.mock('../../../services/family/deviceSync', () => ({ startFamilySync: () => () => undefined }));
 jest.mock('../../../services/family/analyticsGate', () => ({ startFamilyAnalyticsGate: () => () => undefined }));
 jest.mock('../../../services/family/monitoringNotice', () => ({ startSupervisionNotice: () => () => undefined }));
@@ -124,16 +124,12 @@ async function open(person: Phone, location: string, followLaunchScreen = false)
     useEntryRedirect({ hydrated: followLaunchScreen, account, completed, destination: mockLaunchDestination, familyRole: role });
     return null;
   }
-  // The last onboarding step leaves through the app's own leaveAuth, as useLeaveWhenSignedIn does.
-  function AccountStep() {
-    const signedInUser = phone((state) => state.account.user);
-    useEffect(() => { if (signedInUser) void leaveAuth(true); }, [signedInUser]);
-    return null;
-  }
+  // The last onboarding step and the sign-up form over it both wait for the new account, as in the app.
+  function AccountStep() { useLeaveWhenSignedIn(true); return null; }
   const files: Record<string, ComponentType> = Object.fromEntries(screenFiles(join(__dirname, '../../../app')).map((file) => [file, Empty]));
   await act(async () => {
     renderer = createRoot();
-    renderer.render(createElement(ExpoRoot, { context: inMemoryContext({ ...files, _layout: RootLayout, '(tabs)/_layout': Slot as ComponentType, index: Launch, start: Launch, 'onboarding/account': AccountStep }), location }));
+    renderer.render(createElement(ExpoRoot, { context: inMemoryContext({ ...files, _layout: RootLayout, '(tabs)/_layout': Slot as ComponentType, index: Launch, start: Launch, 'onboarding/account': AccountStep, 'auth/sign-up': AccountStep }), location }));
   });
   await act(async () => { phone.setState(person); });
 }
@@ -238,6 +234,16 @@ test('a phone that becomes supervised leaves the pairing screen for the supervis
   expect(shown()).toBe('family/supervised');
 });
 
+test('a refreshed session leaves the open screen alone while the launch screen is still under it', async () => {
+  await open(people.newUser, '/', true);
+  await act(async () => { router.push('/privacy'); });
+  await act(async () => { phone.setState(people.signedIn); });
+  await act(async () => { router.push('/account'); });
+  expect(stack()).toEqual(['index', '(tabs)', 'account']);
+  await act(async () => { phone.setState({ account: { ...signedIn, user: { ...user } } }); });
+  expect(stack()).toEqual(['index', '(tabs)', 'account']);
+});
+
 describe('the paywall after onboarding', () => {
   const paywalls = () => stack().filter((name) => name === 'pro').length;
   const paywallPending = () => useOnboardingStore.getState().paywallPending;
@@ -246,7 +252,8 @@ describe('the paywall after onboarding', () => {
     await open(people.newUser, '/', true);
     for (const step of ['/onboarding', '/onboarding/age', '/onboarding/plan'] as const) await act(async () => { router.push(step); });
     await act(async () => { useOnboardingStore.getState().commit(true); router.push('/onboarding/account'); });
-    expect(shown()).toBe('onboarding/account');
+    await act(async () => { router.push({ pathname: '/auth/sign-up', params: { from: 'onboarding' } }); });
+    expect(shown()).toBe('auth/sign-up');
     await act(async () => { phone.setState({ account: signedIn }); });
   };
   /** plan.tsx for someone who already has an account. */
@@ -275,10 +282,10 @@ describe('the paywall after onboarding', () => {
 
   test('a refreshed session leaves the open screen alone', async () => {
     await signUpFromOnboarding();
-    // The launch screen is still under Home here, and a refresh saves the same user as a new object.
+    // A refresh saves the same user as a new object.
     const refreshSession = () => act(async () => { phone.setState({ account: { ...signedIn, user: { ...user } } }); });
     const withPaywall = stack();
-    expect(withPaywall).toEqual(['index', '(tabs)', 'pro']);
+    expect(withPaywall).toEqual(['(tabs)', 'pro']);
     await refreshSession();
     expect(stack()).toEqual(withPaywall);
     await act(async () => { router.back(); });
@@ -294,6 +301,21 @@ describe('the paywall after onboarding', () => {
     await act(async () => { phone.setState(people.signedOut); });
     expect(shown()).toBe('auth/sign-in');
     expect(stack()).not.toContain('(tabs)'); expect(stack()).not.toContain('account');
+  });
+
+  test.each([
+    ['a new user signs up from onboarding', signUpFromOnboarding],
+    ['a signed-in user finishes the plan', finishPlanSignedIn],
+  ])('leaves no launch screen under Home when %s, so Back from Home leaves the app', async (_label, finish) => {
+    // The router reports a step that no longer applies, such as closing screens twice, only as an error message.
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await finish();
+    expect(errors.mock.calls).toEqual([]);
+    errors.mockRestore();
+    expect(stack()).toEqual(['(tabs)', 'pro']);
+    await act(async () => { router.back(); });
+    expect(stack()).toEqual(['(tabs)']);
+    expect(router.canGoBack()).toBe(false);
   });
 
   test('waits for Home when the app opens a social app first', async () => {
