@@ -2,7 +2,7 @@ import { BottomNavigation } from './BottomNavigation';
 import { Text } from './Typography';
 import { Icon, type IconName } from './Icon';
 import { type PropsWithChildren, type ReactNode, useCallback, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect, useSegments } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +18,7 @@ export function tabBarBottom(insetBottom: number) { return Math.max(insetBottom 
  * optional floating tab bar and pinned footer CTA.
  * `glow` is the glow height in px; `glowDarkOnly` matches screens that only glow in dark mode.
  */
-export function Screen({ children, scroll = true, style, contentStyle, footer, navigation = false, glow = 330, glowDarkOnly = false }: PropsWithChildren<{ scroll?: boolean; style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>; footer?: ReactNode; navigation?: boolean; glow?: number | false; glowDarkOnly?: boolean }>) {
+export function Screen({ children, scroll = true, style, contentStyle, footer, navigation = false, sheet = false, glow = 330, glowDarkOnly = false }: PropsWithChildren<{ /** Shown as a bottom sheet: Android still reports the status bar there, so its space is left out. */ sheet?: boolean; scroll?: boolean; style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>; footer?: ReactNode; navigation?: boolean; glow?: number | false; glowDarkOnly?: boolean }>) {
   const c = useAppTheme();
   const insets = useSafeAreaInsets();
   const segments = useSegments();
@@ -30,7 +30,7 @@ export function Screen({ children, scroll = true, style, contentStyle, footer, n
   }, []));
   const contentAnimation = reducedMotion ? undefined : FadeInDown.duration(280).easing(Easing.out(Easing.cubic));
   const showGlow = glow !== false && (!glowDarkOnly || c.isDark);
-  return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: c.bg }, style]}>
+  return <SafeAreaView edges={sheet ? [] : ['top']} style={[styles.screen, { backgroundColor: c.bg }, style]}>
     <ScreenStatusBar />
     {showGlow ? <BackgroundGlow height={glow} /> : null}
     {scroll ? <ScrollView style={styles.screen} contentContainerStyle={{ flexGrow: 1, paddingBottom: tabbed ? tabBarBottom(insets.bottom) + 68 + 24 : footer ? 20 : insets.bottom + 24 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"><Animated.View key={focusCycle} entering={contentAnimation} style={[styles.content, contentStyle]}>{children}</Animated.View></ScrollView> : <Animated.View key={focusCycle} entering={contentAnimation} style={styles.screen}>{children}</Animated.View>}
@@ -296,14 +296,15 @@ export function Sheet({ visible, onClose, title, message, children }: PropsWithC
   const c = useAppTheme();
   const insets = useSafeAreaInsets();
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    <Pressable accessibilityLabel={title} onPress={onClose} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.4)' }}>
+    {/* Some sheets hold a text field: lift the sheet above the keyboard. */}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Pressable accessibilityLabel={title} onPress={onClose} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.4)' }}>
       <Pressable onPress={(event) => event.stopPropagation()} style={{ backgroundColor: c.card, paddingTop: 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 20, borderTopLeftRadius: 30, borderTopRightRadius: 30, boxShadow: c.sheetSh }}>
         <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.off, alignSelf: 'center' }} />
         <Text accessibilityRole="header" style={{ marginTop: 14, color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '800' }}>{title}</Text>
         {message ? <Text style={{ marginTop: 4, color: c.text2, fontSize: 14, lineHeight: 20, fontWeight: '500' }}>{message}</Text> : null}
         <View style={{ marginTop: 16, gap: 10 }}>{children}</View>
       </Pressable>
-    </Pressable>
+    </Pressable></KeyboardAvoidingView>
   </Modal>;
 }
 

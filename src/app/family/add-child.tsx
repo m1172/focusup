@@ -1,5 +1,5 @@
 import { type Ref, useRef, useState } from 'react';
-import { Alert, Keyboard, TextInput, View, type TextInputInstance } from 'react-native';
+import { Alert, Keyboard, KeyboardAvoidingView, TextInput, View, type TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { Easing, FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -23,7 +23,7 @@ function DateField({ label, value, onChange, length, placeholder, invalid, onFil
     <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700', textAlign: 'center' }}>{label}</Text>
     <TextInput ref={inputRef} accessibilityLabel={label} value={value} placeholder={placeholder} placeholderTextColor={c.text3} keyboardType="number-pad" maxLength={length}
       onChangeText={(text) => { const clean = digits(text, length); onChange(clean); if (clean.length === length) onFilled?.(); }}
-      style={{ minHeight: 64, borderRadius: 20, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 24, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'], borderWidth: 2, borderColor: invalid ? c.red : 'transparent' }} />
+      style={{ minHeight: 64, borderRadius: 20, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 24, fontFamily: 'Manrope-800', textAlign: 'center', fontVariant: ['tabular-nums'], borderWidth: 2, borderColor: invalid ? c.red : 'transparent' }} />
   </View>;
 }
 
@@ -53,10 +53,10 @@ export default function AddChildScreen() {
   };
 
   // No footer: the number pad would cover it. The button sits under the fields, and the pad closes once the year is typed.
-  return <Screen contentStyle={{ gap: 0 }}>
+  return <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 0 }}>
     <OnboardingHeader step={1} from={0} total={PARENT_STEPS} />
-    <FlowIntro icon="calendar" title={t('family.addChild.birthdayTitle')} body={t('family.addChild.subtitle')} />
-    <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(240).duration(420).easing(Easing.out(Easing.cubic))} style={{ marginTop: 30, flexDirection: 'row', gap: 10 }}>
+    <FlowIntro typing icon="calendar" title={t('family.addChild.birthdayTitle')} body={t('family.addChild.subtitle')} />
+    <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(240).duration(420).easing(Easing.out(Easing.cubic))} style={{ marginTop: 24, flexDirection: 'row', gap: 10 }}>
       <DateField label={t('family.addChild.day')} value={day} onChange={setDay} length={2} placeholder="15" invalid={Boolean(error)} onFilled={() => monthField.current?.focus()} />
       <DateField label={t('family.addChild.month')} value={month} onChange={setMonth} length={2} placeholder="03" invalid={Boolean(error)} onFilled={() => yearField.current?.focus()} inputRef={monthField} />
       <DateField label={t('family.addChild.year')} value={year} onChange={setYear} length={4} placeholder="2013" invalid={Boolean(error)} onFilled={() => Keyboard.dismiss()} inputRef={yearField} flex={1.5} />
@@ -66,5 +66,5 @@ export default function AddChildScreen() {
     {age !== null && age < 13 ? <View style={{ marginTop: 14 }}><Note tone="mint" icon="info">{t('family.addChild.under13')}</Note></View> : null}
     <View style={{ marginTop: 18 }}><ActionButton title={busy ? t('cloudAuth.loading') : t('family.addChild.add')} arrow disabled={!validDate || Boolean(error) || busy} onPress={add} /></View>
     <View style={{ marginTop: 18 }}><Note tone="accent" icon="lock">{t('family.addChild.startsBlocked')}</Note></View>
-  </Screen>;
+  </Screen></KeyboardAvoidingView>;
 }

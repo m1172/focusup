@@ -113,7 +113,8 @@ export function StatisticsScreen() {
         </View>)}
       </View>
 
-      {isFeatureAvailable('advancedInsights') ? <View style={{ gap: 10 }}>
+      {/* Nothing saved yet: "0 minutes of reading" would say nothing. */}
+      {totalMinutes > 0 && isFeatureAvailable('advancedInsights') ? <View style={{ gap: 10 }}>
         <SectionTitle size={18} title={t('ui.withThisTime')} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {equivalents.map((item) => <View key={item.icon} style={{ flex: 1, minWidth: 0, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 22, backgroundColor: item.bg, boxShadow: item.ring || undefined, gap: 8 }}>

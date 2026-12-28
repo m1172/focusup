@@ -85,9 +85,12 @@ export function realAppFeedName(app: SocialAppId, android: boolean): string | nu
   return FEED_NAMES[app as FeedOnlyApp] ?? null;
 }
 
-/** Apps whose real app keeps working on Android, with only the short-video screen blocked. */
-export function feedOnlyApps(baseline: SocialAppId[], android: boolean): SocialAppId[] {
+/**
+ * Apps whose real app keeps working on Android, with only the short-video screen blocked.
+ * `wholeApps` are the apps a parent blocks all day (Vaqtim Family): those stay closed completely.
+ */
+export function feedOnlyApps(baseline: SocialAppId[], android: boolean, wholeApps: SocialAppId[] = []): SocialAppId[] {
   if (!android) return [];
   const screens = androidFeedScreens();
-  return baseline.filter((app) => Boolean(screens[app]?.length));
+  return baseline.filter((app) => Boolean(screens[app]?.length) && !wholeApps.includes(app));
 }

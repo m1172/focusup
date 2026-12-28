@@ -11,7 +11,7 @@ If something here no longer matches the code, trust the code, fix this file in t
 Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps people stop endless scrolling.
 
 - **Clean social apps inside Vaqtim.** Instagram, YouTube and TikTok open in Vaqtim's own browser (a WebView) with the short-video feeds hidden: Reels, Shorts and TikTok's For You. Messages, profiles, search and single shared videos keep working.
-- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.com/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits and Hard Mode block the whole app on both.
+- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.com/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits, Hard Mode and an app blocked by a parent (Vaqtim Family) block the whole app on both.
 - **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 5, 10, 15 or 30 minutes to post, 3 times a day).
 - **Pro extras (switched on for 1.1.0, from the `release/1.1-all-features` branch):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics and YouTube comment hiding.
 - **Languages:** Uzbek (default), Russian and English, everywhere: app, store listings and website.
@@ -178,7 +178,7 @@ Store builds are made **locally** (Xcode and Gradle), not with EAS Build. The fu
 | Native blocking (Screen Time / Accessibility) | `docs/native-protection.md` |
 | What works today, per feature | `docs/product-capabilities.md` |
 | Backend and Supabase | `docs/backend-setup.md`, `docs/production-deployment.md` |
-| Subscriptions (for later; Pro is off) | `docs/subscriptions-setup.md` |
+| Subscriptions (Pro and Family) | `docs/subscriptions-setup.md` |
 | Logs and crash reports | `docs/observability.md` |
 | Device test checklist | `docs/device-qa-matrix.md` |
 | Telegram sign-in | `docs/launch/telegram-login.md` |

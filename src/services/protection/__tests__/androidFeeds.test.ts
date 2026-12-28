@@ -10,6 +10,9 @@ describe('Android feeds-only blocking', () => {
   it('does nothing on iPhone, where the whole app is blocked and opens Vaqtim', () => {
     expect(feedOnlyApps(['instagram', 'youtube'], false)).toEqual([]);
   });
+  it('closes the whole app when a parent blocks it, and keeps the others on feeds only', () => {
+    expect(feedOnlyApps(['instagram', 'youtube', 'tiktok'], true, ['youtube', 'tiktok'])).toEqual(['instagram']);
+  });
   it('only lists IDs that belong to the app they check', () => {
     expect(ANDROID_FEED_SCREENS.instagram!.every((id) => id.startsWith('com.instagram.android:id/'))).toBe(true);
     expect(ANDROID_FEED_SCREENS.youtube!.every((id) => id.startsWith('com.google.android.youtube:id/'))).toBe(true);

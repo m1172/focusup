@@ -1,6 +1,6 @@
 # Vaqtim Family
 
-Vaqtim Family gives one parent Pro and management of up to three children, each with one supervised phone. iPhone and Android, in any mix. Off by default on both the app and the server.
+Vaqtim Family gives one parent Pro and management of up to three children, each with one supervised phone. iPhone and Android, in any mix. Switched on in the app since 1.1.0 (`FAMILY_ENABLED`); the server still refuses new families until `FAMILY_ENROLLMENT_ENABLED` is set.
 
 ## How it works
 
@@ -22,7 +22,7 @@ Vaqtim Family gives one parent Pro and management of up to three children, each 
 | Parent's usage dashboard | `src/features/family/usage.ts`, `UsagePanel.tsx` |
 | Daily limits in the browser (parent's and personal, the smaller wins; checked every 5 s; breaks don't lift a parent's limit) | `useDailyLimitReached` in `src/features/protection/dailyLimit.ts` |
 | Android: persistent "Vaqtim Family is on" notification | `src/services/family/monitoringNotice.ts` |
-| Android: Play's `isMonitoringTool` manifest flag (`child_monitoring`) | `plugins/withMonitoringTool.js` (switched off in `app.json`) |
+| Android: Play's `isMonitoringTool` manifest flag (`child_monitoring`) | `plugins/withMonitoringTool.js` (switched on in `app.json` since 1.1.0) |
 | No analytics on child phones | `src/services/family/analyticsGate.ts`, `src/services/analytics/productAnalytics.ts` |
 | Supervised browser navigation | `classifySocialBrowserNavigation(..., supervised)` in `src/services/social-browser/navigation.ts` |
 | Downtime and under-13 browser lock | `src/features/family/browserAccess.tsx` |

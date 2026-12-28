@@ -1,5 +1,6 @@
 import { FAMILY_ENABLED, PRO_ENABLED } from '../../config/release';
 import { useFamilyStore } from '../../store/familyStore';
+import { sentences } from '../../features/family/format';
 import { useAccountStore } from '../../store/accountStore';
 import { useStrictMode } from '../../hooks/useStrictMode';
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
@@ -21,7 +22,8 @@ import { useSupportUnread } from '../../features/support/unread';
 import { useAppStore } from '../../store/appStore';
 import { useAppTheme } from '../../theme';
 import { useSubscription } from '../../hooks/useSubscription';
-import { cancelStrictModeCompletion, requestNotificationPermission, scheduleStrictModeCompletion } from '../../services/notifications/notificationService';
+import { cancelStrictModeCompletion, scheduleStrictModeCompletion } from '../../services/notifications/notificationService';
+import { requestWellbeingReminders } from '../../services/notifications/reminderPreference';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -38,15 +40,11 @@ export default function SettingsScreen() {
   const strictSession = useAppStore((state) => state.strictSession);
   const toggleCompletionNotices = (enabled: boolean) => {
     if (!enabled) { setCompletionNotices(false); void cancelStrictModeCompletion(); return; }
-    Alert.alert(t('wellbeing.notificationPermissionTitle'), t('wellbeing.notificationPermissionBody'), [
-      { text: t('cancel'), style: 'cancel' },
-      { text: t('continue'), onPress: () => { void requestNotificationPermission().then((granted) => {
-        if (granted) {
-          setCompletionNotices(true);
-          if (strictSession && strictSession.endsAt > Date.now()) void scheduleStrictModeCompletion(strictSession.endsAt);
-        } else Alert.alert(t('strictNotificationUnavailable'), t('strictNotificationUnavailableDescription'), [{ text: t('cancel'), style: 'cancel' }, { text: t('openSettings'), onPress: () => { void Linking.openSettings(); } }]);
-      }); } },
-    ]);
+    void requestWellbeingReminders().then((granted) => {
+      if (granted) {
+        if (strictSession && strictSession.endsAt > Date.now()) void scheduleStrictModeCompletion(strictSession.endsAt);
+      } else Alert.alert(t('strictNotificationUnavailable'), t('strictNotificationUnavailableDescription'), [{ text: t('cancel'), style: 'cancel' }, { text: t('openSettings'), onPress: () => { void Linking.openSettings(); } }]);
+    });
   };
   const languageNames: Record<string, string> = {
     uz: 'O‘zbekcha',
@@ -71,7 +69,7 @@ export default function SettingsScreen() {
     {supervision ? <Pressable accessibilityRole="button" onPress={() => router.push('/family/supervised')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 26, backgroundColor: c.card, boxShadow: c.sh, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
       <View style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: c.mintSoft }}><Icon name="shieldCheck" size={26} color={c.mintInk} strokeWidth={2} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.36 }}>{t('family.child.supervisedBy', { parent: supervision.parentName || t('family.child.yourParent') })}</Text>
+        <Text numberOfLines={1} style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.36 }}>{sentences(t('family.child.supervisedBy', { parent: supervision.parentName || t('family.child.yourParent') }))}</Text>
         <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '600' }}>{t('family.child.rulesTitle')}</Text>
       </View>
       <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft }}><Icon name="chevron" size={18} color={c.ink} strokeWidth={2.4} /></View>

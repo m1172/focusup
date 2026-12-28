@@ -24,6 +24,10 @@ export async function startStrictMode(input: { durationMinutes: number; protecte
   const session = createStrictModeSession(input.durationMinutes, selected, snapshot);
   strictModeStorage.saveSession({ ...session, appIds: selected, filters: Object.fromEntries(selected.map((id) => [id, { ...snapshot[id]!.filters }])) });
 
+  // A break or Post window opened earlier would keep the real app open: Hard Mode starts locked. A break taken after this still counts.
+  const open = useWellbeingStore.getState().temporary;
+  if (open && selected.includes(open.platform)) useWellbeingStore.getState().setTemporary(null);
+
   let nativeActive = false;
   try {
     if (await blocker.isSupported()) {

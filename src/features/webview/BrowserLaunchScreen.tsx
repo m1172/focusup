@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
@@ -10,13 +10,15 @@ export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }:
   post?: { minutes: number; choices: readonly number[]; onMinutes: (minutes: number) => void; left: number; busy: boolean; onPress: () => void };
 }) {
   const { t } = useTranslation();
+  // On a short phone every button should show without scrolling.
+  const short = useWindowDimensions().height < 740;
   return <View style={styles.screen}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('browser.leave')} onPress={onLeave} style={styles.back}>
       <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
     </Pressable>
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.hero}>
-        <FocusLogo size={84} />
+    <ScrollView contentContainerStyle={[styles.content, short && styles.contentShort]}>
+      <View style={[styles.hero, short && styles.heroShort]}>
+        <FocusLogo size={short ? 60 : 84} />
         <Text accessibilityRole="header" style={styles.title}>{t('browser.launchTitle', { name })}</Text>
         <Text style={styles.body}>{t('browser.launchBody')}</Text>
       </View>
@@ -50,7 +52,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#302538' },
   back: { width: 48, height: 48, marginLeft: 8, alignItems: 'center', justifyContent: 'center' },
   content: { flexGrow: 1, paddingHorizontal: 28, paddingTop: 72, paddingBottom: 48, justifyContent: 'space-between', gap: 60 },
+  contentShort: { paddingTop: 0, paddingBottom: 12, gap: 20 },
   hero: { alignItems: 'center', gap: 20 },
+  heroShort: { gap: 10 },
   title: { color: '#FFFFFF', fontSize: 24, lineHeight: 32, fontWeight: '800', textAlign: 'center' },
   body: { color: '#B5ACBD', fontSize: 17, lineHeight: 25, textAlign: 'center' },
   actions: { alignSelf: 'center', width: '100%', maxWidth: 300, gap: 12 },

@@ -1,5 +1,5 @@
 import { useRef, useState, type PropsWithChildren, type ReactNode, type RefObject } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, View, type ReturnKeyTypeOptions, type StyleProp, type TextInputInstance, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Linking, Pressable, ScrollView, TextInput, View, type ReturnKeyTypeOptions, type StyleProp, type TextInputInstance, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Trans, useTranslation } from 'react-i18next';
@@ -33,7 +33,7 @@ export function AuthLayout({ children, footer, animationKey }: PropsWithChildren
   return <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.bg }}>
     <ScreenStatusBar />
     <BackgroundGlow height={380} />
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 16 }}

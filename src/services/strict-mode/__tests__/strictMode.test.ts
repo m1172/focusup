@@ -3,6 +3,7 @@ import { getEffectiveAppConfig } from '../../blockers/effective';
 import { useAppStore } from '../../../store/appStore';
 import { MockNativeAppBlocker } from '../../native-blocking/mockNativeBlocker';
 import { reconcileStrictModeState, startStrictMode } from '../strictModeController';
+import { useWellbeingStore } from '../../../store/wellbeingStore';
 import { useRemoteBlockerConfigStore } from '../../../store/remoteBlockerConfigStore';
 
 jest.mock('../../../config/release', () => ({ PRO_ENABLED: true }));
@@ -47,6 +48,17 @@ describe('Strict Mode session helpers', () => {
     expect(getEffectiveAppConfig('instagram').filters.reels).toBe(true);
     useRemoteBlockerConfigStore.getState().setConfig({ schemaVersion: 1, platforms: {} }, 'bundled');
     useAppStore.setState({ strictSession: null });
+  });
+
+  it('starts locked: an open break or Post window for a chosen app ends, one for another app stays', async () => {
+    const blocker = new MockNativeAppBlocker({ supported: true, authorization: 'denied' });
+    const post = { id: 'post-1', platform: 'instagram' as const, startedAt: Date.now(), endsAt: Date.now() + 600_000, kind: 'post' as const };
+    useWellbeingStore.getState().setTemporary(post);
+    await startStrictMode({ durationMinutes: 30, protectedPlatforms: ['youtube'] }, blocker);
+    expect(useWellbeingStore.getState().temporary).toEqual(post);
+    await startStrictMode({ durationMinutes: 30, protectedPlatforms: ['instagram'] }, blocker);
+    expect(useWellbeingStore.getState().temporary).toBeNull();
+    useAppStore.getState().finishStrict();
   });
 
   it('keeps in-app protection active when native authorization or startup fails', async () => {

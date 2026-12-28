@@ -13,7 +13,7 @@ import { scheduleWellbeingNotifications } from '../notifications/wellbeingNotifi
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
 import { canUseFeature } from '../subscription/subscriptionService';
 import { currentSupervisionRules, isFamilyDevice } from '../../store/familyStore';
-import { applyFamilyToPlan } from '../family/resolver';
+import { applyFamilyToPlan, familyBlockedApps } from '../family/resolver';
 
 let lastPlan = '';
 let lastNotificationPlan = '';
@@ -35,8 +35,9 @@ export function reconcileProtection(requireNative = false): Promise<boolean> {
     plan.locale = app.selectedLanguage;
     plan.liveActivity = PRO_ENABLED && latest.liveActivity;
     plan.utcOffsetMinutes = new Date().getTimezoneOffset();
-    // Android works like the real app with Reels/Shorts taken out; schedules, sleep, limits and Hard Mode still block the whole app.
-    plan.feedsOnly = feedOnlyApps(plan.baseline, Platform.OS === 'android');
+    // Android works like the real app with Reels/Shorts taken out; schedules, sleep, limits, Hard Mode
+    // and the apps a parent blocks (Vaqtim Family) still close the whole app.
+    plan.feedsOnly = feedOnlyApps(plan.baseline, Platform.OS === 'android', familyBlockedApps(currentSupervisionRules()));
     plan.feedScreens = Platform.OS === 'android' ? androidFeedScreens() : {};
     plan.feedButtons = Platform.OS === 'android' ? androidFeedButtons() : {};
     plan.feedNotice = plan.feedsOnly.length ? i18n.t('androidHealth.feedNotice') : '';

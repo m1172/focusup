@@ -13,6 +13,7 @@ export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pr
   if (options.pro) paid.push({ group: 'pro', items: [
     { key: 'hardMode', status: 'available' },
     { key: 'breaks', status: 'available' },
+    { key: 'extraApps', status: 'available' },
     // A website filter like the others: it can miss comments when YouTube changes its page.
     { key: 'youtubeComments', status: 'experimental' },
     { key: 'advancedStats', status: 'available' },

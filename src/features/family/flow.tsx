@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Pressable, TextInput, View, type TextInputInstance } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 import Animated, { Easing, FadeInDown, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { Text } from '../../components/Typography';
 import { AppIcon } from '../../components/AppIcon';
@@ -21,16 +21,25 @@ export const showCode = (clean: string) => clean.length > 4 ? `${clean.slice(0, 
 
 type Tone = 'accent' | 'mint' | 'blue' | 'amber';
 
-/** A big round icon on a soft halo, then the step's title and one short sentence. */
-export function FlowIntro({ icon, tone = 'accent', title, body }: { icon: IconName; tone?: Tone; title: string; body?: string }) {
+/** Below this window height the keyboard would cover a field that sits under the big icon. */
+const TYPING_ICON_MIN_HEIGHT = 840;
+/** Below this one the icon shrinks, and typing steps sit closer to the top, so the text and button stay in view. */
+const SHORT_HEIGHT = 740;
+
+/** A big round icon on a soft halo, then the step's title and one short sentence. `typing` steps drop the icon when the keyboard needs the room. */
+export function FlowIntro({ icon, tone = 'accent', title, body, typing = false }: { icon: IconName; tone?: Tone; title: string; body?: string; typing?: boolean }) {
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
   const colors = { accent: [c.soft, c.accent], mint: [c.mintSoft, c.mint], blue: [c.blueSoft, c.blue], amber: [c.amberSoft, c.amber] }[tone];
-  return <View style={{ gap: 22 }}>
-    <Animated.View entering={reducedMotion ? undefined : ZoomIn.duration(420).easing(Easing.out(Easing.back(1.5)))} style={{ marginTop: 18, width: 88, height: 88, alignItems: 'center', justifyContent: 'center' }}>
+  const height = useWindowDimensions().height;
+  if (typing && height < TYPING_ICON_MIN_HEIGHT) return <View style={{ marginTop: height < SHORT_HEIGHT ? 0 : 18 }}><StepTitle title={title} body={body} delay={80} /></View>;
+  const short = height < SHORT_HEIGHT;
+  const size = short ? 56 : 88;
+  return <View style={{ gap: short ? 12 : 22 }}>
+    <Animated.View entering={reducedMotion ? undefined : ZoomIn.duration(420).easing(Easing.out(Easing.back(1.5)))} style={{ marginTop: short ? 4 : 18, width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View pointerEvents="none" style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundImage: c.lockHalo }} />
-      <View style={{ width: 88, height: 88, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors[1], backgroundImage: tone === 'accent' ? c.grad : undefined, boxShadow: c.sh }}>
-        <Icon name={icon} size={42} color="#FFFFFF" strokeWidth={2.1} />
+      <View style={{ width: size, height: size, borderRadius: short ? 19 : 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors[1], backgroundImage: tone === 'accent' ? c.grad : undefined, boxShadow: c.sh }}>
+        <Icon name={icon} size={short ? 28 : 42} color="#FFFFFF" strokeWidth={2.1} />
       </View>
     </Animated.View>
     <StepTitle title={title} body={body} delay={80} />

@@ -10,7 +10,7 @@ import { canUseFeature, isFeatureAvailable } from '../../services/subscription/s
 import { useAppTheme } from '../../theme';
 import { useAppStore } from '../../store/appStore';
 import { shortVideoBlockedApps, WEBSITE_DOMAINS } from '../../services/protection/engine';
-import { realAppFeedName } from '../../services/protection/androidFeeds';
+import { useRealAppFeedName } from './useRealAppFeedName';
 import type { BlockingSwitch, SocialAppId } from '../../types/app';
 import { enableAfterNativeBlock, ensureNativeAuthorization } from './nativeAppSetup';
 
@@ -37,7 +37,7 @@ export function BlockingSwitches({ appId, name, feature, locked, onLockedPress, 
   const [busy, setBusy] = useState<BlockingSwitch | null>(null);
   const domain = WEBSITE_DOMAINS[appId]?.[0] ?? '';
   const websiteSupported = Platform.OS === 'ios';
-  const realFeed = realAppFeedName(appId, Platform.OS === 'android');
+  const realFeed = useRealAppFeedName(appId);
   const isPro = useSubscription().isPro;
   const websiteLocked = !canUseFeature(isPro, 'blockWebsiteVersion');
 

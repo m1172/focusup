@@ -26,7 +26,7 @@ import { useSubscription } from '../../hooks/useSubscription';
 import { protectionBridge } from '../../services/protection/nativeBridge';
 import { endTemporaryAccess, reconcileProtection } from '../../services/protection/controller';
 import { breaksLeft, shortVideoBlockedApps } from '../../services/protection/engine';
-import { realAppFeedName } from '../../services/protection/androidFeeds';
+import { useRealAppFeedName } from '../../features/protection/useRealAppFeedName';
 import { isOpenEndedSession } from '../../services/strict-mode/types';
 import { canUseFeature, isFeatureAvailable, type SubscriptionFeature } from '../../services/subscription/subscriptionService';
 import type { PaywallSource } from '../../services/subscription/types';
@@ -49,6 +49,8 @@ const clock = (seconds: number) => {
 function LockDialog({ appId, add, lockedApps, onClose, onLock, onRemove }: { appId: SocialAppId | null; add: boolean; lockedApps: readonly SocialAppId[]; onClose: () => void; onLock: () => void; onRemove: () => void }) {
   const { t } = useTranslation();
   const c = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const status = useProtectionStatusStore((state) => state.status);
   // Keep showing the last app (and step) while the dialog fades out, so it never flashes another version.
   const [shown, setShown] = useState(appId);
@@ -67,7 +69,7 @@ function LockDialog({ appId, add, lockedApps, onClose, onLock, onRemove }: { app
   const close = mustContinue ? undefined : onClose;
 
   // Android keeps Instagram and YouTube working with only Reels or Shorts closed, so the text says that.
-  const feed = shown ? realAppFeedName(shown, Platform.OS === 'android') : null;
+  const feed = useRealAppFeedName(shown);
   const title = !asking ? t(locked ? 'ui.appLockedTitle' : 'ui.appUnlockedTitle', { name })
     : state === 'unsupported' ? t('ui.cannotAddTitle', { name }) : t('ui.lockPermissionTitle', { name });
   const body = !asking ? (feed ? t(locked ? 'simple.feedOnly.lockedBody' : 'simple.feedOnly.unlockedBody', { name, feed }) : t(locked ? 'ui.appLockedBody' : 'ui.appUnlockedBody', { name }))
@@ -76,6 +78,8 @@ function LockDialog({ appId, add, lockedApps, onClose, onLock, onRemove }: { app
   // Asking for access: the same numbered steps and privacy line as everywhere else.
   const explain = asking && (state === 'needsPermission' || state === 'needsSelection')
     ? { steps: accessSteps(state, name, Platform.OS === 'ios'), privacy: accessPrivacy(state, Platform.OS === 'ios') } : null;
+  // The steps and the disclosure need the room on a short screen, so the app icon goes and the buttons shrink.
+  const tight = Boolean(explain) && height < 740;
   const primary = asking
     // An app is added only with its real app blocked, so where blocking is impossible there is nothing to offer.
     ? state === 'unsupported' ? null : { title: t(state === 'needsSelection' ? 'browser.nativeBlockChooseAction' : 'wellbeing.authorize'), icon: 'shieldCheck' as const, onPress: onLock }
@@ -83,8 +87,8 @@ function LockDialog({ appId, add, lockedApps, onClose, onLock, onRemove }: { app
 
   return <Modal visible={Boolean(appId)} transparent animationType="fade" onRequestClose={close}>
     <Pressable accessible={!mustContinue} accessibilityLabel={t('ui.gotIt')} onPress={close} style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24, backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.4)' }}>
-      <Pressable onPress={(event) => event.stopPropagation()} style={{ alignItems: 'center', gap: 12, padding: 22, borderRadius: 32, backgroundColor: c.card, backgroundImage: locked ? undefined : c.lockHalo, boxShadow: c.sheetSh }}>
-        {shown ? <View style={{ marginTop: 4 }}>
+      <Pressable onPress={(event) => event.stopPropagation()} style={{ alignItems: 'center', gap: 12, padding: tight ? 18 : 22, maxHeight: height - insets.top - insets.bottom - 24, borderRadius: 32, backgroundColor: c.card, backgroundImage: locked ? undefined : c.lockHalo, boxShadow: c.sheetSh }}>
+        {shown && !tight ? <View style={{ marginTop: 4 }}>
           <AppIcon appId={shown} size={64} />
           <View style={{ position: 'absolute', right: -6, bottom: -6, width: 28, height: 28, borderRadius: 14, borderWidth: 3, borderColor: c.card, backgroundColor: locked ? c.accent : asking ? c.soft : c.off, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={locked ? 'lock' : asking ? 'shieldCheck' : 'lockOpen'} size={13} color={locked ? '#FFFFFF' : asking ? c.ink : c.text2} strokeWidth={2.6} />
@@ -93,9 +97,10 @@ function LockDialog({ appId, add, lockedApps, onClose, onLock, onRemove }: { app
         <Text accessibilityRole="header" style={{ marginTop: 4, color: c.text, fontSize: 20, lineHeight: 26, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' }}>{title}</Text>
         {body ? <Text style={{ color: c.text2, fontSize: 15, lineHeight: 21, fontWeight: '500', textAlign: 'center' }}>{body}</Text> : null}
         {explain ? <AccessExplain steps={explain.steps} privacy={explain.privacy} /> : null}
-        <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 6 }}>
-          {primary ? <ActionButton title={primary.title} icon={<Icon name={primary.icon} size={18} color="#FFFFFF" strokeWidth={2.4} />} onPress={primary.onPress} /> : null}
-          {mustContinue ? null : <ActionButton variant="secondary" title={t(asking && state !== 'unsupported' ? 'subscription.notNow' : 'ui.gotIt')} onPress={onClose} />}
+        {/* Side by side on a short screen, so the steps fit too. */}
+        <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 6, flexDirection: tight ? 'row-reverse' : 'column' }}>
+          {primary ? <ActionButton compact={tight} style={tight ? { flex: 1, paddingHorizontal: 8 } : undefined} title={primary.title} icon={tight ? undefined : <Icon name={primary.icon} size={18} color="#FFFFFF" strokeWidth={2.4} />} onPress={primary.onPress} /> : null}
+          {mustContinue ? null : <ActionButton compact={tight} style={tight ? { flex: 1, paddingHorizontal: 8 } : undefined} variant="secondary" title={t(asking && state !== 'unsupported' ? 'subscription.notNow' : 'ui.gotIt')} onPress={onClose} />}
           {asking ? null : <ActionButton ghost compact title={t('ui.orbitTurnOff')} onPress={onRemove} />}
         </View>
       </Pressable>

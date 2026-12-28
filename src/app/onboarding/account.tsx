@@ -29,7 +29,7 @@ export default function OnboardingAccountScreen() {
         <FocusLogo size={76} />
       </View>
     </Animated.View>
-    <View style={{ marginTop: 24 }}><StepTitle title={t('cloudAuth.onboardingTitle')} body={t('cloudAuth.onboardingBody')} delay={80} /></View>
+    <View style={{ marginTop: 24 }}><StepTitle centered title={t('cloudAuth.onboardingTitle')} body={t('cloudAuth.onboardingBody')} delay={80} /></View>
 
     <View style={{ flex: 1, minHeight: 28 }} />
 

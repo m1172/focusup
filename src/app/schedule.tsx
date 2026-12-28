@@ -1,7 +1,7 @@
 import { Text } from '../components/Typography';
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon, type IconName } from '../components/Icon';
 import { useTranslation } from 'react-i18next';
@@ -98,7 +98,8 @@ export default function ScheduleScreen() {
   ]);
 
   return (
-    <Screen navigation glow={300} contentStyle={{ gap: 16 }}>
+    <Screen glow={300} contentStyle={{ gap: 16 }}>
+      <BackButton label={t('back')} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48 }}>
         <Text accessibilityRole="header" style={{ color: c.text, fontSize: 32, lineHeight: 40, fontWeight: '800', letterSpacing: -1.12 }}>{t('ui.scheduleTitle')}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={t('ui.addSchedule')} onPress={() => openEditor()} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, backgroundImage: c.grad, boxShadow: c.glow, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}><Icon name="plus" size={22} color="#FFFFFF" strokeWidth={2.4} /></Pressable>
@@ -138,7 +139,7 @@ export default function ScheduleScreen() {
       </Pressable>
 
     <Modal visible={editorOpen} animationType="slide" onRequestClose={() => { setEditorOpen(false); setEditing(null); }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><Screen contentStyle={{ gap: 14 }} footer={<ActionButton title={t('saveSchedule')} onPress={save} />}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 14 }} footer={<ActionButton title={t('saveSchedule')} onPress={save} />}>
         <BackButton label={t('back')} onPress={() => { setEditorOpen(false); setEditing(null); }} />
         <Heading title={editing ? t('editSchedule') : t('design.newRoutine')} />
         <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700' }}>{t('design.routineName')}</Text>

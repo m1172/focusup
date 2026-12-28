@@ -10,6 +10,7 @@ import { AppIcon } from '../../components/AppIcon';
 import { appCatalog } from '../../features/apps/catalog';
 import { useAppStore } from '../../store/appStore';
 import { useFamilyStore } from '../../store/familyStore';
+import { sentences } from '../../features/family/format';
 import { useAppTheme } from '../../theme';
 import type { BlockingSwitch, SocialAppId } from '../../types/app';
 import { isPlatformLocked } from '../../services/strict-mode/strictModeController';
@@ -204,7 +205,7 @@ export default function AppSettingsScreen() {
       <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, fontWeight: '500' }}>{t(appId === 'instagram' ? 'ui.instagramQuestion' : appId === 'tiktok' ? 'ui.tiktokQuestion' : 'ui.youtubeQuestion')}</Text>
       <AlertBanner visible={Boolean(banner)} title={banner?.title ?? ''} message={banner?.message ?? ''} />
       {locked ? <Note tone="amber" icon="lock">{t('strictCannotChange')}</Note> : null}
-      {familyParent !== null ? <Note tone="mint" icon="lock">{t('family.child.lockedBy', { parent: familyParent || t('family.child.yourParent') })}</Note> : null}
+      {familyParent !== null ? <Note tone="mint" icon="lock">{sentences(t('family.child.lockedBy', { parent: familyParent || t('family.child.yourParent') }))}</Note> : null}
 
       {/* Free core: one switch. Turning it on asks to block the real app; turning it off goes behind the typing step. */}
       <Text accessibilityRole="header" style={sectionLabel}>{t('ui.scrollBlocking')}</Text>

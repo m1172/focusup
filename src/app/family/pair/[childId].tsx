@@ -50,6 +50,8 @@ export default function FamilyPairScreen() {
       .then((result) => {
         if (!result) return;
         setFirstDevice(useFamilyParentStore.getState().overview?.children.find((item) => item.id === childId)?.device?.enrolledAt ?? null);
+        // The clock only ticks every 3 seconds; without this a new code would show one minute too many.
+        setNow(Date.now());
         setCode({ code: result.code, expiresAt: Date.parse(result.expiresAt) });
       })
       .then(() => load()).catch((error) => setMessage(familyErrorMessage(error))).finally(() => setBusy(false));
@@ -86,7 +88,7 @@ export default function FamilyPairScreen() {
     </Animated.View> : null}
   </Screen>;
 
-  const minutesLeft = code ? Math.max(1, Math.ceil((code.expiresAt - now) / 60_000)) : 0;
+  const minutesLeft = code ? Math.min(PAIRING_MS / 60_000, Math.max(1, Math.ceil((code.expiresAt - now) / 60_000))) : 0;
   const share = code ? Math.min(1, Math.max(0, (code.expiresAt - now) / PAIRING_MS)) : 0;
   return <Screen contentStyle={{ gap: 0 }} footer={<ActionButton ghost title={t('family.pair.cancel')} onPress={cancel} />}>
     <OnboardingHeader step={2} total={PARENT_STEPS} onBack={cancel} />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, TextInput, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { Easing, FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -28,6 +28,7 @@ export default function FamilyConnectScreen() {
   const { t } = useTranslation();
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
+  const short = useWindowDimensions().height < 740;
   const role = useFamilyStore((state) => state.role);
   const [step, setStep] = useState<Step>('hello');
   const [code, setCode] = useState('');
@@ -74,26 +75,26 @@ export default function FamilyConnectScreen() {
   </Screen>;
 
   // The keyboard covers the bottom of the screen, so on typing steps the button sits right under the field.
-  if (step === 'code') return <Screen contentStyle={{ gap: 0 }}>
+  if (step === 'code') return <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 0 }}>
     <OnboardingHeader step={2} total={CHILD_STEPS} onBack={() => setStep('hello')} />
-    <FlowIntro icon="key" tone="blue" title={t('family.child.connectTitle')} body={t('family.child.connectBody')} />
-    <Animated.View entering={enter(240)} style={{ marginTop: 30, gap: 12 }}>
+    <FlowIntro typing icon="key" tone="blue" title={t('family.child.connectTitle')} body={t('family.child.connectBody')} />
+    <Animated.View entering={enter(240)} style={{ marginTop: short ? 12 : 22, gap: 12 }}>
       <CodeInput value={code} onChange={(value) => { setError(null); setCode(value); if (value.length === CODE_LENGTH && value !== code) setStep('name'); }} label={t('family.child.codeLabel')} invalid={Boolean(error)} />
       {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 14, lineHeight: 20, fontWeight: '600', textAlign: 'center' }}>{error}</Text> : null}
       <ActionButton title={t('continue')} arrow disabled={code.length !== CODE_LENGTH} onPress={() => { setError(null); setStep('name'); }} />
     </Animated.View>
-  </Screen>;
+  </Screen></KeyboardAvoidingView>;
 
   const ready = name.trim().length > 0;
-  return <Screen contentStyle={{ gap: 0 }}>
+  return <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 0 }}>
     <OnboardingHeader step={3} total={CHILD_STEPS} onBack={() => setStep('code')} />
-    <FlowIntro icon="sparkles" title={t('family.child.nameTitle')} body={t('family.child.nameBody')} />
-    <Animated.View entering={enter(240)} style={{ marginTop: 30, gap: 10 }}>
+    <FlowIntro typing icon="sparkles" title={t('family.child.nameTitle')} body={t('family.child.nameBody')} />
+    <Animated.View entering={enter(240)} style={{ marginTop: short ? 12 : 22, gap: 10 }}>
       <TextInput autoFocus value={name} onChangeText={(value) => setName(value.slice(0, 40))} placeholder={t('family.child.namePlaceholder')} placeholderTextColor={c.text3}
         accessibilityLabel={t('family.child.nameLabel')} autoCapitalize="words" autoCorrect={false} autoComplete="off" textContentType="none" returnKeyType="done" onSubmitEditing={() => { if (ready && !busy) connect(); }}
-        style={{ minHeight: 64, borderRadius: 20, paddingHorizontal: 20, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 22, fontWeight: '700', textAlign: 'center' }} />
+        style={{ minHeight: 64, borderRadius: 20, paddingHorizontal: 20, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 22, fontFamily: 'Manrope-700', textAlign: 'center' }} />
       {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 14, lineHeight: 20, fontWeight: '600', textAlign: 'center' }}>{error}</Text> : null}
       <ActionButton title={busy ? t('cloudAuth.loading') : t('family.child.connect')} disabled={!ready || busy} onPress={connect} />
     </Animated.View>
-  </Screen>;
+  </Screen></KeyboardAvoidingView>;
 }

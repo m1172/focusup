@@ -60,7 +60,7 @@ export function AuthField({ label, value, onChange, kind = 'text', maxLength = 1
         autoComplete={kind === 'email' ? 'email' : kind === 'code' ? 'one-time-code' : kind === 'password' ? newPassword ? 'new-password' : 'current-password' : 'off'}
         textContentType={kind === 'email' ? 'emailAddress' : kind === 'code' ? 'oneTimeCode' : kind === 'password' ? newPassword ? 'newPassword' : 'password' : 'none'}
         returnKeyType={onSubmit ? 'go' : 'next'} onSubmitEditing={onSubmit}
-        style={{ flex: 1, color: c.text, paddingHorizontal: 14, minHeight: 52, fontSize: 16 }}
+        style={{ flex: 1, color: c.text, paddingHorizontal: 14, minHeight: 52, fontSize: 16, fontFamily: 'Manrope-500' }}
       />
       {kind === 'password' ? <Pressable accessibilityRole="button" accessibilityLabel={t(hidden ? 'cloudAuth.showPassword' : 'cloudAuth.hidePassword')} hitSlop={8} onPress={() => setHidden((value) => !value)} style={{ paddingHorizontal: 14, minHeight: 52, justifyContent: 'center' }}>
         <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14 }}>{t(hidden ? 'cloudAuth.showPassword' : 'cloudAuth.hidePassword')}</Text>

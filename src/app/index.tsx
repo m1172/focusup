@@ -1,7 +1,7 @@
 import { Text } from '../components/Typography';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { FocusLogo } from '../components/FocusLogo';
 import { Icon } from '../components/Icon';
@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
 /** Concentric ring that breathes like the design's `fu-pulse` keyframes (7s, opacity .55 → .25, scale 1 → 1.05). */
-function PulseRing({ size, delay, restingOpacity }: { size: number; delay: number; restingOpacity: number }) {
+function PulseRing({ size, logo, delay, restingOpacity }: { size: number; logo: number; delay: number; restingOpacity: number }) {
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
   const phase = useSharedValue(0);
@@ -31,13 +31,16 @@ function PulseRing({ size, delay, restingOpacity }: { size: number; delay: numbe
   const style = useAnimatedStyle(() => reducedMotion
     ? { opacity: restingOpacity }
     : { opacity: 0.55 - phase.value * 0.3, transform: [{ scale: 1 + phase.value * 0.05 }] });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 56 - size / 2, top: 56 - size / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: c.off }, style]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: (logo - size) / 2, top: (logo - size) / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: c.off }, style]} />;
 }
 
 export default function SplashScreen() {
   const { t, i18n } = useTranslation();
   const c = useAppTheme();
   const insets = useSafeAreaInsets();
+  // Small phones: a smaller logo and name, so the promise is never pushed under the buttons.
+  const small = useWindowDimensions().height < 740;
+  const logo = small ? 80 : 112;
   const language = useAppStore((state) => state.selectedLanguage);
   const setLanguage = useAppStore((state) => state.setLanguage);
   const account = useAccountStore();
@@ -67,16 +70,16 @@ export default function SplashScreen() {
 
       {/* Logo, name and promise sit centred in the space above the buttons on every screen height. */}
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}>
-        <View style={{ width: 112, height: 112 }}>
-          {c.logoHalo ? <View pointerEvents="none" style={{ position: 'absolute', left: -104, top: -104, width: 320, height: 320, borderRadius: 160, backgroundImage: c.logoHalo }} /> : null}
-          <PulseRing size={168} delay={0} restingOpacity={0.55} />
-          <PulseRing size={236} delay={1200} restingOpacity={0.4} />
-          <PulseRing size={304} delay={2400} restingOpacity={0.28} />
-          <FocusLogo size={112} />
+        <View style={{ width: logo, height: logo }}>
+          {c.logoHalo ? <View pointerEvents="none" style={{ position: 'absolute', left: logo / 2 - 160, top: logo / 2 - 160, width: 320, height: 320, borderRadius: 160, backgroundImage: c.logoHalo }} /> : null}
+          <PulseRing logo={logo} size={logo * 1.5} delay={0} restingOpacity={0.55} />
+          <PulseRing logo={logo} size={logo * 2.1} delay={1200} restingOpacity={0.4} />
+          <PulseRing logo={logo} size={logo * 2.7} delay={2400} restingOpacity={0.28} />
+          <FocusLogo size={logo} />
         </View>
-        <Text accessibilityRole="header" style={{ marginTop: 28, color: c.text, fontSize: 42, lineHeight: 48, fontWeight: '800', letterSpacing: -1.68, textAlign: 'center' }}>Vaqt<Text style={{ color: c.accent, fontWeight: '800' }}>im</Text></Text>
-        <Text style={{ marginTop: 12, maxWidth: 320, color: c.text, fontSize: 22, lineHeight: 30, fontWeight: '700', letterSpacing: -0.44, textAlign: 'center' }}>{t('tagline')}</Text>
-        <View style={{ marginTop: 24, maxWidth: 320, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <Text accessibilityRole="header" style={{ marginTop: small ? 16 : 28, color: c.text, fontSize: small ? 34 : 42, lineHeight: small ? 40 : 48, fontWeight: '800', letterSpacing: -1.68, textAlign: 'center' }}>Vaqt<Text style={{ color: c.accent, fontWeight: '800' }}>im</Text></Text>
+        <Text style={{ marginTop: small ? 8 : 12, maxWidth: 320, color: c.text, fontSize: small ? 19 : 22, lineHeight: small ? 25 : 30, fontWeight: '700', letterSpacing: -0.44, textAlign: 'center' }}>{t('tagline')}</Text>
+        <View style={{ marginTop: small ? 12 : 24, maxWidth: 320, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <Icon name="shieldCheck" size={20} color={c.mint} strokeWidth={2} />
           <Text style={{ flexShrink: 1, color: c.text2, fontSize: 15, lineHeight: 22, fontWeight: '500', textAlign: 'center' }}>{t('promise')}</Text>
         </View>

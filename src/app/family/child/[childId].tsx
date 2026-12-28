@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../../components/Typography';
@@ -136,7 +136,8 @@ export default function FamilyChildScreen() {
   ]);
 
   const seen = child.device ? timeAgo(t, child.device.lastSeenAt) : null;
-  return <Screen contentStyle={{ gap: 18 }}>
+  // The bedtime fields sit low on the page: keep them above the keyboard.
+  return <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Screen contentStyle={{ gap: 18 }}>
     <PageHeader icon="shield" tone="mint" title={child.nickname} subtitle={t('family.rules.age', { count: ageOn(child.birthDate) })} />
 
     <Panel label={t('family.rules.phone')}>
@@ -187,8 +188,10 @@ export default function FamilyChildScreen() {
             <Row sub title={t('family.rules.tiktokFollowing')} value={draft.browsers.tiktok.followingFocus} onChange={(followingFocus) => update({ browsers: { ...draft.browsers, tiktok: { ...draft.browsers.tiktok!, followingFocus } } })} />
             <LimitPicker app="tiktok" value={draft.limits?.tiktok ?? null} onChange={(minutes) => setLimit('tiktok', minutes)} />
           </> : null}
-          <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.limitHint')}</Text>
-          <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.adsNote')}</Text>
+          {Object.values(draft.browsers).some((browser) => browser?.enabled) ? <>
+            <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.limitHint')}</Text>
+            <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17 }}>{t('family.rules.adsNote')}</Text>
+          </> : null}
         </>}
       </Panel>
 
@@ -228,5 +231,5 @@ export default function FamilyChildScreen() {
       <ActionButton secondary title={t('billing.clearRules')} disabled={busy} onPress={clearRules} />
     </> : null}
     <ActionButton variant="destructive" title={t('family.rules.removeSupervision')} disabled={busy || child.removalPending} onPress={remove} />
-  </Screen>;
+  </Screen></KeyboardAvoidingView>;
 }

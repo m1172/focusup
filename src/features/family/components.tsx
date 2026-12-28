@@ -8,7 +8,7 @@ export function FamilyField({ label, style, ...props }: TextInputProps & { label
   return <View style={{ gap: 6, flex: style ? undefined : 1 }}>
     <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700', marginLeft: 4 }}>{label}</Text>
     <TextInput accessibilityLabel={label} placeholderTextColor={c.text3} {...props}
-      style={[{ minHeight: 52, borderRadius: 16, paddingHorizontal: 16, backgroundColor: c.card2, color: c.text, fontSize: 17, fontWeight: '600' }, style]} />
+      style={[{ minHeight: 52, borderRadius: 16, paddingHorizontal: 16, backgroundColor: c.card2, color: c.text, fontSize: 17, fontFamily: 'Manrope-600' }, style]} />
   </View>;
 }
 

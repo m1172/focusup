@@ -15,7 +15,7 @@ import { useFonts } from 'expo-font';
 import { loadBrowserUserAgent } from '../features/webview/browserUserAgent';
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { ActivityIndicator, Appearance, AppState, Platform, View } from 'react-native';
+import { ActivityIndicator, Appearance, AppState, Platform, useWindowDimensions, View } from 'react-native';
 import { router, Stack, useRootNavigationState } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -58,6 +58,8 @@ function NativeHandoff({ enabled }: { enabled: boolean }) {
 }
 
 export default function RootLayout() {
+  // The break sheet needs about 580 points; on a short phone 65% of the screen would cut its buttons off.
+  const breakSheet = Math.min(0.95, Math.max(0.65, 580 / Math.max(1, useWindowDimensions().height)));
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
   const hydrated = useLaunchReadiness();
@@ -152,7 +154,7 @@ export default function RootLayout() {
   }, [hydrated]);
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
   return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingPaywall enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
-    <Stack.Screen name="index" /><Stack.Screen name="start" />
+    <Stack.Screen name="index" /><Stack.Screen name="+not-found" /><Stack.Screen name="start" />
     <Stack.Protected guard={!completed} redirectTo="/start">
       <Stack.Screen name="onboarding/index" /><Stack.Screen name="onboarding/age" /><Stack.Screen name="onboarding/plan" /><Stack.Screen name="onboarding/account" />
     </Stack.Protected>
@@ -186,7 +188,7 @@ export default function RootLayout() {
         <Stack.Screen name="family/index" /><Stack.Screen name="family/add-child" /><Stack.Screen name="family/child/[childId]" /><Stack.Screen name="family/pair/[childId]" />
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="/(tabs)">
-        <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.65, 1], sheetGrabberVisible: false }} />
+        <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 30 }} />
         <Stack.Screen name="strict-mode" /><Stack.Screen name="protection" /><Stack.Screen name="pro" />
       </Stack.Protected>
     </Stack.Protected>

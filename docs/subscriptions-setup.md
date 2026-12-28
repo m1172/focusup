@@ -34,7 +34,7 @@ Choose the matching price points and verify Uzbekistan storefront availability i
 
 | On the screen | Why |
 | --- | --- |
-| Plan name (Vaqtim Pro / Vaqtim Family) and the "What you get" list (`billing.proIncludes`, `billing.familyIncludes`) | Both stores: say what the price buys before asking to subscribe. Change the lists together with the features. |
+| Plan name (Vaqtim Pro / Vaqtim Family) and the "What you get" list (`paywall.benefits` in `src/translations/paywall.ts`, chosen in `src/features/subscription/paywall.ts`) | Both stores: say what the price buys before asking to subscribe. Change the lists together with the features. |
 | The store's own price string with the full period ("$14.99 / yr"), never a per-month figure for the annual plan | Apple: full renewal price, clear and prominent. Google: annual plans must not mainly show a monthly equivalent. |
 | "You don't need a subscription to use Vaqtim…" (`billing.freeNote`) and the close button | Google: say whether a subscription is needed to use the app. |
 | Name, price and period of the chosen plan, then renewal and how to cancel (`billing.billedAnnual` / `billedMonthly`, `billing.renewIos` / `renewAndroid`) | Both stores: renewal terms and how to cancel. |

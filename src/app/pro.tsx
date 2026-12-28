@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { FAMILY_ENABLED } from '../config/release';
 import { formatInteger, unitFor } from '../features/onboarding/dayBudget';
 import { buildPlan } from '../features/onboarding/plan';
-import { paywallHeadline } from '../features/subscription/paywall';
+import { paywallHeadline, startingTier } from '../features/subscription/paywall';
 import { PaywallSuccess, PaywallView, type PaywallPlan } from '../features/subscription/PaywallView';
 import { useSubscription } from '../hooks/useSubscription';
 import { manageSubscriptionUrl } from '../services/subscription/manage';
@@ -22,8 +22,9 @@ export default function ProScreen() {
   const { t } = useTranslation();
   const { tier: initialTier, source } = useLocalSearchParams<{ tier?: string; source?: string }>();
   const { status, offerings, isLoading, error, pending, purchase, restore, refresh } = useSubscription();
-  const [tier, setTier] = useState<PaidTier>(initialTier === 'family' ? 'family' : 'pro');
-  const [plan, setPlan] = useState<PlanId>('annual');
+  const [chosenTier, setTier] = useState<PaidTier | null>(null);
+  const [chosenPlan, setPlan] = useState<PlanId | null>(null);
+  const tier = chosenTier ?? startingTier(initialTier, status?.tier);
   const [bought, setBought] = useState<PaidTier | null>(null);
   const locale = useAppStore((state) => state.selectedLanguage);
   // The person's own goal from onboarding. Someone who signed in to an old account gave no answers and sees no number.
@@ -31,6 +32,8 @@ export default function ProScreen() {
   const tiers: PaidTier[] = FAMILY_ENABLED ? ['pro', 'family'] : ['pro'];
   const selectedTier = FAMILY_ENABLED ? tier : 'pro';
   const packages = getPlanPackages(offerings[selectedTier]);
+  // Someone who already pays sees the plan they have, not an offer for another one.
+  const plan = chosenPlan ?? (status?.productId && packages.monthly?.product.identifier === status.productId ? 'monthly' : 'annual');
   const period = packages[plan] ? plan : plan === 'annual' ? 'monthly' : 'annual';
   const selected = packages[period];
   const savings = calculateAnnualSavings(packages.monthly, packages.annual);

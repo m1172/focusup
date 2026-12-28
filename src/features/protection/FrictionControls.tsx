@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -293,7 +293,7 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
   const [focused, setFocused] = useState(false);
   const cardBorder = matches ? c.mint : 'transparent';
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={keep}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Pressable accessibilityLabel={t('friction.keepOn')} onPress={keep} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.45)' }}>
         <Pressable onPress={(event) => event.stopPropagation()} style={{ flexShrink: 1, marginTop: insets.top + 8, backgroundColor: c.card, borderTopLeftRadius: 34, borderTopRightRadius: 34, boxShadow: c.sheetSh, overflow: 'hidden' }}>
           {/* Scrolls only when the keyboard leaves too little room for the whole sheet. */}
@@ -354,7 +354,7 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
               autoCapitalize="none"
               autoComplete="off"
               accessibilityLabel={t('friction.typePhrase')}
-              style={{ minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: matches ? c.mint : progress.mistake ? c.red : focused ? c.accent : c.line, backgroundColor: c.card, color: c.text, fontSize: 16, lineHeight: 22, textAlignVertical: 'top' }}
+              style={{ minHeight: 56, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: matches ? c.mint : progress.mistake ? c.red : focused ? c.accent : c.line, backgroundColor: c.card, color: c.text, fontSize: 16, lineHeight: 22, fontFamily: 'Manrope-500', textAlignVertical: 'top' }}
             />
             {pasteBlocked ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="info" size={14} color={c.red} strokeWidth={2.4} />

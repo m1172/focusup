@@ -133,7 +133,7 @@ export const familyTranslations = {
     },
     pair: {
       title: 'Bolangiz telefonini ulang',
-      subtitle: 'Uni bolangiz telefonida kiriting. Kod bir marta ishlaydi.',
+      subtitle: 'Shu kodni bolangiz telefonida kiriting. U bir marta ishlaydi.',
       steps: ['Vaqtim’ni oching va “Ota-onamdan kodim bor” tugmasini bosing.', 'Xabarni o‘qib, “Tushundim” tugmasini bosing.', 'Shu kodni va bolangiz ismini kiriting.'],
       expiresIn: 'Kod {{minutes}} daqiqa amal qiladi',
       waiting: 'Farzandingiz telefoni kutilmoqda…',
@@ -362,7 +362,7 @@ export const familyTranslations = {
     },
     pair: {
       title: 'Подключите телефон ребёнка',
-      subtitle: 'Введите его на телефоне ребёнка. Код работает один раз.',
+      subtitle: 'Введите этот код на телефоне ребёнка. Он работает один раз.',
       steps: ['Откройте Vaqtim и нажмите «У меня есть код от родителя».', 'Прочитайте уведомление и нажмите «Понятно».', 'Введите этот код и имя ребёнка.'],
       expiresIn: 'Код действует {{minutes}} мин',
       waiting: 'Ждём телефон ребёнка…',
@@ -591,7 +591,7 @@ export const familyTranslations = {
     },
     pair: {
       title: 'Connect your child’s phone',
-      subtitle: 'Type it on your child’s phone. It works once.',
+      subtitle: 'Type this code on your child’s phone. It works once.',
       steps: ['Open Vaqtim and tap “I have a code from my parent”.', 'Read the notice and tap “I understand”.', 'Type this code and your child’s name.'],
       expiresIn: 'The code works for {{minutes}} min',
       waiting: 'Waiting for your child’s phone…',

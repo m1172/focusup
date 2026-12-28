@@ -25,7 +25,7 @@ function activeFromPath(path: string): TabKey {
   return 'home';
 }
 
-/** Floating 68px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 30px radius, 16px side inset, blurred surface. */
+/** Floating 68px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 30px radius, 16px side inset. The surface is solid, so page text never shows through the labels. */
 /** The parent's Children tab (Vaqtim Family) shows only on a parent's phone, the same on every screen that draws the bar. */
 export function BottomNavigation({ active, onSelect }: { active?: TabKey; onSelect?: (key: TabKey) => void }) {
   const c = useAppTheme(); const insets = useSafeAreaInsets(); const { t } = useTranslation();

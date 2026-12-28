@@ -17,8 +17,8 @@ export const simpleTranslations = {
       hint: 'Telefoningizdagi ilovada {{feed}} yopiladi. Qolgani ishlayveradi.',
     },
     access: {
-      iosSteps: ['Screen Time’ga ruxsat bering', '“Social” bo‘limida {{name}}ni belgilang', '“Saqlash”ni bosing'],
-      chooseSteps: ['Apple ro‘yxatida “Social” bo‘limini oching', '{{name}}ni belgilang', '“Saqlash”ni bosing'],
+      iosSteps: ['Screen Time’ga ruxsat bering', '“Social” bo‘limida {{name}}’ni belgilang', '“Saqlash”ni bosing'],
+      chooseSteps: ['Apple ro‘yxatida “Social” bo‘limini oching', '{{name}}’ni belgilang', '“Saqlash”ni bosing'],
       androidSteps: ['“Yuklab olingan ilovalar”ni oching', '“Vaqtim himoyasi”ni bosing', 'Uni yoqing'],
     },
     sleep: {

@@ -35,13 +35,14 @@ export function OnboardingHeader({ step, from, total = ONBOARDING_STEPS, back = 
 }
 
 /** Title + body that slide in one after the other. */
-export function StepTitle({ title, body, delay = 0 }: { title: string; body?: string; delay?: number }) {
+export function StepTitle({ title, body, delay = 0, centered = false }: { title: string; body?: string; delay?: number; centered?: boolean }) {
   const c = useAppTheme();
   const reducedMotion = useReducedMotion();
   const enter = (d: number) => (reducedMotion ? undefined : FadeInDown.delay(delay + d).duration(500).easing(Easing.out(Easing.cubic)));
+  const textAlign = centered ? 'center' as const : undefined;
   return <View style={{ gap: 10 }}>
-    <Animated.View entering={enter(0)}><Text accessibilityRole="header" style={{ color: c.text, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.9 }}>{title}</Text></Animated.View>
-    {body ? <Animated.View entering={enter(90)}><Text style={{ color: c.text2, fontSize: 16, lineHeight: 23, fontWeight: '500' }}>{body}</Text></Animated.View> : null}
+    <Animated.View entering={enter(0)}><Text accessibilityRole="header" style={{ textAlign, color: c.text, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.9 }}>{title}</Text></Animated.View>
+    {body ? <Animated.View entering={enter(90)}><Text style={{ textAlign, color: c.text2, fontSize: 16, lineHeight: 23, fontWeight: '500' }}>{body}</Text></Animated.View> : null}
   </View>;
 }
 

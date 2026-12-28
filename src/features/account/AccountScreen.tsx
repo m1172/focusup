@@ -2,7 +2,7 @@ import { runSensitive } from '../family/parentData';
 import { PRO_ENABLED } from '../../config/release';
 import { useAppStore } from '../../store/appStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
@@ -55,7 +55,7 @@ export function AccountScreen() {
   const { t } = useTranslation();
   const { user, ready, recoveryRequired } = useAccountStore();
   useEffect(() => { void accountSession.initialize().catch(() => undefined); }, []);
-  return <PostHogMaskView style={{ flex: 1 }}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><Screen>
+  return <PostHogMaskView style={{ flex: 1 }}><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding"><Screen>
     <PageHeader back={!recoveryRequired} icon="key" tone="blue" title={t('cloudAuth.title')} subtitle={t('cloudAuth.intro')} />
     {!isBackendConfigured() ? <Card><Body>{t('cloudAuth.unavailable')}</Body></Card> : !ready ? <ActivityIndicator accessibilityLabel={t('cloudAuth.loading')} /> : user && recoveryRequired ? <ResetPasswordForm /> : user ? <SignedInAccount key={user.id} userId={user.id} /> : <SignedOutAccount />}
     <Note tone="accent" icon="shieldCheck">{t('cloudAuth.localNote')}</Note>

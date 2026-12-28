@@ -8,7 +8,7 @@ import { ActionButton, Note, Screen } from '../../components/ui';
 import { OnboardingHeader } from '../../features/onboarding/components';
 import { CHILD_STEPS, FlowIntro, LockedApps } from '../../features/family/flow';
 import { PageHeader, Panel } from '../../features/settings/components';
-import { appNames, formatClock, timeAgo } from '../../features/family/format';
+import { appNames, formatClock, sentences, timeAgo } from '../../features/family/format';
 import { appCatalog } from '../../features/apps/catalog';
 import { ensureNativeAuthorization, nativeBlockState, setUpNativeAppBlock } from '../../features/protection/nativeAppSetup';
 import { protectionBridge } from '../../services/protection/nativeBridge';
@@ -76,7 +76,7 @@ export default function SupervisedScreen() {
   </Screen>;
 
   return <Screen contentStyle={{ gap: 18 }}>
-    <PageHeader icon="shieldCheck" tone="mint" title={t('family.child.supervisedBy', { parent })} subtitle={synced ? t('family.child.lastSync', { time: synced }) : t('family.child.neverSynced')} />
+    <PageHeader icon="shieldCheck" tone="mint" title={sentences(t('family.child.supervisedBy', { parent }))} subtitle={synced ? t('family.child.lastSync', { time: synced }) : t('family.child.neverSynced')} />
 
     {unsupported ? <Note tone="red" icon="info">{t('wellbeing.nativeUnavailable')}</Note> : needsPermission || toChoose.length ? <Panel label={t('family.child.setupTitle')}>
       <Text style={{ color: c.text, fontSize: 15, lineHeight: 21 }}>{t('family.child.setupBody')}</Text>

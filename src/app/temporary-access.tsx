@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../components/Typography';
 import { AppIcon } from '../components/AppIcon';
-import { ActionButton, Heading, Screen } from '../components/ui';
+import { ActionButton, Heading, Note, Screen } from '../components/ui';
 import { useAppTheme } from '../theme';
 import { useWellbeingStore } from '../store/wellbeingStore';
 import { useAppStore } from '../store/appStore';
@@ -46,7 +46,7 @@ export default function TemporaryAccessScreen() {
     } finally { setBusy(false); }
   };
 
-  return <Screen contentStyle={{ gap: 18, paddingTop: 16 }}>
+  return <Screen sheet contentStyle={{ gap: 18, paddingTop: 16 }}>
     <View style={{ width: 48, height: 5, borderRadius: 3, alignSelf: 'center', backgroundColor: c.faint + '66', marginBottom: 8 }} />
     <Heading title={t('ui.takeBreak')} subtitle={t('ui.breakBody')} />
     {choices.length > 1 ? <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
@@ -59,7 +59,7 @@ export default function TemporaryAccessScreen() {
         </Pressable>;
       })}
     </View> : null}
-    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
+    {choices.length === 0 ? <Note tone="accent" icon="info">{t('ui.addAppFirst')}</Note> : <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
       {BREAK_MINUTES.map((duration) => {
         const selected = minutes === duration;
         const label = t('wellbeing.minutes', { count: duration });
@@ -68,9 +68,10 @@ export default function TemporaryAccessScreen() {
           <Text style={{ color: selected ? '#FFFFFF' : c.text, fontSize: 16, fontWeight: '800' }}>{label}</Text>
         </Pressable>;
       })}
-    </View>
+    </View>}
     {inHardMode ? <Text style={{ color: blocked ? c.red : c.muted, fontSize: 13, lineHeight: 18, fontWeight: '700' }}>{left > 0 ? t('ui.breaksLeft', { count: left }) : t('ui.noBreaksLeft')}</Text> : null}
-    <ActionButton title={t('design.allow')} disabled={busy || blocked || choices.length === 0} onPress={() => { void allow(); }} />
+    {choices.length === 0 ? <ActionButton title={t('ui.openProtect')} onPress={() => { router.dismissTo('/(tabs)/focus'); }} />
+      : <ActionButton title={t('design.allow')} disabled={busy || blocked} onPress={() => { void allow(); }} />}
     <ActionButton ghost title={t('cancel')} disabled={busy} onPress={() => router.back()} />
   </Screen>;
 }

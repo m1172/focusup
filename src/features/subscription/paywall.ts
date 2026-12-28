@@ -33,6 +33,11 @@ export function paywallBenefits(tier: PaidTier, access: Record<string, string> =
   return BENEFITS[tier].filter((benefit) => !benefit.feature || access[benefit.feature] === 'pro');
 }
 
+/** The plan the page opens on. Family includes Pro, so a Family subscriber is never opened on a Pro offer. */
+export function startingTier(asked: string | undefined, current: 'free' | PaidTier | undefined): PaidTier {
+  return asked === 'family' || current === 'family' ? 'family' : 'pro';
+}
+
 export type PaywallHeadline = 'pro' | 'hardMode' | 'breaks' | 'statistics' | 'apps' | 'comments' | 'family';
 
 const HEADLINE_BY_SOURCE = new Map<string, PaywallHeadline>([

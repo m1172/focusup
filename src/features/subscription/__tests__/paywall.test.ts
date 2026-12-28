@@ -1,6 +1,6 @@
 import { FEATURE_ACCESS } from '../../../services/subscription/subscriptionService';
 import { paywallTranslations } from '../../../translations/paywall';
-import { paywallBenefits, paywallHeadline, type PaywallHeadline } from '../paywall';
+import { paywallBenefits, paywallHeadline, startingTier, type PaywallHeadline } from '../paywall';
 
 const languages = ['uz', 'ru', 'en'] as const;
 
@@ -66,5 +66,15 @@ describe('paywallHeadline', () => {
     for (const language of languages) {
       for (const headline of headlines) expect(paywallTranslations[language].headline[headline]).toBeTruthy();
     }
+  });
+});
+
+describe('startingTier', () => {
+  it('opens on the plan the person has, or on Family when a Family button was pressed', () => {
+    expect(startingTier(undefined, undefined)).toBe('pro');
+    expect(startingTier(undefined, 'free')).toBe('pro');
+    expect(startingTier(undefined, 'pro')).toBe('pro');
+    expect(startingTier(undefined, 'family')).toBe('family');
+    expect(startingTier('family', 'pro')).toBe('family');
   });
 });

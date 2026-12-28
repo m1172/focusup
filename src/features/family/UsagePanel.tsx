@@ -20,11 +20,15 @@ export function FamilyUsagePanel({ child }: { child: FamilyChild }) {
   const reported = summary.lastReportAt ? timeAgo(t, summary.lastReportAt) : null;
   const weekMax = Math.max(1, ...summary.days.map((day) => BROWSER_APPS.reduce((sum, app) => sum + (day.minutes[app] ?? 0), 0)));
   const weekdays = t('family.weekdays', { returnObjects: true }) as string[];
+  // Only the browsers this child may open; the others can't have any time.
+  const shown = BROWSER_APPS.filter((app) => child.policy.policy.browsers[app]?.enabled || (summary.today[app].minutes ?? 0) > 0);
+  const anyTime = summary.days.some((day) => BROWSER_APPS.some((app) => (day.minutes[app] ?? 0) > 0));
+  // No clean browser is on and there is no earlier time: an empty heading and a row of zeros would say nothing.
+  if (!shown.length && !anyTime) return <Panel label={t('family.parent.usageTitle')}><Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.tab.noBrowsers')}</Text></Panel>;
   return <Panel label={t('family.parent.usageTitle')}>
     <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.parent.usageHint')}</Text>
-    <Text style={{ color: c.text3, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' }}>{t('family.parent.usageToday')}</Text>
-    {/* Only the browsers this child may open; the others can't have any time. */}
-    {BROWSER_APPS.filter((app) => child.policy.policy.browsers[app]?.enabled || (summary.today[app].minutes ?? 0) > 0).map((app) => {
+    {shown.length ? <Text style={{ color: c.text3, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' }}>{t('family.parent.usageToday')}</Text> : null}
+    {shown.map((app) => {
       const today = summary.today[app];
       const value = today.minutes === null ? t('family.parent.usageNotReported')
         : today.limit !== null ? t('family.parent.usageOfLimit', { used: minutes(today.minutes), limit: minutes(today.limit) }) : minutes(today.minutes);

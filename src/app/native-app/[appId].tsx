@@ -9,9 +9,11 @@ import { BrowserLinkSheet } from '../../features/webview/BrowserLinkSheet';
 import { socialBrowserHome } from '../../services/social-browser/navigation';
 import { appCatalog } from '../../features/apps/catalog';
 import { isCleanPlatform } from '../../types/social';
+import type { SocialAppId } from '../../types/app';
 import { POST_MODE_CHOICES, POST_MODE_MINUTES, postsLeft } from '../../services/protection/engine';
 import { startPostMode } from '../../services/protection/controller';
 import { openRealApp } from '../../services/protection/realApp';
+import { FamilyBrowserBlocked, useFamilyBrowserAccess } from '../../features/family/browserAccess';
 import { isFamilyDevice } from '../../store/familyStore';
 import { useWellbeingStore } from '../../store/wellbeingStore';
 
@@ -20,11 +22,17 @@ export default function NativeAppHandoffScreen() {
   const { appId, link } = useLocalSearchParams<{ appId: string; link?: string }>();
   // The shield's "Open a link" button arrives with the link box already open.
   const [showLinkSheet, setShowLinkSheet] = useState(link === '1');
+  // This page may already be open when the button is pressed: open the box then too.
+  const [seenLink, setSeenLink] = useState(link);
+  if (link !== seenLink) { setSeenLink(link); if (link === '1') setShowLinkSheet(true); }
   const { t } = useTranslation();
   const left = useWellbeingStore((state) => postsLeft(state.posts));
   const [posting, setPosting] = useState(false);
   const [minutes, setMinutes] = useState<number>(POST_MODE_MINUTES);
+  const access = useFamilyBrowserAccess(appId as SocialAppId);
   if (!isCleanPlatform(appId)) return <Redirect href="/protection" />;
+  // A parent keeps this app closed: say so at once instead of offering a button that cannot work.
+  if (access !== 'allowed') return <FamilyBrowserBlocked appId={appId} reason={access} />;
   const open = (url: string) => router.replace({ pathname: '/browser/[appId]', params: { appId, url } });
   const name = appCatalog[appId].name;
   const post = () => {

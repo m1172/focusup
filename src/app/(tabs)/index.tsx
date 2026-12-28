@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { Easing, FadeInDown, useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { Icon, type IconName } from '../../components/Icon';
@@ -49,9 +49,10 @@ function SavedValue({ minutes }: { minutes: number }) {
   const c = useAppTheme();
   const { t } = useTranslation();
   const hours = Math.floor(minutes / 60);
-  const size = hours > 0 ? 40 : 52;
+  const narrow = useWindowDimensions().width < 380;
+  const size = hours > 0 ? (narrow ? 30 : 40) : 52;
   const number = { color: '#FFFFFF', fontSize: size, lineHeight: size + 4, fontWeight: '800' as const, letterSpacing: -0.04 * size, fontVariant: ['tabular-nums' as const] };
-  const unit = { color: c.onHero, fontSize: hours > 0 ? 17 : 20, fontWeight: '700' as const };
+  const unit = { color: c.onHero, fontSize: hours > 0 ? (narrow ? 14 : 17) : 20, fontWeight: '700' as const };
   return <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 5 }}>
     {hours > 0 ? <><Text style={number}>{hours}</Text><Text style={[unit, { marginRight: 6 }]}>{t('ui.hoursUnit')}</Text></> : null}
     <Text style={number}>{minutes % 60}</Text><Text style={unit}>{t('ui.minutesUnit')}</Text>
@@ -203,10 +204,7 @@ export default function DashboardScreen() {
         <Text accessibilityRole="header" style={{ color: c.text, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.9 }}>{t(greetingKey(now.getHours()))}</Text>
         <Text style={{ color: c.text2, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{t('inControl')}</Text>
       </View>
-      {PRO_ENABLED ? <View>
-        <CircleButton label={t('wellbeing.notifications')} icon="bell" strokeWidth={1.9} onPress={() => router.push('/permissions')} />
-        <View pointerEvents="none" style={{ position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent, boxShadow: `0px 0px 0px 2px ${c.card}` }} />
-      </View> : null}
+      {PRO_ENABLED ? <CircleButton label={t('wellbeing.notifications')} icon="bell" strokeWidth={1.9} onPress={() => router.push('/permissions')} /> : null}
     </View>
 
     <BlockingHealthCard />
