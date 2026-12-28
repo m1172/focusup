@@ -81,8 +81,8 @@ export default function FamilyPairScreen() {
     <OnboardingHeader step={PARENT_STEPS} total={PARENT_STEPS} back={false} />
     <FlowIntro icon="circleCheck" tone="mint" title={t('family.pair.connected', { name: child.nickname })} body={t('family.pair.connectedBody', { name: child.nickname })} />
     {child.policy.policy.protectedApps.length ? <Animated.View entering={enter(260)} style={{ marginTop: 28 }}>
-      <Card style={{ gap: 18, alignItems: 'center', paddingVertical: 22 }}>
-        <Text style={{ color: c.text2, fontSize: 13, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' }}>{t('family.pair.alreadyBlocked')}</Text>
+      <Card style={{ gap: 14, alignItems: 'center', paddingVertical: 16 }}>
+        <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('family.pair.alreadyBlocked')}</Text>
         <LockedApps apps={child.policy.policy.protectedApps} />
       </Card>
     </Animated.View> : null}
@@ -92,20 +92,20 @@ export default function FamilyPairScreen() {
   const share = code ? Math.min(1, Math.max(0, (code.expiresAt - now) / PAIRING_MS)) : 0;
   return <Screen contentStyle={{ gap: 0 }} footer={<ActionButton ghost title={t('family.pair.cancel')} onPress={cancel} />}>
     <OnboardingHeader step={2} total={PARENT_STEPS} onBack={cancel} />
-    <Text accessibilityRole="header" style={{ marginTop: 22, color: c.text, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.9 }}>{t('family.pair.title')}</Text>
-    <Text style={{ marginTop: 10, color: c.text2, fontSize: 16, lineHeight: 23, fontWeight: '500' }}>{t('family.pair.subtitle')}</Text>
+    <Text accessibilityRole="header" style={{ marginTop: 22, color: c.text, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.44 }}>{t('family.pair.title')}</Text>
+    <Text style={{ marginTop: 6, color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{t('family.pair.subtitle')}</Text>
 
-    <Animated.View entering={enter(120)} style={{ marginTop: 24 }}>
-      {code && !expired ? <HeroCard style={{ alignItems: 'center', gap: 14, paddingVertical: 26 }}>
-        <Text style={{ color: c.onHero, fontSize: 13, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' }}>{t('family.pair.codeLabel')}</Text>
-        <Text selectable accessibilityLabel={code.code.split('').join(' ')} adjustsFontSizeToFit numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 44, lineHeight: 52, fontWeight: '800', letterSpacing: 5, fontVariant: ['tabular-nums'] }}>{code.code}</Text>
+    <Animated.View entering={enter(120)} style={{ marginTop: 16 }}>
+      {code && !expired ? <HeroCard style={{ alignItems: 'center', gap: 10, paddingVertical: 18 }}>
+        <Text style={{ color: c.onHero, fontSize: 13, fontWeight: '500' }}>{t('family.pair.codeLabel')}</Text>
+        <Text selectable accessibilityLabel={code.code.split('').join(' ')} adjustsFontSizeToFit numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: 5, fontVariant: ['tabular-nums'] }}>{code.code}</Text>
         <View style={{ alignSelf: 'stretch', gap: 8 }}>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}><View style={{ width: `${Math.round(share * 100)}%`, height: 6, borderRadius: 3, backgroundColor: '#FFFFFF' }} /></View>
-          <Text style={{ color: c.onHero, fontSize: 13, fontWeight: '700', textAlign: 'center' }}>{t('family.pair.expiresIn', { minutes: minutesLeft })}</Text>
+          <Text style={{ color: c.onHero, fontSize: 12, fontWeight: '600', textAlign: 'center' }}>{t('family.pair.expiresIn', { minutes: minutesLeft })}</Text>
         </View>
-      </HeroCard> : <Card style={{ alignItems: 'center', gap: 14, paddingVertical: 26 }}>
+      </HeroCard> : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 18 }}>
         {busy ? <ActivityIndicator /> : <>
-          {expired ? <Text style={{ color: c.text2, fontSize: 15, fontWeight: '600', textAlign: 'center' }}>{t('family.pair.expired')}</Text> : null}
+          {expired ? <Text style={{ color: c.text2, fontSize: 14, fontWeight: '500', textAlign: 'center' }}>{t('family.pair.expired')}</Text> : null}
           <ActionButton compact title={t('family.pair.newCode')} onPress={requestCode} />
         </>}
       </Card>}
@@ -113,12 +113,12 @@ export default function FamilyPairScreen() {
 
     {code && !expired ? <Animated.View entering={enter(220)} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
       <WaitingDot />
-      <Text style={{ color: c.text2, fontSize: 15, fontWeight: '700' }}>{t('family.pair.waiting')}</Text>
+      <Text style={{ color: c.text2, fontSize: 14, fontWeight: '600' }}>{t('family.pair.waiting')}</Text>
     </Animated.View> : null}
     {message ? <View style={{ marginTop: 14 }}><Note tone="amber" icon="info">{message}</Note></View> : null}
 
-    <Text style={{ marginTop: 26, marginBottom: 12, color: c.text, fontSize: 18, fontWeight: '800' }}>{t('family.pair.stepsTitle')}</Text>
+    <Text style={{ marginTop: 20, marginBottom: 10, color: c.text, fontSize: 15, fontWeight: '700' }}>{t('family.pair.stepsTitle')}</Text>
     <PointList delay={300} points={(t('family.pair.steps', { returnObjects: true }) as string[]).map((text, index) => ({ text, icon: (['apps', 'circleCheck', 'key'] as const)[index] ?? 'info', tone: (['blue', 'mint', 'accent'] as const)[index] ?? 'accent' }))} />
-    {child?.device ? <Text style={{ marginTop: 14, color: c.text2, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{t('family.rules.replaceBody')}</Text> : null}
+    {child?.device ? <Text style={{ marginTop: 14, color: c.text2, fontSize: 12, lineHeight: 17, textAlign: 'center' }}>{t('family.rules.replaceBody')}</Text> : null}
   </Screen>;
 }

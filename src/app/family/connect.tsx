@@ -80,7 +80,7 @@ export default function FamilyConnectScreen() {
     <FlowIntro typing icon="key" tone="blue" title={t('family.child.connectTitle')} body={t('family.child.connectBody')} />
     <Animated.View entering={enter(240)} style={{ marginTop: short ? 12 : 22, gap: 12 }}>
       <CodeInput value={code} onChange={(value) => { setError(null); setCode(value); if (value.length === CODE_LENGTH && value !== code) setStep('name'); }} label={t('family.child.codeLabel')} invalid={Boolean(error)} />
-      {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 14, lineHeight: 20, fontWeight: '600', textAlign: 'center' }}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 13, lineHeight: 18, fontWeight: '500', textAlign: 'center' }}>{error}</Text> : null}
       <ActionButton title={t('continue')} arrow disabled={code.length !== CODE_LENGTH} onPress={() => { setError(null); setStep('name'); }} />
     </Animated.View>
   </Screen></KeyboardAvoidingView>;
@@ -92,8 +92,8 @@ export default function FamilyConnectScreen() {
     <Animated.View entering={enter(240)} style={{ marginTop: short ? 12 : 22, gap: 10 }}>
       <TextInput autoFocus value={name} onChangeText={(value) => setName(value.slice(0, 40))} placeholder={t('family.child.namePlaceholder')} placeholderTextColor={c.text3}
         accessibilityLabel={t('family.child.nameLabel')} autoCapitalize="words" autoCorrect={false} autoComplete="off" textContentType="none" returnKeyType="done" onSubmitEditing={() => { if (ready && !busy) connect(); }}
-        style={{ minHeight: 64, borderRadius: 20, paddingHorizontal: 20, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 22, fontFamily: 'Manrope-700', textAlign: 'center' }} />
-      {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 14, lineHeight: 20, fontWeight: '600', textAlign: 'center' }}>{error}</Text> : null}
+        style={{ minHeight: 52, borderRadius: 16, paddingHorizontal: 16, backgroundColor: c.card, boxShadow: c.sh, color: c.text, fontSize: 16, fontFamily: 'Manrope-700', textAlign: 'center' }} />
+      {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.red, fontSize: 13, lineHeight: 18, fontWeight: '500', textAlign: 'center' }}>{error}</Text> : null}
       <ActionButton title={busy ? t('cloudAuth.loading') : t('family.child.connect')} disabled={!ready || busy} onPress={connect} />
     </Animated.View>
   </Screen></KeyboardAvoidingView>;

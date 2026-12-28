@@ -6,9 +6,8 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, View } from 'react-nati
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
-import { ActionButton, Card, GroupLabel, Heading, IconTile, Note, Screen, SettingRow } from '../../components/ui';
+import { ActionButton, Card, Heading, IconTile, ListCard, Screen, SettingRow, TopBar } from '../../components/ui';
 import { Icon } from '../../components/Icon';
-import { PageHeader } from '../settings/components';
 import { useAppTheme } from '../../theme';
 import { useAccountStore } from '../../store/accountStore';
 import { accountApi, accountSession, forgetAccountSession, isBackendConfigured, signOutAccount } from '../../services/backend/accountSession';
@@ -32,22 +31,14 @@ function useAccountAction() {
   };
   return { busy, run };
 }
-function Body({ children }: { children: string }) { const c = useAppTheme(); return <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, fontWeight: '500' }}>{children}</Text>; }
-
-/** Card title with a leading icon tile, as on the Settings screen. */
-function CardHeader({ icon, tone, title, subtitle }: { icon: Parameters<typeof IconTile>[0]['name']; tone: Parameters<typeof IconTile>[0]['tone']; title: string; subtitle?: string }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
-    <IconTile name={icon} tone={tone} size={44} />
-    <View style={{ flex: 1, paddingTop: 2 }}><Heading size="card" title={title} subtitle={subtitle} /></View>
-  </View>;
-}
+function Body({ children }: { children: string }) { const c = useAppTheme(); return <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{children}</Text>; }
 
 /** Initials on the brand gradient; a key glyph when there is no name or email yet. */
 export function Avatar({ label }: { label: string }) {
   const c = useAppTheme();
   const initials = label.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join('');
-  return <View style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundImage: c.grad }}>
-    {initials ? <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '800', letterSpacing: 0.4 }}>{initials}</Text> : <Icon name="key" size={24} color="#FFFFFF" strokeWidth={2} />}
+  return <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundImage: c.grad }}>
+    {initials ? <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 }}>{initials}</Text> : <Icon name="key" size={18} color="#FFFFFF" strokeWidth={2} />}
   </View>;
 }
 
@@ -56,16 +47,15 @@ export function AccountScreen() {
   const { user, ready, recoveryRequired } = useAccountStore();
   useEffect(() => { void accountSession.initialize().catch(() => undefined); }, []);
   return <PostHogMaskView style={{ flex: 1 }}><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding"><Screen>
-    <PageHeader back={!recoveryRequired} icon="key" tone="blue" title={t('cloudAuth.title')} subtitle={t('cloudAuth.intro')} />
+    <TopBar back={!recoveryRequired} title={t('cloudAuth.title')} />
     {!isBackendConfigured() ? <Card><Body>{t('cloudAuth.unavailable')}</Body></Card> : !ready ? <ActivityIndicator accessibilityLabel={t('cloudAuth.loading')} /> : user && recoveryRequired ? <ResetPasswordForm /> : user ? <SignedInAccount key={user.id} userId={user.id} /> : <SignedOutAccount />}
-    <Note tone="accent" icon="shieldCheck">{t('cloudAuth.localNote')}</Note>
   </Screen></KeyboardAvoidingView></PostHogMaskView>;
 }
 
 function SignedOutAccount() {
   const { t } = useTranslation();
-  return <Card style={{ gap: 20 }}>
-    <CardHeader icon="key" tone="blue" title={t('cloudAuth.signedOutTitle')} subtitle={t('cloudAuth.signedOutBody')} />
+  return <Card style={{ gap: 14 }}>
+    <Heading size="card" title={t('cloudAuth.signedOutTitle')} subtitle={t('cloudAuth.signedOutBody')} />
     <View style={{ gap: 10 }}>
       <ActionButton title={t('cloudAuth.signIn')} onPress={() => router.push('/auth/sign-in')} />
       <ActionButton secondary title={t('cloudAuth.signUp')} onPress={() => router.push('/auth/sign-up')} />
@@ -83,8 +73,8 @@ function ResetPasswordForm() {
     if (password !== repeat) { Alert.alert(t('cloudAuth.title'), t('cloudAuth.passwordMismatch')); return; }
     void run(async () => { await updatePassword(password); setPassword(''); setRepeat(''); Alert.alert(t('cloudAuth.title'), t('cloudAuth.passwordUpdated')); void leaveAuth(!useAppStore.getState().onboardingCompleted); });
   };
-  return <Card style={{ gap: 18 }}>
-    <CardHeader icon="lock" tone="accent" title={t('cloudAuth.resetTitle')} subtitle={t('cloudAuth.passwordHint')} />
+  return <Card style={{ gap: 14 }}>
+    <Heading size="card" title={t('cloudAuth.resetTitle')} subtitle={t('cloudAuth.passwordHint')} />
     <View style={{ gap: 14 }}>
       <AuthField disabled={busy} label={t('cloudAuth.newPassword')} value={password} onChange={setPassword} kind="password" newPassword />
       <AuthField disabled={busy} label={t('cloudAuth.repeatPassword')} value={repeat} onChange={setRepeat} kind="password" newPassword onSubmit={submit} />
@@ -103,6 +93,7 @@ function SignedInAccount({ userId }: { userId: string }) {
   const { busy, run } = useAccountAction();
   // The saved name shows at once; the server is asked only when this device has no fresh copy.
   const [name, setName] = useState(() => cachedDisplayName(userId)), [loading, setLoading] = useState(() => !cachedDisplayName(userId)), [deleteText, setDeleteText] = useState('');
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const mounted = useRef(true), edited = useRef(false);
   const sameAccount = useCallback(() => mounted.current && accountSession.getState().user?.id === userId, [userId]);
   useEffect(() => {
@@ -124,12 +115,12 @@ function SignedInAccount({ userId }: { userId: string }) {
   };
   const signOut = () => confirm('cloudAuth.signOutConfirm', 'cloudAuth.signOutDescription', async () => { if (!(await signOutAccount())) Alert.alert(t('cloudAuth.title'), t('cloudAuth.signOutLocal')); });
   return <>
-    <Card style={{ gap: 20 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <Card style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar label={name.trim() || user?.email || ''} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.36 }}>{name.trim() || t('cloudAuth.profile')}</Text>
-          <Text numberOfLines={1} style={{ color: c.text2, fontSize: 14, lineHeight: 20, fontWeight: '500' }}>{user?.email || t('cloudAuth.accountNoEmail')}</Text>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, lineHeight: 20, fontWeight: '700' }}>{name.trim() || t('cloudAuth.profile')}</Text>
+          <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{user?.email || t('cloudAuth.accountNoEmail')}</Text>
         </View>
       </View>
       <View style={{ gap: 12 }}>
@@ -138,19 +129,19 @@ function SignedInAccount({ userId }: { userId: string }) {
       </View>
     </Card>
 
-    <View style={{ gap: 8 }}>
-      <GroupLabel title={t('ui.groupAccount')} />
-      <View style={{ paddingVertical: 4, paddingHorizontal: 12, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh, opacity: busy ? 0.5 : 1 }}>
-        <SettingRow icon={<IconTile name="lock" tone="neutral" />} title={t('cloudAuth.signOut')} onPress={busy ? undefined : signOut} chevron last />
-      </View>
-    </View>
+    <ListCard style={{ opacity: busy ? 0.5 : 1 }}>
+      <SettingRow icon={<IconTile name="lock" tone="neutral" />} title={t('cloudAuth.signOut')} onPress={busy ? undefined : signOut} chevron />
+      {/* Deleting stays closed until it is asked for: it is the one thing here that cannot be undone. */}
+      <SettingRow last icon={<IconTile name="close" tone="red" />} title={t('cloudAuth.deleteAccount')} onPress={() => setDeleteOpen((open) => !open)}
+        right={<View style={{ transform: [{ rotate: deleteOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={16} color={c.text3} strokeWidth={2.2} /></View>} />
+    </ListCard>
 
-    <Card style={{ gap: 18, borderWidth: 1, borderColor: c.redSoft }}>
-      <CardHeader icon="close" tone="red" title={t('cloudAuth.deleteAccount')} subtitle={PRO_ENABLED ? `${t('cloudAuth.deleteAccountDescription')} ${t('billing.deleteNotice')}` : t('cloudAuth.deleteAccountDescription')} />
+    {deleteOpen ? <Card style={{ gap: 12 }}>
+      <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{PRO_ENABLED ? `${t('cloudAuth.deleteAccountDescription')} ${t('billing.deleteNotice')}` : t('cloudAuth.deleteAccountDescription')}</Text>
       <View style={{ gap: 12 }}>
         <AuthField disabled={busy} label={t('cloudAuth.deleteAccountHint')} value={deleteText} onChange={setDeleteText} maxLength={6} />
         <ActionButton variant="destructive" disabled={busy || deleteText !== 'DELETE'} title={t('cloudAuth.deleteAccount')} onPress={() => confirm('cloudAuth.deleteAccountConfirm', 'cloudAuth.deleteAccountDescription', deleteEverything, true)} />
       </View>
-    </Card>
+    </Card> : null}
   </>;
 }

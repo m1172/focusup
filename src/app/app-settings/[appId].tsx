@@ -5,7 +5,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Icon, type IconName } from '../../components/Icon';
-import { AlertBanner, BackButton, Note, ProBadge, Screen, Sheet, SheetActions, Toggle } from '../../components/ui';
+import { AlertBanner, IconTile, ListCard, Note, ProBadge, Screen, SettingRow, Sheet, SheetActions, Toggle, TopBar } from '../../components/ui';
 import { AppIcon } from '../../components/AppIcon';
 import { appCatalog } from '../../features/apps/catalog';
 import { useAppStore } from '../../store/appStore';
@@ -21,12 +21,9 @@ import { NativeAppProtectionCard } from '../../features/protection/NativeAppProt
 import { BlockingSwitches } from '../../features/protection/BlockingSwitches';
 import { shortVideoBlockedApps } from '../../services/protection/engine';
 import { enableAfterNativeBlock } from '../../features/protection/nativeAppSetup';
-import { CelebrationBurst, HoldToEnable, TurnOffSheet } from '../../features/protection/FrictionControls';
+import { CelebrationBurst, TurnOffSheet } from '../../features/protection/FrictionControls';
 import { useOnboardingStore } from '../../store/onboardingStore';
-import { appDailySavings, SHORT_VIDEO_FILTER, usualMinutes, yearlyValue, type SavingsAppId } from '../../features/savings/savings';
-import { formatInteger, unitFor } from '../../features/onboarding/dayBudget';
-import { formatDuration } from '../../utils/formatDuration';
-import { PoppingValue } from '../../features/onboarding/components';
+import { appDailySavings, SHORT_VIDEO_FILTER, usualMinutes, type SavingsAppId } from '../../features/savings/savings';
 
 const filterIcons: Record<string, IconName> = {
   reels: 'reels',
@@ -73,20 +70,14 @@ export default function AppSettingsScreen() {
   const [lockedFeature, setLockedFeature] = useState<{ title: string; source: PaywallSource } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const visibleEnabled = locked ? true : enabled;
-  const locale = useAppStore((state) => state.selectedLanguage);
   const usualSource = useOnboardingStore((state) => state.source);
   const shortFormMinutes = useOnboardingStore((state) => state.shortFormMinutes);
   const measured = useOnboardingStore((state) => state.measured);
   const savingsApp = appId === 'instagram' || appId === 'youtube' || appId === 'tiktok' ? appId as SavingsAppId : null;
   const usual = usualMinutes(usualSource, shortFormMinutes, measured?.minutes ?? null);
   const perDay = savingsApp ? appDailySavings(savingsApp, { enabled: visibleEnabled, filters }, usual) : 0;
-  const year = yearlyValue(perDay);
-  const freeDaysText = formatInteger(year.freeDays, locale);
-  const booksText = formatInteger(year.books, locale);
   const shortVideo = savingsApp ? SHORT_VIDEO_FILTER[savingsApp] : null;
   const shortVideoName = appId === 'instagram' ? 'Reels' : appId === 'tiktok' ? 'For You' : 'Shorts';
-  // What the user told us (or Android measured) for Reels, Shorts and TikTok together.
-  const usualTotal = usualSource === 'measured' && measured ? Object.values(measured.minutes).reduce((sum, value) => sum + (value ?? 0), 0) : shortFormMinutes;
 
   const explainLock = () => Alert.alert(t('strictActive'), t('strictCannotChange'));
   const filterTitles: Record<string, string> = {
@@ -165,9 +156,8 @@ export default function AppSettingsScreen() {
 
   if (!app?.supported) {
     return (
-      <Screen glow={300} glowDarkOnly contentStyle={{ gap: 12 }}>
-        <BackButton label={t('back')} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, height: 56 }}><AppIcon appId={appId} size={56} /><Text accessibilityRole="header" style={{ color: c.text, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.9 }}>{app?.name ?? t('apps')}</Text></View>
+      <Screen glowDarkOnly>
+        <TopBar title={app?.name ?? t('apps')} icon={<AppIcon appId={appId} size={30} />} />
         <Note tone="accent" icon="info">{t('unavailable')}</Note>
       </Screen>
     );
@@ -194,90 +184,42 @@ export default function AppSettingsScreen() {
   const showFeedPro = () => { if (feedAccess) setLockedFeature({ title: t('ui.blockFeed', { feature: shortVideoName }), source: feedAccess.source }); };
   const moreFilters = visibleFilters.filter((filter) => filter !== shortVideo || isFeatureAvailable('shortVideoControl'));
   const moreOn = moreFilters.filter((filter) => Boolean(filters[filter])).length;
-  const sectionLabel = { color: c.text3, fontSize: 13, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase', paddingHorizontal: 6, marginTop: 4 } as const;
   return (
-    <Screen glow={300} glowDarkOnly contentStyle={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
-        <BackButton label={t('back')} />
-        <AppIcon appId={appId} size={44} />
-        <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, color: c.text, fontSize: 26, lineHeight: 32, fontWeight: '800', letterSpacing: -0.7 }}>{app.name}</Text>
-      </View>
-      <Text style={{ color: c.text2, fontSize: 15, lineHeight: 22, fontWeight: '500' }}>{t(appId === 'instagram' ? 'ui.instagramQuestion' : appId === 'tiktok' ? 'ui.tiktokQuestion' : 'ui.youtubeQuestion')}</Text>
+    <Screen glowDarkOnly>
+      <TopBar title={app.name} icon={<AppIcon appId={appId} size={30} />} />
       <AlertBanner visible={Boolean(banner)} title={banner?.title ?? ''} message={banner?.message ?? ''} />
       {locked ? <Note tone="amber" icon="lock">{t('strictCannotChange')}</Note> : null}
       {familyParent !== null ? <Note tone="mint" icon="lock">{sentences(t('family.child.lockedBy', { parent: familyParent || t('family.child.yourParent') }))}</Note> : null}
 
       {/* Free core: one switch. Turning it on asks to block the real app; turning it off goes behind the typing step. */}
-      <Text accessibilityRole="header" style={sectionLabel}>{t('ui.scrollBlocking')}</Text>
-      <View style={{ padding: 8, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 8, paddingVertical: 8 }}>
-          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: connectedOn || feedFixed ? c.mintSoft : c.soft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={appId === 'youtube' ? 'shorts' : 'reels'} size={20} color={connectedOn || feedFixed ? c.mintInk : c.ink} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={{ color: c.text, fontSize: 16, lineHeight: 20, fontWeight: '700' }}>{t('ui.blockFeed', { feature: shortVideoName })}</Text>
-            <Text style={{ color: c.text2, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{locked ? t('strictLockedLabel') : feedFixed ? t('ui.blockFeedAlways') : t('ui.blockFeedHint')}</Text>
-          </View>
-          {locked ? <Icon name="lock" size={16} color={c.text3} /> : null}
-          {feedFixed ? <Pressable accessibilityRole="button" disabled={!isFeatureAvailable('shortVideoControl')} onPress={showFeedPro}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: c.mintSoft, flexShrink: 0 }}>
+      <ListCard>
+        <SettingRow last={!savingsApp} icon={<IconTile name={appId === 'youtube' ? 'shorts' : 'reels'} tone={connectedOn || feedFixed ? 'mint' : 'accent'} />}
+          title={t('ui.blockFeed', { feature: shortVideoName })} subtitle={locked ? t('strictLockedLabel') : undefined}
+          right={feedFixed ? <Pressable accessibilityRole="button" disabled={!isFeatureAvailable('shortVideoControl')} hitSlop={8} onPress={showFeedPro}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Icon name="lock" size={13} color={c.mintInk} strokeWidth={2.4} />
-            <Text style={{ color: c.mintInk, fontSize: 13, fontWeight: '800' }}>{t('ui.alwaysOn')}</Text>
+            <Text style={{ color: c.mintInk, fontSize: 13, fontWeight: '600' }}>{t('ui.alwaysOn')}</Text>
           </Pressable> : <View>
             <Toggle label={t('ui.blockFeed', { feature: shortVideoName })} value={connectedOn} disabled={locked} onDisabledPress={explainLock}
               onChange={(next) => { if (next) { if (singleFilter) enableShortVideo(); else enableMaster(); } else setTurnOff({ filter: null }); }} />
             <CelebrationBurst trigger={bursts.master ?? 0} />
-          </View>}
-        </View>
-      </View>
-
-      {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => setTurnOff({ filter: null, blocking })} /> : null}
+          </View>} />
+        {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => setTurnOff({ filter: null, blocking })} /> : null}
+      </ListCard>
       {savingsApp ? <NativeAppProtectionCard appId={appId} name={app.name} feature={shortVideoName} filterOn={nativeBlockOn} /> : null}
-
-      {savingsApp ? <View style={{ gap: 16, padding: 18, borderRadius: 28, backgroundColor: c.card, backgroundImage: perDay > 0 ? 'radial-gradient(80% 90% at 100% 0%, rgba(22,185,133,0.16), rgba(22,185,133,0) 70%)' : undefined, boxShadow: c.sh }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundImage: perDay > 0 ? 'linear-gradient(150deg, #4BE3AE 0%, #16B985 55%, #0A8A64 100%)' : undefined, backgroundColor: perDay > 0 ? undefined : c.redSoft, boxShadow: perDay > 0 ? '0px 8px 18px rgba(18,184,134,0.30)' : undefined }}>
-            <Icon name={perDay > 0 ? 'sparkles' : 'eyeOff'} size={22} color={perDay > 0 ? '#FFFFFF' : c.red} strokeWidth={2.1} />
-          </View>
-          <Text style={{ flex: 1, color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '700' }}>{t('savings.receiptTitle')}</Text>
-        </View>
-        {perDay > 0 ? <>
-          <PoppingValue value={perDay} align="flex-start">
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}>
-              <Text style={{ color: c.text, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -1.2 }}>{formatDuration(Math.round(perDay), locale)}</Text>
-              <Text style={{ color: c.mintInk, fontSize: 16, fontWeight: '800' }}>{t('savings.perDay')}</Text>
-            </View>
-          </PoppingValue>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {([
-              { icon: 'clock', value: formatInteger(year.hours, locale), label: t('savings.hoursYear') },
-              { icon: 'calendar', value: freeDaysText, label: unitFor(locale, freeDaysText, t('onboarding.freeDayWords', { returnObjects: true }) as string[]) },
-              { icon: 'book', value: booksText, label: unitFor(locale, booksText, t('onboarding.bookWords', { returnObjects: true }) as string[]) },
-            ] as const).map((tile) => <View key={tile.icon} style={{ flex: 1, gap: 6, padding: 12, borderRadius: 18, backgroundColor: c.card2 }}>
-              <Icon name={tile.icon} size={18} color={c.mintInk} strokeWidth={2.2} />
-              <View>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: c.text, fontSize: 20, lineHeight: 24, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] }}>{tile.value}</Text>
-                <Text numberOfLines={2} style={{ color: c.text3, fontSize: 12, lineHeight: 15, fontWeight: '700' }}>{tile.label}</Text>
-              </View>
-            </View>)}
-          </View>
-          <Text style={{ color: c.text3, fontSize: 12, lineHeight: 17, fontWeight: '600' }}>{t('savings.basis', { time: formatDuration(Math.round(usualTotal), locale) })}</Text>
-        </> : <Text style={{ color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '700' }}>{visibleEnabled ? t('savings.receiptNone', { feature: shortVideoName }) : t('savings.receiptOff')}</Text>}
-      </View> : null}
 
       {singleFilter ? null : <>
         {/* While Pro is off the short-video block can't be turned off; it is shown above as "Always on", not again here with a Pro badge. */}
         {/* Closed at first, so the screen opens on the one switch that matters. */}
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen((open) => !open)}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh, opacity: pressed ? 0.7 : 1 })}>
-          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="sliders" size={20} color={c.ink} /></View>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={{ color: c.text, fontSize: 16, lineHeight: 20, fontWeight: '700' }}>{t('features.moreFilters')}</Text>
-            <Text style={{ color: c.text2, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{moreOn ? t('simple.filtersOn', { count: moreOn }) : t('simple.off')}</Text>
-          </View>
-          <View style={{ transform: [{ rotate: moreOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={c.text3} /></View>
-        </Pressable>
-        {moreOpen ? <View style={{ padding: 8, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
+        <ListCard>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: moreOpen }} onPress={() => setMoreOpen((open) => !open)}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, opacity: pressed ? 0.7 : 1 })}>
+            <IconTile name="sliders" />
+            <Text style={{ flex: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{t('features.moreFilters')}</Text>
+            <Text style={{ color: c.text2, fontSize: 13, fontWeight: '500' }}>{moreOn ? t('simple.filtersOn', { count: moreOn }) : t('simple.off')}</Text>
+            <View style={{ transform: [{ rotate: moreOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={16} color={c.text3} /></View>
+          </Pressable>
+        {moreOpen ? <View>
           {moreFilters.map((filter, index) => {
             const unsupported = filter === 'ads' || filter === 'sponsoredContent';
             const strictBaseline = appId === 'instagram' ? filter === 'reels' : appId === 'tiktok' ? filter === 'forYou' : appId === 'youtube' && filter === 'shorts';
@@ -288,37 +230,34 @@ export default function AppSettingsScreen() {
               if (access) setLockedFeature({ title: t(filterTitles[filter] ?? filter), source: access.source });
             };
             const label = t(filterTitles[filter] ?? filter);
-            const valueSubtitle = savingsApp && filter === shortVideo ? t('savings.filterValue', { time: formatDuration(Math.round(usual[savingsApp]), locale) }) : t('savings.fewerDistractions');
-            const hint = appId === 'instagram' && filter === 'stories' ? 'features.storiesHint' : appId === 'instagram' && filter === 'messagesOnly' ? 'features.messagesOnlyHint' : appId === 'instagram' && filter === 'sponsoredPosts' ? 'features.adsHint' : appId === 'youtube' && filter === 'explore' ? 'features.youtubeExploreHint' : null;
-            const subtitle = locked ? t('strictLockedLabel') : unsupported ? t('ui.unavailableNow') : hint ? t(hint) : filter === 'comments' ? t('design.optional') : valueSubtitle;
+            const experimental = (appId === 'instagram' && (filter === 'stories' || filter === 'messagesOnly' || filter === 'sponsoredPosts')) || (appId === 'youtube' && filter === 'explore');
+            const subtitle = locked ? t('strictLockedLabel') : unsupported ? t('ui.unavailableNow') : experimental ? t('features.experimental') : null;
             return (
               <Pressable
                 key={filter}
                 disabled={!(locked || proLocked)}
                 onPress={locked ? explainLock : proLocked ? showPro : undefined}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: index === 0 ? 52 : 53, paddingHorizontal: 8, paddingVertical: subtitle ? 6 : 0, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.line }}
               >
-                <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name={filterIcons[filter] ?? 'sparkle'} size={20} color={c.ink} /></View>
+                <IconTile name={filterIcons[filter] ?? 'sparkle'} tone="neutral" />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ flexShrink: 1, color: c.text, fontSize: 16, lineHeight: 20, fontWeight: '700' }}>{label}</Text>
+                    <Text style={{ flexShrink: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{label}</Text>
                     {proLocked ? <ProBadge /> : null}
                   </View>
-                  {subtitle ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 16, fontWeight: '600' }}>{subtitle}</Text> : null}
+                  {subtitle ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{subtitle}</Text> : null}
                 </View>
                 <View>
-                  {visibleFilter || locked || unsupported || proLocked
-                    ? <Toggle label={label} value={visibleFilter} disabled={locked || unsupported || proLocked} onDisabledPress={locked ? explainLock : proLocked ? showPro : undefined} onChange={() => setTurnOff({ filter })} />
-                    : <HoldToEnable label={label} onEnabled={() => enableFilter(filter)} />}
+                  <Toggle label={label} value={visibleFilter} disabled={locked || unsupported || proLocked} onDisabledPress={locked ? explainLock : proLocked ? showPro : undefined}
+                    onChange={(next) => { if (next) enableFilter(filter); else setTurnOff({ filter }); }} />
                   <CelebrationBurst trigger={bursts[filter] ?? 0} />
                 </View>
               </Pressable>
             );
           })}
         </View> : null}
+        </ListCard>
       </>}
-
-      <Note icon="circleCheck">{t(appId === 'instagram' ? 'ui.instagramInfo' : appId === 'tiktok' ? 'ui.tiktokInfo' : 'ui.youtubeInfo')}</Note>
 
       <TurnOffSheet visible={Boolean(turnOff)} name={turnOff?.blocking === 'blockNativeApp' ? t('browser.blockRealApp', { name: app.name }) : turnOff?.blocking === 'blockWebsite' ? t('browser.blockWebsite') : turnOff?.filter ? t(filterTitles[turnOff.filter] ?? turnOff.filter) : singleFilter ? shortVideoName : t('cleanMode')} minutesPerDay={turnOff ? turnOffMinutes(turnOff.filter, turnOff.blocking) : 0} onKeep={keepOn} onTurnOff={finishTurnOff} />
 

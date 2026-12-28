@@ -10,12 +10,12 @@ export function WebViewErrorState({ onRetry, onSettings, title, description }: {
   return (
     <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: c.background, gap: 13 }}>
       <Ionicons name="cloud-offline-outline" size={36} color={c.muted} />
-      <Text style={{ color: c.text, fontWeight: '700', fontSize: 18 }}>{title}</Text>
-      <Text style={{ color: c.muted, textAlign: 'center', fontSize: 14, lineHeight: 21 }}>{description}</Text>
+      <Text style={{ color: c.text, fontWeight: '600', fontSize: 16 }}>{title}</Text>
+      <Text style={{ color: c.muted, textAlign: 'center', fontSize: 13, lineHeight: 18 }}>{description}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={t('retry')} onPress={onRetry} style={{ marginTop: 5, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, backgroundColor: c.primary }}>
-        <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>{t('retry')}</Text>
+        <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>{t('retry')}</Text>
       </Pressable>
-      {onSettings ? <Pressable accessibilityRole="button" accessibilityLabel={t('settings')} onPress={onSettings} style={{ paddingHorizontal: 12, paddingVertical: 12 }}><Text style={{ color: c.primary, fontWeight: '600' }}>{t('settings')}</Text></Pressable> : null}
+      {onSettings ? <Pressable accessibilityRole="button" accessibilityLabel={t('settings')} onPress={onSettings} style={{ paddingHorizontal: 12, paddingVertical: 12 }}><Text style={{ color: c.primary, fontWeight: '500' }}>{t('settings')}</Text></Pressable> : null}
     </View>
   );
 }

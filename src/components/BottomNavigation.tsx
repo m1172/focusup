@@ -25,20 +25,20 @@ function activeFromPath(path: string): TabKey {
   return 'home';
 }
 
-/** Floating 68px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 30px radius, 16px side inset. The surface is solid, so page text never shows through the labels. */
+/** Floating 58px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 22px radius, 16px side inset. The surface is solid, so page text never shows through the labels. */
 /** The parent's Children tab (Vaqtim Family) shows only on a parent's phone, the same on every screen that draws the bar. */
 export function BottomNavigation({ active, onSelect }: { active?: TabKey; onSelect?: (key: TabKey) => void }) {
   const c = useAppTheme(); const insets = useSafeAreaInsets(); const { t } = useTranslation();
   const pathname = usePathname();
   const showChildren = useShowsChildrenTab();
   const current = active ?? activeFromPath(pathname);
-  return <View accessibilityRole="tablist" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom - 8, 12), height: 68, borderRadius: 30, backgroundColor: c.nav, boxShadow: c.navSh, flexDirection: 'row', alignItems: 'stretch', paddingHorizontal: 6, zIndex: 15 }}>
+  return <View accessibilityRole="tablist" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom - 8, 12), height: 58, borderRadius: 22, backgroundColor: c.nav, boxShadow: c.navSh, flexDirection: 'row', alignItems: 'stretch', paddingHorizontal: 6, zIndex: 15 }}>
     {tabs.filter((tab) => tab.key !== 'children' || showChildren).map((tab) => {
       const selected = tab.key === current;
       const color = selected ? c.ink : c.text2;
-      return <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel={t(tab.label)} onPress={() => { void Haptics.selectionAsync(); if (onSelect) onSelect(tab.key); else router.navigate(tab.href); }} style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: pressed ? 0.7 : 1 })}>
-        <View collapsable={false} style={{ width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.soft : 'transparent' }}><Icon name={tab.icon} size={24} color={color} /></View>
-        <Text numberOfLines={1} style={{ color, fontSize: 11, fontWeight: selected ? '800' : '600' }}>{t(tab.label)}</Text>
+      return <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel={t(tab.label)} onPress={() => { void Haptics.selectionAsync(); if (onSelect) onSelect(tab.key); else router.navigate(tab.href); }} style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, opacity: pressed ? 0.7 : 1 })}>
+        <View collapsable={false} style={{ width: 44, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.soft : 'transparent' }}><Icon name={tab.icon} size={20} color={color} /></View>
+        <Text numberOfLines={1} style={{ color, fontSize: 11, fontWeight: selected ? '700' : '500' }}>{t(tab.label)}</Text>
       </Pressable>;
     })}
   </View>;

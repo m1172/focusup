@@ -33,5 +33,5 @@ export function BrowserTopStrip({ active, background, count, unit }: { active: b
 const styles = StyleSheet.create({
   strip: { borderBottomWidth: StyleSheet.hairlineWidth },
   row: { height: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  text: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  text: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
 });

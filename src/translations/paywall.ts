@@ -51,7 +51,6 @@ export const paywallTranslations = {
     hint: {
       pro: 'Qattiq rejim, tanaffuslar va to‘liq statistika.',
       family: 'Qattiq rejim, tanaffuslar va farzandlar uchun boshqaruv.',
-      button: 'Ko‘rish',
     },
   },
   ru: {
@@ -105,7 +104,6 @@ export const paywallTranslations = {
     hint: {
       pro: 'Строгий режим, перерывы и полная статистика.',
       family: 'Строгий режим, перерывы и управление для детей.',
-      button: 'Посмотреть',
     },
   },
   en: {
@@ -159,7 +157,6 @@ export const paywallTranslations = {
     hint: {
       pro: 'Hard Mode, breaks and full statistics.',
       family: 'Hard Mode, breaks and controls for your children.',
-      button: 'See plans',
     },
   },
 } as const;

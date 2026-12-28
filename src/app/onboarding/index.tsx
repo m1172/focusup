@@ -51,19 +51,19 @@ function EstimateStep() {
   return <Screen glow={300} contentStyle={{ gap: 0 }} footer={<ActionButton title={t('continue')} arrow onPress={() => { setMinutes(minutes); router.push('/onboarding/age'); }} />}>
     <OnboardingHeader step={1} />
     <View style={{ marginTop: 22, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {ONBOARDING_APPS.map((id, i) => <Animated.View key={id} entering={reducedMotion ? undefined : ZoomIn.delay(60 + i * 90).springify().damping(13)} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 34, paddingLeft: 4, paddingRight: 12, borderRadius: 17, backgroundColor: c.apps[id].bg }}>
-        <AppIcon appId={id} size={26} />
-        <Text style={{ color: c.apps[id].ink, fontSize: 14, fontWeight: '800' }}>{shortFormLabels[id]}</Text>
+      {ONBOARDING_APPS.map((id, i) => <Animated.View key={id} entering={reducedMotion ? undefined : ZoomIn.delay(60 + i * 90).springify().damping(13)} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 30, paddingLeft: 4, paddingRight: 10, borderRadius: 15, backgroundColor: c.apps[id].bg }}>
+        <AppIcon appId={id} size={22} />
+        <Text style={{ color: c.apps[id].ink, fontSize: 12, fontWeight: '600' }}>{shortFormLabels[id]}</Text>
       </Animated.View>)}
     </View>
     <View style={{ marginTop: 16 }}><StepTitle title={t('onboarding.estimateTitle')} /></View>
     <View style={{ marginTop: 26 }}><AnswerChips options={options} onSelect={setMinutes} delay={180} /></View>
-    <Animated.View entering={reducedMotion ? undefined : FadeIn.delay(450).duration(600).easing(Easing.out(Easing.cubic))} style={{ marginTop: 32, alignItems: 'center' }}>
+    <Animated.View entering={reducedMotion ? undefined : FadeIn.delay(450).duration(600).easing(Easing.out(Easing.cubic))} style={{ marginTop: 24, alignItems: 'center' }}>
       <PoppingValue value={minutes} stretch>
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ alignSelf: 'stretch', color: c.text, fontSize: 56, lineHeight: 64, fontWeight: '800', letterSpacing: -2.5, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{label}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ alignSelf: 'stretch', color: c.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.56, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{label}</Text>
       </PoppingValue>
       <View style={{ marginTop: 10, minHeight: 34, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 17, backgroundColor: c.redSoft }}>
-        <Text style={{ color: c.red, fontSize: 14, lineHeight: 20, fontWeight: '700', textAlign: 'center' }}>{t('onboarding.dailyLive', { percent: freeShare, hours: FREE_HOURS })}</Text>
+        <Text style={{ color: c.red, fontSize: 13, lineHeight: 18, fontWeight: '600', textAlign: 'center' }}>{t('onboarding.dailyLive', { percent: freeShare, hours: FREE_HOURS })}</Text>
       </View>
       <View style={{ marginTop: 18, alignSelf: 'stretch' }}>
         <RulerPicker
@@ -78,7 +78,6 @@ function EstimateStep() {
           accessibilityValue={label}
         />
       </View>
-      <Text style={{ marginTop: 2, color: c.text3, fontSize: 12, fontWeight: '700' }}>{t('onboarding.fineTune')}</Text>
     </Animated.View>
   </Screen>;
 }
@@ -133,16 +132,16 @@ function MeasureIntro({ loading }: { loading: boolean }) {
   return <View>
     <View style={{ marginTop: 24 }}><StepTitle title={t('onboarding.measureTitle')} body={t('onboarding.measureBody')} /></View>
     <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(220).duration(550).easing(Easing.out(Easing.cubic))} style={{ marginTop: 24 }}>
-      <Card style={{ gap: 16 }}>
+      <Card style={{ gap: 12 }}>
         {ONBOARDING_APPS.map((id, i) => <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <AppIcon appId={id} size={40} />
-          <View style={{ flex: 1, gap: 7 }}>
-            <Text style={{ color: c.text, fontSize: 15, fontWeight: '800' }}>{appCatalog[id].name}</Text>
-            <Animated.View style={[{ height: 8, width: `${[78, 56, 66][i]}%`, borderRadius: 4, backgroundColor: c.apps[id].ink }, shimmer]} />
+          <AppIcon appId={id} size={32} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={{ color: c.text, fontSize: 14, fontWeight: '600' }}>{appCatalog[id].name}</Text>
+            <Animated.View style={[{ height: 6, width: `${[78, 56, 66][i]}%`, borderRadius: 4, backgroundColor: c.apps[id].ink }, shimmer]} />
           </View>
           <Animated.View style={[{ width: 46, height: 12, borderRadius: 6, backgroundColor: c.off }, shimmer]} />
         </View>)}
-        {loading ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}><ActivityIndicator color={c.accent} /><Text style={{ color: c.text2, fontSize: 14, fontWeight: '700' }}>{t('onboarding.measuring')}</Text></View> : null}
+        {loading ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}><ActivityIndicator color={c.accent} /><Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('onboarding.measuring')}</Text></View> : null}
       </Card>
     </Animated.View>
     <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(380).duration(550)} style={{ marginTop: 14 }}>
@@ -162,17 +161,17 @@ function MeasuredResult({ usage }: { usage: MeasuredUsage }) {
   return <View>
     <View style={{ marginTop: 24 }}><StepTitle title={t('onboarding.measuredTitle')} body={t('onboarding.measuredBody', { days })} /></View>
     <Animated.View entering={reducedMotion ? undefined : ZoomIn.delay(120).duration(500).easing(Easing.out(Easing.back(1.4)))} style={{ marginTop: 26, alignItems: 'center' }}>
-      <CountUp to={total} delay={200} duration={1400} format={(v) => formatDuration(Math.round(v), locale)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ alignSelf: 'stretch', color: c.text, fontSize: 60, lineHeight: 68, fontWeight: '800', letterSpacing: -2.5, textAlign: 'center' }} />
-      <Text style={{ color: c.text2, fontSize: 15, fontWeight: '700' }}>{t('onboarding.measuredTotal')} · {t('onboarding.perDay', { time: formatDuration(total, locale) })}</Text>
+      <CountUp to={total} delay={200} duration={1400} format={(v) => formatDuration(Math.round(v), locale)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ alignSelf: 'stretch', color: c.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.56, textAlign: 'center' }} />
+      <Text style={{ color: c.text2, fontSize: 14, fontWeight: '600' }}>{t('onboarding.measuredTotal')}</Text>
     </Animated.View>
     <Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(300).duration(550)} style={{ marginTop: 22 }}>
-      <Card style={{ gap: 16 }}>
+      <Card style={{ gap: 12 }}>
         {ONBOARDING_APPS.map((id, i) => <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: usage.minutes[id] > 0 ? 1 : 0.55 }}>
-          <AppIcon appId={id} size={40} dimmed={usage.minutes[id] === 0} />
+          <AppIcon appId={id} size={32} dimmed={usage.minutes[id] === 0} />
           <View style={{ flex: 1, gap: 7 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ color: c.text, fontSize: 15, fontWeight: '800' }}>{appCatalog[id].name}</Text>
-              <CountUp to={usage.minutes[id]} delay={400 + i * 150} duration={1100} format={(v) => formatDuration(Math.round(v), locale)} style={{ color: c.apps[id].ink, fontSize: 15, fontWeight: '800' }} />
+              <Text style={{ color: c.text, fontSize: 14, fontWeight: '600' }}>{appCatalog[id].name}</Text>
+              <CountUp to={usage.minutes[id]} delay={400 + i * 150} duration={1100} format={(v) => formatDuration(Math.round(v), locale)} style={{ color: c.apps[id].ink, fontSize: 14, fontWeight: '700' }} />
             </View>
             <GrowBar share={usage.minutes[id] / max} color={c.apps[id].ink} delay={400 + i * 150} />
           </View>
@@ -191,7 +190,7 @@ function GrowBar({ share, color, delay }: { share: number; color: string; delay:
     if (!reducedMotion) width.value = withDelay(delay, withTiming(share, { duration: 1000, easing: Easing.out(Easing.cubic) }));
   }, [delay, reducedMotion, share, width]);
   const fill = useAnimatedStyle(() => ({ width: `${Math.max(0.03, width.value) * 100}%` }));
-  return <View style={{ height: 8, borderRadius: 4, backgroundColor: c.card2, overflow: 'hidden' }}>
-    <Animated.View style={[{ height: 8, borderRadius: 4, backgroundColor: color }, fill]} />
+  return <View style={{ height: 6, borderRadius: 3, backgroundColor: c.card2, overflow: 'hidden' }}>
+    <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: color }, fill]} />
   </View>;
 }

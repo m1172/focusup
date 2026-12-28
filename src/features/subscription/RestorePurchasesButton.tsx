@@ -7,6 +7,6 @@ export function RestorePurchasesButton({ onPress, disabled = false }: { onPress:
   const { t } = useTranslation();
   const c = useAppTheme();
   return <Pressable accessibilityRole="button" accessibilityLabel={t('subscription.restore')} disabled={disabled} onPress={onPress} hitSlop={10} style={{ paddingVertical: 8, opacity: disabled ? 0.5 : 1 }}>
-    <Text style={{ color: c.primary, textAlign: 'center', fontSize: 14, fontWeight: '600' }}>{t('subscription.restore')}</Text>
+    <Text style={{ color: c.primary, textAlign: 'center', fontSize: 13, fontWeight: '500' }}>{t('subscription.restore')}</Text>
   </Pressable>;
 }

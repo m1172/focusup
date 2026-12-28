@@ -3,10 +3,9 @@ import { useMemo, useState } from 'react';
 import { Alert, Platform, Pressable, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '../components/Icon';
-import { pluralForm } from '../utils/plural';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
-import { ActionButton, BackButton, Card, HeroCard, Note, Screen, Sheet, SheetActions } from '../components/ui';
+import { ActionButton, Card, HeroCard, ListCard, Note, RadioDot, Screen, Sheet, SheetActions, TopBar } from '../components/ui';
 import { AppIcon } from '../components/AppIcon';
 import { appCatalog } from '../features/apps/catalog';
 import { useAppStore, supportedAppIds } from '../store/appStore';
@@ -71,14 +70,9 @@ export default function StrictModeScreen() {
   };
   const durationName = (minutes: number) => minutes === HARD_MODE_OPEN_MINUTES ? t('ui.hardModeUntilOff') : durationLabel[minutes] ? t(durationLabel[minutes]) : t('wellbeing.minutes', { count: minutes });
   const isCustom = !(durations as readonly number[]).includes(selectedDuration) && selectedDuration !== HARD_MODE_OPEN_MINUTES;
-  const hourWords = t('ui.hourWords', { returnObjects: true }) as string[];
-  const minuteWords = t('ui.minuteWords', { returnObjects: true }) as string[];
   const options = [
-    { id: 30, num: '30', unit: pluralForm(i18n.language, 30, minuteWords) },
-    { id: 60, num: '1', unit: pluralForm(i18n.language, 1, hourWords) },
-    { id: 120, num: '2', unit: pluralForm(i18n.language, 2, hourWords) },
-    { id: HARD_MODE_OPEN_MINUTES, num: '∞', unit: t('ui.hardModeUntilOff') },
-    { id: -1, num: isCustom ? String(selectedDuration) : t('ui.custom'), unit: isCustom ? pluralForm(i18n.language, selectedDuration, minuteWords) : t('ui.customUnit') },
+    ...[...durations, HARD_MODE_OPEN_MINUTES].map((id) => ({ id: id as number, label: durationName(id) })),
+    { id: -1, label: isCustom ? `${t('ui.custom')} · ${durationName(selectedDuration)}` : t('ui.custom') },
   ];
   const beginEmergency = () => Alert.alert(t('strictEmergency'), t('strictEmergencyDescription'), [
     { text: t('cancel'), style: 'cancel' },
@@ -90,93 +84,73 @@ export default function StrictModeScreen() {
   ]);
 
   return (
-    <Screen glow={c.isDark ? 420 : 380} contentStyle={{ gap: 0 }} footer={!active ? nothingToLock ? <ActionButton title={t('ui.openProtect')} onPress={() => { router.dismissTo('/(tabs)/focus'); }} /> : <ActionButton title={t('strictStart')} icon={<Icon name="lock" size={20} color="#FFFFFF" strokeWidth={2} />} onPress={askStart} disabled={!selectedApps.length} /> : undefined}>
-      <View style={{ marginTop: 2 }}><BackButton label={t('back')} /></View>
+    <Screen footer={!active ? nothingToLock ? <ActionButton title={t('ui.openProtect')} onPress={() => { router.dismissTo('/(tabs)/focus'); }} /> : <ActionButton title={t('strictStart')} icon={<Icon name="lock" size={18} color="#FFFFFF" strokeWidth={2} />} onPress={askStart} disabled={!selectedApps.length} /> : undefined}>
+      <TopBar title={t('ui.hardMode')} />
 
       {active && session ? (
-        <View style={{ marginTop: 20, gap: 14 }}>
-          <Text accessibilityRole="header" style={{ color: c.text, fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1.12 }}>{t('strict')}</Text>
-          <HeroCard style={{ gap: 12 }}>
-            {openEnded ? null : <Text style={{ color: c.onHero, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{t('ui.strictRemaining')}</Text>}
-            {openEnded ? <Text style={{ color: '#FFFFFF', fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.6 }}>{t('ui.hardModeOpen')}</Text> : <>
-              <Text accessibilityRole="timer" accessibilityLabel={t('strictCountdown', { time: durationText })} style={{ color: '#FFFFFF', fontSize: 48, lineHeight: 52, fontWeight: '800', letterSpacing: -1.2 }}>{durationText}</Text>
-              <Text style={{ color: c.onHero, fontSize: 13, fontWeight: '600' }}>{t('strictEndsAt', { time: startsAtLabel })}</Text>
+        <View style={{ gap: 14 }}>
+          <HeroCard style={{ gap: 8 }}>
+            {openEnded ? null : <Text style={{ color: c.onHero, fontSize: 14, lineHeight: 19, fontWeight: '500' }}>{t('ui.strictRemaining')}</Text>}
+            {openEnded ? <Text style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 24, fontWeight: '700' }}>{t('ui.hardModeOpen')}</Text> : <>
+              <Text accessibilityRole="timer" accessibilityLabel={t('strictCountdown', { time: durationText })} style={{ color: '#FFFFFF', fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.7, fontVariant: ['tabular-nums'] }}>{durationText}</Text>
+              <Text style={{ color: c.onHero, fontSize: 12, fontWeight: '500' }}>{t('strictEndsAt', { time: startsAtLabel })}</Text>
             </>}
-            <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.2)', marginVertical: 2 }} />
-            <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>{t('strictProtectedApps')}</Text>
-            {protectedApps.map((id) => (
-              <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <AppIcon appId={id} size={26} />
-                <Text style={{ color: '#FFFFFF', flex: 1, fontSize: 15, fontWeight: '700' }}>{appCatalog[id].name}</Text>
-                <Icon name="check" size={18} color="#A8F7DC" strokeWidth={3} />
-              </View>
-            ))}
+            <View accessible accessibilityLabel={`${t('strictProtectedApps')}: ${protectedApps.map((id) => appCatalog[id].name).join(', ')}`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>{protectedApps.map((id) => <AppIcon key={id} appId={id} size={26} />)}</View>
           </HeroCard>
           <Note tone="accent" icon="clock">{t(openEnded ? 'ui.strictLockNoteOpen' : 'ui.strictLockNote')}</Note>
           {openEnded ? (
             <ActionButton secondary title={t('ui.hardModeTurnOff')} onPress={() => setTurnOffOpen(true)} />
           ) : emergencyStartedAt ? (
             <Card style={{ gap: 10 }}>
-              <Text style={{ color: c.text, fontSize: 16, fontWeight: '800' }}>{t('strictEmergencyWait')}</Text>
-              <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20, fontWeight: '500' }}>{t('strictEmergencyCountdown', { seconds: emergencyRemaining })}</Text>
+              <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{t('strictEmergencyWait')}</Text>
+              <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{t('strictEmergencyCountdown', { seconds: emergencyRemaining })}</Text>
               {emergencyRemaining === 0 ? <ActionButton title={t('strictEmergency')} variant="destructive" onPress={finishEmergency} /> : null}
             </Card>
           ) : (
             <Pressable accessibilityRole="button" onPress={beginEmergency} style={{ alignSelf: 'center', padding: 10 }}>
-              <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('strictEmergency')}</Text>
+              <Text style={{ color: c.text2, fontSize: 12, fontWeight: '500' }}>{t('strictEmergency')}</Text>
             </Pressable>
           )}
         </View>
       ) : (
         <>
-          <View style={{ marginTop: 16, alignItems: 'center' }}>
-            <View style={{ width: 112, height: 112 }}>
-              <View pointerEvents="none" style={{ position: 'absolute', left: c.isDark ? -34 : -18, top: c.isDark ? -34 : -18, width: c.isDark ? 180 : 148, height: c.isDark ? 180 : 148, borderRadius: 90, backgroundImage: c.lockHalo }} />
-              <View style={{ width: 112, height: 112, borderRadius: 36, backgroundImage: c.grad, boxShadow: c.glow, alignItems: 'center', justifyContent: 'center' }}><Icon name="lockDot" size={52} color="#FFFFFF" strokeWidth={1.8} /></View>
-            </View>
-          </View>
-          <Text accessibilityRole="header" style={{ marginTop: 26, textAlign: 'center', color: c.text, fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1.12 }}>{t('strict')}</Text>
-          <Text style={{ marginTop: 10, marginHorizontal: 20, textAlign: 'center', color: c.text2, fontSize: 16, lineHeight: 24, fontWeight: '500' }}>{t('ui.strictBody')}</Text>
-          {nothingToLock ? <Note tone="amber" icon="info" style={{ marginTop: 22 }}>{t('ui.addAppFirst')}</Note> : null}
+          {nothingToLock ? <Note tone="amber" icon="info">{t('ui.addAppFirst')}</Note> : <Text style={{ paddingHorizontal: 4, color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{t(selectedDuration === HARD_MODE_OPEN_MINUTES ? 'ui.strictLockNoteOpen' : 'ui.strictLockNote')}</Text>}
 
-          <View accessibilityRole="radiogroup" style={{ marginTop: 44, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            {options.map((option) => {
-              const selected = option.id === -1 ? isCustom : selectedDuration === option.id;
-              return <Pressable
-                key={option.id}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${option.num} ${option.unit}`}
-                onPress={() => { void Haptics.selectionAsync(); if (option.id === -1) setCustomOpen(true); else setSelectedDuration(option.id); }}
-                style={({ pressed }) => ({ width: '47%', flexGrow: 1, height: 92, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: selected ? undefined : c.card, backgroundImage: selected ? c.grad : undefined, boxShadow: selected ? c.glow : c.sh, opacity: pressed ? 0.85 : 1 })}
-              >
-                <Text style={{ color: selected ? '#FFFFFF' : c.text, fontSize: option.id === -1 && !isCustom ? 22 : 30, lineHeight: 34, fontWeight: '800', letterSpacing: -0.9 }}>{option.num}</Text>
-                <Text style={{ color: selected ? '#FFFFFF' : c.text, opacity: 0.85, fontSize: 14, lineHeight: 18, fontWeight: '700' }}>{option.unit}</Text>
-              </Pressable>;
-            })}
-          </View>
-
-          {nothingToLock ? null : <View style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, backgroundColor: c.soft, boxShadow: c.ringSoft || undefined }}>
-            <Icon name="clock" size={22} color={c.ink} />
-            <Text style={{ flex: 1, color: c.ink, fontSize: 14, lineHeight: 19, fontWeight: '600' }}>{t(selectedDuration === HARD_MODE_OPEN_MINUTES ? 'ui.strictLockNoteOpen' : 'ui.strictLockNote')}</Text>
-          </View>}
-
-          {nativeApps.length > 0 ? <View style={{ marginTop: 12, gap: 8 }}>
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: appsOpen }} onPress={() => setAppsOpen(!appsOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.card, boxShadow: c.sh }}>
-              <View style={{ flexDirection: 'row', gap: 6 }}>{selectedApps.map((id) => <AppIcon key={id} appId={id} size={26} />)}</View>
-              <Text style={{ flex: 1, color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('strictProtectedApps')}</Text>
-              <View style={{ transform: [{ rotate: appsOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={c.text3} strokeWidth={2.2} /></View>
-            </Pressable>
-            {appsOpen ? <View style={{ paddingHorizontal: 16, paddingVertical: 4, borderRadius: 24, backgroundColor: c.card, boxShadow: c.sh }}>
-              {availableApps.map((id, index) => {
-                const selected = selectedApps.includes(id);
-                return <Pressable key={id} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} onPress={() => toggleApp(id)} style={{ minHeight: index === 0 ? 52 : 53, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
-                  <AppIcon appId={id} size={36} />
-                  <Text style={{ flex: 1, color: c.text, fontSize: 16, fontWeight: '700' }}>{appCatalog[id].name}</Text>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: selected ? c.accent : c.off, backgroundColor: selected ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{selected ? <Icon name="check" size={13} color="#FFFFFF" strokeWidth={3.4} /> : null}</View>
+          <View accessibilityRole="radiogroup">
+            <ListCard>
+              {options.map((option, index) => {
+                const selected = option.id === -1 ? isCustom : selectedDuration === option.id;
+                return <Pressable
+                  key={option.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  accessibilityLabel={option.label}
+                  onPress={() => { void Haptics.selectionAsync(); if (option.id === -1) setCustomOpen(true); else setSelectedDuration(option.id); }}
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line, opacity: pressed ? 0.6 : 1 })}
+                >
+                  <Text style={{ flex: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{option.label}</Text>
+                  <RadioDot selected={selected} />
                 </Pressable>;
               })}
-            </View> : null}
+            </ListCard>
+          </View>
+
+          {nativeApps.length > 0 ? <View style={{ gap: 8 }}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: appsOpen }} onPress={() => setAppsOpen(!appsOpen)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.card, boxShadow: c.sh }}>
+              <View style={{ flexDirection: 'row', gap: 6 }}>{selectedApps.map((id) => <AppIcon key={id} appId={id} size={26} />)}</View>
+              <Text style={{ flex: 1, color: c.text2, fontSize: 12, fontWeight: '500' }}>{t('strictProtectedApps')}</Text>
+              <View style={{ transform: [{ rotate: appsOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={c.text3} strokeWidth={2.2} /></View>
+            </Pressable>
+            {appsOpen ? <ListCard>
+              {availableApps.map((id, index) => {
+                const selected = selectedApps.includes(id);
+                return <Pressable key={id} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} onPress={() => toggleApp(id)} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
+                  <AppIcon appId={id} size={28} />
+                  <Text style={{ flex: 1, color: c.text, fontSize: 15, fontWeight: '600' }}>{appCatalog[id].name}</Text>
+                  <RadioDot selected={selected} />
+                </Pressable>;
+              })}
+            </ListCard> : null}
           </View> : null}
         </>
       )}
@@ -188,7 +162,7 @@ export default function StrictModeScreen() {
       </Sheet>
 
       <Sheet visible={customOpen} onClose={() => setCustomOpen(false)} title={t('custom')} message={t('durationRange')}>
-        <TextInput accessibilityLabel={t('custom')} autoFocus keyboardType="number-pad" value={customMinutes} onChangeText={setCustomMinutes} maxLength={4} style={{ color: c.text, backgroundColor: c.card2, borderRadius: 16, height: 52, paddingHorizontal: 16, fontSize: 20, fontFamily: 'Manrope-700' }} />
+        <TextInput accessibilityLabel={t('custom')} autoFocus keyboardType="number-pad" value={customMinutes} onChangeText={setCustomMinutes} maxLength={4} style={{ color: c.text, backgroundColor: c.card2, borderRadius: 14, height: 48, paddingHorizontal: 14, fontSize: 16, fontFamily: 'Manrope-700' }} />
         <SheetActions cancel={t('ui.strictCancel')} confirm={t('save')} onCancel={() => setCustomOpen(false)} onConfirm={() => { const value = Number(customMinutes); if (Number.isInteger(value) && value >= 1 && value <= 1440) { setSelectedDuration(value); setCustomOpen(false); } else Alert.alert(t('custom'), t('durationRange')); }} />
       </Sheet>
     </Screen>

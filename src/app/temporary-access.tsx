@@ -46,16 +46,16 @@ export default function TemporaryAccessScreen() {
     } finally { setBusy(false); }
   };
 
-  return <Screen sheet contentStyle={{ gap: 18, paddingTop: 16 }}>
-    <View style={{ width: 48, height: 5, borderRadius: 3, alignSelf: 'center', backgroundColor: c.faint + '66', marginBottom: 8 }} />
-    <Heading title={t('ui.takeBreak')} subtitle={t('ui.breakBody')} />
+  return <Screen sheet contentStyle={{ paddingTop: 12 }}>
+    <View style={{ width: 36, height: 4, borderRadius: 2, alignSelf: 'center', backgroundColor: c.off }} />
+    <Heading title={t('ui.takeBreak')} />
     {choices.length > 1 ? <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
       {choices.map((id) => {
         const selected = id === appId;
         return <Pressable key={id} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={appCatalog[id].name} onPress={() => setAppId(id)}
-          style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 20, backgroundColor: selected ? c.soft : c.card, borderWidth: 2, borderColor: selected ? c.accent : 'transparent' }}>
-          <AppIcon appId={id} size={32} />
-          <Text numberOfLines={1} style={{ color: c.text, fontSize: 13, fontWeight: '700' }}>{appCatalog[id].name}</Text>
+          style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 16, backgroundColor: selected ? c.soft : c.card, borderWidth: 1.5, borderColor: selected ? c.accent : 'transparent' }}>
+          <AppIcon appId={id} size={30} />
+          <Text numberOfLines={1} style={{ color: c.text, fontSize: 12, fontWeight: '600' }}>{appCatalog[id].name}</Text>
         </Pressable>;
       })}
     </View> : null}
@@ -64,12 +64,12 @@ export default function TemporaryAccessScreen() {
         const selected = minutes === duration;
         const label = t('wellbeing.minutes', { count: duration });
         return <Pressable key={duration} accessibilityRole="radio" accessibilityState={{ selected, disabled: busy }} accessibilityLabel={label} disabled={busy} onPress={() => setMinutes(duration)}
-          style={{ flex: 1, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? undefined : c.card, backgroundImage: selected ? c.grad : undefined, boxShadow: selected ? c.glow : c.sh }}>
-          <Text style={{ color: selected ? '#FFFFFF' : c.text, fontSize: 16, fontWeight: '800' }}>{label}</Text>
+          style={{ flex: 1, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.accent : c.card, boxShadow: selected ? undefined : c.sh }}>
+          <Text style={{ color: selected ? '#FFFFFF' : c.text, fontSize: 15, fontWeight: '700' }}>{label}</Text>
         </Pressable>;
       })}
     </View>}
-    {inHardMode ? <Text style={{ color: blocked ? c.red : c.muted, fontSize: 13, lineHeight: 18, fontWeight: '700' }}>{left > 0 ? t('ui.breaksLeft', { count: left }) : t('ui.noBreaksLeft')}</Text> : null}
+    {inHardMode ? <Text style={{ color: blocked ? c.red : c.muted, fontSize: 12, lineHeight: 17, fontWeight: '600' }}>{left > 0 ? t('ui.breaksLeft', { count: left }) : t('ui.noBreaksLeft')}</Text> : null}
     {choices.length === 0 ? <ActionButton title={t('ui.openProtect')} onPress={() => { router.dismissTo('/(tabs)/focus'); }} />
       : <ActionButton title={t('design.allow')} disabled={busy || blocked} onPress={() => { void allow(); }} />}
     <ActionButton ghost title={t('cancel')} disabled={busy} onPress={() => router.back()} />

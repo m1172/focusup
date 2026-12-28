@@ -24,10 +24,9 @@ export function FamilyUsagePanel({ child }: { child: FamilyChild }) {
   const shown = BROWSER_APPS.filter((app) => child.policy.policy.browsers[app]?.enabled || (summary.today[app].minutes ?? 0) > 0);
   const anyTime = summary.days.some((day) => BROWSER_APPS.some((app) => (day.minutes[app] ?? 0) > 0));
   // No clean browser is on and there is no earlier time: an empty heading and a row of zeros would say nothing.
-  if (!shown.length && !anyTime) return <Panel label={t('family.parent.usageTitle')}><Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.tab.noBrowsers')}</Text></Panel>;
+  if (!shown.length && !anyTime) return <Panel label={t('family.parent.usageTitle')}><Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.tab.noBrowsers')}</Text></Panel>;
   return <Panel label={t('family.parent.usageTitle')}>
-    <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.parent.usageHint')}</Text>
-    {shown.length ? <Text style={{ color: c.text3, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' }}>{t('family.parent.usageToday')}</Text> : null}
+    {shown.length ? <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('family.parent.usageToday')}</Text> : null}
     {shown.map((app) => {
       const today = summary.today[app];
       const value = today.minutes === null ? t('family.parent.usageNotReported')
@@ -35,25 +34,25 @@ export function FamilyUsagePanel({ child }: { child: FamilyChild }) {
       return <View key={app} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessible accessibilityLabel={`${NAMES[app]}: ${value}${today.overLimit ? `, ${t('family.parent.usageOverLimit')}` : ''}`}>
         <AppIcon appId={app} size={26} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{NAMES[app]}</Text>
-          {today.overLimit ? <Text style={{ color: c.red, fontSize: 12, fontWeight: '700' }}>{t('family.parent.usageOverLimit')}</Text> : null}
+          <Text numberOfLines={1} style={{ color: c.text, fontSize: 14, fontWeight: '600' }}>{NAMES[app]}</Text>
+          {today.overLimit ? <Text style={{ color: c.red, fontSize: 12, fontWeight: '600' }}>{t('family.parent.usageOverLimit')}</Text> : null}
         </View>
-        <Text style={{ color: today.overLimit ? c.red : today.minutes === null ? c.text3 : c.text2, fontSize: 14, fontWeight: '700' }}>{value}</Text>
+        <Text style={{ color: today.overLimit ? c.red : today.minutes === null ? c.text3 : c.text2, fontSize: 13, fontWeight: '600' }}>{value}</Text>
       </View>;
     })}
-    <Text style={{ color: c.text3, fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' }}>{t('family.parent.usageWeek')}</Text>
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 92 }}>
+    <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('family.parent.usageWeek')}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 78 }}>
       {[...summary.days].reverse().map((day) => {
         const total = BROWSER_APPS.reduce((sum, app) => sum + (day.minutes[app] ?? 0), 0);
         const label = weekdays[new Date(`${day.day}T12:00:00Z`).getUTCDay()] ?? '';
         return <View key={day.day} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`${label}: ${day.reported ? minutes(total) : t('family.parent.usageNotReported')}`}>
-          <Text style={{ color: c.text3, fontSize: 10, fontWeight: '700' }}>{day.reported ? total : '–'}</Text>
-          <View style={{ width: '70%', height: day.reported ? Math.max(3, Math.round((total / weekMax) * 56)) : 3, borderRadius: 4, backgroundColor: day.reported ? c.accent : c.line }} />
-          <Text style={{ color: c.text2, fontSize: 11, fontWeight: '700' }}>{label}</Text>
+          <Text style={{ color: c.text3, fontSize: 10, fontWeight: '600' }}>{day.reported ? total : '–'}</Text>
+          <View style={{ width: '70%', height: day.reported ? Math.max(3, Math.round((total / weekMax) * 42)) : 3, borderRadius: 4, backgroundColor: day.reported ? c.accent : c.line }} />
+          <Text style={{ color: c.text2, fontSize: 11, fontWeight: '600' }}>{label}</Text>
         </View>;
       })}
     </View>
-    {summary.lastReportAt === null ? <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.parent.usageNever')}</Text>
-      : summary.stale && reported ? <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.parent.usageStale', { time: reported })}</Text> : null}
+    {summary.lastReportAt === null ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17 }}>{t('family.parent.usageNever')}</Text>
+      : summary.stale && reported ? <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17 }}>{t('family.parent.usageStale', { time: reported })}</Text> : null}
   </Panel>;
 }

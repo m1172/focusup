@@ -9,6 +9,6 @@ export function SubscriptionStatus({ isPro }: { isPro: boolean }) {
   const c = useAppTheme();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
     <Ionicons name={isPro ? 'sparkles' : 'lock-closed-outline'} size={17} color={isPro ? c.success : c.muted} />
-    <Text style={{ color: c.muted, fontSize: 13 }}>{t(isPro ? 'subscription.active' : 'subscription.freePlan')}</Text>
+    <Text style={{ color: c.muted, fontSize: 12 }}>{t(isPro ? 'subscription.active' : 'subscription.freePlan')}</Text>
   </View>;
 }

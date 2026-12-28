@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 
@@ -32,36 +31,23 @@ export const formatSessionTime = (seconds: number) => {
   return (hours ? `${hours}:${String(minutes).padStart(2, '0')}` : `${minutes}`) + ':' + String(rest).padStart(2, '0');
 };
 
-/** Pro: the dark bar with ads and suggested posts found on the Instagram feed. */
-export function BrowserSessionBar({ active, visible, ads, suggested, filtered, onBlock, onLeave }: {
-  active: boolean; visible: boolean; ads: number; suggested: number; filtered: boolean; onBlock: () => void; onLeave: () => void;
+/** Pro: one slim row with the ads and suggested posts found on the Instagram feed, and a button that hides them. */
+export function BrowserSessionBar({ visible, ads, suggested, background, dark, onBlock }: {
+  visible: boolean; ads: number; suggested: number; background: string; dark: boolean; onBlock: () => void;
 }) {
   const { t } = useTranslation();
-  const seconds = useSessionSeconds(active);
-  if (!visible) return null;
-  const time = formatSessionTime(seconds);
-  return <View style={styles.bar}>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('browser.leave')} onPress={onLeave} style={styles.leave}>
-      <Ionicons name="chevron-back" size={21} color="#A6A7AA" />
-    </Pressable>
-    <View accessible accessibilityLabel={t('browser.sessionSummary', { time, ads, suggested })} style={styles.summary}>
-      <Ionicons name="stopwatch-outline" size={16} color="#A6A7AA" />
-      <Text style={styles.timer}>{time}</Text>
-      <Text style={styles.counts}>{t('browser.ads', { count: ads })} · {t('browser.suggested', { count: suggested })}</Text>
-    </View>
-    <Pressable accessibilityRole="button" onPress={onBlock} style={({ pressed }) => [styles.block, filtered && styles.filtered, pressed && { opacity: 0.7 }]}>
-      <Text style={styles.blockText}>{t(filtered ? 'browser.filtersOn' : 'browser.blockThese')}</Text>
+  if (!visible || ads + suggested === 0) return null;
+  return <View style={[styles.bar, { backgroundColor: background, borderBottomColor: dark ? '#FFFFFF1F' : '#0000000F' }]}>
+    <Text style={[styles.counts, { color: dark ? '#F5F5F5' : '#1C1C1E' }]}>{t('browser.ads', { count: ads })} · {t('browser.suggested', { count: suggested })}</Text>
+    <Pressable accessibilityRole="button" onPress={onBlock} hitSlop={6} style={({ pressed }) => [styles.block, pressed && { opacity: 0.7 }]}>
+      <Text style={styles.blockText}>{t('browser.blockThese')}</Text>
     </Pressable>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: '#0C1013', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', paddingRight: 14, paddingVertical: 8, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#FFFFFF16' },
-  leave: { width: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  summary: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 5, rowGap: 2, minWidth: 145 },
-  timer: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  counts: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
-  block: { minHeight: 42, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: '#009AF5', justifyContent: 'center' },
-  filtered: { backgroundColor: '#284638' },
-  blockText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 6, gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  counts: { flex: 1, fontSize: 12, fontWeight: '500' },
+  block: { minHeight: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: '#009AF5', justifyContent: 'center' },
+  blockText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
 });

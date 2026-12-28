@@ -4,10 +4,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { Icon } from '../../components/Icon';
-import { ActionButton, Note, Screen } from '../../components/ui';
+import { ActionButton, Note, Screen, TopBar } from '../../components/ui';
 import { OnboardingHeader } from '../../features/onboarding/components';
 import { CHILD_STEPS, FlowIntro, LockedApps } from '../../features/family/flow';
-import { PageHeader, Panel } from '../../features/settings/components';
+import { Panel } from '../../features/settings/components';
 import { appNames, formatClock, sentences, timeAgo } from '../../features/family/format';
 import { appCatalog } from '../../features/apps/catalog';
 import { ensureNativeAuthorization, nativeBlockState, setUpNativeAppBlock } from '../../features/protection/nativeAppSetup';
@@ -34,7 +34,7 @@ export default function SupervisedScreen() {
     void syncFamilyDevice();
   }, []));
   const rules = currentSupervisionRules();
-  if (!supervision || !rules) return <Screen><PageHeader icon="shieldCheck" title={t('family.parent.title')} /></Screen>;
+  if (!supervision || !rules) return <Screen><TopBar title={t('family.parent.title')} /></Screen>;
 
   const parent = supervision.parentName || t('family.child.yourParent');
   const band = ageBand(supervision.birthDate);
@@ -71,43 +71,44 @@ export default function SupervisedScreen() {
   </View>}>
     <OnboardingHeader step={4} total={CHILD_STEPS} back={false} />
     <FlowIntro icon="shieldCheck" tone="mint" title={t(needsPermission ? 'family.child.setupTitle' : 'family.child.chooseTitle')} body={t(needsPermission ? 'family.child.setupBody' : 'family.child.chooseBody')} />
-    <View style={{ marginTop: 34 }}><LockedApps apps={required} /></View>
-    <View style={{ marginTop: 30 }}><Note tone="accent" icon="info">{t(Platform.OS === 'ios' ? 'family.child.setupIOS' : 'family.child.setupAndroid')}</Note></View>
+    <View style={{ marginTop: 22 }}><LockedApps apps={required} /></View>
+    <View style={{ marginTop: 22 }}><Note tone="accent" icon="info">{t(Platform.OS === 'ios' ? 'family.child.setupIOS' : 'family.child.setupAndroid')}</Note></View>
   </Screen>;
 
-  return <Screen contentStyle={{ gap: 18 }}>
-    <PageHeader icon="shieldCheck" tone="mint" title={sentences(t('family.child.supervisedBy', { parent }))} subtitle={synced ? t('family.child.lastSync', { time: synced }) : t('family.child.neverSynced')} />
+  return <Screen>
+    <TopBar title={sentences(t('family.child.supervisedBy', { parent }))} />
 
     {unsupported ? <Note tone="red" icon="info">{t('wellbeing.nativeUnavailable')}</Note> : needsPermission || toChoose.length ? <Panel label={t('family.child.setupTitle')}>
-      <Text style={{ color: c.text, fontSize: 15, lineHeight: 21 }}>{t('family.child.setupBody')}</Text>
-      <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t(Platform.OS === 'ios' ? 'family.child.setupIOS' : 'family.child.setupAndroid')}</Text>
+      <Text style={{ color: c.text, fontSize: 14, lineHeight: 19 }}>{t('family.child.setupBody')}</Text>
+      <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t(Platform.OS === 'ios' ? 'family.child.setupIOS' : 'family.child.setupAndroid')}</Text>
       {needsPermission ? <ActionButton title={t('family.child.setupAction')} disabled={busy} onPress={allow} /> : null}
       {toChoose.map((app) => <ActionButton key={app} compact secondary title={t('family.child.chooseApp', { name: appCatalog[app].name })} disabled={busy} onPress={() => choose(app)} />)}
     </Panel> : required.length ? <Note tone="mint" icon="shieldCheck">{t('family.child.setupDone')}</Note> : null}
 
     <Panel label={t('family.child.rulesTitle')}>
       <View style={{ gap: 4 }}>
-        <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700' }}>{t('family.child.blockedApps')}</Text>
-        <Text style={{ color: c.text, fontSize: 15, fontWeight: '600' }}>{familyBlockedApps(rules).length ? appNames(familyBlockedApps(rules)) : t('family.child.noBrowsers')}</Text>
+        <Text style={{ color: c.text2, fontSize: 12, fontWeight: '600' }}>{t('family.child.blockedApps')}</Text>
+        <Text style={{ color: c.text, fontSize: 14, fontWeight: '500' }}>{familyBlockedApps(rules).length ? appNames(familyBlockedApps(rules)) : t('family.child.noBrowsers')}</Text>
       </View>
       <View style={{ gap: 4 }}>
-        <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700' }}>{t('family.child.browsersTitle')}</Text>
-        <Text style={{ color: c.text, fontSize: 15, fontWeight: '600' }}>{band === 'child' ? t('family.child.under13') : browsers.length ? appNames(browsers) : t('family.child.noBrowsers')}</Text>
+        <Text style={{ color: c.text2, fontSize: 12, fontWeight: '600' }}>{t('family.child.browsersTitle')}</Text>
+        <Text style={{ color: c.text, fontSize: 14, fontWeight: '500' }}>{band === 'child' ? t('family.child.under13') : browsers.length ? appNames(browsers) : t('family.child.noBrowsers')}</Text>
       </View>
       {band !== 'child' && browsers.some((app) => rules.policy.limits?.[app]) ? <View style={{ gap: 4 }}>
-        <Text style={{ color: c.text2, fontSize: 13, fontWeight: '700' }}>{t('family.child.limitsTitle')}</Text>
-        <Text style={{ color: c.text, fontSize: 15, fontWeight: '600' }}>{browsers.filter((app) => rules.policy.limits?.[app]).map((app) => `${appCatalog[app].name} · ${t('family.rules.minutes', { count: rules.policy.limits![app]! })}`).join(', ')}</Text>
+        <Text style={{ color: c.text2, fontSize: 12, fontWeight: '600' }}>{t('family.child.limitsTitle')}</Text>
+        <Text style={{ color: c.text, fontSize: 14, fontWeight: '500' }}>{browsers.filter((app) => rules.policy.limits?.[app]).map((app) => `${appCatalog[app].name} · ${t('family.rules.minutes', { count: rules.policy.limits![app]! })}`).join(', ')}</Text>
       </View> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Icon name="moon" size={20} color={c.accent} strokeWidth={2.2} />
-        <Text style={{ flex: 1, color: c.text, fontSize: 15, fontWeight: '600' }}>{boundary ? t(boundary.kind === 'start' ? 'family.child.downtimeStarts' : 'family.child.downtimeEnds', { time: `${formatClock(boundary.at)}${boundary.at.toDateString() === new Date().toDateString() ? '' : ` · ${(t('family.weekdays', { returnObjects: true }) as string[])[boundary.at.getDay()]}`}` }) : t('family.child.noDowntime')}</Text>
+        <Text style={{ flex: 1, color: c.text, fontSize: 14, fontWeight: '500' }}>{boundary ? t(boundary.kind === 'start' ? 'family.child.downtimeStarts' : 'family.child.downtimeEnds', { time: `${formatClock(boundary.at)}${boundary.at.toDateString() === new Date().toDateString() ? '' : ` · ${(t('family.weekdays', { returnObjects: true }) as string[])[boundary.at.getDay()]}`}` }) : t('family.child.noDowntime')}</Text>
       </View>
     </Panel>
 
     <Panel label={t('family.child.privacyTitle')}>
-      <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.child.privacyShared')}</Text>
-      <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20 }}>{t('family.child.privacyNotShared')}</Text>
+      <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.child.privacyShared')}</Text>
+      <Text style={{ color: c.text2, fontSize: 13, lineHeight: 18 }}>{t('family.child.privacyNotShared')}</Text>
     </Panel>
+    <Text style={{ color: c.text2, fontSize: 12, fontWeight: '500', textAlign: 'center' }}>{synced ? t('family.child.lastSync', { time: synced }) : t('family.child.neverSynced')}</Text>
 
     {band === 'adult' ? <ActionButton variant="destructive" title={t('family.child.endSupervision')} disabled={busy} onPress={end} /> : null}
   </Screen>;

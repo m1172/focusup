@@ -19,8 +19,7 @@ export const isSavingsApp = (appId: SocialAppId): appId is SavingsAppId => appId
 
 /**
  * Connecting an app to Vaqtim (clean mode with its short-video feed hidden, after blocking the real app)
- * and disconnecting it behind the typing step. Shared by the Protect tab and the Configure apps page.
- * Render `sheet` once on the screen that uses it.
+ * and disconnecting it behind the typing step. Used by the Protect tab; render `sheet` once there.
  */
 export function useAppConnection() {
   const { t } = useTranslation();
@@ -65,16 +64,6 @@ export function useAppConnection() {
       if (state === 'needsPermission' && Platform.OS === 'ios') Alert.alert(t('ui.cannotAddTitle', { name }), t('ui.noAccessBody', { name }));
     }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
   };
-  // Locking = blocking the real app, which needs the Screen Time / Accessibility permission first.
-  // `confirmed`: the caller already explained the permission, so go straight to the system prompt.
-  const lock = (appId: SocialAppId, confirmed = false) => {
-    if (!isSavingsApp(appId)) return;
-    void enableAfterNativeBlock(appId, appCatalog[appId].name, FEED_NAME[appId], (blocked) => {
-      if (!blocked) { Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.nativeUnavailable')); return; }
-      setBlocking(appId, 'blockNativeApp', true);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }, { confirmed }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
-  };
   const disconnect = (appId: SocialAppId) => {
     if (locked(appId)) { Alert.alert(t('ui.hardMode'), t('strictCannotChange')); return; }
     setTurnOff(appId);
@@ -87,5 +76,5 @@ export function useAppConnection() {
     // Disconnecting unlocks the real app too, so nothing stays blocked for an app Vaqtim no longer shows.
     onTurnOff={() => { if (turnOff) { setAppEnabled(turnOff, false); setBlocking(turnOff, 'blockNativeApp', false); } setTurnOff(null); }} /></>;
 
-  return { connect, disconnect, lock, isConnected, locked, sheet };
+  return { connect, disconnect, isConnected, sheet };
 }
