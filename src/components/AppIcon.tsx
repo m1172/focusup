@@ -59,6 +59,8 @@ export function AppIcon({ appId, size = 52, dimmed = false }: { appId: SocialApp
   const tile = c.apps[appId];
   const radius = Math.round(size * 0.3);
   const glyph = Math.round(size * 0.52);
+  // White on a light screen and black on a dark one would lose the tile's edge.
+  const edge = appId === 'youtube' ? c.line : appId === 'tiktok' && c.isDark ? c.off : undefined;
   return (
     <View
       accessibilityElementsHidden
@@ -66,7 +68,7 @@ export function AppIcon({ appId, size = 52, dimmed = false }: { appId: SocialApp
       style={{
         width: size, height: size, borderRadius: radius, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
         backgroundColor: original ? original.bg : tile.bg, backgroundImage: original?.image,
-        borderWidth: appId === 'youtube' ? 1 : 0, borderColor: c.line,
+        borderWidth: edge ? 1 : 0, borderColor: edge,
         opacity: dimmed ? (c.isDark ? 0.7 : 0.75) : 1,
       }}
     >
