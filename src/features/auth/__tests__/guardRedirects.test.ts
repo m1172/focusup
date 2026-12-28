@@ -273,6 +273,29 @@ describe('the paywall after onboarding', () => {
     expect(paywalls()).toBe(0);
   });
 
+  test('a refreshed session leaves the open screen alone', async () => {
+    await signUpFromOnboarding();
+    // The launch screen is still under Home here, and a refresh saves the same user as a new object.
+    const refreshSession = () => act(async () => { phone.setState({ account: { ...signedIn, user: { ...user } } }); });
+    const withPaywall = stack();
+    expect(withPaywall).toEqual(['index', '(tabs)', 'pro']);
+    await refreshSession();
+    expect(stack()).toEqual(withPaywall);
+    await act(async () => { router.back(); });
+    await act(async () => { router.push('/schedule'); });
+    await refreshSession();
+    expect(shown()).toBe('schedule');
+  });
+
+  test('signing out after signing up still ends at sign-in', async () => {
+    await signUpFromOnboarding();
+    await act(async () => { router.back(); });
+    await act(async () => { router.push('/account'); });
+    await act(async () => { phone.setState(people.signedOut); });
+    expect(shown()).toBe('auth/sign-in');
+    expect(stack()).not.toContain('(tabs)'); expect(stack()).not.toContain('account');
+  });
+
   test('waits for Home when the app opens a social app first', async () => {
     mockLaunchDestination = 'youtube';
     await signUpFromOnboarding();
