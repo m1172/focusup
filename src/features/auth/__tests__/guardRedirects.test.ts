@@ -1,0 +1,228 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { act, createElement, type ComponentType, type ReactElement } from 'react';
+import { router, Slot } from 'expo-router';
+import RootLayout from '../../../app/_layout';
+import type { SessionState } from '../../../services/backend/sessionManager';
+import type { FamilyRole } from '../../../store/familyStore';
+import { useEntryRedirect } from '../useEntryRedirect';
+
+/**
+ * Runs the real root layout inside the real Expo Router and checks where a closed guard sends each kind of user
+ * (routeGuards.test.ts only reads which screens are open). Screens are empty stand-ins; the launch screen
+ * ("index" and "start") runs the app's own entry redirect in the tests that ask for it.
+ */
+type Phone = { account: SessionState; completed: boolean; role: FamilyRole };
+type PhoneStore = { <T>(select: (state: Phone) => T): T; setState: (next: Partial<Phone>) => void };
+type NavigationState = { index: number; routes: { name: string }[] };
+
+// Both ship with the test preset and the router, without type declarations this project can import.
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { createRoot } = require('test-renderer') as { createRoot: () => { render: (element: ReactElement) => void; unmount: () => void } };
+const { ExpoRoot } = require('expo-router/build/ExpoRoot') as { ExpoRoot: ComponentType<{ context: unknown; location: string }> };
+const { inMemoryContext } = require('expo-router/build/testing-library/context-stubs') as { inMemoryContext: (files: Record<string, ComponentType>) => unknown };
+const { navigationRef } = require('expo-router/build/global-state/navigationRef') as { navigationRef: { getRootState: () => { routes: { state?: NavigationState }[] } } };
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+jest.mock('../../../config/release', () => ({ PRO_ENABLED: true, FAMILY_ENABLED: true }));
+jest.mock('../../../store/accountStore', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Jest mock factories cannot capture module imports.
+  const { create } = require('zustand') as typeof import('zustand');
+  const mockPhone = create(() => ({ account: { ready: true, user: null, recoveryRequired: false }, completed: false, role: 'none' }));
+  const useAccountStore = Object.assign(() => mockPhone((state) => state.account), { subscribe: () => () => undefined, getState: () => mockPhone.getState().account });
+  return { mockPhone, useAccountStore };
+});
+// A function, because the mocks below run before this file's constants exist.
+function mockIdleStore() { return { subscribe: () => () => undefined, persist: { hasHydrated: () => false, onFinishHydration: () => () => undefined } }; }
+jest.mock('../../../store/appStore', () => ({ useAppStore: Object.assign((select: (value: object) => unknown) => {
+  const completed = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.completed);
+  return select({ selectedLanguage: 'en', themeMode: 'system', onboardingCompleted: completed });
+}, mockIdleStore()) }));
+jest.mock('../../../store/familyStore', () => ({ useFamilyStore: Object.assign((select: (value: object) => unknown) => {
+  const role = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.role);
+  return select({ role });
+}, mockIdleStore(), { getState: () => ({ role: 'none' }) }) }));
+jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: mockIdleStore() }));
+jest.mock('../../../store/subscriptionStore', () => ({ useSubscriptionStore: Object.assign({ getState: () => ({ initialize: async () => undefined, isInitialized: false }) }, mockIdleStore()) }));
+jest.mock('../../../hooks/useLaunchReadiness', () => ({ useLaunchReadiness: () => true }));
+jest.mock('../../../hooks/useNativeAppHandoff', () => ({ useNativeAppHandoff: () => undefined }));
+jest.mock('../../../services/backend/accountSession', () => ({ isBackendConfigured: () => true, refreshAccountSession: async () => undefined }));
+jest.mock('../../../services/family/deviceSync', () => ({ startFamilySync: () => () => undefined }));
+jest.mock('../../../services/family/analyticsGate', () => ({ startFamilyAnalyticsGate: () => () => undefined }));
+jest.mock('../../../services/family/monitoringNotice', () => ({ startSupervisionNotice: () => () => undefined }));
+jest.mock('../../../services/analytics/localAnalytics', () => ({ initializeLocalAnalytics: async () => undefined }));
+jest.mock('../../../services/analytics/sessionTracker', () => ({ restoreInterruptedSession: () => undefined }));
+jest.mock('../../../services/analytics/productAnalytics', () => ({ initializeProductAnalytics: async () => undefined, setProductAnalyticsIdentity: () => undefined, captureProductEvent: () => undefined, flushProductAnalytics: () => undefined }));
+jest.mock('../../../services/device-usage/usageSnapshots', () => ({ takeUsageSnapshot: async () => undefined }));
+jest.mock('../../../services/strict-mode/strictModeController', () => ({ reconcileStrictModeState: async () => undefined }));
+jest.mock('../../../services/remote-config/remoteBlockerConfig', () => ({ initializeRemoteBlockerConfig: async () => undefined, refreshRemoteBlockerConfig: async () => undefined }));
+jest.mock('../../../services/remote-config/androidFeedScreens', () => ({ initializeAndroidFeedScreens: async () => false, refreshAndroidFeedScreens: async () => false }));
+jest.mock('../../../services/backend/settingsSyncRuntime', () => ({ startSettingsSync: () => () => undefined }));
+jest.mock('../../../services/notifications/notificationService', () => ({ initializeNotificationHandler: () => undefined }));
+jest.mock('../../../services/protection/controller', () => ({ reconcileProtection: async () => undefined }));
+jest.mock('../../../services/privacy/clearFocusUpData', () => ({ isClearingFocusUpData: () => false }));
+jest.mock('../../../services/performance/tapTiming', () => ({ perfLogsEnabled: false, recordTap: () => undefined, startMainThreadSampler: () => undefined }));
+jest.mock('../../../i18n', () => ({ __esModule: true, default: { language: 'en', t: (key: string) => key } }));
+jest.mock('../../../theme', () => ({ useAppTheme: () => ({ background: '#fff', isDark: false }) }));
+jest.mock('../../../components/ScreenStatusBar', () => ({ ScreenStatusBar: () => null }));
+jest.mock('../../../components/AnalyticsObserver', () => ({ AnalyticsObserver: () => null }));
+jest.mock('../../../components/AppErrorBoundary', () => ({ AppErrorBoundary: ({ error }: { error: Error }) => { throw error; } }));
+jest.mock('../../../features/family/FamilyNotice', () => ({ FamilyNotice: () => null }));
+jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () => null }));
+jest.mock('../../../features/onboarding/OnboardingPaywall', () => ({ OnboardingPaywall: () => null }));
+jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
+jest.mock('../../../features/webview/browserUserAgent', () => ({ loadBrowserUserAgent: async () => undefined }));
+jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
+jest.mock('../../../features/support/push', () => ({ syncSupportPush: async () => undefined }));
+jest.mock('react-native-gesture-handler', () => ({}));
+jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: async () => undefined }));
+jest.mock('expo-notifications', () => ({ addPushTokenListener: () => ({ remove: () => undefined }), addNotificationResponseReceivedListener: () => ({ remove: () => undefined }) }));
+
+const { mockPhone: phone } = jest.requireMock<{ mockPhone: PhoneStore }>('../../../store/accountStore');
+const user = { id: '11111111-1111-4111-8111-111111111111', email: 'user@example.com' };
+const signedOut: SessionState = { ready: true, user: null, recoveryRequired: false };
+const signedIn: SessionState = { ...signedOut, user };
+const people = {
+  newUser: { account: signedOut, completed: false, role: 'none' },
+  signedOut: { account: signedOut, completed: true, role: 'none' },
+  signedIn: { account: signedIn, completed: true, role: 'none' },
+  recovery: { account: { ...signedIn, recoveryRequired: true }, completed: true, role: 'none' },
+  child: { account: signedOut, completed: false, role: 'child' },
+  pendingChild: { account: signedOut, completed: false, role: 'pending' },
+} satisfies Record<string, Phone>;
+
+/** Every route file of the app, so a new screen is part of these tests without a change here. */
+const screenFiles = (directory: string, prefix = ''): string[] => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  if (entry.isDirectory()) return screenFiles(join(directory, entry.name), `${prefix}${entry.name}/`);
+  return entry.name.endsWith('.tsx') && entry.name !== '_layout.tsx' ? [prefix + entry.name.slice(0, -4)] : [];
+});
+
+let renderer: ReturnType<typeof createRoot> | null = null;
+let warnings: jest.SpyInstance;
+// Collected over the whole file: Expo Router warns only once per layout and link.
+const routerWarnings: string[] = [];
+
+/** The names on the root stack, the shown screen last. */
+const stack = () => {
+  const root = navigationRef.getRootState().routes[0].state;
+  return root ? root.routes.slice(0, root.index + 1).map((route) => route.name) : [];
+};
+const shown = () => stack().at(-1);
+
+async function open(person: Phone, location: string, followLaunchScreen = false) {
+  // As in the app: the layout shows a spinner until the saved account is loaded.
+  phone.setState({ ...person, account: { ...signedOut, ready: false } });
+  const Empty = () => null;
+  function Launch() {
+    const { account, completed, role } = phone((state) => state);
+    useEntryRedirect({ hydrated: followLaunchScreen, account, completed, destination: 'home', familyRole: role });
+    return null;
+  }
+  const files: Record<string, ComponentType> = Object.fromEntries(screenFiles(join(__dirname, '../../../app')).map((file) => [file, Empty]));
+  await act(async () => {
+    renderer = createRoot();
+    renderer.render(createElement(ExpoRoot, { context: inMemoryContext({ ...files, _layout: RootLayout, '(tabs)/_layout': Slot as ComponentType, index: Launch, start: Launch }), location }));
+  });
+  await act(async () => { phone.setState(person); });
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  warnings = jest.spyOn(console, 'warn').mockImplementation((message: unknown) => { routerWarnings.push(String(message)); });
+});
+afterEach(async () => {
+  await act(async () => { renderer?.unmount(); });
+  renderer = null;
+  warnings.mockRestore();
+  jest.useRealTimers();
+});
+
+test.each<[string, keyof typeof people, string, string]>([
+  ['a new user', 'newUser', '/settings', 'start'],
+  ['a new user', 'newUser', '/browser/instagram', 'start'],
+  ['a new user', 'newUser', '/account', 'start'],
+  ['a new user', 'newUser', '/pro', 'start'],
+  ['a signed-out user', 'signedOut', '/settings', 'start'],
+  ['a signed-out user', 'signedOut', '/onboarding/plan', 'start'],
+  ['a signed-out user', 'signedOut', '/family/supervised', 'start'],
+  ['a signed-in user', 'signedIn', '/auth/sign-in', 'start'],
+  ['a signed-in user', 'signedIn', '/onboarding', 'start'],
+  ['a signed-in user', 'signedIn', '/family/connect', 'start'],
+  ['a signed-in user', 'signedIn', '/family/supervised', '(tabs)'],
+  ['a user resetting a password', 'recovery', '/settings', 'start'],
+  ['a user resetting a password', 'recovery', '/auth/sign-in', 'start'],
+  ['a supervised child', 'child', '/family/connect', 'family/supervised'],
+  ['a supervised child', 'child', '/family/add-child', '(tabs)'],
+  ['a supervised child', 'child', '/strict-mode', '(tabs)'],
+  ['a supervised child', 'child', '/account', 'start'],
+  ['a supervised child', 'child', '/auth/sign-up', 'start'],
+  ['a child who is still pairing', 'pendingChild', '/settings', 'start'],
+])('%s (%s) who opens %s lands on %s', async (_label, person, location, landing) => {
+  await open(people[person], '/privacy');
+  await act(async () => { router.push(location as '/'); });
+  expect(shown()).toBe(landing);
+  // Expo Router will drop links in `redirectTo`; only route names of this layout may be used.
+  expect(routerWarnings.filter((message) => message.includes('redirectTo'))).toEqual([]);
+});
+
+test.each<[keyof typeof people, string, string]>([
+  ['newUser', '/onboarding/age', 'onboarding/age'],
+  ['newUser', '/family/connect', 'family/connect'],
+  ['signedOut', '/auth/sign-in', 'auth/sign-in'],
+  ['signedIn', '/settings', '(tabs)'],
+  ['signedIn', '/family', 'family/index'],
+  ['signedIn', '/strict-mode', 'strict-mode'],
+  ['recovery', '/account', 'account'],
+  ['child', '/family/supervised', 'family/supervised'],
+  ['pendingChild', '/family/connect', 'family/connect'],
+])('%s still reaches %s', async (person, location, landing) => {
+  await open(people[person], location);
+  expect(shown()).toBe(landing);
+});
+
+test('a link that starts the app at a closed screen shows the launch screen', async () => {
+  await open(people.signedOut, '/settings');
+  expect(shown()).toBe('start');
+});
+
+test('signing out inside the app ends at sign-in with no app screen left to go back to', async () => {
+  await open(people.signedIn, '/', true);
+  await act(async () => { router.push('/account'); });
+  expect(shown()).toBe('account');
+  await act(async () => { phone.setState(people.signedOut); });
+  expect(shown()).toBe('auth/sign-in');
+  expect(stack()).not.toContain('(tabs)'); expect(stack()).not.toContain('account');
+});
+
+test('finishing onboarding opens the app even though onboarding closes in the same moment', async () => {
+  await open({ ...people.newUser, account: signedIn }, '/', true);
+  await act(async () => { router.push('/onboarding/plan'); });
+  await act(async () => { phone.setState({ completed: true }); router.replace('/'); });
+  expect(shown()).toBe('(tabs)');
+  expect(stack().filter((name) => name.startsWith('onboarding/'))).toEqual([]);
+});
+
+test('signing in from the sign-in screen opens the app', async () => {
+  await open(people.signedOut, '/', true);
+  expect(shown()).toBe('auth/sign-in');
+  await act(async () => { phone.setState(people.signedIn); router.replace('/(tabs)'); });
+  expect(stack()).toEqual(['(tabs)']);
+});
+
+test('a verified recovery code leaves sign-in for the account screen', async () => {
+  await open(people.signedOut, '/', true);
+  await act(async () => { phone.setState(people.recovery); });
+  expect(stack()).toEqual(['account']);
+});
+
+test('a phone that becomes supervised leaves the pairing screen for the supervision screen', async () => {
+  // The launch screen stays under the pairing screen and must not take the child to Home instead.
+  await open(people.newUser, '/', true);
+  await act(async () => { router.push('/family/connect'); });
+  await act(async () => { phone.setState(people.pendingChild); });
+  expect(shown()).toBe('family/connect');
+  await act(async () => { phone.setState(people.child); });
+  expect(shown()).toBe('family/supervised');
+});

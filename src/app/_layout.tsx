@@ -155,22 +155,23 @@ export default function RootLayout() {
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
   return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingPaywall enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
     <Stack.Screen name="index" /><Stack.Screen name="+not-found" /><Stack.Screen name="start" />
-    <Stack.Protected guard={!completed} redirectTo="/start">
+    {/* redirectTo takes the name of a screen in this Stack. A link ("/start") is deprecated and showed an empty screen first. */}
+    <Stack.Protected guard={!completed} redirectTo="start">
       <Stack.Screen name="onboarding/index" /><Stack.Screen name="onboarding/age" /><Stack.Screen name="onboarding/plan" /><Stack.Screen name="onboarding/account" />
     </Stack.Protected>
-    <Stack.Protected guard={!appAllowed && !account.recoveryRequired} redirectTo="/start">
+    <Stack.Protected guard={!appAllowed && !account.recoveryRequired} redirectTo="start">
       <Stack.Screen name="auth/sign-in" /><Stack.Screen name="auth/sign-up" />
     </Stack.Protected>
     <Stack.Screen name="auth/callback" />
     {/* Vaqtim Family, child's phone: entering the parent's code needs no account. */}
-    <Stack.Protected guard={familyRole === 'pending' || (FAMILY_ENABLED && familyRole === 'none' && !account.user)} redirectTo={familyRole === 'child' ? '/family/supervised' : '/start'}>
+    <Stack.Protected guard={familyRole === 'pending' || (FAMILY_ENABLED && familyRole === 'none' && !account.user)} redirectTo={familyRole === 'child' ? 'family/supervised' : 'start'}>
       <Stack.Screen name="family/connect" />
     </Stack.Protected>
     <Stack.Screen name="privacy" /><Stack.Screen name="capabilities" />
-    <Stack.Protected guard={Boolean(account.user) && isBackendConfigured()} redirectTo="/start">
+    <Stack.Protected guard={Boolean(account.user) && isBackendConfigured()} redirectTo="start">
       <Stack.Screen name="account" /><Stack.Screen name="support" />
     </Stack.Protected>
-    <Stack.Protected guard={appAllowed} redirectTo="/start">
+    <Stack.Protected guard={appAllowed} redirectTo="start">
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="app-settings/[appId]" /><Stack.Screen name="configure-apps" />
       {/* The page is drawn by BrowserLayer above the stack, so this route must not be a native modal, which would cover it. */}
@@ -180,14 +181,14 @@ export default function RootLayout() {
       <Stack.Screen name="native-app/[appId]" />
       {/* Free: schedules, sleep and daily limits only add blocking, so every user who can enter the app gets them. */}
       <Stack.Screen name="schedule" /><Stack.Screen name="sleep" /><Stack.Screen name="daily-limits" />
-      <Stack.Protected guard={familyRole === 'child'} redirectTo="/(tabs)">
+      <Stack.Protected guard={familyRole === 'child'} redirectTo="(tabs)">
         <Stack.Screen name="family/supervised" />
       </Stack.Protected>
       {/* Vaqtim Family, parent's phone. */}
-      <Stack.Protected guard={FAMILY_ENABLED && Boolean(account.user) && familyRole === 'none'} redirectTo="/(tabs)">
+      <Stack.Protected guard={FAMILY_ENABLED && Boolean(account.user) && familyRole === 'none'} redirectTo="(tabs)">
         <Stack.Screen name="family/index" /><Stack.Screen name="family/add-child" /><Stack.Screen name="family/child/[childId]" /><Stack.Screen name="family/pair/[childId]" />
       </Stack.Protected>
-      <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="/(tabs)">
+      <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="(tabs)">
         <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 30 }} />
         <Stack.Screen name="strict-mode" /><Stack.Screen name="protection" /><Stack.Screen name="pro" />
       </Stack.Protected>
