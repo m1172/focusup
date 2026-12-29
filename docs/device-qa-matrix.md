@@ -235,6 +235,10 @@ Android emulator (Android debug build 1.1.0, this branch's JavaScript, a local s
 - The Protect tab still shows the same access dialog when an app is switched on.
 - Access was switched on with `adb`, not by hand in Settings. Not checked: any iPhone (simulators have no Screen Time, so the step is skipped there), a real Android phone, English on a device.
 
+### Starting in the phone's language — 2026-12-29
+
+Android emulator, first launch, with the language set for Vaqtim through `adb` (`cmd locale`): German opened in English, Russian in Russian, Uzbek in Uzbek. Uzbek picked on the German phone stayed after a restart. Not checked on an iPhone.
+
 ## Cloud account checks
 
 Use a fresh development build with configured Supabase/provider credentials and the email-code templates. Automated tests and JS export do not cover native consent screens.
