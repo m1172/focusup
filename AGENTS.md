@@ -11,7 +11,7 @@ If something here no longer matches the code, trust the code, fix this file in t
 Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps people stop endless scrolling.
 
 - **Clean social apps inside Vaqtim.** Instagram, YouTube and TikTok open in Vaqtim's own browser (a WebView) with the short-video feeds hidden: Reels, Shorts and TikTok's For You. Messages, profiles, search and single shared videos keep working.
-- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.com/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits, Hard Mode and an app blocked by a parent (Vaqtim Family) block the whole app on both.
+- **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.pages.dev/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits, Hard Mode and an app blocked by a parent (Vaqtim Family) block the whole app on both.
 - **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 5, 10, 15 or 30 minutes to post, 3 times a day).
 - **Pro extras (switched on for 1.1.0, from the `release/1.1-all-features` branch):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics and YouTube comment hiding.
 - **Languages:** Uzbek (default), Russian and English, everywhere: app, store listings and website.
@@ -23,7 +23,7 @@ Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps peo
 | Expo owner / project | `m1172` / `focusup` |
 | URL scheme | `focusup://` |
 | App Store ID | `6829294178` |
-| Website | https://vaqtim.com (Cloudflare Pages) |
+| Website | https://vaqtim.pages.dev (Cloudflare Pages). `vaqtim.com` is planned but not bought yet |
 | Backend | Supabase Edge Function `focusup-api` (production), Fastify app in `backend/` |
 | Analytics | PostHog (`src/services/analytics/`) |
 
@@ -95,7 +95,7 @@ src/services/
   blockers/              Scripts injected into the pages that hide feeds (instagram/, youtube/, tiktok/)
   social-browser/        WebView routing, page messages, Instagram account switcher, app-promo hiding
   protection/            Builds the native blocking plan (engine.ts) and calls native code (nativeBridge.ts)
-  remote-config/         Blocker rules fetched from vaqtim.com/blocker-config.json, and Android Reels/Shorts screen and button IDs from android-feed-screens.json, so both can change without a new build
+  remote-config/         Blocker rules fetched from vaqtim.pages.dev/blocker-config.json, and Android Reels/Shorts screen and button IDs from android-feed-screens.json, so both can change without a new build
   backend/               Account session and API client
   analytics/             PostHog product analytics
 src/store/               zustand stores (persisted with AsyncStorage; secrets use SecureStore)
@@ -106,7 +106,7 @@ modules/focusup-protection/   Local Expo module: Swift (Screen Time, Shield, Mon
 plugins/                 Config plugins: Screen Time extensions and entitlements, Android Accessibility, release signing
 backend/                 Fastify API (Node 22). Production runs as a Supabase Edge Function (supabase/functions/focusup-api)
 supabase/                Migrations, Edge Functions, email templates
-website/                 vaqtim.com: Next.js static export on Cloudflare Pages, with its own package.json (see website/README.md)
+website/                 vaqtim.pages.dev: Next.js static export on Cloudflare Pages, with its own package.json (see website/README.md)
 store/, store.config.json  Store listing text, screenshots and iOS export options
 scripts/                 release.sh, bump-build.js, release-preflight.js (its rules are in release-checks.js, with tests)
 docs/                    Setup and launch guides (section 8)

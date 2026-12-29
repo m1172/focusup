@@ -7,7 +7,8 @@ export const locales = ['uz', 'ru', 'en'] as const;
 export type Locale = (typeof locales)[number];
 export const isLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vaqtim.com';
+// vaqtim.com is not bought yet. Once it is, change this and the canonical link in public/index.html.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vaqtim.pages.dev';
 export const SUPPORT_EMAIL = 'vaqtim.app@gmail.com';
 // Store links (src/content/stores.ts). Set a NEXT_PUBLIC_* variable to an empty string at build time to show
 // "coming soon" instead.
