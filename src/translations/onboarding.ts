@@ -106,6 +106,15 @@ export const onboardingTranslations = {
     referralLabel: 'Taklif kodi',
     referralPlaceholder: 'Masalan, VAQT2026',
     referralSkip: 'O‘tkazib yuborish',
+    protect: {
+      title: 'Qaysi ilovadan boshlaymiz?',
+      body: 'Bittasini tanlang. Qolganini keyin qo‘shasiz.',
+      hides: '{{feature}} yashiriladi',
+      action: 'Himoyani yoqish',
+      later: 'Keyinroq',
+      doneTitle: 'Himoya yoqildi',
+      doneBody: 'Endi {{name}}’ni Vaqtim ichida oching: {{feature}} yashirilgan. Boshqa ilovalarni “Himoya” bo‘limida qo‘shing.',
+    },
     plan: {
       title: 'Vaqtim’dan eng ko‘p foyda oling',
       body: 'Hozir kuniga {{time}}. Maqsad: {{goal}}.',
@@ -229,6 +238,15 @@ export const onboardingTranslations = {
     referralLabel: 'Код приглашения',
     referralPlaceholder: 'Например, VAQT2026',
     referralSkip: 'Пропустить',
+    protect: {
+      title: 'С какого приложения начнём?',
+      body: 'Выберите одно. Остальные добавите позже.',
+      hides: 'Скроем {{feature}}',
+      action: 'Включить защиту',
+      later: 'Позже',
+      doneTitle: 'Защита включена',
+      doneBody: 'Теперь открывайте {{name}} в Vaqtim: {{feature}} скрыт. Другие приложения можно добавить на вкладке «Защита».',
+    },
     plan: {
       title: 'Получите от Vaqtim максимум',
       body: 'Сейчас {{time}} в день. Цель: {{goal}}.',
@@ -352,6 +370,15 @@ export const onboardingTranslations = {
     referralLabel: 'Invite code',
     referralPlaceholder: 'For example, VAQT2026',
     referralSkip: 'Skip',
+    protect: {
+      title: 'Which app do we start with?',
+      body: 'Pick one. You can add the others later.',
+      hides: '{{feature}} will be hidden',
+      action: 'Turn on protection',
+      later: 'Later',
+      doneTitle: 'Protection is on',
+      doneBody: 'Open {{name}} inside Vaqtim from now on: {{feature}} is hidden. Add other apps on the Protect tab.',
+    },
     plan: {
       title: 'Get the most out of Vaqtim',
       body: 'Now {{time}} a day. Goal: {{goal}}.',

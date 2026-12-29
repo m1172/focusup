@@ -47,7 +47,7 @@ export default function PlanScreen() {
   };
   const enter = (delay: number) => (reducedMotion ? undefined : FadeInDown.delay(delay).duration(450).easing(Easing.out(Easing.cubic)));
   // Last step before the account: sets the daily goal and marks the answers as committed.
-  // Apps start uncleaned; the user sets them up later under Protection.
+  // Apps start uncleaned; the protection step after the account adds the first one (OnboardingFollowUp).
   const next = () => {
     useAppStore.getState().setDailyGoal(plan.target);
     useOnboardingStore.getState().commit(PRO_ENABLED);

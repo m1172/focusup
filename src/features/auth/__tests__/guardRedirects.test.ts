@@ -6,6 +6,9 @@ import RootLayout from '../../../app/_layout';
 import type { SessionState } from '../../../services/backend/sessionManager';
 import type { FamilyRole } from '../../../store/familyStore';
 import { useOnboardingStore } from '../../../store/onboardingStore';
+import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
+import { protectionBridge } from '../../../services/protection/nativeBridge';
+import { leaveProtectStep } from '../../onboarding/afterOnboarding';
 import { useEntryRedirect } from '../useEntryRedirect';
 import { useLeaveWhenSignedIn } from '../useLeaveWhenSignedIn';
 
@@ -35,19 +38,20 @@ jest.mock('../../../store/accountStore', () => {
   return { mockPhone, useAccountStore };
 });
 let mockLaunchDestination = 'home';
+let mockApps: object = {};
 // A function, because the mocks below run before this file's constants exist.
 function mockIdleStore() { return { subscribe: () => () => undefined, persist: { hasHydrated: () => false, onFinishHydration: () => () => undefined } }; }
 jest.mock('../../../store/appStore', () => ({ useAppStore: Object.assign((select: (value: object) => unknown) => {
   const completed = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.completed);
-  return select({ selectedLanguage: 'en', themeMode: 'system', onboardingCompleted: completed });
+  return select({ selectedLanguage: 'en', themeMode: 'system', onboardingCompleted: completed, apps: mockApps });
 }, mockIdleStore(), { getState: () => {
   const { mockPhone } = jest.requireMock('../../../store/accountStore');
-  return { onboardingCompleted: mockPhone.getState().completed, completeOnboarding: () => mockPhone.setState({ completed: true }) };
+  return { apps: mockApps, onboardingCompleted: mockPhone.getState().completed, completeOnboarding: () => mockPhone.setState({ completed: true }) };
 } }) }));
 jest.mock('../../../store/familyStore', () => ({ useFamilyStore: Object.assign((select: (value: object) => unknown) => {
   const role = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.role);
   return select({ role });
-}, mockIdleStore(), { getState: () => ({ role: 'none' }) }) }));
+}, mockIdleStore(), { getState: () => ({ role: 'none' }) }), isFamilyDevice: () => false }));
 jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: Object.assign(mockIdleStore(), { getState: () => ({ launchDestination: mockLaunchDestination }) }) }));
 jest.mock('../../../store/subscriptionStore', () => ({ useSubscriptionStore: Object.assign({ getState: () => ({ initialize: async () => undefined, isInitialized: false }) }, mockIdleStore()) }));
 jest.mock('../../../hooks/useLaunchReadiness', () => ({ useLaunchReadiness: () => true }));
@@ -244,7 +248,7 @@ test('a refreshed session leaves the open screen alone while the launch screen i
   expect(stack()).toEqual(['index', '(tabs)', 'account']);
 });
 
-describe('the paywall after onboarding', () => {
+describe('after onboarding', () => {
   const paywalls = () => stack().filter((name) => name === 'pro').length;
   const paywallPending = () => useOnboardingStore.getState().paywallPending;
   /** plan.tsx: the answers are saved first, then someone without an account goes on to the account step. */
@@ -262,7 +266,7 @@ describe('the paywall after onboarding', () => {
     for (const step of ['/onboarding/age', '/onboarding/plan'] as const) await act(async () => { router.push(step); });
     await act(async () => { useOnboardingStore.getState().commit(true); phone.setState({ completed: true }); router.replace('/'); });
   };
-  afterEach(async () => { mockLaunchDestination = 'home'; await act(async () => { useOnboardingStore.getState().clearPaywall(); }); });
+  afterEach(async () => { mockLaunchDestination = 'home'; await act(async () => { useOnboardingStore.getState().clearPaywall(); useOnboardingStore.getState().clearProtectStep(); }); });
 
   test.each([
     ['a new user signs up from onboarding', signUpFromOnboarding],
@@ -334,5 +338,46 @@ describe('the paywall after onboarding', () => {
     await act(async () => { phone.setState({ account: signedIn, completed: true }); });
     expect(shown()).toBe('(tabs)');
     expect(paywalls()).toBe(0);
+  });
+
+  describe('on a phone that can block apps', () => {
+    const phoneStatus = { supported: true, authorized: true, selectedCount: 1, active: true, selectedPlatforms: ['instagram' as const] };
+    let getStatus: jest.SpyInstance;
+    beforeEach(() => {
+      useProtectionStatusStore.setState({ checked: false });
+      getStatus = jest.spyOn(protectionBridge, 'getStatus').mockResolvedValue(phoneStatus);
+    });
+    afterEach(() => {
+      getStatus.mockRestore();
+      mockApps = {};
+      useProtectionStatusStore.setState({ checked: false, status: { supported: false, authorized: false, selectedCount: 0, active: false } });
+    });
+
+    test.each([
+      ['a new user signs up from onboarding', signUpFromOnboarding],
+      ['a signed-in user finishes the plan', finishPlanSignedIn],
+    ])('the protection step opens on top of Home when %s, and the paywall follows it once', async (_label, finish) => {
+      await finish();
+      expect(stack()).toEqual(['(tabs)', 'onboarding/protect']);
+      expect(paywallPending()).toBe(true);
+      await act(async () => { leaveProtectStep(); });
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+      await act(async () => { router.back(); });
+      expect(stack()).toEqual(['(tabs)']);
+    });
+
+    test('the step comes back when the app was closed before it was answered', async () => {
+      await signUpFromOnboarding();
+      await act(async () => { renderer?.unmount(); });
+      await open(people.signedIn, '/', true);
+      expect(shown()).toBe('onboarding/protect');
+    });
+
+    test('is skipped when an app is already protected', async () => {
+      mockApps = { instagram: { enabled: true, filters: { reels: true }, blockNativeApp: true } };
+      await signUpFromOnboarding();
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+      expect(useOnboardingStore.getState().protectPending).toBe(false);
+    });
   });
 });

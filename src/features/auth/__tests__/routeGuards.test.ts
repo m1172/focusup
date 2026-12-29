@@ -105,6 +105,8 @@ test('restored accounts get free screens while premium deep links remain unavail
   expect(tree).toContain('(tabs);'); expect(tree).toContain('browser/[appId];');
   // Blocked original apps hand off to this page in the free release.
   expect(tree).toContain('native-app/[appId];');
+  // The last onboarding step opens after the account exists, so it is an app screen.
+  expect(tree).toContain('onboarding/protect;');
   for (const route of ['sleep', 'schedule', 'daily-limits']) expect(tree).toContain(`${route};`);
   for (const route of ['pro', 'protection', 'strict-mode', 'temporary-access']) expect(tree).not.toContain(`${route};`);
 });

@@ -27,6 +27,8 @@ type OnboardingState = {
   referralCode: string;
   /** When the user held the commit button. */
   committedAt: number | null;
+  /** Offer to protect an app once after onboarding finishes. */
+  protectPending: boolean;
   /** Show the paywall once after onboarding finishes (only set while Pro is on). */
   paywallPending: boolean;
   setShortFormMinutes: (minutes: number) => void;
@@ -39,10 +41,11 @@ type OnboardingState = {
   setGoals: (goals: string[]) => void;
   setReferralCode: (code: string) => void;
   commit: (paywall: boolean) => void;
+  clearProtectStep: () => void;
   clearPaywall: () => void;
 };
 
-type Persisted = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured' | 'measuredAt' | 'cut' | 'age' | 'reasons' | 'tried' | 'goals' | 'referralCode' | 'committedAt' | 'paywallPending'>;
+type Persisted = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured' | 'measuredAt' | 'cut' | 'age' | 'reasons' | 'tried' | 'goals' | 'referralCode' | 'committedAt' | 'protectPending' | 'paywallPending'>;
 
 export const ONBOARDING_STORE_VERSION = 5;
 
@@ -67,6 +70,7 @@ export function migrateOnboarding(persisted: unknown, version: number): Partial<
     goals: strings(old.goals),
     referralCode: typeof old.referralCode === 'string' ? old.referralCode : '',
     committedAt: old.committedAt ?? null,
+    protectPending: false,
     paywallPending: false,
   };
 }
@@ -83,6 +87,7 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   goals: [],
   referralCode: '',
   committedAt: null,
+  protectPending: false,
   paywallPending: false,
   setShortFormMinutes: (shortFormMinutes) => set({ shortFormMinutes, source: 'estimate' }),
   setMeasured: (measured) => set({ measured, measuredAt: Date.now(), source: 'measured' }),
@@ -93,13 +98,14 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   setTried: (tried) => set({ tried }),
   setGoals: (goals) => set({ goals }),
   setReferralCode: (referralCode) => set({ referralCode }),
-  commit: (paywall) => set({ committedAt: Date.now(), paywallPending: paywall }),
+  commit: (paywall) => set({ committedAt: Date.now(), protectPending: true, paywallPending: paywall }),
+  clearProtectStep: () => set({ protectPending: false }),
   clearPaywall: () => set({ paywallPending: false }),
 }), {
   name: 'focusup-onboarding-v1',
   storage: createJSONStorage(() => AsyncStorage),
   version: ONBOARDING_STORE_VERSION,
-  partialize: ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, paywallPending }): Persisted => ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, paywallPending }),
+  partialize: ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, protectPending, paywallPending }): Persisted => ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, protectPending, paywallPending }),
   migrate: (persisted, version) => migrateOnboarding(persisted, version) as OnboardingState,
 }));
 

@@ -38,7 +38,7 @@ import { useNativeAppHandoff } from '../hooks/useNativeAppHandoff';
 import { AnalyticsObserver } from '../components/AnalyticsObserver';
 import { startSettingsSync } from '../services/backend/settingsSyncRuntime';
 import { BrowserLayer } from '../features/webview/BrowserLayer';
-import { OnboardingPaywall } from '../features/onboarding/OnboardingPaywall';
+import { OnboardingFollowUp } from '../features/onboarding/OnboardingFollowUp';
 import { useOnboardingStore } from '../store/onboardingStore';
 import { takeReturningSignIn } from '../features/auth/navigation';
 import { SupportReplyOpener } from '../features/support/SupportReplyOpener';
@@ -154,7 +154,7 @@ export default function RootLayout() {
     return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
   }, [hydrated]);
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
-  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingPaywall enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
+  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingFollowUp enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
     <Stack.Screen name="index" /><Stack.Screen name="+not-found" /><Stack.Screen name="start" />
     {/* redirectTo takes the name of a screen in this Stack. A link ("/start") is deprecated and showed an empty screen first. */}
     <Stack.Protected guard={!completed} redirectTo="start">
@@ -174,6 +174,8 @@ export default function RootLayout() {
     </Stack.Protected>
     <Stack.Protected guard={appAllowed} redirectTo="start">
       <Stack.Screen name="(tabs)" />
+      {/* The last onboarding step. It opens on Home once the account exists, so a blocked app never leaves someone without Vaqtim. */}
+      <Stack.Screen name="onboarding/protect" options={{ gestureEnabled: false }} />
       <Stack.Screen name="app-settings/[appId]" />
       {/* The page is drawn by BrowserLayer above the stack, so this route must not be a native modal, which would cover it. */}
       <Stack.Screen name="browser/[appId]" options={{ animation: 'fade', animationDuration: 120, statusBarHidden: Platform.OS === 'ios' }} />

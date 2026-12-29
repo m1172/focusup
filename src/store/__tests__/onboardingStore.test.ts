@@ -6,7 +6,7 @@ const v4 = { source: 'estimate', shortFormMinutes: 150, measured: null, measured
 describe('onboarding store migration', () => {
   it('keeps v4 answers and adds the new questions empty', () => {
     expect(migrateOnboarding(v4, 4)).toEqual({
-      ...v4, age: null, reasons: [], tried: [], goals: [], referralCode: '', committedAt: null, paywallPending: false,
+      ...v4, age: null, reasons: [], tried: [], goals: [], referralCode: '', committedAt: null, protectPending: false, paywallPending: false,
     });
   });
 

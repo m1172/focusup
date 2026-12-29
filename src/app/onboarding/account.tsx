@@ -10,7 +10,7 @@ import { AuthUnavailable } from '../../features/auth/ui';
 import { isBackendConfigured } from '../../services/backend/accountSession';
 import { useAppTheme } from '../../theme';
 
-/** Last onboarding step: offer every sign-up method the backend enables, require an account. */
+/** Step 4: offer every sign-up method the backend enables, require an account. */
 export default function OnboardingAccountScreen() {
   const { t } = useTranslation();
   const c = useAppTheme();
