@@ -1,6 +1,6 @@
 # Vaqtim website
 
-React website for vaqtim.com, built with Next.js 16 (App Router, static export), Motion for animation and Lenis for smooth scrolling. It is a separate project from the mobile app, with its own `package.json`.
+React website for Vaqtim (https://vaqtim.pages.dev), built with Next.js 16 (App Router, static export), Motion for animation and Lenis for smooth scrolling. It is a separate project from the mobile app, with its own `package.json`.
 
 | Path | Page |
 | --- | --- |
@@ -44,13 +44,13 @@ Then replace the button icons with Apple's and Google's official store badges, a
 ## Go live
 
 1. **Buy the domain:** `vaqtim.com` (and `vaqtim.app`) at Cloudflare Registrar or Namecheap. `vaqtim.uz` is already taken.
-2. **Host on Cloudflare Pages (free):** connect the repository, set root directory `website`, build command `npm run build` and output directory `out`. Add `vaqtim.com` and `www.vaqtim.com` as custom domains.
+2. **Host on Cloudflare Pages (free):** connect the repository, set root directory `website`, build command `npm run build` and output directory `out`. Add `vaqtim.com` and `www.vaqtim.com` as custom domains, then change `SITE_URL` in `src/content/site.ts` and the canonical link in `public/index.html`, which use `vaqtim.pages.dev` until then.
 3. **Email:** the site's support address is `vaqtim.app@gmail.com` (`SUPPORT_EMAIL` in `src/content/site.ts`). To use `support@vaqtim.com` later, turn on Cloudflare Email Routing to forward it, then change `SUPPORT_EMAIL`.
 4. **Point the app at the site** in `.env` and the EAS production environment:
-   - `EXPO_PUBLIC_PRIVACY_POLICY_URL=https://vaqtim.com/privacy/`
-   - `EXPO_PUBLIC_TERMS_URL=https://vaqtim.com/terms/`
+   - `EXPO_PUBLIC_PRIVACY_POLICY_URL=https://vaqtim.pages.dev/privacy/`
+   - `EXPO_PUBLIC_TERMS_URL=https://vaqtim.pages.dev/terms/`
    - `EXPO_PUBLIC_SUPPORT_EMAIL=vaqtim.app@gmail.com`
-5. **Store listings:** the same Privacy Policy URL in App Store Connect and Google Play, and `https://vaqtim.com/delete-account/` as Google Play's account deletion URL.
+5. **Store listings:** the same Privacy Policy URL in App Store Connect and Google Play, and `https://vaqtim.pages.dev/delete-account/` as Google Play's account deletion URL.
 6. **Sign-in prompt:** iOS shows "wants to use vrmfrhvzvjrktiosptdp.supabase.co to Sign In". A Supabase custom domain such as `auth.vaqtim.com` (paid Supabase add-on) shows your own domain instead.
 
 ## Before publishing the legal pages
