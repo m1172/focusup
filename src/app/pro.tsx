@@ -37,8 +37,8 @@ export default function ProScreen() {
   const period = packages[plan] ? plan : plan === 'annual' ? 'monthly' : 'annual';
   const selected = packages[period];
   const savings = calculateAnnualSavings(packages.monthly, packages.annual);
-  const terms = getConfiguredLegalUrl(SUBSCRIPTION_TERMS_URL);
-  const privacy = getConfiguredLegalUrl(SUBSCRIPTION_PRIVACY_URL);
+  const terms = getConfiguredLegalUrl(SUBSCRIPTION_TERMS_URL, locale);
+  const privacy = getConfiguredLegalUrl(SUBSCRIPTION_PRIVACY_URL, locale);
   const otherStore = Boolean(status?.store && status.store !== Platform.OS);
   const sameProduct = Boolean(selected && status?.productId === selected.product.identifier);
   // Yearly first: it is the better price and the default choice. The full price is the store's own text; a monthly

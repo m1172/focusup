@@ -14,6 +14,7 @@ import { useAppTheme } from '../../theme';
 import { signInWithApple, signInWithProvider } from '../../services/backend/authentication';
 import type { OAuthProvider } from '../../services/backend/types';
 import { getConfiguredLegalUrl, SUBSCRIPTION_PRIVACY_URL, SUBSCRIPTION_TERMS_URL } from '../../services/subscription/subscriptionConfig';
+import { useAppStore } from '../../store/appStore';
 import { BrandLogo } from './BrandLogo';
 import { AuthError, MIN_PASSWORD_LENGTH, useAuthProviders } from './components';
 import { PostHogMaskView } from 'posthog-react-native';
@@ -168,7 +169,8 @@ export function AuthUnavailable() {
 /** "By continuing, you agree to the Terms of Use and Privacy Policy." */
 export function AuthLegal({ style }: { style?: StyleProp<ViewStyle> }) {
   const c = useAppTheme();
-  const termsUrl = getConfiguredLegalUrl(SUBSCRIPTION_TERMS_URL), privacyUrl = getConfiguredLegalUrl(SUBSCRIPTION_PRIVACY_URL);
+  const language = useAppStore((state) => state.selectedLanguage);
+  const termsUrl = getConfiguredLegalUrl(SUBSCRIPTION_TERMS_URL, language), privacyUrl = getConfiguredLegalUrl(SUBSCRIPTION_PRIVACY_URL, language);
   const link = (url: string | null, fallback?: () => void) => {
     const onPress = url ? () => { void Linking.openURL(url); } : fallback;
     return <Text accessibilityRole={onPress ? 'link' : undefined} onPress={onPress} style={{ color: c.ink, fontWeight: '700' }} />;

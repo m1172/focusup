@@ -256,7 +256,8 @@ h1, h2, h3 { margin: 0; font-weight: 800; color: var(--text); }
 /* Text pages */
 .page { padding: 150px 0 40px; }
 .doc { max-width: 780px; margin: 0 auto; }
-.doc h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: -0.04em; line-height: 1.02; margin: 18px 0 14px; }
+/* Below 465px the title shrinks with the screen, so the Russian «конфиденциальности» fits on one line. */
+.doc h1 { font-size: max(min(40px, 8.6vw), min(6vw, 64px)); letter-spacing: -0.04em; line-height: 1.02; margin: 18px 0 14px; }
 .doc h2 { font-size: 25px; letter-spacing: -0.02em; margin: 44px 0 12px; }
 .doc p, .doc li { color: var(--text2); }
 .doc ul, .doc ol { padding-left: 22px; display: grid; gap: 8px; }

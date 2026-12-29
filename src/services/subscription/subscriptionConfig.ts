@@ -1,7 +1,9 @@
 import { Platform } from 'react-native';
+import type { Locale } from '../../types/app';
 
 export const PRO_ENTITLEMENT_ID = 'pro';
 export const DEFAULT_OFFERING_ID = 'default';
+const VAQTIM_HOSTS = ['vaqtim.pages.dev', 'vaqtim.com', 'www.vaqtim.com'];
 export const SUBSCRIPTION_TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? '';
 export const SUBSCRIPTION_PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL ?? '';
 
@@ -23,9 +25,15 @@ export function hasRevenueCatPublicKey(platform: string = Platform.OS): boolean 
   return Boolean(getRevenueCatApiKey(platform));
 }
 
-export function getConfiguredLegalUrl(value: string): string | null {
+/**
+ * The configured Terms or Privacy address, or null when it is missing or not https. Vaqtim's site has these pages
+ * in every app language, but its short links (/terms/, /privacy/) always open Uzbek, so the language is added here.
+ */
+export function getConfiguredLegalUrl(value: string, language: Locale): string | null {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' ? url.toString() : null;
+    if (url.protocol !== 'https:') return null;
+    const page = /^\/(terms|privacy)\/?$/.exec(url.pathname)?.[1];
+    return page && VAQTIM_HOSTS.includes(url.hostname) ? `${url.origin}/${language}/${page}/` : url.toString();
   } catch { return null; }
 }
