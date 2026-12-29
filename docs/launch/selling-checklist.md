@@ -10,9 +10,9 @@ Prices: Pro $1.99 a month, $14.99 a year. Family $3.99 a month, $29.99 a year. N
 
 | # | Step | Who | Status |
 |---|---|---|---|
-| 1 | Review the branch `codex/simple-and-launch-ready` (folder `focusup-wow`): simpler screens, Android feed IDs, battery step, Post mode times, ten Instagram accounts, the "one Instagram account" Family rule, release checks, these documents | You | Waiting for you |
-| 2 | Commit, push, open a pull request | Claude, when you ask | Not done |
-| 3 | Bring it together with your own billing work in the `focusup` folder (branch `codex/vaqtim-billing`, not committed there). Both changed some of the same files, so expect a few conflicts | You decide the order; Claude can merge | Not done |
+| 1 | Review the branch `codex/simple-and-launch-ready` (folder `focusup-wow`): simpler screens, Android feed IDs, battery step, Post mode times, ten Instagram accounts, the "one Instagram account" Family rule, release checks, these documents | You | Done, merged into `main` in December 2026 |
+| 2 | Commit, push, open a pull request | Claude, when you ask | Done |
+| 3 | Bring it together with your own billing work in the `focusup` folder (branch `codex/vaqtim-billing`, not committed there). Both changed some of the same files, so expect a few conflicts | You decide the order; Claude can merge | Done |
 
 ## B. Accounts and papers (only you)
 
@@ -32,7 +32,7 @@ Prices: Pro $1.99 a month, $14.99 a year. Family $3.99 a month, $29.99 a year. N
 | 10 | App Store Connect: one subscription group with `focusup_pro_monthly`, `focusup_pro_annual`, `focusup_family_monthly`, `focusup_family_annual`. Family ranked above Pro. Apple's subscription Family Sharing stays off | Names and descriptions: [store-drafts.md §1](store-drafts.md#1-subscription-names-and-descriptions) |
 | 11 | Play Console: subscriptions `focusup_pro` and `focusup_family`, each with base plans `monthly` and `annual`; switch on Uzbekistan pricing | Same |
 | 12 | RevenueCat: import the products. Entitlements `pro` and `family` (Family products give both). Offering `default` holds Pro, offering `family` holds Family, each with `$rc_monthly` and `$rc_annual`. Restore behaviour: "Keep with original App User ID". Connect Apple and Google server notifications | [subscriptions-setup.md](../subscriptions-setup.md) |
-| 13 | Put the two **public** RevenueCat SDK keys in `.env.production` (`EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`). `npm run release:check` fails if either key is empty once Pro is on | You (the file is not in git) |
+| 13 | Put the two **public** RevenueCat SDK keys in `.env.production` (`EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`). `npm run release:check` fails if either key is empty once Pro is on. Done: both were filled in on 29 December 2026 | You (the file is not in git) |
 
 ## D. Get the build ready to test
 
@@ -70,7 +70,7 @@ Fix what fails, then repeat the failed checks.
 | 29 | Production database: apply the migrations that are still missing | Claude, after your yes |
 | 30 | Production API: set `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_ENVIRONMENT=PRODUCTION`, then deploy `focusup-api` (after `npm run backend:check`). This deploy also lets parents save the "one Instagram account only" rule | You set the secrets; Claude deploys after your yes |
 | 31 | Website deploy: publishes `android-feed-screens.json` next to `blocker-config.json`. Done on 29 December 2026 | Claude, after your yes |
-| 32 | In the code, together: `PRO_ENABLED = true`, `FAMILY_ENABLED = true`, `withMonitoringTool` `enabled: true` in `app.json`, new `ios.runtimeVersion` and `android.runtimeVersion`, higher build numbers. Then `npm run release:check` must pass (it fails if any pair disagrees) | Claude, after your yes |
+| 32 | In the code, together: `PRO_ENABLED = true`, `FAMILY_ENABLED = true`, `withMonitoringTool` `enabled: true` in `app.json`, new `ios.runtimeVersion` and `android.runtimeVersion`, higher build numbers. Then `npm run release:check` must pass (it fails if any pair disagrees). Done in the code for 1.1.0, build 10; the settings check passed on 29 December 2026 | Claude, after your yes |
 | 33 | Server: `FAMILY_ENROLLMENT_ENABLED=true` (`FAMILY_COUNTRIES` stays `UZ`) | You or Claude after your yes |
 | 34 | One store build per platform: `npm run release`. Play upload is by hand (the automatic upload has no permission on this account) | Claude builds after your yes; you upload to Play and add the iOS build to the TestFlight groups |
 | 35 | Store forms: subscriptions attached to the iOS submission, new review notes, privacy label, Play data safety, the new Accessibility declaration and its video, the monitoring-tool and audience answers | You paste from [store-drafts.md](store-drafts.md) |
