@@ -13,6 +13,18 @@ Both ran the branch's JavaScript from a local Metro server against a local test 
 
 On 29 December the main pages were opened again on both after the branch was merged into `main`. The installed apps still had the native code from before `main`'s package updates.
 
+Later on 29 December both apps were built again from `main` (debug builds, React Native 0.88.2) and opened:
+
+| Check | iPhone simulator | Android emulator |
+| --- | --- | --- |
+| New native build starts, Home | Works | Works; the other main pages were opened too |
+| Requests for the push token | Fixed: a signed-in phone that allows notifications asked for its token again and again without end (about 186 requests a second, 259% processor). Now it asks once | The library does not repeat the event here |
+| Widget: add it from the picker | Works (medium). Small: the icons ran to the edge; fixed, but the new layout was only drawn on the Mac, not seen on a Home Screen | Fixed: the picker showed only the app icon and the widget took two rows; now a preview and 3 × 1 |
+| Widget: tap while Vaqtim runs | YouTube opens | YouTube and Instagram open |
+| Widget: tap while Vaqtim is closed | Instagram opens | TikTok opens |
+
+In a debug build the developer menu comes first after a cold start; the widget's link is opened after a server is chosen.
+
 ### Works on both
 
 | Check | Notes |
@@ -62,7 +74,7 @@ On 29 December the main pages were opened again on both after the branch was mer
 
 - Purchases, restore and prices: no store products in the test setup. The Terms and Privacy links show on the paywall when their addresses are set, but were not opened.
 - Google, Apple and Telegram sign-in; signing in to Instagram, YouTube or TikTok; the Instagram account switcher.
-- Push messages, widgets, a restart, a night in the background.
+- Push messages, a restart, widgets on a real phone.
 - The real Instagram and TikTok apps.
 
 ## 10 and 11 November 2026: branch `codex/simple-and-launch-ready`
