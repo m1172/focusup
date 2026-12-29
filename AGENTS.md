@@ -23,7 +23,7 @@ Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps peo
 | Expo owner / project | `m1172` / `focusup` |
 | URL scheme | `focusup://` |
 | App Store ID | `6829294178` |
-| Website | https://vaqtim.com (Cloudflare Pages) |
+| Website | https://vaqtim.pages.dev (Cloudflare Pages); use this address in links |
 | Backend | Supabase Edge Function `focusup-api` (production), Fastify app in `backend/` |
 | Analytics | PostHog (`src/services/analytics/`) |
 
