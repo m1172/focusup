@@ -5,7 +5,7 @@ import type { PurchasesOffering } from 'react-native-purchases';
 import { PRO_ENABLED } from '../config/release';
 import { secretStorage } from '../services/backend/secretStorage';
 import { accountApi } from '../services/backend/accountSession';
-import { getPlanPackages, revenueCatSubscriptionService as billing, identifySubscriptionUser, resetSubscriptionUser, isRevenueCatConfigured } from '../services/subscription/revenueCat';
+import { getPlanPackages, revenueCatSubscriptionService as billing, identifySubscriptionUser, isRevenueCatConfigured } from '../services/subscription/revenueCat';
 import { normalizeSubscriptionError, type PaidTier, type PlanId, type SubscriptionErrorCode, type SubscriptionStatus } from '../services/subscription/types';
 import { useAccountStore } from './accountStore';
 import { useFamilyStore } from './familyStore';
@@ -101,40 +101,35 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => {
     const epoch = generation;
     if (refreshInFlight) return refreshInFlight;
     refreshInFlight = enqueue(async () => {
-      if (!id) {
-        if (sdkOwner && isRevenueCatConfigured()) {
-          await resetSubscriptionUser();
-          sdkOwner = null;
-        }
-        return;
-      }
-      if (!current(id, epoch)) return;
+      // Signed out: RevenueCat keeps the last account until the next sign-in. Its logOut() would create an anonymous
+      // customer that merges with the next new account, and nobody can buy or restore without an account anyway.
+      if (!id || !current(id, epoch)) return;
       set({ isLoading: true, error: null });
       try {
         if (!cacheLoaded) {
           const saved = await verifiedStorage(id).read().catch(() => null);
           if (!current(id, epoch)) return;
-          cacheLoaded = true;
           if (saved) {
             try {
               const cached = JSON.parse(saved) as SubscriptionStatus;
               if (cached.tier === 'free' || (['pro', 'family'].includes(cached.tier) && Date.parse(cached.expiresAt ?? '') > Date.now())) applyStatus(cached);
             } catch { /* A malformed cache does not grant paid access. */ }
           }
+          const savedPending = await AsyncStorage.getItem(pendingKey(id)).catch(() => null);
+          if (!current(id, epoch)) return;
+          if (savedPending) {
+            try {
+              const pending = JSON.parse(savedPending) as Pending;
+              if (typeof pending.productId === 'string' && pending.until > Date.now()) set({ pending });
+            } catch { /* Ignore malformed purchase state. */ }
+          }
+          cacheLoaded = true;
           set({ isInitialized: true });
         }
         if (sdkOwner !== id) {
           if (isRevenueCatConfigured()) await identifySubscriptionUser(id);
           else await billing.initialize(id);
           sdkOwner = id;
-          const saved = await AsyncStorage.getItem(pendingKey(id)).catch(() => null);
-          if (!current(id, epoch)) return;
-          if (saved) {
-            try {
-              const pending = JSON.parse(saved) as Pending;
-              if (typeof pending.productId === 'string' && pending.until > Date.now()) set({ pending });
-            } catch { /* Ignore malformed purchase state. */ }
-          }
         }
         if (!get().status) {
           const cached = await accountApi().getSubscription().catch(() => null);

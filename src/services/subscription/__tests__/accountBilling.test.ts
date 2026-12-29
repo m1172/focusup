@@ -7,7 +7,6 @@ const mockRefresh = jest.fn<Promise<SubscriptionStatus>, []>();
 const mockPurchase = jest.fn();
 const mockInitialize = jest.fn<Promise<void>, [string]>().mockResolvedValue(undefined);
 const mockIdentify = jest.fn<Promise<void>, [string]>().mockResolvedValue(undefined);
-const mockReset = jest.fn(async () => undefined);
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('../../backend/secretStorage', () => ({ secretStorage: () => ({
   read: async () => null, write: async () => undefined, remove: async () => undefined,
@@ -21,7 +20,6 @@ jest.mock('../revenueCat', () => ({
   getPlanPackages: (offering: PurchasesOffering) => ({ monthly: offering?.availablePackages[0], annual: null }),
   isRevenueCatConfigured: () => mockInitialize.mock.calls.length > 0,
   identifySubscriptionUser: (id: string) => mockIdentify(id),
-  resetSubscriptionUser: () => mockReset(),
   revenueCatSubscriptionService: {
     initialize: (id: string) => mockInitialize(id),
     getOfferings: async (tier: string) => ({ availablePackages: [{ identifier: '$rc_monthly', product: { identifier: tier } }] }),
@@ -71,5 +69,5 @@ test('checkout awaits server confirmation and ignores a delayed update after an 
   expect(mockPurchase).toHaveBeenCalledTimes(1);
   login(null);
   await state().refresh();
-  expect(mockReset).toHaveBeenCalledTimes(1);
+  expect(state()).toMatchObject({ isPro: false, status: null });
 });

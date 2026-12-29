@@ -1,6 +1,6 @@
 import Purchases from 'react-native-purchases';
 import RevenueCatUI from 'react-native-purchases-ui';
-import { revenueCatSubscriptionService, identifySubscriptionUser, resetSubscriptionUser, presentSubscriptionCustomerCenter, installRevenueCatCustomerInfoListener, setRevenueCatCustomerInfoListener, isRevenueCatConfigured } from '../revenueCat';
+import { revenueCatSubscriptionService, identifySubscriptionUser, presentSubscriptionCustomerCenter, installRevenueCatCustomerInfoListener, setRevenueCatCustomerInfoListener, isRevenueCatConfigured } from '../revenueCat';
 import { useSubscriptionStore } from '../../../store/subscriptionStore';
 
 jest.mock('../../../config/release', () => ({ ...jest.requireActual('../../../config/release'), PRO_ENABLED: false, FAMILY_ENABLED: false }));
@@ -20,7 +20,6 @@ test('disabled Pro never initializes billing, reads offerings, attaches listener
   await expect(revenueCatSubscriptionService.getCustomerInfo()).rejects.toThrow();
   await expect(presentSubscriptionCustomerCenter()).rejects.toThrow();
   await expect(identifySubscriptionUser('account')).rejects.toThrow();
-  await expect(resetSubscriptionUser()).rejects.toThrow();
   setRevenueCatCustomerInfoListener(jest.fn());
   installRevenueCatCustomerInfoListener();
   expect(isRevenueCatConfigured()).toBe(false);

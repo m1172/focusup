@@ -135,7 +135,10 @@ export async function presentSubscriptionCustomerCenter(): Promise<void> {
   await RevenueCatUI.presentCustomerCenter();
 }
 
-/** Only use a Vaqtim account ID. */
+/**
+ * Only use a Vaqtim account ID. Switch accounts with this alone and never call Purchases.logOut(): it creates an
+ * anonymous customer that merges with the next new account.
+ */
 export async function identifySubscriptionUser(userId: string): Promise<CustomerInfo> {
   if (!PRO_ENABLED || !configured) throw new Error('RevenueCat is not initialized.');
   const safeId = userId.trim();
@@ -143,11 +146,4 @@ export async function identifySubscriptionUser(userId: string): Promise<Customer
   const result = await Purchases.logIn(safeId);
   offeringsByTier.clear();
   return result.customerInfo;
-}
-
-export async function resetSubscriptionUser(): Promise<CustomerInfo> {
-  if (!PRO_ENABLED || !configured) throw new Error('RevenueCat is not initialized.');
-  const customerInfo = await Purchases.logOut();
-  offeringsByTier.clear();
-  return customerInfo;
 }
