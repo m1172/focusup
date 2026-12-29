@@ -152,8 +152,7 @@ function ensureAppStateListener() {
   appStateSubscription = AppState.addEventListener('change', handleAppState);
 }
 
-export async function startSession(platform: SocialPlatform, cleanModeActive = true): Promise<void> {
-  if (!cleanModeActive) return;
+export async function startSession(platform: SocialPlatform): Promise<void> {
   ensureAppStateListener();
   await runSerial(async () => {
     if (current?.platform === platform && !current.endingEvent) return;
