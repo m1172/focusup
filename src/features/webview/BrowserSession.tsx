@@ -20,6 +20,7 @@ import { useRemoteBlockerConfigStore } from '../../store/remoteBlockerConfigStor
 import { isHomeYouTubeUrl } from '../../services/blockers/youtube';
 import { getSocialBrowserRoute, normalizeSocialBrowserLink, socialBrowserHome } from '../../services/social-browser/navigation';
 import { startSession, endSession } from '../../services/analytics/sessionTracker';
+import { countsTime } from './countsTime';
 import { trackBlockedNavigation } from '../../services/analytics/localAnalytics';
 import { useAppStore } from '../../store/appStore';
 import { useBrowserHostStore } from '../../store/browserHostStore';
@@ -111,6 +112,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   const cleanModeEnabled = effective.enabled;
   const activeFilters = effective.filters;
   const showHomeCleanMessage = appId === 'youtube' && cleanModeEnabled && activeFilters.homeRecommendations && isHomeYouTubeUrl(navigation?.url ?? '');
+  const counting = countsTime({ active, pageReady, showProtection, linkSheetVisible });
   const chromeHidden = fullScreen && !showProtection && !linkSheetVisible;
   const showInstagramTabBar = appId === 'instagram' && currentRoute === 'inbox' && !instagramNav;
 
@@ -141,9 +143,9 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   useEffect(() => { if (active) setStatusBarStyle(statusBarStyle); }, [active, statusBarStyle, setStatusBarStyle]);
 
   useEffect(() => {
-    if (active && cleanModeEnabled && pageReady && !showProtection && !linkSheetVisible) void startSession(appId, true);
+    if (counting) void startSession(appId);
     else void endSession(appId);
-  }, [appId, active, cleanModeEnabled, pageReady, showProtection, linkSheetVisible]);
+  }, [appId, counting]);
   useEffect(() => () => { void endSession(appId); }, [appId]);
 
   const openSettings = useCallback(() => router.push({ pathname: '/app-settings/[appId]', params: { appId, returnToBrowser: '1' } }), [appId]);
@@ -257,7 +259,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
       accessibilityElementsHidden={showProtection} importantForAccessibility={showProtection ? 'no-hide-descendants' : 'auto'}
       style={{ flex: 1, backgroundColor: c.background }}>
       <View style={{ flex: 1 }}>
-        {!fullScreen && !appearance.isStory ? <BrowserTopStrip key={`strip-${openCount}`} active={active && pageReady && !showProtection && !linkSheetVisible}
+        {!fullScreen && !appearance.isStory ? <BrowserTopStrip key={`strip-${openCount}`} active={counting}
           background={appearance.backgroundColor} count={seen} unit={appId === 'instagram' ? 'posts' : 'videos'} /> : null}
         <BrowserSessionBar visible={canShowPaid && !fullScreen && appId === 'instagram' && pageReady && currentRoute === 'feed'
           && !(cleanModeEnabled && activeFilters.sponsoredPosts && (activeFilters.suggestedPosts || !pro))}

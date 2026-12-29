@@ -19,9 +19,12 @@ Later on 29 December both apps were built again from `main` (debug builds, React
 | --- | --- | --- |
 | New native build starts, Home | Works | Works; the other main pages were opened too |
 | Requests for the push token | Fixed: a signed-in phone that allows notifications asked for its token again and again without end (about 186 requests a second, 259% processor). Now it asks once | The library does not repeat the event here |
-| Widget: add it from the picker | Works (medium). Small: the icons ran to the edge; fixed, but the new layout was only drawn on the Mac, not seen on a Home Screen | Fixed: the picker showed only the app icon and the widget took two rows; now a preview and 3 × 1 |
+| Widget: add it from the picker | Works (medium and small). In the small one the icons ran to the edge; fixed and seen on the Home Screen | Fixed: the picker showed only the app icon and the widget took two rows; now a preview and 3 × 1 |
 | Widget: tap while Vaqtim runs | YouTube opens | YouTube and Instagram open |
 | Widget: tap while Vaqtim is closed | Instagram opens | TikTok opens |
+| Time in an app that is not added on the Protect tab | Fixed: it was never counted, so Home and Statistics stayed at 0 and a daily limit for that app could not run out. Now 42 seconds in Instagram showed on both pages | Not looked at; same code |
+| Home open and untouched for 40 seconds | About 3% processor, no requests | Not measured |
+| Phone restart with a schedule on | Not possible in the simulator (no Screen Time) | Works: YouTube is sent to Vaqtim before Vaqtim was opened |
 
 In a debug build the developer menu comes first after a cold start; the widget's link is opened after a server is chosen.
 
@@ -74,7 +77,7 @@ In a debug build the developer menu comes first after a cold start; the widget's
 
 - Purchases, restore and prices: no store products in the test setup. The Terms and Privacy links show on the paywall when their addresses are set, but were not opened.
 - Google, Apple and Telegram sign-in; signing in to Instagram, YouTube or TikTok; the Instagram account switcher.
-- Push messages, a restart, widgets on a real phone.
+- Push messages, widgets and a restart on a real phone. A daily limit running out for an app that is not added.
 - The real Instagram and TikTok apps.
 
 ## 10 and 11 November 2026: branch `codex/simple-and-launch-ready`
