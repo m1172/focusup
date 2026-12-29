@@ -69,7 +69,7 @@ Fix what fails, then repeat the failed checks.
 |---|---|---|
 | 29 | Production database: apply the migrations that are still missing | Claude, after your yes |
 | 30 | Production API: set `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_ENVIRONMENT=PRODUCTION`, then deploy `focusup-api` (after `npm run backend:check`). This deploy also lets parents save the "one Instagram account only" rule | You set the secrets; Claude deploys after your yes |
-| 31 | Website deploy: publishes `android-feed-screens.json` next to `blocker-config.json` | Claude, after your yes |
+| 31 | Website deploy: publishes `android-feed-screens.json` next to `blocker-config.json`. Done on 29 December 2026 | Claude, after your yes |
 | 32 | In the code, together: `PRO_ENABLED = true`, `FAMILY_ENABLED = true`, `withMonitoringTool` `enabled: true` in `app.json`, new `ios.runtimeVersion` and `android.runtimeVersion`, higher build numbers. Then `npm run release:check` must pass (it fails if any pair disagrees) | Claude, after your yes |
 | 33 | Server: `FAMILY_ENROLLMENT_ENABLED=true` (`FAMILY_COUNTRIES` stays `UZ`) | You or Claude after your yes |
 | 34 | One store build per platform: `npm run release`. Play upload is by hand (the automatic upload has no permission on this account) | Claude builds after your yes; you upload to Play and add the iOS build to the TestFlight groups |
