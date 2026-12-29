@@ -16,7 +16,7 @@ export const STORE = { ios: process.env.NEXT_PUBLIC_APP_STORE_URL ?? APP_STORE_U
 // Until they are on sale, the plans show "Coming soon"; build with NEXT_PUBLIC_PLANS_LIVE=1 at launch.
 export const PLANS_LIVE = process.env.NEXT_PUBLIC_PLANS_LIVE === '1';
 export const PRICES = { pro: { month: 1.99, year: 14.99 }, family: { month: 3.99, year: 29.99 } } as const;
-export const UPDATED: Record<Locale, string> = { uz: '2026-yil 24-oktabr', ru: '24 октября 2026 г.', en: '24 October 2026' };
+export const UPDATED: Record<Locale, string> = { uz: '2026-yil 29-dekabr', ru: '29 декабря 2026 г.', en: '29 December 2026' };
 
 export const content = {
   uz: {
