@@ -23,20 +23,22 @@ private let apps = [
 struct QuickLaunchView: View {
   @Environment(\.widgetFamily) var family
   var body: some View {
-    let content = HStack(spacing: 10) {
+    let content = HStack(spacing: family == .systemSmall ? 6 : 10) {
       ForEach(apps) { app in
         let tile = VStack(spacing: 6) {
-          Image(systemName: app.symbol).font(.title2).foregroundStyle(.white).frame(width: 46, height: 46).background(app.color).clipShape(RoundedRectangle(cornerRadius: 12))
+          Image(systemName: app.symbol).font(family == .systemSmall ? .body : .title2).foregroundStyle(.white)
+            .frame(maxWidth: 46, maxHeight: 46).aspectRatio(1, contentMode: .fit).background(app.color).clipShape(RoundedRectangle(cornerRadius: 12))
           if family != .systemSmall { Text(app.name).font(.caption2).lineLimit(1) }
         }.frame(maxWidth: .infinity)
         if family == .systemSmall { tile } else { Link(destination: URL(string: "focusup://browser/\(app.id)")!) { tile } }
       }
-    }.padding(family == .systemSmall ? 8 : 14)
+    }
     // A small widget has one tap target, so it opens Vaqtim itself.
     if #available(iOSApplicationExtension 17.0, *) {
-      content.containerBackground(.fill.tertiary, for: .widget).widgetURL(family == .systemSmall ? URL(string: "focusup://") : nil)
+      // The system adds the outer margins from iOS 17.
+      content.padding(family == .systemSmall ? 0 : 14).containerBackground(.fill.tertiary, for: .widget).widgetURL(family == .systemSmall ? URL(string: "focusup://") : nil)
     } else {
-      content.widgetURL(family == .systemSmall ? URL(string: "focusup://") : nil)
+      content.padding(14).widgetURL(family == .systemSmall ? URL(string: "focusup://") : nil)
     }
   }
 }

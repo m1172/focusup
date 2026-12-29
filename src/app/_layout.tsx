@@ -30,6 +30,7 @@ import { reconcileStrictModeState } from '../services/strict-mode/strictModeCont
 import { initializeRemoteBlockerConfig, refreshRemoteBlockerConfig } from '../services/remote-config/remoteBlockerConfig';
 import { initializeAndroidFeedScreens, refreshAndroidFeedScreens } from '../services/remote-config/androidFeedScreens';
 import { initializeNotificationHandler } from '../services/notifications/notificationService';
+import { isNewDeviceToken } from '../services/notifications/supportPush';
 import { reconcileProtection } from '../services/protection/controller';
 import { useWellbeingStore } from '../store/wellbeingStore';
 import { isClearingFocusUpData } from '../services/privacy/clearFocusUpData';
@@ -141,7 +142,7 @@ export default function RootLayout() {
     // Signed-in devices that already allow notifications register for support replies without a prompt.
     const supportPush = useAccountStore.subscribe((state, previous) => { if (state.user && state.user.id !== previous.user?.id) void syncSupportPush(); });
     if (useAccountStore.getState().user) void syncSupportPush();
-    const pushTokenListener = Notifications.addPushTokenListener(() => { void syncSupportPush(); });
+    const pushTokenListener = Notifications.addPushTokenListener(({ data }) => { if (isNewDeviceToken(data)) void syncSupportPush(); });
     // Support-reply taps ('support-reply') are opened by SupportReplyOpener, which also covers a cold start.
     const notificationListener = Notifications.addNotificationResponseReceivedListener((response) => {
       if (!useAccountStore.getState().user || useAccountStore.getState().recoveryRequired) return;

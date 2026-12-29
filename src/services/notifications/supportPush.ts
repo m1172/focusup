@@ -28,6 +28,18 @@ async function read(): Promise<Saved> {
 }
 const write = (value: Saved) => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(value)).catch(() => undefined);
 
+let lastDeviceToken: unknown;
+/**
+ * Whether a push token event carries a token not seen since the app started. iOS sends the event after every
+ * token request, not only when the token changes, and registering requests the token: answering every event
+ * would never end.
+ */
+export function isNewDeviceToken(token: unknown): boolean {
+  if (token === lastDeviceToken) return false;
+  lastDeviceToken = token;
+  return true;
+}
+
 /**
  * Sends this device's Expo push token to the server so team replies can notify the user.
  * Without `ask` it never prompts: it registers only when notifications are already allowed.
