@@ -62,8 +62,8 @@ The listings in [google-play.md](google-play.md) and `store.config.json` say "Va
 Apple also asks every app with auto-renewing subscriptions to show, in the app and in the description: the subscription's name, its length, its price, and working links to the Terms and the Privacy Policy. The paywall (`src/features/subscription/PaywallView.tsx`) shows the store's own price and period; add the two links to the bottom of the App Store description:
 
 ```
-Terms: https://vaqtim.com/terms/
-Privacy: https://vaqtim.com/privacy/
+Terms: https://vaqtim.pages.dev/terms/
+Privacy: https://vaqtim.pages.dev/privacy/
 ```
 
 ## 3. Apple review notes (replace the notes in app-store.md §5 when the paid build is submitted)

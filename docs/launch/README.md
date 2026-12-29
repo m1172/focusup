@@ -1,12 +1,12 @@
 # Launch checklist: Vaqtim 1.0
 
-Everything needed to publish the iOS app, the Android app and vaqtim.com, in order. **You** = needs your accounts, card or phone. **Ready** = prepared in this repository.
+Everything needed to publish the iOS app, the Android app and the website, in order. **You** = needs your accounts, card or phone. **Ready** = prepared in this repository.
 
 | # | Step | Who | Status |
 |---|---|---|---|
 | 1 | Request Family Controls (Distribution) for 4 bundle IDs: [app-store.md §1](app-store.md#1-family-controls-distribution-entitlement-do-this-first) | You | To do; takes 1–3 weeks, start now |
 | 2 | Buy vaqtim.com on Cloudflare Registrar (about $10.46/year) | You | To do |
-| 3 | Publish the website (below) | You (login) + Ready | Site and deploy command ready |
+| 3 | Publish the website (below) | You (login) + Ready | Done: https://vaqtim.pages.dev |
 | 4 | Forward support@vaqtim.com with Cloudflare Email Routing | You | To do |
 | 5 | Custom SMTP in Supabase so sign-up emails reach real users ([docs/backend-setup.md](../backend-setup.md)) | You | To do |
 | 6 | Create the app in App Store Connect and put its Apple ID in `eas.json` → `submit.production.ios.ascAppId` | You | To do |
