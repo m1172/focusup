@@ -78,7 +78,8 @@ export function StatisticsScreen() {
   const eq = timeEquivalents(totalMinutes);
   const equivalents: { icon: IconName; label: string; bg: string; fg: string; ring: string }[] = [
     { icon: 'book', label: eq.readingHours > 0 ? t('ui.readingHours', { count: eq.readingHours }) : t('ui.readingMinutes', { count: eq.readingMinutes }), bg: c.blueSoft, fg: c.blue, ring: c.ringBlue },
-    { icon: 'run', label: withCount(locale, eq.workouts, t('ui.workoutWords', { returnObjects: true }) as string[]), bg: c.mintSoft, fg: c.mintInk, ring: c.isDark ? '0px 0px 0px 1px rgba(52,211,160,0.16)' : '' },
+    // Short times are less than one workout; "0 workouts" would say nothing.
+    ...(eq.workouts > 0 ? [{ icon: 'run' as const, label: withCount(locale, eq.workouts, t('ui.workoutWords', { returnObjects: true }) as string[]), bg: c.mintSoft, fg: c.mintInk, ring: c.isDark ? '0px 0px 0px 1px rgba(52,211,160,0.16)' : '' }] : []),
     { icon: 'moon', label: t('ui.moreSleep'), bg: c.soft, fg: c.ink, ring: c.ringSoft },
   ];
 

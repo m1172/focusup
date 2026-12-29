@@ -11,6 +11,8 @@ Devices:
 
 Both ran the branch's JavaScript from a local Metro server against a local test API with throwaway accounts. Pro, Family and widgets were on, as in the code. The plan (free or Family) came from the test API, not from a store.
 
+On 29 December the main pages were opened again on both after the branch was merged into `main`. The installed apps still had the native code from before `main`'s package updates.
+
 ### Works on both
 
 | Check | Notes |
@@ -34,13 +36,13 @@ Both ran the branch's JavaScript from a local Metro server against a local test 
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| New user: welcome, time, age, benefit, email sign-up, Home | Works | "Allow usage access" was not followed into Android's settings |
+| New user: welcome, time, age, benefit, email sign-up, Home | Works | Checked again on 29 December with "Allow usage access": Android's page opens, the measured minutes show, and the paywall opens once after sign-up |
 | Protect switch, notice, Accessibility service on, app added | Works | |
 | Shorts button covered in the real YouTube | Works | This YouTube is too old to load videos, so closing an open Shorts feed was not seen this time |
 | A schedule blocks the real YouTube and opens Vaqtim's page | Works | |
 | Post mode opens the real YouTube | Fixed | It opened Chrome; `realApp.ts` now uses `vnd.youtube://` |
 | Filter off (typed sentence and one minute) and on again | Works | |
-| Schedule: add, edit, delete. Daily limit: set | Works | Reaching a limit was not checked |
+| Schedule: add, edit, delete. Daily limit: set | Works | On 29 December a 15-minute YouTube limit ran out while YouTube was open in Vaqtim, and the page closed by itself. The first 14 minutes were written into the app's data |
 | Break: start, countdown | Works | |
 | Hard Mode: start, settings locked, turn off after one minute | Works | |
 | Free account | Works | Pro badges only on Break, Hard Mode and Status; they open the paywall |
@@ -58,7 +60,7 @@ Both ran the branch's JavaScript from a local Metro server against a local test 
 
 ### Not checked
 
-- Purchases, restore, prices and the Terms and Privacy links on the paywall: no store products or legal addresses in the test setup.
+- Purchases, restore and prices: no store products in the test setup. The Terms and Privacy links show on the paywall when their addresses are set, but were not opened.
 - Google, Apple and Telegram sign-in; signing in to Instagram, YouTube or TikTok; the Instagram account switcher.
 - Push messages, widgets, a restart, a night in the background.
 - The real Instagram and TikTok apps.
