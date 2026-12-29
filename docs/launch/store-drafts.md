@@ -59,11 +59,11 @@ The listings in [google-play.md](google-play.md) and `store.config.json` say "Va
 - Russian: `Vaqtim можно использовать бесплатно. Vaqtim Pro и Vaqtim Family — подписки по желанию.`
 - Uzbek: `Vaqtim’dan bepul foydalanish mumkin. Vaqtim Pro va Vaqtim Family — ixtiyoriy obuna.`
 
-Apple also asks every app with auto-renewing subscriptions to show, in the app and in the description: the subscription's name, its length, its price, and working links to the Terms and the Privacy Policy. The paywall (`src/features/subscription/PaywallView.tsx`) shows the store's own price and period; add the two links to the bottom of the App Store description:
+Apple also asks every app with auto-renewing subscriptions to show, in the app and in the description: the subscription's name, its length, its price, and working links to the Terms and the Privacy Policy. The paywall (`src/features/subscription/PaywallView.tsx`) shows the store's own price and period; add the two links to the bottom of the App Store description. This is the English text; use `/ru/` or `/uz/` in the other listings, because the short addresses without a language always open Uzbek:
 
 ```
-Terms: https://vaqtim.pages.dev/terms/
-Privacy: https://vaqtim.pages.dev/privacy/
+Terms: https://vaqtim.pages.dev/en/terms/
+Privacy: https://vaqtim.pages.dev/en/privacy/
 ```
 
 ## 3. Apple review notes (replace the notes in app-store.md §5 when the paid build is submitted)
