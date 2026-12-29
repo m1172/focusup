@@ -38,6 +38,13 @@ test('subscription verification handles Family, grace, expiry, refunds and isola
   assert.throws(() => billingSnapshot({ subscriber: {} }, false, now), /temporarily unavailable/);
 });
 
+test('a customer that began as an anonymous RevenueCat ID keeps the plan it paid for', () => {
+  const merged = subscriber();
+  assert.equal(billingSnapshot({
+    ...merged, subscriber: { ...merged.subscriber, original_app_user_id: '$RCAnonymousID:0123456789abcdef0123456789abcdef' },
+  }, false, now, id).tier, 'family');
+});
+
 test('webhook verifies authorization, ignores sandbox events and reconciles each event once', async () => {
   const secret = 'test-webhook-secret-with-at-least-32-characters';
   const config = readConfig({

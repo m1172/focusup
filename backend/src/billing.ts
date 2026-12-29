@@ -36,7 +36,9 @@ export function billingSnapshot(raw: unknown, sandbox: boolean | 'any', now = Da
   if (!parsed.success) throw unavailable();
   const { subscriber, request_date_ms } = parsed.data;
   const free = { tier: 'free', expiresAt: null, store: null, productId: null, verifiedAt: request_date_ms } as const;
-  if (userId && subscriber.original_app_user_id && subscriber.original_app_user_id !== userId) return free;
+  // An anonymous original ID belongs to this account: RevenueCat merged it in at sign-in. Another account's ID does not.
+  const original = subscriber.original_app_user_id;
+  if (userId && original && original !== userId && !original.startsWith('$RCAnonymousID:')) return free;
   for (const tier of ['family', 'pro'] as const) {
     const entitlement = subscriber.entitlements[tier];
     if (!entitlement?.expires_date) continue;
