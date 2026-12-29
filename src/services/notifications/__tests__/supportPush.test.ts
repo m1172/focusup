@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import { isSupportReply, registerSupportPush, unregisterSupportPush } from '../supportPush';
+import { isNewDeviceToken, isSupportReply, registerSupportPush, unregisterSupportPush } from '../supportPush';
 import { requestNotificationPermission } from '../notificationService';
 
 jest.mock('expo-notifications', () => ({
@@ -94,4 +94,26 @@ test('recognizes only support-reply notifications', () => {
   expect(isSupportReply(notification({ kind: 'support-reply', url: '/support' }))).toBe(true);
   expect(isSupportReply(notification({ kind: 'wellbeing' }))).toBe(false);
   expect(isSupportReply(null)).toBe(false);
+});
+
+test('asking for the token does not start an endless loop when the system announces it every time', async () => {
+  // iOS sends the token event on every token request, not only when the token changes.
+  const server = api();
+  notifications.getPermissionsAsync.mockResolvedValue(permission(true));
+  let deviceToken = 'apns-1';
+  const running: Promise<unknown>[] = [];
+  const announce = () => { if (running.length < 20 && isNewDeviceToken(deviceToken)) running.push(registerSupportPush(server, 'user-1')); };
+  notifications.getExpoPushTokenAsync.mockImplementation(async () => { announce(); return { type: 'expo', data: `ExponentPushToken[${deviceToken}]` }; });
+  const settle = async () => { for (let i = 0; i < running.length; i++) await running[i]; };
+
+  await registerSupportPush(server, 'user-1');
+  await settle();
+  expect(running).toHaveLength(1);
+
+  // A token that really changed is registered, once.
+  deviceToken = 'apns-2';
+  announce();
+  await settle();
+  expect(running).toHaveLength(2);
+  expect(server.saveSupportPushToken).toHaveBeenLastCalledWith('ExponentPushToken[apns-2]', 'ios');
 });
