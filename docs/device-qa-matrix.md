@@ -226,6 +226,15 @@ Android validation was intentionally deferred to honor the iOS-only instruction.
 - The iOS input accessory toolbar (previous/next/Done) no longer covers the website's bottom navigation. The search input remained focused and editable.
 - Search navigation and Instagram content regression tests passed (15 tests); ESLint and TypeScript passed. No native rebuild or dependency change was needed.
 
+### Protecting the first app during onboarding — 2026-12-29
+
+Android emulator (Android debug build 1.1.0, this branch's JavaScript, a local stand-in for the server):
+
+- New user in Uzbek, light mode: time, age, plan, account, then step 5 of 5 with Instagram chosen in advance. The access dialog opened Android's Accessibility settings; back in Vaqtim, Instagram was added and the battery step showed. Continue opened the paywall, and closing it showed Home with Instagram protected.
+- New user in Russian, dark mode, small screen (360 x 640): everything fits. The phone's Back button closed the step, the paywall followed, and no app was added.
+- The Protect tab still shows the same access dialog when an app is switched on.
+- Access was switched on with `adb`, not by hand in Settings. Not checked: any iPhone (simulators have no Screen Time, so the step is skipped there), a real Android phone, English on a device.
+
 ## Cloud account checks
 
 Use a fresh development build with configured Supabase/provider credentials and the email-code templates. Automated tests and JS export do not cover native consent screens.
