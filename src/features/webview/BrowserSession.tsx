@@ -18,7 +18,7 @@ import { getEffectiveAppConfig } from '../../services/blockers/effective';
 import { isPlatformLocked, reconcileStrictModeState } from '../../services/strict-mode/strictModeController';
 import { useRemoteBlockerConfigStore } from '../../store/remoteBlockerConfigStore';
 import { isHomeYouTubeUrl } from '../../services/blockers/youtube';
-import { getSocialBrowserRoute, normalizeSocialBrowserLink, socialBrowserHome } from '../../services/social-browser/navigation';
+import { getSocialBrowserRoute, normalizeSocialBrowserLink, openedVideoKey, socialBrowserHome } from '../../services/social-browser/navigation';
 import { startSession, endSession } from '../../services/analytics/sessionTracker';
 import { countsTime } from './countsTime';
 import { trackBlockedNavigation } from '../../services/analytics/localAnalytics';
@@ -236,7 +236,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
     setNavigation(value);
     const route = getSocialBrowserRoute(appId, value.url);
     // Each different video page counts once; the URL is compared here and never stored.
-    const video = route === 'watch' && appId !== 'instagram' ? value.url.split('#')[0] ?? '' : '';
+    const video = route === 'watch' && appId !== 'instagram' ? openedVideoKey(appId, value.url) : '';
     if (video && video !== lastVideo.current) setSeen((count) => count + 1);
     lastVideo.current = video || lastVideo.current;
     setCurrentRoute(route);
@@ -270,7 +270,8 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
         </View> : null}
         <CleanSocialWebView ref={webRef} platform={appId} initialUrl={initialUrl}
           fullScreen coverTop={fullScreen || appearance.isStory} onAppearanceChange={setAppearance} active={active}
-          padBottom={Platform.OS === 'android' && !showInstagramTabBar}
+          // TikTok's own bottom bar leaves no room for the iPhone home indicator.
+          padBottom={!showInstagramTabBar && (Platform.OS === 'android' || appId === 'tiktok')}
           blockerConfig={activeFilters} enabled={effective.blocking}
           onNavigationChange={handleNavigation} onEvent={handleEvent}
           onSettings={openSettings} onPageReadyChange={setPageReady}

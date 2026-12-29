@@ -12,7 +12,7 @@ import { instagramBlockedPage, instagramStartUrl, isInstagramAuthenticationUrl }
 import { generateInstagramBlockingScript } from '../../services/blockers/instagram/index';
 import { generateBlockingScript } from '../../services/blockers';
 import { createYouTubeBlockingScript, isBlockedYouTubeNavigation, youtubeBlockedPage, YOUTUBE_BASE_URL } from '../../services/blockers/youtube';
-import { createTikTokBlockingScript, isBlockedTikTokNavigation, tiktokFeedFeature, TIKTOK_BASE_URL } from '../../services/blockers/tiktok';
+import { createTikTokBlockingScript, isBlockedTikTokNavigation, tiktokAppLinkVideoUrl, tiktokFeedFeature, TIKTOK_BASE_URL } from '../../services/blockers/tiktok';
 import { isSocialMessageSource, parseSocialWebViewEvent } from '../../services/social-browser/messages';
 import { classifySocialBrowserNavigation, isSameDocumentLocation, normalizeSocialBrowserLink } from '../../services/social-browser/navigation';
 import { useAppTheme } from '../../theme';
@@ -168,6 +168,13 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
   const supervised = useFamilyStore((state) => state.role === 'child');
   const shouldStartNavigation = (url: string, isTopFrame = true) => {
     try {
+      const appVideo = platform === 'tiktok' && isTopFrame ? tiktokAppLinkVideoUrl(url) : null;
+      if (appVideo) {
+        // The video's own page also links to the app; opening it again would only reload it.
+        const open = currentDocumentUrl.current.includes(appVideo.slice(appVideo.indexOf('/video/')));
+        if (!open) webRef.current?.injectJavaScript(`window.location.assign(${JSON.stringify(appVideo)}); true;`);
+        return false;
+      }
       const target = classifySocialBrowserNavigation(platform, url, isTopFrame, supervised);
       if (target === 'reject') return false;
       if (!isTopFrame) return target === 'internal';
@@ -238,7 +245,9 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
           ref={webRef}
           source={source}
           userAgent={browserUserAgent(platform)}
-          originWhitelist={['https://*', 'http://*']}
+          // Every address goes through shouldStartNavigation. With a narrower list the web view library itself opens
+          // other schemes (snssdk1233://, intent://) in the real app before Vaqtim can refuse them.
+          originWhitelist={['*']}
           javaScriptEnabled
           domStorageEnabled
           sharedCookiesEnabled

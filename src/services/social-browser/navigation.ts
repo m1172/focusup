@@ -1,6 +1,7 @@
 import type { SocialBrowserRoute } from '../../types/social';
 import type { SocialAppId } from '../../types/app';
 import { isCleanPlatform } from '../../types/social';
+import { isTikTokAppLink } from '../blockers/tiktok/detectors';
 
 export const socialBrowserHome = {
   instagram: 'https://www.instagram.com/',
@@ -62,6 +63,7 @@ function classifyUnsupervised(platform: SocialAppId, value: string, isTopFrame: 
     const url = new URL(value);
     if (url.username || url.password || !['https:', 'http:'].includes(url.protocol)) return 'reject';
     if (!isTopFrame) return url.protocol === 'https:' ? 'internal' : 'reject';
+    if (platform === 'tiktok' && isTikTokAppLink(value)) return 'reject';
     const hosts: readonly string[] = isCleanPlatform(platform) ? socialBrowserHosts[platform] : [];
     if (hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`))) return url.protocol === 'https:' ? 'internal' : 'reject';
     if (platform === 'instagram' && isInstagramMetaAuthRedirect(value)) return 'internal';
@@ -106,6 +108,12 @@ export function getSocialBrowserRoute(platform: SocialAppId, url: string): Socia
   }
 }
 
+/** Tells opened videos apart. TikTok rewrites a video's address (the creator's name, tracking), so only its ID counts. */
+export function openedVideoKey(platform: SocialAppId, url: string): string {
+  const page = url.split('#')[0] ?? '';
+  return (platform === 'tiktok' && /\/video\/(\d+)/.exec(page)?.[1]) || page;
+}
+
 /** Keeps Instagram's Facebook-based sign-in handoff in the same WebView session. */
 export function isInstagramMetaAuthRedirect(url: string): boolean {
   try {
@@ -145,7 +153,7 @@ export function isTikTokThirdPartyAuthUrl(url: string): boolean {
 
 const appStoreHosts = ['apps.apple.com', 'itunes.apple.com', 'play.google.com', 'app.link', 'onelink.me'];
 
-/** App-store and deep links would leave FocusUp for the native Instagram or YouTube app. */
+/** App-store and deep links would leave Vaqtim for the native Instagram, YouTube or TikTok app. */
 export function isAppHandoffUrl(url: string): boolean {
   try {
     const { hostname } = new URL(url);
