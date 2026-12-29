@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom';
 import { generateTikTokBlockingScript } from '../generateScript';
 import { isBlockedTikTokNavigation } from '../navigation';
-import { isTikTokVideoUrl, tiktokFeedFeature } from '../detectors';
+import { isTikTokVideoUrl, tiktokAppLinkVideoUrl, tiktokFeedFeature } from '../detectors';
 import { classifySocialBrowserNavigation, getSocialBrowserRoute, normalizeSocialBrowserLink } from '../../../social-browser/navigation';
 
 type BrowserWindow = Window & typeof globalThis & { __focusUpTikTok?: { observer: MutationObserver }; ReactNativeWebView?: { postMessage: (value: string) => void } };
@@ -63,6 +63,31 @@ describe('TikTok browser navigation', () => {
     expect(classifySocialBrowserNavigation('tiktok', 'https://apps.apple.com/app/tiktok/id835599320')).toBe('reject');
   });
 
+  it('never follows TikTok links that open its own app', () => {
+    const feed = 'https://app-va.tiktokv.com/redirect/?redirect_url=snssdk1233%3A%2F%2Ffeed%3Frefer%3Dweb';
+    for (const supervised of [false, true]) {
+      expect(classifySocialBrowserNavigation('tiktok', feed, true, supervised)).toBe('reject');
+      expect(classifySocialBrowserNavigation('tiktok', 'https://www.tiktok.com/download-link/ol/bIdt?scheme_url=snssdk1233%3A%2F%2Ffeed', true, supervised)).toBe('reject');
+      expect(classifySocialBrowserNavigation('tiktok', 'snssdk1233://feed', true, supervised)).toBe('reject');
+    }
+    expect(classifySocialBrowserNavigation('tiktok', 'https://tiktokv.com.example.com/')).toBe('external');
+  });
+
+  it('turns an app link to one video into its web page', () => {
+    const web = 'https://www.tiktok.com/@_/video/7723695799699246354';
+    expect(tiktokAppLinkVideoUrl('https://app-va.tiktokv.com/redirect/?redirect_url=snssdk1233%3A%2F%2Faweme%2Fdetail%2F7723695799699246354%3Finsert_feed%3D1')).toBe(web);
+    expect(tiktokAppLinkVideoUrl('https://www.tiktok.com/download-link/ol/bIdt?pid=web&scheme_url=snssdk1233%3A%2F%2Faweme%2Fdetail%2F7723695799699246354%3Finsert_feed%3D1')).toBe(web);
+    expect(tiktokAppLinkVideoUrl('snssdk1233://aweme/detail/7723695799699246354?refer=web')).toBe(web);
+    expect(tiktokAppLinkVideoUrl('intent://aweme/detail/7723695799699246354?refer=web#Intent;scheme=snssdk1233;package=com.zhiliaoapp.musically;end')).toBe(web);
+    expect(isTikTokVideoUrl(web)).toBe(true);
+    for (const other of [
+      'https://app-va.tiktokv.com/redirect/?redirect_url=snssdk1233%3A%2F%2Ffeed',
+      'https://app-va.tiktokv.com/redirect/?redirect_url=https%3A%2F%2Fexample.com%2Faweme%2Fdetail%2F1',
+      'https://example.com/redirect/?redirect_url=snssdk1233%3A%2F%2Faweme%2Fdetail%2F1',
+      'https://www.tiktok.com/@creator/video/1', 'invalid',
+    ]) expect(tiktokAppLinkVideoUrl(other)).toBeNull();
+  });
+
   it('reports coarse routes only', () => {
     expect(getSocialBrowserRoute('tiktok', 'https://www.tiktok.com/')).toBe('feed');
     expect(getSocialBrowserRoute('tiktok', 'https://www.tiktok.com/@creator/video/1')).toBe('watch');
@@ -111,6 +136,19 @@ describe('TikTok page script', () => {
     const document = load('https://www.tiktok.com/@creator/video/7300000000000000000', '<div data-e2e="video-slide-0" id="first"><div data-e2e="video-slide-active"></div></div><div data-e2e="video-slide-1" id="next"></div>');
     expect(document.getElementById('first')?.hasAttribute(hidden)).toBe(false);
     expect(document.getElementById('next')?.getAttribute(hidden)).toBe('forYou');
+  });
+
+  it('hides the "You may like" list and app banners around an opened video', () => {
+    const page = '<div data-e2e="main-video-container" id="video"></div><div data-e2e="recommend-list-tab-container" id="tab"></div><ul data-e2e="recommend-list" id="list"></ul><div data-e2e="top-banner-open" id="top"></div><div data-e2e="bottom-banner" id="bottom"></div>';
+    const document = load('https://www.tiktok.com/@creator/video/7300000000000000000', page);
+    expect(document.getElementById('video')?.hasAttribute(hidden)).toBe(false);
+    for (const id of ['tab', 'list']) expect(document.getElementById(id)?.getAttribute(hidden)).toBe('forYou');
+    for (const id of ['top', 'bottom']) expect(document.getElementById(id)?.getAttribute(hidden)).toBe('appPromo');
+  });
+
+  it('hides the "Discover more" button that opens the feed in the app', () => {
+    const document = load('https://www.tiktok.com/discover', '<div class="css-6a6d03-f59ed85f--DivFloatButtonWrapper eh5m4v60" id="more">Discover more</div>');
+    expect(document.getElementById('more')?.getAttribute(hidden)).toBe('appPromo');
   });
 
   it('presses "Not now" on full-screen app prompts', () => {

@@ -29,3 +29,29 @@ export function isTikTokVideoUrl(url: string): boolean {
     return isTikTokHost(parsed.hostname) && /^\/@[^/]+\/video\/\d+/.test(parsed.pathname);
   } catch { return false; }
 }
+
+/** TikTok's hosts that only pass people on to its own app. */
+const APP_LINK_HOSTS = ['tiktokv.com', 'tiktokv.eu', 'tiktokv.us'];
+
+/** The app address (snssdk1233://…) inside a web link that opens TikTok's own app, '' if it has none, or null for other links. */
+function tiktokAppLinkTarget(parsed: URL): string | null {
+  if (!/^https?:$/.test(parsed.protocol)) return null;
+  // iPhone links go through tiktokv.com; Android ones through tiktok.com/download-link, a blank page in a web view.
+  if (APP_LINK_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`))) return parsed.searchParams.get('redirect_url') ?? '';
+  if (isTikTokHost(parsed.hostname) && /^\/download-link(?:\/|$)/i.test(parsed.pathname)) return parsed.searchParams.get('scheme_url') ?? '';
+  return null;
+}
+
+export function isTikTokAppLink(url: string): boolean {
+  try { return tiktokAppLinkTarget(new URL(url)) !== null; } catch { return false; }
+}
+
+/** The web page of the video a "watch in the app" link points to, so a tapped video opens inside Vaqtim; otherwise null. */
+export function tiktokAppLinkVideoUrl(url: string): string | null {
+  try {
+    const link = tiktokAppLinkTarget(new URL(url)) ?? url;
+    const id = /^(?:snssdk\d+|intent):\/\/aweme\/detail\/(\d+)(?:[/?#]|$)/i.exec(link)?.[1];
+    // TikTok finds the video by its ID and fills in the creator's name itself.
+    return id ? `https://www.tiktok.com/@_/video/${id}` : null;
+  } catch { return null; }
+}

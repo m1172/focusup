@@ -1,4 +1,4 @@
-import { classifySocialBrowserNavigation, getSocialBrowserRoute, isInstagramMetaAuthRedirect, isSameDocumentLocation, isYouTubeGoogleAuthUrl, normalizeSocialBrowserLink } from '../navigation';
+import { classifySocialBrowserNavigation, getSocialBrowserRoute, isInstagramMetaAuthRedirect, isSameDocumentLocation, isYouTubeGoogleAuthUrl, normalizeSocialBrowserLink, openedVideoKey } from '../navigation';
 
 describe('classifySocialBrowserNavigation', () => {
   it('keeps secure embedded pages inside the WebView without opening Safari', () => {
@@ -35,6 +35,15 @@ describe('classifySocialBrowserNavigation', () => {
   it.each(['javascript:alert(1)', 'file:///etc/passwd', 'https://user:secret@instagram.com/', 'invalid'])('rejects unsafe navigation for any frame: %s', (url) => {
     expect(classifySocialBrowserNavigation('instagram', url, false)).toBe('reject');
     expect(classifySocialBrowserNavigation('instagram', url, true)).toBe('reject');
+  });
+});
+
+describe('openedVideoKey', () => {
+  it('counts a TikTok video once when its address is rewritten, and different videos separately', () => {
+    const opened = openedVideoKey('tiktok', 'https://www.tiktok.com/@_/video/123');
+    expect(openedVideoKey('tiktok', 'https://www.tiktok.com/@creator/video/123?lang=en')).toBe(opened);
+    expect(openedVideoKey('tiktok', 'https://www.tiktok.com/@creator/video/124')).not.toBe(opened);
+    expect(openedVideoKey('youtube', 'https://m.youtube.com/watch?v=a#t=1')).toBe('https://m.youtube.com/watch?v=a');
   });
 });
 

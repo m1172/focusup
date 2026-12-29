@@ -80,6 +80,27 @@ In a debug build the developer menu comes first after a cold start; the widget's
 - Push messages, widgets and a restart on a real phone.
 - The real Instagram and TikTok apps.
 
+## 29 December 2026: branch `release/1.1.0-build-11` with uncommitted TikTok fixes
+
+- **iPhone simulator** "Vaqtim Redesign" and **Android emulator** `Vaqtim_Redesign` (debug build, versionCode 10), both running the branch's JavaScript from a local Metro server against a local test API with made-up accounts.
+- Real apps on the emulator, from Google Play: YouTube 21.51.370, Instagram 460.0.0.45.74 and TikTok.
+
+| Device | Check | Result | Notes |
+| --- | --- | --- | --- |
+| iPhone | TikTok's bottom bar inside Vaqtim | Seen, works after a fix | It lay under the home indicator |
+| Both | A tapped TikTok video plays inside Vaqtim; no "You may like" list or "Open app" banners | Seen, works after a fix | It used to open Safari on iPhone and a blank page on Android |
+| iPhone | A For You link inside Vaqtim | Seen, works | Shows that the part is hidden |
+| Android | A Shorts link inside Vaqtim | Seen, works | Same |
+| Android | Real YouTube: Shorts button covered, a tap on that spot closed, a Short opened from search closed, a normal video plays | Seen, works | Light mode |
+| Android | Real TikTok is blocked whole | Seen, works | Vaqtim's TikTok screen opens instead |
+| Android | Post mode, 5 minutes, opens the real TikTok and closes it when the time is up | Seen, works | |
+| Android | Sleep Mode and a schedule covering the current time close the real apps whole | Seen, works | Sleep Mode: YouTube and Instagram. Schedule: YouTube |
+| Android | Break: opens the real TikTok; "End break" closes it again | Seen, works | Pro was switched on for the test |
+| Android | Hard Mode "Until I turn it off": closes the real YouTube whole, refuses Post mode and switching an app off, stays on after the app's JavaScript reloads | Seen, works | The Post mode message says "strict schedule", not Hard Mode. A full phone restart was not tried |
+| Android | A used-up daily limit closing a real app | **Not checked** | The shortest limit is 15 minutes |
+| Android | Real Instagram: Reels closed and the button covered | **Not checked** | Needs a sign-in. All three screen IDs and `clips_tab` exist in this version's resources, which does not prove that they are on the Reels screen |
+| Both | Family: iPhone parent, Android child. Pairing, the real YouTube closed, a rule change, downtime, removing the child | Seen, works | Local test server, not two real phones |
+
 ## 10 and 11 November 2026: branch `codex/simple-and-launch-ready`
 
 Devices:
