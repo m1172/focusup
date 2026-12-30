@@ -47,9 +47,16 @@ export function validateSleepPlan(value: unknown): value is SleepPlan {
   return total >= 15 && total < 1440 && sleep.weekdays.length > 0 && sleep.weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6) && sleep.apps.length > 0;
 }
 
+/** Vaqtim Together: a break the group sees opens one app for a day. */
+export const GROUP_BREAK_MINUTES = 1440;
+/** The longest each kind may run; saved breaks are checked against it too. */
+export function longestAccessMinutes(kind: TemporaryAccess['kind']): number {
+  return kind === 'group' ? GROUP_BREAK_MINUTES : 120;
+}
+
 export function createTemporaryAccess(platform: SocialAppId, minutes: number, minimumMinutes: number, now = Date.now(), kind: TemporaryAccess['kind'] = 'break'): TemporaryAccess {
-  if (!ALL_PLATFORMS.includes(platform) || !Number.isInteger(minutes) || minutes < minimumMinutes || minutes > 120) throw new RangeError('Invalid temporary access duration');
-  return { id: `${kind === 'post' ? 'post' : 'access'}-${now}`, platform, startedAt: now, endsAt: now + minutes * 60_000, kind };
+  if (!ALL_PLATFORMS.includes(platform) || !Number.isInteger(minutes) || minutes < minimumMinutes || minutes > longestAccessMinutes(kind)) throw new RangeError('Invalid temporary access duration');
+  return { id: `${kind === 'post' || kind === 'group' ? kind : 'access'}-${now}`, platform, startedAt: now, endsAt: now + minutes * 60_000, kind };
 }
 
 /**
@@ -95,9 +102,21 @@ function modeAccess(isPro: boolean) {
   return { extraApps, strict: extraApps && canUseFeature(isPro, 'strictMode'), schedules: canUseFeature(isPro, 'schedules'), sleep: canUseFeature(isPro, 'sleepMode'), temporary: canUseFeature(isPro, 'temporaryAccess') };
 }
 
-/** Breaks need Pro; Post mode is free. */
-function usableTemporary(input: PlanInput, access: ReturnType<typeof modeAccess>): TemporaryAccess | null {
-  return input.temporary && (access.temporary || input.temporary.kind === 'post') ? input.temporary : null;
+/** The group break that is open right now, if any. */
+export function runningGroupBreak(temporary: TemporaryAccess | null, now = Date.now()): TemporaryAccess | null {
+  return temporary?.kind === 'group' && temporary.endsAt > now ? temporary : null;
+}
+
+function inHardMode(platform: SocialAppId, input: PlanInput, access: ReturnType<typeof modeAccess>, now: Date): boolean {
+  return Boolean(access.strict && input.strict && input.strict.endsAt > now.getTime() && (input.strict.protectedPlatforms ?? input.strict.appIds).includes(platform));
+}
+
+/** Breaks need Pro; Post mode and group breaks are free. A group break lasts a day, so Hard Mode turned on during it wins. */
+function usableTemporary(input: PlanInput, access: ReturnType<typeof modeAccess>, now: Date): TemporaryAccess | null {
+  const { temporary } = input;
+  if (!temporary) return null;
+  if (temporary.kind === 'group') return inHardMode(temporary.platform, input, access, now) ? null : temporary;
+  return access.temporary || temporary.kind === 'post' ? temporary : null;
 }
 
 /** Routines that apply; a strict routine counts as an ordinary one while Hard Mode is unavailable. */
@@ -108,10 +127,10 @@ function usableRoutines(routines: FocusSchedule[], access: ReturnType<typeof mod
 export function protectionReason(platform: SocialAppId, input: PlanInput, now = new Date()): ProtectionReason {
   const access = modeAccess(input.isPro);
   const routines = activeRoutines(usableRoutines(input.routines, access), now).filter((routine) => routine.enabled !== false && routine.apps.includes(platform) && !routine.allowedApps?.includes(platform));
-  const strict = access.strict && input.strict && input.strict.endsAt > now.getTime() && (input.strict.protectedPlatforms ?? input.strict.appIds).includes(platform);
+  const strict = inHardMode(platform, input, access, now);
   if (routines.some((routine) => routine.strict)) return 'strict';
   // A break lifts Hard Mode for its one app; strict routines above still win.
-  const temporary = usableTemporary(input, access);
+  const temporary = usableTemporary(input, access, now);
   if (temporary?.platform === platform && temporary.endsAt > now.getTime()) return 'temporary';
   if (strict) return 'strict';
   if (access.sleep && input.sleep && activeRoutines([sleepRoutine(input.sleep)], now).some((routine) => routine.apps.includes(platform) && !routine.allowedApps?.includes(platform))) return 'sleep';
@@ -119,7 +138,7 @@ export function protectionReason(platform: SocialAppId, input: PlanInput, now = 
   return input.filterBlocked?.includes(platform) || access.extraApps && input.baseline.includes(platform) ? 'protected' : 'unprotected';
 }
 
-export function buildNativePlan(input: PlanInput): NativeProtectionPlan {
+export function buildNativePlan(input: PlanInput, now = new Date()): NativeProtectionPlan {
   const access = modeAccess(input.isPro);
   // Short-video blocking protects its original app for everyone; Pro adds other apps and Hard Mode.
   const baseline = [...new Set([...(input.filterBlocked ?? []), ...(access.extraApps ? input.baseline : [])])];
@@ -132,6 +151,6 @@ export function buildNativePlan(input: PlanInput): NativeProtectionPlan {
     dailyLimits: canUseFeature(input.isPro, 'dailyLimits') ? input.dailyLimits ?? {} : {},
     routines,
     strict: access.strict && input.strict ? { startedAt: input.strict.startedAt ?? input.strict.endsAt - 30 * 60_000, endsAt: input.strict.endsAt, platforms: (input.strict.protectedPlatforms ?? input.strict.appIds).filter((platform) => baseline.includes(platform)) } : null,
-    temporary: usableTemporary(input, access),
+    temporary: usableTemporary(input, access, now),
   };
 }
