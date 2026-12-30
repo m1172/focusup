@@ -1,6 +1,7 @@
 import { FAMILY_ENABLED, PRO_ENABLED } from '../config/release';
 import { useFamilyStore } from '../store/familyStore';
 import { startFamilySync } from '../services/family/deviceSync';
+import { startTogetherSync } from '../services/together/sync';
 import { startSupervisionNotice } from '../services/family/monitoringNotice';
 import { startFamilyAnalyticsGate } from '../services/family/analyticsGate';
 import { FamilyNotice } from '../features/family/FamilyNotice';
@@ -126,6 +127,7 @@ export default function RootLayout() {
     const wellbeingChanges = useWellbeingStore.subscribe(reconcileNative);
     const familyChanges = useFamilyStore.subscribe((state, previous) => { if (state.supervision !== previous.supervision || state.role !== previous.role) reconcileNative(); });
     const stopFamilySync = startFamilySync();
+    const stopTogetherSync = startTogetherSync();
     const stopSupervisionNotice = startSupervisionNotice();
     const entitlementChanges = useSubscriptionStore.subscribe((next, previous) => {
       if (next.isPro !== previous.isPro || next.isInitialized !== previous.isInitialized) {
@@ -151,7 +153,7 @@ export default function RootLayout() {
       if (PRO_ENABLED && data?.kind === 'strict-mode-end') router.push('/strict-mode');
       if (data?.kind === 'wellbeing') router.push('/(tabs)/focus');
     });
-    return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
+    return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopTogetherSync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
   }, [hydrated]);
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
   return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingFollowUp enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
