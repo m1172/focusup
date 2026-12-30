@@ -14,7 +14,7 @@ const withOption = (plugin: string, option: string, value: boolean) => {
 
 describe('release checks', () => {
   it('reads every release switch', () => {
-    expect(Object.keys(switches()).sort()).toEqual(['ANDROID_APP_BLOCKING', 'FAMILY_ENABLED', 'IOS_APP_BLOCKING', 'PRO_ENABLED', 'WEBSITE_BLOCKING', 'WIDGETS_ENABLED']);
+    expect(Object.keys(switches()).sort()).toEqual(['ANDROID_APP_BLOCKING', 'FAMILY_ENABLED', 'IOS_APP_BLOCKING', 'PRO_ENABLED', 'TOGETHER_ENABLED', 'WEBSITE_BLOCKING', 'WIDGETS_ENABLED']);
   });
   it('finds no problem in the switches and app.json as they are now', () => {
     expect(switchProblems(switches(), app())).toEqual([]);
