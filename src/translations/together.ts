@@ -138,6 +138,15 @@ export const togetherTranslations = {
       removeBody: 'Bu odam guruhni va suhbatni boshqa ko‘rmaydi.',
       removeAction: 'Chiqarish',
     },
+    home: { start: 'Do‘stlar bilan Reels’ni tashlang', unread: 'Yangi xabarlar: {{count}}' },
+    choice: {
+      title: 'Qanday boshlaysiz?',
+      body: 'Vaqtim ikkalasida ham bir xil ishlaydi. Buni keyin ham o‘zgartira olasiz.',
+      solo: 'O‘zim',
+      soloBody: 'Hoziroq boshlang, hech kimni kutmaysiz',
+      friends: 'Do‘stlar bilan',
+      friendsBody: '14 kun Reels’siz birga, umumiy suhbat bilan',
+    },
     errors: {
       notMember: 'Siz endi bu guruhda emassiz.',
       codeInvalid: 'Kod noto‘g‘ri yoki endi ishlamaydi.',
@@ -294,6 +303,15 @@ export const togetherTranslations = {
       removeBody: 'Этот человек больше не увидит группу и чат.',
       removeAction: 'Удалить',
     },
+    home: { start: 'Бросить Reels с друзьями', unread: 'Новые сообщения: {{count}}' },
+    choice: {
+      title: 'Как начнёте?',
+      body: 'Vaqtim работает одинаково в обоих случаях. Это можно изменить позже.',
+      solo: 'Самостоятельно',
+      soloBody: 'Начните сейчас, никого не нужно ждать',
+      friends: 'С друзьями',
+      friendsBody: '14 дней без Reels вместе, с общим чатом',
+    },
     errors: {
       notMember: 'Вы больше не в этой группе.',
       codeInvalid: 'Код неверный или больше не действует.',
@@ -449,6 +467,15 @@ export const togetherTranslations = {
       removeTitle: 'Remove {{name}}?',
       removeBody: 'They will no longer see the group or its chat.',
       removeAction: 'Remove',
+    },
+    home: { start: 'Leave Reels with friends', unread: 'New messages: {{count}}' },
+    choice: {
+      title: 'How do you want to start?',
+      body: 'Vaqtim works the same either way. You can change this later.',
+      solo: 'On my own',
+      soloBody: 'Start right now, no one to wait for',
+      friends: 'With friends',
+      friendsBody: '14 days without Reels together, with a group chat',
     },
     errors: {
       notMember: 'You are no longer in this group.',

@@ -5,6 +5,7 @@ import { useOnboardingStore } from '../../store/onboardingStore';
 
 export type AfterOnboardingInput = {
   protectPending: boolean;
+  togetherPending: boolean;
   paywallPending: boolean;
   /** The phone has answered whether it can block apps. */
   checked: boolean;
@@ -14,14 +15,15 @@ export type AfterOnboardingInput = {
 };
 
 /**
- * What opens on Home after onboarding: the protection step first, then the paywall.
- * `check`: ask the phone first. `skipProtect`: there is nothing to offer, so go on to the paywall.
+ * What opens on Home after onboarding: the protection step first, then the choice between a group and solo, then the paywall.
+ * `check`: ask the phone first. `skipProtect`: there is nothing to offer, so go on.
  */
-export function afterOnboarding({ protectPending, paywallPending, checked, supported, alreadyProtected }: AfterOnboardingInput): 'check' | 'protect' | 'skipProtect' | 'paywall' | 'none' {
+export function afterOnboarding({ protectPending, togetherPending, paywallPending, checked, supported, alreadyProtected }: AfterOnboardingInput): 'check' | 'protect' | 'skipProtect' | 'together' | 'paywall' | 'none' {
   if (protectPending) {
     if (!checked) return 'check';
     return supported && !alreadyProtected ? 'protect' : 'skipProtect';
   }
+  if (togetherPending) return 'together';
   return paywallPending ? 'paywall' : 'none';
 }
 

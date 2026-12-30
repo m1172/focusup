@@ -1,12 +1,18 @@
 import { afterOnboarding, suggestedApp } from '../afterOnboarding';
 
-const base = { protectPending: true, paywallPending: true, checked: true, supported: true, alreadyProtected: false };
+const base = { protectPending: true, togetherPending: false, paywallPending: true, checked: true, supported: true, alreadyProtected: false };
 
 describe('what opens on Home after onboarding', () => {
   it('offers protection first, then the paywall', () => {
     expect(afterOnboarding(base)).toBe('protect');
     expect(afterOnboarding({ ...base, protectPending: false })).toBe('paywall');
     expect(afterOnboarding({ ...base, protectPending: false, paywallPending: false })).toBe('none');
+  });
+
+  it('offers solo or group after protection and before the paywall', () => {
+    expect(afterOnboarding({ ...base, togetherPending: true })).toBe('protect');
+    expect(afterOnboarding({ ...base, protectPending: false, togetherPending: true })).toBe('together');
+    expect(afterOnboarding({ ...base, protectPending: false, togetherPending: true, paywallPending: false })).toBe('together');
   });
 
   it('waits until the phone says whether it can block apps', () => {

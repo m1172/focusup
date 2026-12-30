@@ -61,7 +61,7 @@ jest.mock('expo-router', () => {
     Protected: ({ guard, children }: { guard: boolean; children: import('react').ReactNode }) => guard ? children : null,
     Screen: ({ name }: { name: string }) => React.createElement('span', null, name + ';'),
   });
-  return { Stack, router: {}, useRootNavigationState: () => undefined, useSegments: () => ['(tabs)'] };
+  return { Stack, router: {}, useRootNavigationState: () => undefined, useSegments: () => ['(tabs)'], usePathname: () => '/' };
 });
 
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'user@example.com' };

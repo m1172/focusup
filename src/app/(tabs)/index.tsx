@@ -1,5 +1,5 @@
 import { BlockingHealthCard } from '../../features/protection/BlockingHealthCard';
-import { PRO_ENABLED } from '../../config/release';
+import { PRO_ENABLED, TOGETHER_ENABLED } from '../../config/release';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -23,6 +23,7 @@ import { formatDuration } from '../../utils/formatDuration';
 import { BrowserLinkSheet } from '../../features/webview/BrowserLinkSheet';
 import { FirstStepsCard } from '../../features/home/FirstStepsCard';
 import { HintRow } from '../../features/home/HintRow';
+import { TogetherHomeRow } from '../../features/together/HomeRow';
 import { firstSteps } from '../../features/home/firstSteps';
 import { PlanHintCard, showPlanHint } from '../../features/home/PlanHintCard';
 import { isRealAppBlocked } from '../../features/protection/nativeAppSetup';
@@ -148,6 +149,8 @@ export default function DashboardScreen() {
     {start && start.show !== 'none' ? <FirstStepsCard view={start} onHide={finishStart} />
       : missing.length && start ? <HintRow icon="shieldCheck" title={t('ui.homeConnectTitle', { count: missing.length })} onPress={() => router.navigate('/focus')} />
         : planHint ? <PlanHintCard onClose={() => useAppStore.getState().closePlanHint()} /> : null}
+
+    {TOGETHER_ENABLED && signedIn && familyRole === 'none' ? <TogetherHomeRow /> : null}
 
     {/* A shared Instagram, YouTube or TikTok link opens in the clean browser, not the real app. */}
     <ListCard><SettingRow last icon={<IconTile name="link" />} title={t('ui.openLinkBar')} onPress={() => setLinkOpen(true)} /></ListCard>
