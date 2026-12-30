@@ -44,6 +44,7 @@ jest.mock('../../../theme', () => ({ useAppTheme: () => ({ background: '#fff' })
 jest.mock('../../../components/ScreenStatusBar', () => ({ ScreenStatusBar: () => null }));
 jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
 jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
+jest.mock('../../../features/together/TogetherPushOpener', () => ({ TogetherPushOpener: () => null }));
 jest.mock('../../../features/support/push', () => ({ syncSupportPush: jest.fn() }));
 jest.mock('../../../services/performance/tapTiming', () => ({ perfLogsEnabled: false, recordTap: jest.fn(), startMainThreadSampler: jest.fn() }));
 jest.mock('react-native-gesture-handler', () => ({}));

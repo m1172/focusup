@@ -116,25 +116,33 @@ async function load(userId: string) {
     if (after === 0 || !view.more) return;
   }
 }
-let loading: { epoch: number; work: Promise<void> } | null = null;
-/** Asks for news. Never throws: without a connection the last known group stays. */
-export async function refreshTogether({ maxAgeMs = 0 }: { maxAgeMs?: number } = {}): Promise<void> {
+let loading: { epoch: number; work: Promise<boolean> } | null = null;
+/** Asks for news. Never throws: without a connection the last known group stays, and the answer is false. */
+export async function refreshTogether({ maxAgeMs = 0 }: { maxAgeMs?: number } = {}): Promise<boolean> {
   const userId = activeUser();
-  if (!userId) return;
+  if (!userId) return false;
   adopt(userId);
   const { refreshedAt, outbox } = useTogetherStore.getState();
   const age = Date.now() - refreshedAt;
-  if (age >= 0 && age < maxAgeMs) return;
+  if (age >= 0 && age < maxAgeMs) return true;
   if (loading?.epoch === epoch) return loading.work;
   const mine = { epoch, work: (async () => {
     try {
       if (outbox.some((item) => item.userId === userId)) await flushOutbox();
       await load(userId);
-    } catch { /* The last answer stays. */ }
+      return true;
+    } catch { return false; /* The last answer stays. */ }
   })() };
   loading = mine;
-  await mine.work;
+  const answered = await mine.work;
   if (loading === mine) loading = null;
+  return answered;
+}
+/** Forgets the messages and asks for them again: after a block or an unblock the server shows other ones. */
+export function reloadTogether(): Promise<boolean> {
+  epoch++;
+  useTogetherStore.setState({ messages: [], cursor: 0, hasOlder: false });
+  return refreshTogether();
 }
 
 /** An old "leave" must arrive first, or the server says this person is still in a group. */

@@ -9,7 +9,7 @@ import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
 import { clearTogether, useTogetherStore } from '../../../store/togetherStore';
 import { useWellbeingStore } from '../../../store/wellbeingStore';
 import { turnOffTarget } from '../../../features/protection/turnOffFriction';
-import { comeBack, createGroup, flushOutbox, inActiveChallenge, leaveGroup, phoneProtected, protectedApps, refreshTogether, reportStatus, startTogetherSync, takeGroupBreak } from '../sync';
+import { comeBack, createGroup, flushOutbox, inActiveChallenge, leaveGroup, phoneProtected, protectedApps, refreshTogether, reloadTogether, reportStatus, startTogetherSync, takeGroupBreak } from '../sync';
 import type { TogetherView } from '../types';
 
 const mockApi = {
@@ -200,7 +200,7 @@ it('says nothing about coming back when the phone could not block again', async 
 
 it('never throws and keeps the group when the server is down', async () => {
   mockApi.getTogether.mockRejectedValue(offline());
-  await expect(refreshTogether()).resolves.toBeUndefined();
+  await expect(refreshTogether()).resolves.toBe(false);
   expect(useTogetherStore.getState().group?.id).toBe('g1');
   expect(inActiveChallenge()).toBe(true);
 });
@@ -234,6 +234,23 @@ it('reads everything that is new, and starts over in another group', async () =>
   await refreshTogether();
   expect(mockApi.getTogether).toHaveBeenLastCalledWith(0);
   expect(useTogetherStore.getState()).toMatchObject({ cursor: 9, seenId: 0, messages: [{ id: 9 }] });
+});
+
+it('loads the messages again after someone is blocked', async () => {
+  const message = (id: number) => ({ id, clientId: null, memberId: 'b', name: 'Bek', kind: 'text' as const, body: `m${id}`, startsAt: null, createdAt: '' });
+  mockApi.getTogether.mockResolvedValueOnce(view({ messages: [message(1), message(2)], cursor: 2 }));
+  await refreshTogether();
+  useTogetherStore.setState({ seenId: 2 });
+  // An answer asked for before the block must not bring the messages back.
+  let late: (value: TogetherView) => void = () => undefined;
+  mockApi.getTogether.mockImplementationOnce(() => new Promise((resolve) => { late = resolve; })).mockResolvedValueOnce(view({ messages: [message(2)], cursor: 2 }));
+  const before = refreshTogether();
+  await Promise.resolve();
+  expect(await reloadTogether()).toBe(true);
+  late(view({ messages: [message(3)], cursor: 3 }));
+  await before;
+  expect(mockApi.getTogether).toHaveBeenLastCalledWith(0);
+  expect(useTogetherStore.getState()).toMatchObject({ messages: [{ id: 2 }], seenId: 2, cursor: 2 });
 });
 
 it("keeps another account's outbox to itself", async () => {

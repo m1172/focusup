@@ -2,6 +2,7 @@ import { FAMILY_ENABLED, PRO_ENABLED, TOGETHER_ENABLED } from '../config/release
 import { useFamilyStore } from '../store/familyStore';
 import { startFamilySync } from '../services/family/deviceSync';
 import { startTogetherSync } from '../services/together/sync';
+import { TogetherPushOpener } from '../features/together/TogetherPushOpener';
 import { startSupervisionNotice } from '../services/family/monitoringNotice';
 import { startFamilyAnalyticsGate } from '../services/family/analyticsGate';
 import { FamilyNotice } from '../features/family/FamilyNotice';
@@ -156,7 +157,7 @@ export default function RootLayout() {
     return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopTogetherSync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
   }, [hydrated]);
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
-  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingFollowUp enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
+  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingFollowUp enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><TogetherPushOpener enabled={TOGETHER_ENABLED && appAllowed && familyRole === 'none'} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
     <Stack.Screen name="index" /><Stack.Screen name="+not-found" /><Stack.Screen name="start" />
     {/* redirectTo takes the name of a screen in this Stack. A link ("/start") is deprecated and showed an empty screen first. */}
     <Stack.Protected guard={!completed} redirectTo="start">
@@ -195,7 +196,7 @@ export default function RootLayout() {
       </Stack.Protected>
       {/* Vaqtim Together: groups of friends. A phone a parent supervises has none. */}
       <Stack.Protected guard={TOGETHER_ENABLED && Boolean(account.user) && isBackendConfigured() && familyRole === 'none'} redirectTo="(tabs)">
-        <Stack.Screen name="together/break" /><Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
+        <Stack.Screen name="together/index" /><Stack.Screen name="together/break" /><Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="(tabs)">
         <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 24 }} />

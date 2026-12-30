@@ -82,6 +82,7 @@ jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () =
 jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
 jest.mock('../../../features/webview/browserUserAgent', () => ({ loadBrowserUserAgent: async () => undefined }));
 jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
+jest.mock('../../../features/together/TogetherPushOpener', () => ({ TogetherPushOpener: () => null }));
 jest.mock('../../../features/support/push', () => ({ syncSupportPush: async () => undefined }));
 jest.mock('react-native-gesture-handler', () => ({}));
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
