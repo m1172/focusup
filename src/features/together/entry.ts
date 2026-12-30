@@ -1,7 +1,7 @@
-import { challengeDay, inviteCode, phaseAt, unreadCount } from '../../services/together/logic';
-import type { TogetherGroup, TogetherMessage } from '../../services/together/types';
+import { inviteCode, unreadCount } from '../../services/together/logic';
+import type { TogetherMessage } from '../../services/together/types';
 
-/** Ways into Vaqtim Together: an invite link and the row on Home. */
+/** Ways into Vaqtim Together: an invite link and the tab. */
 
 /** The invite code in a link that opened the app, or null for every other link. */
 export function linkedInvite(url: string | null): string | null {
@@ -14,12 +14,8 @@ export function inviteStep({ pendingInvite, homeShown, protectPending }: { pendi
   return homeShown && !protectPending ? 'open' : 'wait';
 }
 
-type HomeRowState = { group: TogetherGroup | null; messages: TogetherMessage[]; seenId: number; myMemberId: string | null; /** The server's clock. */ now: number };
-export function homeRow({ group, messages, seenId, myMemberId, now }: HomeRowState): { kind: 'start' } | { kind: 'group'; name: string; day: number | null; badge: string | null } {
-  if (!group) return { kind: 'start' };
+/** The unread count as the tab shows it, or null when everything is read. */
+export function unreadBadge(messages: TogetherMessage[], seenId: number, myMemberId: string | null): string | null {
   const unread = unreadCount(messages, seenId, myMemberId ?? '');
-  return {
-    kind: 'group', name: group.name, day: phaseAt(group, now) === 'active' ? challengeDay(group, now) : null,
-    badge: unread > 99 ? '99+' : unread ? String(unread) : null,
-  };
+  return unread > 99 ? '99+' : unread ? String(unread) : null;
 }

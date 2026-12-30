@@ -25,6 +25,8 @@ import type { CreateTogetherBody, JoinTogetherBody, TogetherView } from './types
  */
 const HOUR = 3_600_000;
 const FOREGROUND_AGE = 15_000;
+/** How often something that could not be sent is tried again while the app is open. */
+const RETRY_EVERY = 15_000;
 
 /** The signed-in person, or null when groups are off, nobody is signed in or a parent supervises this phone. */
 function activeUser(): string | null {
@@ -257,7 +259,13 @@ export function startTogetherSync(): () => void {
   let stops: (() => void)[] = [];
   const begin = () => {
     const listener = AppState.addEventListener('change', (next) => { if (next === 'active') catchUp(FOREGROUND_AGE); });
+    // Nothing tells the app that the connection is back, so what waits is simply tried again.
+    const retry = setInterval(() => {
+      const userId = activeUser();
+      if (!running && AppState.currentState !== 'background' && useTogetherStore.getState().outbox.some((item) => item.userId === userId)) void flushOutbox();
+    }, RETRY_EVERY);
     stops = [
+      () => clearInterval(retry),
       () => listener.remove(),
       useAccountStore.subscribe(() => { const userId = activeUser(); if (userId && userId !== useTogetherStore.getState().userId) { adopt(userId); catchUp(0); } }),
       useWellbeingStore.subscribe(() => { settleBreak(); void reportStatus(); }),

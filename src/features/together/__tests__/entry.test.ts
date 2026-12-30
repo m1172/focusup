@@ -1,11 +1,9 @@
 import { appLink } from '../../../../website/functions/app/index';
 import { onRequestGet } from '../../../../website/functions/g/[code]';
 import { invitePage } from '../../../../website/src/content/invite';
-import type { TogetherGroup, TogetherMessage } from '../../../services/together/types';
-import { homeRow, inviteStep, linkedInvite } from '../entry';
+import type { TogetherMessage } from '../../../services/together/types';
+import { inviteStep, linkedInvite, unreadBadge } from '../entry';
 
-const start = Date.parse('2027-01-11T04:00:00Z'), DAY = 86_400_000;
-const group = (state: TogetherGroup['state'] = 'active'): TogetherGroup => ({ id: 'g', name: 'No Reels', code: null, state, startsAt: new Date(start).toISOString(), endsAt: state === 'gathering' ? null : new Date(start + 14 * DAY).toISOString(), minPeople: 2, moves: 0, creatorMemberId: 'me' });
 const messages = (count: number): TogetherMessage[] => Array.from({ length: count }, (_, index) => ({ id: index + 1, clientId: null, memberId: 'b', name: 'Bek', kind: 'text', body: 'x', startsAt: null, createdAt: '' }));
 
 it('keeps an invite until Home is shown and the first app is protected', () => {
@@ -23,16 +21,12 @@ it('leaves the sign-in link alone', () => {
   expect(linkedInvite('focusup://together/join?code=ABCDEFGH')).toBe('ABCDEFGH');
 });
 
-it('draws the Home row from the cache alone', () => {
-  const base = { group: group(), messages: [], seenId: 0, myMemberId: 'me', now: start + 3 * DAY };
-  expect(homeRow({ ...base, group: null, myMemberId: null })).toEqual({ kind: 'start' });
-  expect(homeRow(base)).toEqual({ kind: 'group', name: 'No Reels', day: 4, badge: null });
-  expect(homeRow({ ...base, messages: messages(3) })).toMatchObject({ badge: '3' });
-  expect(homeRow({ ...base, messages: messages(5), seenId: 4 })).toMatchObject({ badge: '1' });
-  expect(homeRow({ ...base, messages: messages(120) })).toMatchObject({ badge: '99+' });
-  // The day counts only while the 14 days run.
-  expect(homeRow({ ...base, group: group('gathering'), now: start - DAY })).toMatchObject({ day: null });
-  expect(homeRow({ ...base, now: start + 14 * DAY })).toMatchObject({ day: null });
+it('counts what is not read yet, up to 99', () => {
+  expect(unreadBadge([], 0, 'me')).toBeNull();
+  expect(unreadBadge(messages(3), 0, 'me')).toBe('3');
+  expect(unreadBadge(messages(5), 4, 'me')).toBe('1');
+  expect(unreadBadge(messages(5), 5, 'me')).toBeNull();
+  expect(unreadBadge(messages(120), 0, 'me')).toBe('99+');
 });
 
 describe('the invite page on the website', () => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable } from 'react-native';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { PostHogMaskView } from 'posthog-react-native';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { PhraseField } from '../../features/protection/PhraseField';
 import { phraseMatches } from '../../features/protection/turnOffFriction';
 import { breakErrorKey, breakView } from '../../features/together/breakView';
 import { confirmLeave } from '../../features/together/confirmLeave';
+import { openGroup } from '../../features/together/openGroup';
 import { comeBack, inActiveChallenge, protectedApps, takeGroupBreak } from '../../services/together/sync';
 import { useAppStore } from '../../store/appStore';
 import { useTogetherStore } from '../../store/togetherStore';
@@ -35,13 +36,14 @@ export default function TogetherBreakScreen() {
 
   // Read once: leaving the group here closes this screen itself.
   const [allowed] = useState(() => inActiveChallenge() || view.kind === 'running');
+  useEffect(() => { if (!allowed) openGroup(); }, [allowed]);
   const [apps] = useState(protectedApps);
   const [picked, setPicked] = useState<SocialAppId | null>(() => apps.find((id) => id === params.app) ?? (apps.length === 1 ? apps[0]! : null));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const phrase = t('together.break.phrase');
   const askApp = apps.length > 1 && !apps.some((id) => id === params.app);
-  if (!allowed) return <Redirect href="/together" />;
+  if (!allowed) return null;
 
   const take = async () => {
     if (!picked || busy) return;
@@ -53,7 +55,7 @@ export default function TogetherBreakScreen() {
   const back = async () => {
     if (busy) return;
     setBusy(true);
-    try { await comeBack(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); if (router.canGoBack()) router.back(); else router.replace('/together'); }
+    try { await comeBack(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); if (router.canGoBack()) router.back(); else openGroup(); }
     catch { Alert.alert(t('together.break.title'), t('together.break.backFailed')); }
     finally { setBusy(false); }
   };

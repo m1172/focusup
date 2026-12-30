@@ -1,6 +1,6 @@
 import i18n from '../../../i18n';
 import type { TogetherGroup, TogetherKind, TogetherMessage, TogetherPerson } from '../../../services/together/types';
-import { cardFor, lineText, personStatus, resultRows, togetherRows } from '../rows';
+import { cardFor, lineText, personStatus, resultRows, togetherRows, roomUnderInput } from '../rows';
 
 const now = new Date(2027, 0, 12, 12, 0);
 const at = (day: number, hour: number) => new Date(2027, 0, day, hour).toISOString();
@@ -66,4 +66,12 @@ it('says how each person is doing', () => {
   expect(personStatus(person({ status: 'break', breakEndsAt: '2027-01-11T23:00:00Z' }), clock, t)).toEqual({ tone: 'in', text: 'In' });
   expect(personStatus(person({ status: 'unprotected' }), clock, t).tone).toBe('off');
   expect(personStatus(person({ status: 'unseen' }), clock, t).tone).toBe('off');
+});
+
+it('keeps the message field above the tab bar, whatever the keyboard covers', () => {
+  // No keyboard, or a floating or physical one, which takes no room.
+  expect(roomUnderInput(0, 80)).toBe(80);
+  // Only the thin bar a physical keyboard leaves on screen.
+  expect(roomUnderInput(55, 80)).toBe(25);
+  expect(roomUnderInput(336, 80)).toBe(10);
 });

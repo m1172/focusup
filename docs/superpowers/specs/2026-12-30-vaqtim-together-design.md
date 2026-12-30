@@ -138,7 +138,7 @@ Stored on the server: group name, code, times, member names, membership, last re
 | Push | `backend/src/push.ts` with the tokens in `support_push_tokens`, which already belong to an account |
 | Reports | `backend/src/telegram.ts` and the existing Telegram webhook in `edge.ts` |
 | App logic and state | `src/services/together/`, `src/store/togetherStore.ts` (cached per account, cleared on sign-out) |
-| Screens | `src/app/together/`, `src/features/together/`, a row on Home |
+| Screens | `src/app/together/`, `src/features/together/`, a Friends tab in the bottom bar with the unread count (it replaced the row on Home on the owner's request, 30 December 2026) |
 | Onboarding page | `src/app/onboarding/`, a new result in `afterOnboarding()` between protect and paywall |
 | Typing check | `phraseMatches` and `typingProgress` in `turnOffFriction.ts` |
 | Break | `temporary` in `wellbeingStore.ts` with a new kind `group`, and a `startGroupBreak` beside `startPostMode` in `controller.ts` |
@@ -183,7 +183,7 @@ All need a signed-in account and are limited per account. An open chat makes at 
 1. Server: tables, functions, routes, reports, with tests.
 2. App: group state, create, join, group screen with chat.
 3. Break and return.
-4. Onboarding page, Home row, invite page.
+4. Onboarding page, Friends tab, invite page.
 5. Safety screens, group rules, privacy and store texts, the features page and AGENTS.md.
 6. Tests on two real phones, then the owner's decision to launch.
 

@@ -75,6 +75,36 @@ it('opens the app first and sends the text later when offline', async () => {
   expect(outbox()).toEqual([]);
 });
 
+it('sends a waiting break by itself once the connection is back, while the app stays open', async () => {
+  const stop = startTogetherSync();
+  mockApi.sendTogetherBreak.mockRejectedValue(offline());
+  await takeGroupBreak('instagram', 'I need a day');
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(outbox()).toHaveLength(1);
+  mockApi.sendTogetherBreak.mockClear().mockResolvedValue({});
+  await jest.advanceTimersByTimeAsync(15_000);
+  expect(mockApi.sendTogetherBreak).toHaveBeenCalledTimes(1);
+  expect(outbox()).toEqual([]);
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(mockApi.sendTogetherBreak).toHaveBeenCalledTimes(1);
+  stop();
+});
+
+it('does not pile up tries while one is still waiting for an answer, and stops with the app', async () => {
+  const stop = startTogetherSync();
+  let fail = (_: unknown) => {};
+  mockApi.sendTogetherBreak.mockImplementation(() => new Promise((_, reject) => { fail = reject; }));
+  await takeGroupBreak('instagram', 'I need a day');
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(mockApi.sendTogetherBreak).toHaveBeenCalledTimes(1);
+  fail(offline());
+  await jest.advanceTimersByTimeAsync(0);
+  expect(mockApi.sendTogetherBreak).toHaveBeenCalledTimes(1);
+  stop();
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(mockApi.sendTogetherBreak).toHaveBeenCalledTimes(1);
+});
+
 it('sends nothing when the phone refuses the break', async () => {
   (startGroupBreak as jest.Mock).mockRejectedValue(new Error('strictActive'));
   await expect(takeGroupBreak('instagram', 'text')).rejects.toThrow('strictActive');

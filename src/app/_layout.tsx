@@ -197,7 +197,7 @@ export default function RootLayout() {
       </Stack.Protected>
       {/* Vaqtim Together: groups of friends. A phone a parent supervises has none. */}
       <Stack.Protected guard={TOGETHER_ENABLED && Boolean(account.user) && isBackendConfigured() && familyRole === 'none'} redirectTo="(tabs)">
-        <Stack.Screen name="onboarding/together" /><Stack.Screen name="together/index" /><Stack.Screen name="together/break" /><Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
+        <Stack.Screen name="onboarding/together" /><Stack.Screen name="together/break" /><Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="(tabs)">
         <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 24 }} />

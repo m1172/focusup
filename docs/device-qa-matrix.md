@@ -8,24 +8,60 @@ iPhone 13 mini simulator, Uzbek, light and dark mode, a debug build with the swi
 
 Seen: the empty page, creating (refused correctly when the phone can't block), joining with a code, the rules, waiting for the start, a running group on day 4, a break and the early return, the chat, a refused link, reporting, blocking and unblocking, the menu, the results, leaving one group for another from an invite, the "alone or with friends" page after onboarding, the Home row and the invite page (in a desktop browser).
 
-### Still to check on two real phones (one iPhone, one Android)
+### Two devices in one group, 30 December 2026
+
+An Android emulator (`Vaqtim_Redesign`, Android 16, English) and an iPhone 17 simulator (`Vaqtim Redesign`, Russian, dark mode) in the same group, with two throwaway accounts and a separate test server on this computer (real Postgres with every migration, not production). Debug builds with the switch turned on by hand.
+
+- **Android:** blocking was real. The Accessibility service was on, and the Shorts button in the real YouTube app was watched before, during and after a break.
+- **iPhone:** a simulator has no Screen Time, so "protected" was faked. "Works" in this column is about the group, never about blocking.
+
+| Check | iPhone simulator | Android emulator |
+|---|---|---|
+| Invite link opens the group page, with Vaqtim installed | Works (the app link that the website's button uses, opened directly) | Not done |
+| The same without Vaqtim installed | Not done | Not done |
+| Notifications are asked for once, right after creating or joining a group | Not done (no question appeared; whether they were already allowed was not checked) | Not done (they were already allowed) |
+| Create, join, start and chat | Works: joined, chatted, saw the start | Works: created, chatted, saw the start. The start time was moved in the test database |
+| Notifications arrive with Vaqtim closed | Not done | **Failed:** the app has no Firebase setup (`google-services.json`), so the phone gets no push token |
+| Mute stops notifications | Not done | Not done |
+| During a break the app is open, and the group sees the text | The text and the return showed in the chat | Works: the Shorts button came back |
+| Coming back early blocks the app again at once | Not done | Works: the Shorts button was covered again |
+| A one-day break ends by itself, Vaqtim not opened, after a restart during the break | Not done | Works: still open after the restart, covered again once the clock was moved a day ahead. Tried once, always with the restart |
+| A break taken in airplane mode starts at once and reaches the group later | Not done | Works: starts at once, with the right start time on the server. At first it was not sent while the break page stayed open. **Fixed** the same day and tested again: sent 12 seconds after going online, with the page untouched |
+| Server doesn't answer: launch, Home, Protect | Not done; the open chat said there is no internet and recovered by itself | Works: Home after 9 seconds (debug build) |
+| Server doesn't answer: leaving the group | Not done | Works: left at once, and the server knew a second after it was back |
+| Server doesn't answer: the browser | Not done | Not done |
+| Turning blocking off in the phone's settings shows on the other phone | Works: showed "not protected" for the Android member | Works: reported within seconds, also when it was turned on again |
+| Too few people: the start moves by a day | Works: the new date and the chat line showed. The start time was moved in the test database | Not done |
+
+Also on the test server, through the API: two people joining for the last place at the same moment (one got in, the other got "full"), and a break and leaving sent at the same moment.
+
+**Failed:** Android gets no notifications until Firebase is set up. This also affects support replies.
+
+**Fixed:** a break taken offline was not sent while the break page stayed open. Whatever waits to be sent (a break, a return, leaving) is now tried again every 15 seconds while Vaqtim is open.
+
+### The Friends tab, 30 December 2026
+
+It replaces the group row on Home. The row was removed after these checks, and Home without it was seen on the emulator with the server off.
+
+The same emulator (English, Russian and Uzbek, light mode, also at 360 points wide) and simulator (Russian, dark mode).
+
+- Seen: the tab with and without a group, creating and joining a group (both end on the tab), the unread count on the tab, Back from the tab to Home, all five labels in Russian and Uzbek at 360 points.
+- Seen with a keyboard: the normal one on the iPhone simulator, a floating and a physical one on the emulator. At first the bar covered the message field with those two. **Fixed.**
+- Not seen: the normal docked keyboard on Android, and the tab opened from a notification.
+
+### Still to check on real phones
+
+The test build was installed and started on an iPhone 15 Pro and reached the test server. Nothing else was checked there, and no Android phone was used.
+
+- iPhone: everything about blocking (Screen Time): a break opens the app, it ends by itself with Vaqtim closed and after a restart, and coming back early blocks at once.
+- Both: the question about notifications, notifications with Vaqtim closed, and mute.
+- Both: an invite from the website, with Vaqtim installed and without it.
+- Both: the browser while the server doesn't answer.
+- Android: writing in the chat with the normal keyboard; the message field must stay above it.
+- Android: a break on a phone whose maker closes apps in the background.
+- Once, on either phone: a report reaches Telegram, and `/delete` and `/ban` work. This needs a test bot, not the production one.
 
 Needs a test server with the migration, a development build and two accounts. Don't use production for it.
-
-| Check | iPhone | Android |
-|---|---|---|
-| Invite link opens the group page, with Vaqtim installed and without it | Not done | Not done |
-| Notifications are asked for once, right after creating or joining a group | Not done | Not done |
-| Join, start and chat; pushes arrive with Vaqtim closed; mute stops them | Not done | Not done |
-| A one-day break ends by itself with Vaqtim closed | Not done | Not done |
-| The same after restarting the phone during the break | Not done | Not done |
-| Coming back early blocks the app again at once | Not done | Not done |
-| A break taken in airplane mode starts at once and reaches the group later | Not done | Not done |
-| Server unreachable: launch, Home, Protect, the browser and leaving the group still work | Not done | Not done |
-| Turning blocking off in the phone's settings shows on the other phone | Not done | Not done |
-| Too few people: the start moves by a day | Not done | Not done |
-
-Once, on either phone: a report reaches Telegram, and `/delete` and `/ban` work.
 
 ## 28 December 2026: branch `claude/simple-redesign` (simpler pages, smaller type)
 
@@ -251,7 +287,19 @@ Android validation was intentionally deferred to honor the iOS-only instruction.
 - The iOS input accessory toolbar (previous/next/Done) no longer covers the website's bottom navigation. The search input remained focused and editable.
 - Search navigation and Instagram content regression tests passed (15 tests); ESLint and TypeScript passed. No native rebuild or dependency change was needed.
 
+### Permissions during onboarding — 2026-12-31
+
+Android emulator (Android 16, this branch's JavaScript, test server off). The step was opened on its own by link, not at the end of a new sign-up:
+
+- With no app added: all three apps ticked, "Turn on protection", the access dialog, Android's Accessibility settings, and back in Vaqtim all three apps were on. The battery step showed, then the notifications page, Android's own question, and Home.
+- English at normal size, Russian and Uzbek at 360 x 640: the first page, the access dialog and the notifications page fit.
+- The picture guides for Accessibility, battery and usage access, in English and Russian (small screen, scrolls). The usage guide was opened from this step for the test, not from its own page in onboarding. The iPhone drawings were seen on this emulator only.
+- Accessibility was switched on with `adb`, not by hand.
+- Not checked: any iPhone (one Screen Time request, then Apple's list three times in a row), a real Android phone, dark mode, the step at the end of a real sign-up.
+
 ### Protecting the first app during onboarding — 2026-12-29
+
+Replaced on 2026-12-31 by the step above.
 
 Android emulator (Android debug build 1.1.0, this branch's JavaScript, a local stand-in for the server):
 

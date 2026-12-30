@@ -140,7 +140,8 @@ export const togetherTranslations = {
       removeBody: 'Bu odam guruhni va suhbatni boshqa ko‘rmaydi.',
       removeAction: 'Chiqarish',
     },
-    home: { start: 'Do‘stlar bilan Reels’ni tashlang', unread: 'Yangi xabarlar: {{count}}' },
+    tab: 'Do‘stlar',
+    unread: 'Yangi xabarlar: {{count}}',
     choice: {
       title: 'Qanday boshlaysiz?',
       body: 'Vaqtim ikkalasida ham bir xil ishlaydi. Buni keyin ham o‘zgartira olasiz.',
@@ -307,7 +308,8 @@ export const togetherTranslations = {
       removeBody: 'Этот человек больше не увидит группу и чат.',
       removeAction: 'Удалить',
     },
-    home: { start: 'Бросить Reels с друзьями', unread: 'Новые сообщения: {{count}}' },
+    tab: 'Друзья',
+    unread: 'Новые сообщения: {{count}}',
     choice: {
       title: 'Как начнёте?',
       body: 'Vaqtim работает одинаково в обоих случаях. Это можно изменить позже.',
@@ -474,7 +476,8 @@ export const togetherTranslations = {
       removeBody: 'They will no longer see the group or its chat.',
       removeAction: 'Remove',
     },
-    home: { start: 'Leave Reels with friends', unread: 'New messages: {{count}}' },
+    tab: 'Friends',
+    unread: 'New messages: {{count}}',
     choice: {
       title: 'How do you want to start?',
       body: 'Vaqtim works the same either way. You can change this later.',

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { PostHogMaskView } from 'posthog-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { ActionButton, Card, Note, Screen, TopBar } from '../../components/ui';
 import { afterError, NAME_LENGTH, otherGroup, personBody } from '../../features/together/createJoin';
 import { Field, GroupSubmit, useMyName } from '../../features/together/form';
+import { openGroup } from '../../features/together/openGroup';
 import { accountApi } from '../../services/backend/accountSession';
 import { BackendError } from '../../services/backend/client';
 import { inviteCode, startLabel } from '../../services/together/logic';
@@ -46,7 +47,7 @@ function JoinForm({ linked }: { linked: string }) {
       if (!mounted) return;
       if ('textKey' in next) { setAnswer({ code, error: next.textKey }); return; }
       await refreshTogether();
-      if (mounted) router.replace(next.open);
+      if (mounted) openGroup();
     });
     return () => { mounted = false; };
   }, [code, attempt]);

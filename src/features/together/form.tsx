@@ -15,6 +15,7 @@ import { useAccountStore } from '../../store/accountStore';
 import { useTogetherStore } from '../../store/togetherStore';
 import { useAppTheme } from '../../theme';
 import { afterError, nameAnswer, NAME_LENGTH, nextStep } from './createJoin';
+import { openGroup } from './openGroup';
 import { useProtectedGate } from './useProtectedGate';
 
 /** One labelled text field. Masked: names and codes stay out of session replay. */
@@ -86,11 +87,11 @@ export function GroupSubmit({ title, valid, send, stay, onRefusedText }: { title
     try {
       await send();
       useTogetherStore.setState({ rulesVersion: TOGETHER_RULES_VERSION });
-      router.replace('/together');
+      openGroup();
     } catch (failure) {
       const code = failure instanceof BackendError ? failure.code : '';
       const next = afterError(code);
-      if ('open' in next) { await refreshTogether(); if (!stay?.()) router.replace(next.open); return; }
+      if ('open' in next) { await refreshTogether(); if (!stay?.()) openGroup(); return; }
       setError(next.textKey);
       if (code === 'TOGETHER_TEXT_REFUSED') onRefusedText?.();
     } finally { setBusy(false); }

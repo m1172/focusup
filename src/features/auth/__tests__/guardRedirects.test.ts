@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, createElement, type ComponentType, type ReactElement } from 'react';
-import { router, Slot } from 'expo-router';
+import { act, createElement, useEffect, type ComponentType, type ReactElement } from 'react';
+import { router, Slot, usePathname } from 'expo-router';
 import RootLayout from '../../../app/_layout';
 import type { SessionState } from '../../../services/backend/sessionManager';
 import type { FamilyRole } from '../../../store/familyStore';
@@ -10,6 +10,7 @@ import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
 import { useTogetherStore } from '../../../store/togetherStore';
 import { protectionBridge } from '../../../services/protection/nativeBridge';
 import { leaveProtectStep } from '../../onboarding/afterOnboarding';
+import { openGroup } from '../../together/openGroup';
 import { useEntryRedirect } from '../useEntryRedirect';
 import { useLeaveWhenSignedIn } from '../useLeaveWhenSignedIn';
 
@@ -41,6 +42,7 @@ jest.mock('../../../store/accountStore', () => {
   const useAccountStore = Object.assign((select: (account: object) => unknown = (account) => account) => mockPhone((state) => select(state.account)), { subscribe: () => () => undefined, getState: () => mockPhone.getState().account });
   return { mockPhone, useAccountStore };
 });
+function MockPathReader() { const pathname = usePathname(); useEffect(() => { shownPath = pathname; }, [pathname]); return null; }
 let mockLaunchDestination = 'home';
 let mockApps: object = {};
 // A function, because the mocks below run before this file's constants exist.
@@ -79,7 +81,7 @@ jest.mock('../../../services/performance/tapTiming', () => ({ perfLogsEnabled: f
 jest.mock('../../../i18n', () => ({ __esModule: true, default: { language: 'en', t: (key: string) => key } }));
 jest.mock('../../../theme', () => ({ useAppTheme: () => ({ background: '#fff', isDark: false }) }));
 jest.mock('../../../components/ScreenStatusBar', () => ({ ScreenStatusBar: () => null }));
-jest.mock('../../../components/AnalyticsObserver', () => ({ AnalyticsObserver: () => null }));
+jest.mock('../../../components/AnalyticsObserver', () => ({ AnalyticsObserver: MockPathReader }));
 jest.mock('../../../components/AppErrorBoundary', () => ({ AppErrorBoundary: ({ error }: { error: Error }) => { throw error; } }));
 jest.mock('../../../features/family/FamilyNotice', () => ({ FamilyNotice: () => null }));
 jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () => null }));
@@ -123,6 +125,9 @@ const stack = () => {
   return root ? root.routes.slice(0, root.index + 1).map((route) => route.name) : [];
 };
 const shown = () => stack().at(-1);
+let shownPath = '';
+/** The address of the shown screen, tabs included. */
+const path = () => shownPath;
 
 async function open(person: Phone, location: string, followLaunchScreen = false) {
   // As in the app: the layout shows a spinner until the saved account is loaded.
@@ -376,14 +381,27 @@ describe('after onboarding', () => {
       expect(stack()).toEqual(['(tabs)']);
     });
 
-    test('the paywall waits until someone who picked a group is back on Home', async () => {
+    test('the paywall waits until someone who picked a group leaves the group tab', async () => {
       await signUpFromOnboarding();
       await act(async () => { router.replace('/together/create'); });
       expect(stack()).toEqual(['(tabs)', 'together/create']);
-      await act(async () => { router.replace('/together'); });
-      expect(stack()).toEqual(['(tabs)', 'together/index']);
-      await act(async () => { router.back(); });
+      await act(async () => { openGroup(); });
+      expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+      await act(async () => { router.navigate('/'); });
       expect(stack()).toEqual(['(tabs)', 'pro']);
+    });
+
+    test.each(['/', '/settings', '/support', '/browser/instagram', '/together/join'])('opens the group tab from %s without a second copy of the tabs', async (from) => {
+      await open(people.signedIn, '/', true);
+      await act(async () => { router.push(from as '/'); });
+      await act(async () => { openGroup(); });
+      expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+    });
+
+    test('opens the group tab when the app started on another screen', async () => {
+      await open(people.signedIn, '/together/join');
+      await act(async () => { openGroup(); });
+      expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
     });
 
     test('someone who finished onboarding before never sees the choice', async () => {

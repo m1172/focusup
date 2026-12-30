@@ -1,4 +1,4 @@
-import { afterOnboarding, suggestedApp } from '../afterOnboarding';
+import { afterOnboarding, asksForNotifications } from '../afterOnboarding';
 
 const base = { protectPending: true, togetherPending: false, paywallPending: true, checked: true, supported: true, alreadyProtected: false };
 
@@ -25,14 +25,19 @@ describe('what opens on Home after onboarding', () => {
   });
 });
 
-describe('the app chosen in advance', () => {
-  it('is the one measured as used most', () => {
-    expect(suggestedApp({ instagram: 20, youtube: 75, tiktok: 40 })).toBe('youtube');
+describe('the notifications page', () => {
+  const canAsk = { onboarding: true, granted: false, canAskAgain: true };
+
+  it('follows protection during onboarding while the system can still ask', () => {
+    expect(asksForNotifications(canAsk)).toBe(true);
   });
 
-  it('is Instagram without measured time', () => {
-    expect(suggestedApp(null)).toBe('instagram');
-    expect(suggestedApp({})).toBe('instagram');
-    expect(suggestedApp({ instagram: 0, youtube: 0, tiktok: 0 })).toBe('instagram');
+  it('stays away when there is nothing to ask', () => {
+    expect(asksForNotifications({ ...canAsk, granted: true })).toBe(false);
+    expect(asksForNotifications({ ...canAsk, canAskAgain: false })).toBe(false);
+  });
+
+  it('stays away when the step was opened later, from a group', () => {
+    expect(asksForNotifications({ ...canAsk, onboarding: false })).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { appCatalog } from '../apps/catalog';
 import { TurnOffSheet } from './FrictionControls';
 import { useKeepRunningStep } from './KeepRunningSheet';
-import { enableAfterNativeBlock, isRealAppBlocked } from './nativeAppSetup';
+import { enableAfterNativeBlock, enableAppsAfterNativeBlock, isRealAppBlocked } from './nativeAppSetup';
 import { appDailySavings, SHORT_VIDEO_FILTER, usualMinutes, type SavingsAppId } from '../savings/savings';
 import { useAppStore } from '../../store/appStore';
 import { useOnboardingStore } from '../../store/onboardingStore';
@@ -46,25 +46,38 @@ export function useAppConnection() {
   const isConnected = (appId: SocialAppId) => locked(appId) || (Boolean(apps[appId]?.enabled)
     && (!isSavingsApp(appId) || isRealAppBlocked(appId, blockSwitches.includes(appId), status, checked)));
 
+  const turnOn = (appId: SocialAppId) => {
+    const feed = isSavingsApp(appId) ? SHORT_VIDEO_FILTER[appId] : null;
+    if (!useAppStore.getState().apps[appId]?.enabled) setAppEnabled(appId, true);
+    if (feed && !useAppStore.getState().apps[appId]?.filters[feed]) setFilter(appId, feed, true);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
   // `confirmed`: the caller already explained the permission. The app is added only once its real app is blocked.
   const connect = (appId: SocialAppId, confirmed = false) => {
-    const feed = isSavingsApp(appId) ? SHORT_VIDEO_FILTER[appId] : null;
-    const turnOn = () => {
-      if (!useAppStore.getState().apps[appId]?.enabled) setAppEnabled(appId, true);
-      if (feed && !useAppStore.getState().apps[appId]?.filters[feed]) setFilter(appId, feed, true);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    };
-    if (!feed || !isSavingsApp(appId)) { turnOn(); return; }
+    if (!isSavingsApp(appId)) { turnOn(appId); return; }
     const name = appCatalog[appId].name;
     void enableAfterNativeBlock(appId, name, FEED_NAME[appId], (blocked) => {
       if (!blocked) { Alert.alert(t('ui.cannotAddTitle', { name }), t('ui.cannotAddBody')); return; }
       setBlocking(appId, 'blockNativeApp', true);
-      turnOn();
+      turnOn(appId);
       // Android: one more step so battery saving does not stop the block later.
       keepRunning.offer();
     }, { confirmed }).then((state) => {
       // iOS: Screen Time access was refused, so the app stays out. Android finishes in system settings and adds it on return.
       if (state === 'needsPermission' && Platform.OS === 'ios') Alert.alert(t('ui.cannotAddTitle', { name }), t('ui.noAccessBody', { name }));
+    }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
+  };
+  /** Several apps after one explanation, which the caller has already shown (onboarding). */
+  const connectAll = (appIds: SavingsAppId[]) => {
+    const picked = appIds.map((appId) => ({ appId, name: appCatalog[appId].name, feature: FEED_NAME[appId] }));
+    void enableAppsAfterNativeBlock(picked, (appId, blocked) => {
+      if (!blocked) return;
+      setBlocking(appId, 'blockNativeApp', true);
+      turnOn(appId);
+      keepRunning.offer();
+    }).then((state) => {
+      if (state === 'unsupported') Alert.alert(t('ui.cannotAddAppsTitle'), t('ui.cannotAddBody'));
+      if (state === 'needsPermission' && Platform.OS === 'ios') Alert.alert(t('ui.cannotAddAppsTitle'), t('ui.noAccessAppsBody'));
     }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
   };
   const disconnect = (appId: SocialAppId) => {
@@ -81,5 +94,5 @@ export function useAppConnection() {
     // Disconnecting unlocks the real app too, so nothing stays blocked for an app Vaqtim no longer shows.
     onTurnOff={() => { if (turnOff) { setAppEnabled(turnOff, false); setBlocking(turnOff, 'blockNativeApp', false); } setTurnOff(null); }} /></>;
 
-  return { connect, disconnect, isConnected, sheet };
+  return { connect, connectAll, disconnect, isConnected, sheet };
 }

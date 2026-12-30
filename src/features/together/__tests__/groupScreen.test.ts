@@ -1,6 +1,6 @@
 import React, { createElement, type ReactNode } from 'react';
 import TogetherBreakScreen from '../../../app/together/break';
-import TogetherScreen from '../../../app/together/index';
+import TogetherScreen from '../../../app/(tabs)/together';
 import JoinTogetherScreen from '../../../app/together/join';
 import type { TogetherGroup } from '../../../services/together/types';
 import { useTogetherStore } from '../../../store/togetherStore';
@@ -25,7 +25,9 @@ jest.mock('posthog-react-native', () => {
   return { PostHogMaskView: ({ children }: { children?: import('react').ReactNode }) => React.createElement('mask', null, children) };
 });
 let mockParams: { code?: string } = {};
-jest.mock('expo-router', () => ({ router: {}, useFocusEffect: () => undefined, useLocalSearchParams: () => mockParams, Redirect: () => null }));
+jest.mock('expo-router', () => ({ router: {}, useFocusEffect: () => undefined, useLocalSearchParams: () => mockParams, Redirect: ({ href }: { href: string }) => `redirect ${href}` }));
+let mockAllowed = true;
+jest.mock('../togetherTab', () => ({ useShowsTogetherTab: () => mockAllowed }));
 jest.mock('../../../components/AppIcon', () => ({ AppIcon: () => null }));
 jest.mock('../../apps/catalog', () => ({ appCatalog: { instagram: { name: 'Instagram' }, youtube: { name: 'YouTube' } } }));
 jest.mock('../useProtectedGate', () => ({ useProtectedGate: () => ({}) }));
@@ -49,7 +51,7 @@ jest.mock('../../../components/ui', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- As above.
   const React = require('react') as typeof import('react');
   const box = ({ title, children }: { title?: string; children?: import('react').ReactNode }) => React.createElement('div', null, title, children);
-  return { ActionButton: box, BackButton: box, BackgroundGlow: () => null, Card: box, ListCard: box, RadioDot: () => null, CircleButton: () => null, Note: box, Screen: box, Sheet: () => null, SettingRow: box, Toggle: () => null, TopBar: box, EmptyState: box };
+  return { ActionButton: box, BackButton: box, Heading: box, TAB_BAR_HEIGHT: 58, tabBarBottom: () => 12, BackgroundGlow: () => null, Card: box, ListCard: box, RadioDot: () => null, CircleButton: () => null, Note: box, Screen: box, Sheet: () => null, SettingRow: box, Toggle: () => null, TopBar: box, EmptyState: box };
 });
 jest.mock('../../support/push', () => ({ syncSupportPush: jest.fn() }));
 jest.mock('../../../services/backend/accountSession', () => ({ accountApi: () => ({}) }));
@@ -91,6 +93,12 @@ it('offers a group or a code to someone without one', () => {
   const page = renderToStaticMarkup(createElement(TogetherScreen));
   expect(page).toContain('together.empty.create');
   expect(page).toContain('together.empty.join');
+});
+
+it('sends a phone without groups back to Home', () => {
+  mockAllowed = false;
+  expect(open('active')).toBe('redirect /(tabs)');
+  mockAllowed = true;
 });
 
 it('keeps the app and the running break out of session replay', () => {

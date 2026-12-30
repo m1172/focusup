@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
-import { router, usePathname, useRootNavigationState } from 'expo-router';
+import { usePathname, useRootNavigationState } from 'expo-router';
 import { isTogetherPush } from '../../services/notifications/supportPush';
 import { refreshTogether } from '../../services/together/sync';
+import { openGroup } from './openGroup';
 
 /** Opens the group when its notification is tapped, also from a cold start, and fetches news when one arrives. */
 export function TogetherPushOpener({ enabled }: { enabled: boolean }) {
@@ -19,7 +20,7 @@ export function TogetherPushOpener({ enabled }: { enabled: boolean }) {
     if (!ready || !response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER || !isTogetherPush(response.notification)) return;
     // Clearing first keeps the same tap from opening the group again after a remount.
     Notifications.clearLastNotificationResponse();
-    if (pathname !== '/together') router.push('/together');
+    if (pathname !== '/together') openGroup();
   }, [ready, response, pathname]);
   return null;
 }

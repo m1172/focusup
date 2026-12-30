@@ -20,13 +20,14 @@ import { afterOnboarding } from './afterOnboarding';
  * current screen with Home, and a screen opened before that was replaced too, so nobody saw it.
  */
 export function OnboardingFollowUp({ enabled }: { enabled: boolean }) {
-  const homeShown = useSegments()[0] === '(tabs)';
+  const pathname = usePathname();
+  // The group is a tab too, but someone who just made one is still busy there.
+  const homeShown = useSegments()[0] === '(tabs)' && pathname !== '/together';
   const protectPending = useOnboardingStore((s) => s.protectPending);
   const togetherPending = useOnboardingStore((s) => s.togetherPending);
   const paywallPending = useOnboardingStore((s) => s.paywallPending);
   const checked = useProtectionStatusStore((s) => s.checked);
   // The choice counts as answered as soon as it is on screen: closing the app or going Back means solo.
-  const pathname = usePathname();
   const choiceShown = pathname === '/onboarding/together' || pathname.startsWith('/together');
   useEffect(() => { if (choiceShown && togetherPending) useOnboardingStore.getState().clearTogetherStep(); }, [choiceShown, togetherPending]);
   useEffect(() => {

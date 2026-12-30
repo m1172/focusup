@@ -56,3 +56,8 @@ export function personStatus(person: TogetherPerson, now: number, t: TFunction):
   if (person.status === 'unprotected' || person.status === 'unseen') return { tone: 'off', text: t(`together.status.${person.status}`) };
   return { tone: 'in', text: t('together.status.in') };
 }
+
+/** The space under the message field. The tab bar floats over the bottom of the screen, and a keyboard hides it only as far as it reaches. */
+export function roomUnderInput(keyboardHeight: number, tabBar: number): number {
+  return Math.max(10, tabBar - keyboardHeight);
+}
