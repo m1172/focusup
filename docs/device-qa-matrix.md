@@ -2,6 +2,30 @@
 
 What was really looked at on a simulator, an emulator or a phone, newest first. "Seen" means the screen was opened and looked at in that build. **Nothing in this file was tested on a real phone.** The checks a real phone still has to pass are in [launch/selling-checklist.md](launch/selling-checklist.md), section E.
 
+## 30 December 2026: branch `feat/together` (Vaqtim Together)
+
+iPhone 13 mini simulator, Uzbek, light and dark mode, a debug build with the switch turned on by hand, and a throwaway server on this computer. A simulator can't block apps, so "protected" was faked.
+
+Seen: the empty page, creating (refused correctly when the phone can't block), joining with a code, the rules, waiting for the start, a running group on day 4, a break and the early return, the chat, a refused link, reporting, blocking and unblocking, the menu, the results, the "alone or with friends" page after onboarding, the Home row and the invite page (in a desktop browser).
+
+### Still to check on two real phones (one iPhone, one Android)
+
+Needs a test server with the migration, a development build and two accounts. Don't use production for it.
+
+| Check | iPhone | Android |
+|---|---|---|
+| Invite link opens the group page, with Vaqtim installed and without it | Not done | Not done |
+| Join, start and chat; pushes arrive with Vaqtim closed; mute stops them | Not done | Not done |
+| A one-day break ends by itself with Vaqtim closed | Not done | Not done |
+| The same after restarting the phone during the break | Not done | Not done |
+| Coming back early blocks the app again at once | Not done | Not done |
+| A break taken in airplane mode starts at once and reaches the group later | Not done | Not done |
+| Server unreachable: launch, Home, Protect, the browser and leaving the group still work | Not done | Not done |
+| Turning blocking off in the phone's settings shows on the other phone | Not done | Not done |
+| Too few people: the start moves by a day | Not done | Not done |
+
+Once, on either phone: a report reaches Telegram, and `/delete` and `/ban` work.
+
 ## 28 December 2026: branch `claude/simple-redesign` (simpler pages, smaller type)
 
 Devices:

@@ -163,7 +163,52 @@ Before the user is sent to Android settings, Vaqtim shows an in-app disclosure t
 
   Use Instagram instead of YouTube in the video only after its Reels screen has been confirmed to close on a real phone (see the checklist).
 
-## 7. What is not drafted here
+## 7. Vaqtim Together (groups with friends): what changes when it launches
+
+Use this section only with the first build that has `TOGETHER_ENABLED = true`. It adds a chat between users, so it goes out in a store build with these answers changed in the same submission.
+
+**App Store privacy label.** Both types are already in the table of [app-store.md §4](app-store.md#4-app-privacy-the-privacy-nutrition-label); they get a second reason:
+
+| Data type | Linked to the user | Used for | Why |
+|---|---|---|---|
+| User Content → Other User Content | Yes | App Functionality | Group messages, group name, breaks and reports |
+| Contact Info → Name | Yes | App Functionality | The name the other people in the group see |
+| Usage Data → Other Usage Data | Yes | App Functionality | Whether blocking is on, one yes or no, shown to the group |
+
+Check Apple's current wording for *User Content → Emails or Text Messages* before submitting. If it covers messages sent inside an app, choose that type for the group chat. Tracking: **No**.
+
+**Apple age rating.** User-generated content: **Yes**. Messaging and chat: **Yes**, now also Vaqtim's own chat between people who know each other's code, not only Instagram messages.
+
+**Google Play data safety.** Add or change:
+
+| Data type | Collected | Shared | Optional? | Purposes |
+|---|---|---|---|---|
+| Messages → Other in-app messages (group chat, next to the support chat) | Yes | No | Optional | App functionality |
+| Personal info → Name (shown to the group) | Yes | No | Optional | App functionality |
+| App activity → Other actions (breaks, whether blocking is on) | Yes | No | Optional | App functionality |
+
+What a person sends to their own group is sent because they chose to, and Telegram and Expo process it for us, so none of it counts as "shared". Data deletion: messages go with the account.
+
+**Google Play content rating (IARC).** Users can interact or exchange content: **Yes**, also through Vaqtim's own chat. Users can report and block: **Yes**. The chat is not public.
+
+**Review notes** (add to the notes in §3):
+
+```
+GROUPS WITH FRIENDS (free, optional)
+Home → "Leave Reels with friends". Up to 8 people who have the same invite code leave Reels together for 14 days and can write to each other. There is no public list of groups or people. The app works fully without a group.
+The demo account is already in a group with sample messages.
+- Rules: shown before a person creates or joins a group, and part of the Terms of Use.
+- Filter: messages with offensive words or links are refused.
+- Report or block: tap a message from someone else. Reports reach our team, who delete the message or close groups to the person.
+- Leave or mute: the menu at the top right of the group.
+- Contact: Settings → "Chat with the team", or the support email in the listing.
+```
+
+Before submitting, make the demo group: the review account and a second account of ours, a few sample messages, and a start day so that the group is still running during the review. Check that the menu names above match the build.
+
+**What someone has to do every day after launch:** read the reports in the support Telegram group and answer them with `/delete` or `/ban`.
+
+## 8. What is not drafted here
 
 - Screenshots of the purchase screen (Apple asks for one per subscription for review): take them from the sandbox build.
 - Prices per country: pick the price points in each console and check the Uzbekistan storefront.

@@ -14,6 +14,7 @@ Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps peo
 - **The real app gets blocked.** When you add an app on the Protect tab, Vaqtim blocks the real app on the phone: Screen Time (Family Controls) on iOS, an Accessibility service on Android. On iOS, opening the real app sends the user to Vaqtim instead. On Android, Instagram and YouTube stay usable and only their Reels and Shorts screens are closed and the Reels or Shorts button is covered with a patch that takes no touches (view IDs in `src/services/protection/androidFeeds.ts`, replaceable from `vaqtim.pages.dev/android-feed-screens.json`; an empty screen list there blocks the whole app again, an empty `buttons` list switches the cover off); TikTok is blocked whole. Schedules, sleep, limits, Hard Mode and an app blocked by a parent (Vaqtim Family) block the whole app on both.
 - **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 5, 10, 15 or 30 minutes to post, 3 times a day).
 - **Pro extras (switched on for 1.1.0, from the `release/1.1-all-features` branch):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics and YouTube comment hiding.
+- **Vaqtim Together (built, switched off):** a free group of 2 to 8 friends that leaves Reels together for 14 days, with its own chat. A break means writing the admission text to the group, and lasts a day at most. Design: `docs/superpowers/specs/2026-12-30-vaqtim-together-design.md`.
 - **Languages:** Uzbek, Russian and English, everywhere: app, store listings and website. A new user starts in the phone's language, or in English when Vaqtim doesn't have it (`src/utils/phoneLanguage.ts`).
 
 | Item | Value |
@@ -61,6 +62,8 @@ These come straight from the project owner. Following them matters more than fin
 19. **New backed-up settings go in `extensions`.** The backup format the live server and older builds know is fixed; grayscale, daily limits and filters added since (`EXTENSION_FILTERS`) live in `payload.extensions` (`src/services/backend/settingsExtensions.ts`, `backend/src/settingsCompat.ts`). Builds send `X-Vaqtim-Settings: 2`; older builds never see extensions, and their saves keep them. If the server rejects extensions (not deployed yet), the app saves without them.
 20. **The "Vaqtim features" page tells the truth.** `src/services/capabilities/features.ts` lists every feature as available, experimental or not available. Change it together with the feature, and keep `docs/product-capabilities.md` in step.
 
+22. **A solo user never waits for the group server, and leaving a group always works, also offline.** Vaqtim Together only adds to the app: launch, Home, Protect, onboarding and the browser must work the same without a group, without friends and without a connection. A break ends by itself after a day, and nothing in a group may turn blocking off for longer.
+
 ---
 
 ## 3. Release switches
@@ -75,6 +78,7 @@ Some features are switched on or off in code. Change a switch and its partner to
 | `WEBSITE_BLOCKING` | `src/config/release.ts` | `false` | iOS applies the web filter to every web view, including Vaqtim's own, which showed "Website Not Allowed" |
 | `FAMILY_ENABLED` | `src/config/release.ts` | `false` (hidden since 30 December 2026) | `PRO_ENABLED` must be on when this is on (Family includes Pro); server secret `FAMILY_ENROLLMENT_ENABLED` (default `false`) and `FAMILY_COUNTRIES` (`UZ`); `enabled` in the `withMonitoringTool` plugin options in `app.json` (Play's `isMonitoringTool`); the launch checks in `docs/family.md` |
 | `WIDGETS_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | `quickLaunchWidget` in the `withFocusUpProtection` options and `enabled` in the `withQuickLaunchWidget` options in `app.json`; new `ios.runtimeVersion` and `android.runtimeVersion` values |
+| `TOGETHER_ENABLED` | `src/config/release.ts` | `false` (not launched) | server secret `TOGETHER_ENABLED` (default `false`; while off nobody can create or join a group, but people already in one can still chat and leave), migration `202612300001_together.sql`, the Telegram support chat for reports, the website with `/g/CODE` and the new Privacy Policy and Terms, and the store answers in `docs/launch/store-drafts.md` §7. Ship it in a store build, not over the air |
 
 `npm run release:check` fails when a switch and its partner in `app.json` disagree, when Family is on without Pro, or when the support email differs between the website, `eas.json` and `.env.production` (`scripts/release-checks.js`).
 
@@ -94,6 +98,7 @@ src/features/            Screen pieces and logic per area (protection, webview, 
 src/services/
   blockers/              Scripts injected into the pages that hide feeds (instagram/, youtube/, tiktok/)
   social-browser/        WebView routing, page messages, Instagram account switcher, app-promo hiding
+  together/              Vaqtim Together: group state, offline outbox, breaks, reports (screens in src/app/together/, pieces in src/features/together/)
   protection/            Builds the native blocking plan (engine.ts) and calls native code (nativeBridge.ts)
   remote-config/         Blocker rules fetched from vaqtim.pages.dev/blocker-config.json, and Android Reels/Shorts screen and button IDs from android-feed-screens.json, so both can change without a new build
   backend/               Account session and API client

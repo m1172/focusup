@@ -179,6 +179,16 @@ When a reply is saved, the webhook also sends a push notification ("FocusUp" plu
 
 Needs no new secrets, but remote push only works in a development or store build (not Expo Go on Android) with push credentials set up in EAS: run `npx eas-cli@latest credentials` for an APNs key on iOS and an FCM V1 service account key on Android. If you turn on enhanced push security in the EAS dashboard, the backend will also need an Expo access token, which it doesn't send yet.
 
+## Vaqtim Together (groups with friends)
+
+Groups, their chat, breaks and reports live in `backend/src/together.ts` and `supabase/migrations/202612300001_together.sql`. All tables are private; only the API calls the database functions. Routes start with `/v1/together` and are listed in the design (`docs/superpowers/specs/2026-12-30-vaqtim-together-design.md`).
+
+- Secret `TOGETHER_ENABLED` (default `false`): while it is off nobody can create or join a group. People already in a group can still read, write, take a break and leave.
+- Order: apply the migration, deploy `focusup-api`, then set the secret. Each step needs the owner's OK. The app has its own switch in `src/config/release.ts`.
+- **Reports** use the support chat's Telegram bot and group, so set that up first. A report arrives as a post that starts with 🚩. Reply `/delete` to remove the message, or `/ban` to also remove the person and close groups to them. Someone should read reports within a day. Without Telegram the report is saved, but the app says "try again".
+- Pushes go through the same Expo service as support replies.
+- Old data is removed during later requests: groups 30 days after they end, reports after 90 days. There is no scheduled job.
+
 ## Deployment and checks
 
 Build and run the independent backend:

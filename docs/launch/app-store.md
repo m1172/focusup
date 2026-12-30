@@ -113,7 +113,13 @@ To test Family you need two devices; a short video of the pairing flow is at <li
 8. **Record the Family video** for the note above (two phones are hard for a reviewer to set up), and give the reviewer account an active sandbox subscription path: nothing to pre-buy, the sandbox purchase works in the review build.
 9. **Server:** `REVENUECAT_SANDBOX_PURCHASES` must be `allow` and RevenueCat's sandbox access on **Anybody** while the build is in review, or the reviewer's purchase will not unlock.
 
+## 9. When Vaqtim Together launches
+
+The groups are in the code but switched off (`TOGETHER_ENABLED = false`). The build that turns them on has a chat between users, so change the privacy label, the age-rating answers and the review notes in the same submission: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Deploy the website first, because the Privacy Policy, the Terms and the invite page `/g/CODE` are part of it.
+
 ## Review risks to know
+
+- **Guideline 1.2 (user-generated content), only once Vaqtim Together is on:** Apple wants a filter, a way to report, a way to block and published contact details, and quick action on reports. All four are in the app; the owner's side has to read the reports.
 
 - **Guideline 5.2.2 (third-party content):** Apple can ask whether you have permission to show Instagram and YouTube. The notes above explain that users load the services' public websites with their own accounts, as similar apps on the App Store do. If Apple asks, answer in Resolution Center with the same explanation.
 - **Guideline 4.3 (similar apps):** build 6 was rejected on 7 November 2026 because its feature set matched many other apps. For build 8 the onboarding was cut from 10 steps to 4 (the age, "why", life-in-weeks, "instead", goals and hold-to-commit screens were removed) and the listing was renamed from "Block Reels & Shorts" to "Calm Social Media". The app's features did not change. A bigger alternative, task-focused sessions, is kept in the git stash "build 7: task-focused sessions".
