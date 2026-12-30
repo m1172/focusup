@@ -98,3 +98,18 @@ test('registers and removes the reply-notification push token on the private rou
   await api.removeSupportPushToken('ExponentPushToken[abc]');
   expect(fetcher.mock.calls[1][1]).toEqual(expect.objectContaining({ method: 'DELETE', body: JSON.stringify({ token: 'ExponentPushToken[abc]' }) }));
 });
+
+test('group requests use the paths and bodies the server expects', async () => {
+  const fetcher = jest.fn().mockResolvedValue(response(200, {}));
+  const api = createBackendClient({ baseUrl: 'https://api.example.com', getAccessToken: () => 'token', fetch: fetcher });
+  await api.getTogether(12.7);
+  await api.getOlderTogether(5);
+  await api.reportTogetherStatus(false);
+  await api.unblockTogether('b/1');
+  await api.sendTogetherBreak({ groupId: 'g', breakId: 'b', secondsAgo: 3, body: 'text' });
+  expect(fetcher.mock.calls.map(([url, init]) => [init.method, url.replace('https://api.example.com', ''), init.body])).toEqual([
+    ['GET', '/v1/together?after=12', undefined], ['GET', '/v1/together/messages?before=5', undefined],
+    ['POST', '/v1/together/status', '{"protected":false}'], ['DELETE', '/v1/together/blocks/b%2F1', undefined],
+    ['POST', '/v1/together/break', '{"groupId":"g","breakId":"b","secondsAgo":3,"body":"text"}'],
+  ]);
+});

@@ -43,3 +43,11 @@ export const FAMILY_ENABLED: boolean = false;
  * and this switch go together, with new `ios.runtimeVersion` and `android.runtimeVersion` values.
  */
 export const WIDGETS_ENABLED: boolean = true;
+
+/**
+ * Vaqtim Together: groups of friends, their chat and the one-day break. While false nothing of it shows: no Home row,
+ * no onboarding page, no routes and no requests. The server has its own switch, `TOGETHER_ENABLED`
+ * (backend/src/config.ts), and both must be on for people to create or join a group. Turning it on changes the
+ * privacy and age-rating answers in both stores (docs/launch/store-drafts.md), so it ships in a store build.
+ */
+export const TOGETHER_ENABLED: boolean = false;
