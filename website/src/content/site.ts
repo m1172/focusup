@@ -16,7 +16,8 @@ export const STORE = { ios: process.env.NEXT_PUBLIC_APP_STORE_URL ?? APP_STORE_U
 // Pro and Family: base USD prices (docs/subscriptions-setup.md). The stores show the local price.
 // Until they are on sale, the plans show "Coming soon"; build with NEXT_PUBLIC_PLANS_LIVE=1 at launch.
 export const PLANS_LIVE = process.env.NEXT_PUBLIC_PLANS_LIVE === '1';
-export const PRICES = { pro: { month: 1.99, year: 14.99 }, family: { month: 3.99, year: 29.99 } } as const;
+// `firstMonth`: what a new Pro subscriber pays for the first month of the monthly plan.
+export const PRICES = { pro: { month: 1.99, year: 11.99, firstMonth: 0.99 }, family: { month: 3.99, year: 29.99 } } as const;
 export const UPDATED: Record<Locale, string> = { uz: '2026-yil 29-dekabr', ru: '29 декабря 2026 г.', en: '29 December 2026' };
 
 export const content = {
@@ -99,7 +100,7 @@ export const content = {
     pricing: {
       title: 'Asosiysi bepul. Ko‘proq kerak bo‘lsa — Pro va Family',
       lead: 'Reels, Shorts va For You’siz ijtimoiy tarmoqlar hamma uchun bepul. Pro va Family qo‘shimcha imkoniyatlar beradi.',
-      monthly: 'Oylik', yearly: 'Yillik', perMonth: '/oy', perYear: '/yil', save: 'Yillikda tejaysiz', yearlyNote: 'oyiga {{price}} ga teng',
+      monthly: 'Oylik', yearly: 'Yillik', perMonth: '/oy', perYear: '/yil', save: 'Yillikda tejaysiz', yearlyNote: 'oyiga {{price}} ga teng', firstMonthNote: 'yangi obunachiga birinchi oy {{price}}',
       soon: 'Tez orada', now: 'Hozir mavjud', popular: 'Oila uchun',
       free: { name: 'Bepul', price: '$0', tagline: 'Har kim uchun, doim', items: ['Instagram, YouTube va TikTok Reels, Shorts va For You’siz', 'Asl ilovalarni bloklash', 'Explore, tavsiyalar va Stories filtrlari', 'Jadvallar, uyqu rejimi va kunlik limitlar', 'Post rejimi', 'Oq-qora rejim'] },
       pro: { name: 'Pro', tagline: 'Qat’iy bo‘lishni istaganlar uchun', items: ['Bepul tarifdagi hamma narsa', 'Qattiq rejim: tugaguncha o‘chirib bo‘lmaydi', 'Tanaffuslar: ilovani bir necha daqiqaga ochish', 'Boshqa ilovalarni ham bloklash', 'Batafsil statistika', 'YouTube izohlarini yashirish', 'iPhone: kattalar saytlari filtri va o‘chirishdan himoya'] },
@@ -202,7 +203,7 @@ export const content = {
     pricing: {
       title: 'Главное бесплатно. Нужно больше — Pro и Family',
       lead: 'Соцсети без Reels, Shorts и For You бесплатны для всех. Pro и Family добавляют больше возможностей.',
-      monthly: 'Месяц', yearly: 'Год', perMonth: '/мес', perYear: '/год', save: 'Выгоднее за год', yearlyNote: 'это {{price}} в месяц',
+      monthly: 'Месяц', yearly: 'Год', perMonth: '/мес', perYear: '/год', save: 'Выгоднее за год', yearlyNote: 'это {{price}} в месяц', firstMonthNote: 'первый месяц {{price}} для новых подписчиков',
       soon: 'Скоро', now: 'Уже доступно', popular: 'Для семьи',
       free: { name: 'Бесплатно', price: '$0', tagline: 'Для всех, навсегда', items: ['Instagram, YouTube и TikTok без Reels, Shorts и For You', 'Блокировка настоящих приложений', 'Фильтры Explore, рекомендаций и Stories', 'Расписания, режим сна и дневные лимиты', 'Режим публикации', 'Чёрно-белый режим'] },
       pro: { name: 'Pro', tagline: 'Для тех, кто хочет строже', items: ['Всё из бесплатного', 'Строгий режим: не выключить до конца', 'Перерывы: открыть приложение на несколько минут', 'Блокировка других приложений', 'Подробная статистика', 'Скрытие комментариев YouTube', 'iPhone: фильтр сайтов для взрослых и защита от удаления'] },
@@ -305,7 +306,7 @@ export const content = {
     pricing: {
       title: 'The essentials are free. Want more? Pro and Family',
       lead: 'Social apps without Reels, Shorts and For You are free for everyone. Pro and Family add more.',
-      monthly: 'Monthly', yearly: 'Yearly', perMonth: '/mo', perYear: '/yr', save: 'Save with yearly', yearlyNote: 'just {{price}} a month',
+      monthly: 'Monthly', yearly: 'Yearly', perMonth: '/mo', perYear: '/yr', save: 'Save with yearly', yearlyNote: 'just {{price}} a month', firstMonthNote: 'first month {{price}} for new subscribers',
       soon: 'Coming soon', now: 'Available now', popular: 'For families',
       free: { name: 'Free', price: '$0', tagline: 'For everyone, always', items: ['Instagram, YouTube and TikTok without Reels, Shorts and For You', 'Block the real apps', 'Explore, recommendation and Stories filters', 'Schedules, Sleep Mode and daily limits', 'Post mode', 'Grayscale'] },
       pro: { name: 'Pro', tagline: 'For when you want it stricter', items: ['Everything in Free', 'Hard Mode: can’t be turned off until it ends', 'Breaks: open an app for a few minutes', 'Block other apps too', 'Detailed statistics', 'Hide YouTube comments', 'iPhone: adult-site filter and delete protection'] },

@@ -16,8 +16,8 @@ Group name (shown on the manage screen): **Vaqtim**. Rank **Family above Pro**; 
 
 | Product ID | Price | English name | Russian name | Uzbek name |
 |---|---|---|---|---|
-| `focusup_pro_monthly` | $1.99 / month | Vaqtim Pro (monthly) | Vaqtim Pro (месяц) | Vaqtim Pro (oylik) |
-| `focusup_pro_annual` | $14.99 / year | Vaqtim Pro (yearly) | Vaqtim Pro (год) | Vaqtim Pro (yillik) |
+| `focusup_pro_monthly` | $1.99 / month, first month $0.99 | Vaqtim Pro (monthly) | Vaqtim Pro (месяц) | Vaqtim Pro (oylik) |
+| `focusup_pro_annual` | $11.99 / year | Vaqtim Pro (yearly) | Vaqtim Pro (год) | Vaqtim Pro (yillik) |
 | `focusup_family_monthly` | $3.99 / month | Vaqtim Family (monthly) | Vaqtim Family (месяц) | Vaqtim Family (oylik) |
 | `focusup_family_annual` | $29.99 / year | Vaqtim Family (yearly) | Vaqtim Family (год) | Vaqtim Family (yillik) |
 
@@ -81,7 +81,7 @@ FREE (no purchase needed)
 3. On the Protect tab, tap an app to add it. Vaqtim explains the Screen Time permission, iOS asks for it and shows Apple's app picker; choose the same app there. The original app is then locked and opening it leads back to the clean version inside Vaqtim. Schedules, Sleep Mode and daily limits on this tab are free too.
 
 SUBSCRIPTIONS (Apple In-App Purchase)
-4. Settings → the plans card opens the purchase screen. It lists Vaqtim Pro and Vaqtim Family, monthly and yearly, with the store price. "Restore purchases" and "Manage subscription" are on the same screen.
+4. Settings → the plans card opens the purchase screen. It lists Vaqtim Pro and Vaqtim Family, monthly and yearly, with the store price. A new subscriber also sees the introductory price of the first month of Vaqtim Pro (monthly), with the full price after it. "Restore purchases" and "Manage subscription" are on the same screen.
 5. Vaqtim Pro adds Hard Mode (protection that needs a typed confirmation to turn off), short breaks, blocking extra apps and detailed statistics.
 6. Vaqtim Family includes Pro for the parent and lets the parent manage up to three children, each with one phone.
 

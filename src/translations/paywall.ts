@@ -34,7 +34,9 @@ export const paywallTranslations = {
     unavailable: 'Keyinroq qayta urinib ko‘ring. Bepul funksiyalar ishlashda davom etadi.',
     perMonth: 'Oyiga {{price}}',
     perYear: 'Yiliga {{price}}',
-    cta: { annual: 'Obuna bo‘lish · yiliga {{price}}', monthly: 'Obuna bo‘lish · oyiga {{price}}' },
+    firstMonth: 'Birinchi oy {{price}}',
+    thenPerMonth: 'Keyin oyiga {{price}}',
+    cta: { annual: 'Obuna bo‘lish · yiliga {{price}}', monthly: 'Obuna bo‘lish · oyiga {{price}}', firstMonth: 'Birinchi oy {{first}}, keyin oyiga {{price}}' },
     cancel: { ios: 'Istalgan vaqtda App Store’da bekor qilasiz.', android: 'Istalgan vaqtda Google Play’da bekor qilasiz.' },
     success: {
       title: { pro: 'Pro yoqildi!', family: 'Family yoqildi!' },
@@ -87,7 +89,9 @@ export const paywallTranslations = {
     unavailable: 'Попробуйте позже. Бесплатные функции продолжают работать.',
     perMonth: '{{price}} в месяц',
     perYear: '{{price}} в год',
-    cta: { annual: 'Подписаться · {{price}} в год', monthly: 'Подписаться · {{price}} в месяц' },
+    firstMonth: 'Первый месяц {{price}}',
+    thenPerMonth: 'Затем {{price}} в месяц',
+    cta: { annual: 'Подписаться · {{price}} в год', monthly: 'Подписаться · {{price}} в месяц', firstMonth: 'Первый месяц {{first}}, затем {{price}} в месяц' },
     cancel: { ios: 'Отменить можно в любой момент в App Store.', android: 'Отменить можно в любой момент в Google Play.' },
     success: {
       title: { pro: 'Pro включён!', family: 'Family включён!' },
@@ -140,7 +144,9 @@ export const paywallTranslations = {
     unavailable: 'Please try again later. Free features remain available.',
     perMonth: '{{price}} a month',
     perYear: '{{price}} a year',
-    cta: { annual: 'Subscribe · {{price}} a year', monthly: 'Subscribe · {{price}} a month' },
+    firstMonth: 'First month {{price}}',
+    thenPerMonth: 'Then {{price}} a month',
+    cta: { annual: 'Subscribe · {{price}} a year', monthly: 'Subscribe · {{price}} a month', firstMonth: 'First month {{first}}, then {{price}} a month' },
     cancel: { ios: 'Cancel any time in the App Store.', android: 'Cancel any time in Google Play.' },
     success: {
       title: { pro: 'Pro is on!', family: 'Family is on!' },

@@ -28,9 +28,10 @@ test('paywall text names only the store of the phone it is shown on (Apple guide
       expect(text[key]).not.toMatch(google);
     }
     // The price line carries the plan name and the store's price string.
-    for (const key of ['billedMonthly', 'billedAnnual'] as const) {
+    for (const key of ['billedMonthly', 'billedAnnual', 'billedFirstMonth'] as const) {
       expect(text[key]).toContain('{{name}}');
       expect(text[key]).toContain('{{price}}');
     }
+    expect(text.billedFirstMonth).toContain('{{first}}');
   }
 });

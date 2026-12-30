@@ -5,6 +5,7 @@ import type { SubscriptionStatus } from '../types';
 
 const mockRefresh = jest.fn<Promise<SubscriptionStatus>, []>();
 const mockPurchase = jest.fn();
+const mockIntroEligible = jest.fn<Promise<boolean>, []>().mockResolvedValue(false);
 const mockInitialize = jest.fn<Promise<void>, [string]>().mockResolvedValue(undefined);
 const mockIdentify = jest.fn<Promise<void>, [string]>().mockResolvedValue(undefined);
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
@@ -23,6 +24,7 @@ jest.mock('../revenueCat', () => ({
   revenueCatSubscriptionService: {
     initialize: (id: string) => mockInitialize(id),
     getOfferings: async (tier: string) => ({ availablePackages: [{ identifier: '$rc_monthly', product: { identifier: tier } }] }),
+    isIntroEligible: () => mockIntroEligible(),
     purchasePackage: (...args: unknown[]) => mockPurchase(...args),
   },
 }));
@@ -70,4 +72,17 @@ test('checkout awaits server confirmation and ignores a delayed update after an 
   login(null);
   await state().refresh();
   expect(state()).toMatchObject({ isPro: false, status: null });
+});
+
+test('first-month eligibility is read with the offers, and a failed check only hides the lower price', async () => {
+  mockRefresh.mockResolvedValue(free);
+  mockIntroEligible.mockResolvedValueOnce(true);
+  login('account-c');
+  await state().refresh();
+  expect(state()).toMatchObject({ introEligible: true, error: null });
+
+  mockIntroEligible.mockRejectedValueOnce(new Error('StoreKit is offline'));
+  await state().refresh();
+  expect(state()).toMatchObject({ introEligible: false, error: null, status: free });
+  expect(state().offerings.pro).not.toBeNull();
 });

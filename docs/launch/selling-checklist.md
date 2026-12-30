@@ -6,7 +6,7 @@ Written 11 November 2026. Every step from "the code is ready" to "people can buy
 
 Rules that apply the whole way (`AGENTS.md` section 2): nobody but you opens App Store Connect's Business section or types a password or code; no store build, deploy, migration or over-the-air update without your yes; Family stays hidden until the owner brings it back; the free features stay free.
 
-Prices: Pro $1.99 a month, $14.99 a year. Family $3.99 a month, $29.99 a year. No trials.
+Prices: Pro $1.99 a month (first month $0.99 for new subscribers), $11.99 a year. Family $3.99 a month, $29.99 a year. No free trials. How to set the first-month offer in both stores: [subscriptions-setup.md](../subscriptions-setup.md#first-month-offer).
 
 ## A. Code (now)
 

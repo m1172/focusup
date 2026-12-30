@@ -10,6 +10,7 @@ import { canSellTier, paywallHeadline, paywallTiers, startingTier } from '../fea
 import { PaywallSuccess, PaywallView, type PaywallPlan } from '../features/subscription/PaywallView';
 import { useSubscription } from '../hooks/useSubscription';
 import { manageSubscriptionUrl } from '../services/subscription/manage';
+import { firstMonthPrice } from '../services/subscription/firstMonth';
 import { getPlanPackages } from '../services/subscription/revenueCat';
 import { calculateAnnualSavings } from '../services/subscription/subscriptionService';
 import { getConfiguredLegalUrl, SUBSCRIPTION_PRIVACY_URL, SUBSCRIPTION_TERMS_URL } from '../services/subscription/subscriptionConfig';
@@ -21,7 +22,7 @@ import { totalMinutes, useOnboardingStore } from '../store/onboardingStore';
 export default function ProScreen() {
   const { t } = useTranslation();
   const { tier: initialTier, source } = useLocalSearchParams<{ tier?: string; source?: string }>();
-  const { status, offerings, isLoading, error, pending, purchase, restore, refresh } = useSubscription();
+  const { status, offerings, introEligible, isLoading, error, pending, purchase, restore, refresh } = useSubscription();
   const [chosenTier, setTier] = useState<PaidTier | null>(null);
   const [chosenPlan, setPlan] = useState<PlanId | null>(null);
   const tier = chosenTier ?? startingTier(initialTier, status?.tier);
@@ -35,7 +36,9 @@ export default function ProScreen() {
   const plan = chosenPlan ?? (status?.productId && packages.monthly?.product.identifier === status.productId ? 'monthly' : 'annual');
   const period = packages[plan] ? plan : plan === 'annual' ? 'monthly' : 'annual';
   const selected = packages[period];
-  const savings = calculateAnnualSavings(packages.monthly, packages.annual);
+  // Only for someone with no plan: a subscriber who changes to monthly pays the full price.
+  const firstMonth = status?.tier === 'free' ? firstMonthPrice(packages.monthly, introEligible) : null;
+  const savings = calculateAnnualSavings(packages.monthly, packages.annual, firstMonth?.price);
   const terms = getConfiguredLegalUrl(SUBSCRIPTION_TERMS_URL, locale);
   const privacy = getConfiguredLegalUrl(SUBSCRIPTION_PRIVACY_URL, locale);
   const otherStore = Boolean(status?.store && status.store !== Platform.OS);
@@ -44,7 +47,7 @@ export default function ProScreen() {
   // figure for the yearly plan is left out on purpose (docs/subscriptions-setup.md).
   const plans: PaywallPlan[] = (['annual', 'monthly'] as const).flatMap((id) => {
     const product = packages[id]?.product;
-    return product ? [{ id, price: product.priceString }] : [];
+    return product ? [{ id, price: product.priceString, firstMonth: id === 'monthly' ? firstMonth?.priceString : undefined }] : [];
   });
   const manageUrl = manageSubscriptionUrl(status, Platform.OS);
   const hours = formatInteger(hoursBack, locale);

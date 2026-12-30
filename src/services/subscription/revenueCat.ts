@@ -1,6 +1,6 @@
 import { PRO_ENABLED } from '../../config/release';
 import { Platform } from 'react-native';
-import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE, STORE_REPLACEMENT_MODE, type CustomerInfo, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
+import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL, PURCHASES_ERROR_CODE, STORE_REPLACEMENT_MODE, type CustomerInfo, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
 import RevenueCatUI from 'react-native-purchases-ui';
 import { DEFAULT_OFFERING_ID, getRevenueCatApiKey, getRevenueCatConfigurationError } from './subscriptionConfig';
 import { hasProEntitlement } from './entitlements';
@@ -58,6 +58,14 @@ export const revenueCatSubscriptionService: SubscriptionService = {
     if (offering) offeringsByTier.set(tier, offering);
     else offeringsByTier.delete(tier);
     return offering;
+  },
+
+  async isIntroEligible(pkg) {
+    // Google leaves out offers the person cannot use, so only Apple needs this check.
+    if (!PRO_ENABLED || !configured || Platform.OS !== 'ios' || !pkg?.product.introPrice) return false;
+    const id = pkg.product.identifier;
+    const result = await Purchases.checkTrialOrIntroductoryPriceEligibility([id]);
+    return result[id]?.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
   },
 
   async getCustomerInfo() {
