@@ -18,7 +18,7 @@ export type FamilyLimit = (bucket: string, max: number) => Promise<void>;
 /** Sends content-free "check for new rules" pushes. Must never throw. */
 export type FamilyRefreshHint = (tokens: string[]) => Promise<void>;
 
-export type FamilyRequest = { params: Record<string, string>; body: unknown; user: Identity | null; authorization: string | null };
+export type FamilyRequest = { params: Record<string, string>; body: unknown; user: Identity | null; authorization: string | null; query?: Record<string, string> };
 export type FamilyResult = { status?: number; data?: unknown };
 export type FamilyRoute = {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -63,12 +63,12 @@ export function familyDatabaseError(error: { message?: string } | null | undefin
 }
 
 /** Supabase's `rpc()` with the server role. Never passes user tokens. */
-export function createFamilyRpc(config: Config): FamilyRpc | null {
+export function createFamilyRpc(config: Config, toError: (error: { message?: string }) => ApiError = familyDatabaseError): FamilyRpc | null {
   if (!config.SUPABASE_SECRET_KEY) return null;
   const client = createClient(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
   return async (name, args) => {
     const { data, error } = await client.rpc(name, args).abortSignal(AbortSignal.timeout(8000));
-    if (error) throw familyDatabaseError(error);
+    if (error) throw toError(error);
     return data;
   };
 }

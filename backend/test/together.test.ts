@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test, type TestContext } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
+import { buildApp } from '../src/app.ts';
+import { readConfig } from '../src/config.ts';
+import { createEdgeHandler } from '../src/edge.ts';
+import { ApiError } from '../src/errors.ts';
+import type { PushMessage } from '../src/push.ts';
+import type { SupportRelay } from '../src/telegram.ts';
+import { readyText, togetherDatabaseError } from '../src/together.ts';
+import { messageProblem } from '../src/togetherFilter.ts';
+import { fakeGateway } from './fixtures.js';
 
 const RULES = '2027-01';
 const T = Date.parse('2027-01-10T04:00:00Z');
@@ -433,4 +442,179 @@ test("the export holds only the person's own messages", async (t) => {
   const data = await rpc<{ groups: { name: string; displayName: string }[]; messages: { body: string }[]; breaks: unknown[] }>('together_export', { p_user: BEK });
   assert.deepEqual([data.groups.map((item) => [item.name, item.displayName]), data.messages.map((item) => item.body), data.breaks.length], [[['No Reels', 'P1']], ['mine', 'I need a day'], 1]);
   assert.deepEqual(await rpc('together_export', { p_user: EMIR }), { groups: [], messages: [], breaks: [] });
+});
+
+// --- Routes -------------------------------------------------------------------------------------
+
+/** What the app sends for a break (src/translations/together.ts). The filter must never refuse them. */
+const breakPhrases = [
+  "I couldn't control myself today. I'm taking a 1-day break and coming back tomorrow.",
+  "Men bugun o'zimni tuta olmadim. 1 kunlik tanaffus olaman va ertaga qaytaman.",
+  '\u0421\u0435\u0433\u043e\u0434\u043d\u044f \u044f \u043d\u0435 \u043c\u043e\u0433\u0443 \u0443\u0434\u0435\u0440\u0436\u0430\u0442\u044c\u0441\u044f. \u0411\u0435\u0440\u0443 \u043f\u0435\u0440\u0435\u0440\u044b\u0432 \u043d\u0430 1 \u0434\u0435\u043d\u044c \u0438 \u0432\u0435\u0440\u043d\u0443\u0441\u044c \u0437\u0430\u0432\u0442\u0440\u0430.',
+];
+const WEBHOOK_SECRET = 'webhook-secret-0123456789abcdef';
+const env = { NODE_ENV: 'test', SUPABASE_URL: 'https://project.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'public-test-key', SUPABASE_SECRET_KEY: 'server-test-secret' };
+
+async function server(t: TestContext, options: { enabled?: boolean; failPush?: boolean } = {}) {
+  const data = await database(t);
+  const togetherRpc = async (name: string, args: Record<string, unknown>) => {
+    try { return await data.rpc(name, args); } catch (error) { throw togetherDatabaseError(error as { message?: string }); }
+  };
+  const pushes: { tokens: string[]; message: PushMessage }[] = [], posts: string[] = [], replies: string[] = [], support: string[] = [], forgotten: string[] = [];
+  const telegram = { down: false };
+  const relay: SupportRelay = {
+    configured: true,
+    post: async (text) => { if (telegram.down) throw new ApiError(503, 'SUPPORT_UNAVAILABLE', 'Down.'); posts.push(text); return 900 + posts.length; },
+    reply: async (_chat, _message, text) => { replies.push(text); },
+    acknowledge: async () => undefined, isTeamChat: (id) => id === -1001, verifyWebhook: (secret) => secret === WEBHOOK_SECRET,
+  };
+  const gateway = fakeGateway({
+    authenticate: async (token) => { const id = USERS[Number(token)]; if (!id) throw new ApiError(401, 'INVALID_TOKEN', 'Invalid token.'); return { id, email: null, token }; },
+    getProfile: async () => ({ displayName: '', updatedAt: null }),
+    forgetSupportPushTokens: async (tokens) => { forgotten.push(...tokens); },
+    listSupportPushTokens: async () => [],
+    findSupportThread: async (id) => id === 77 ? ANA : null,
+    addSupportMessage: async (_user, sender, body) => { support.push(body); return { id: 1, sender, body, createdAt: '' }; },
+  });
+  const config = readConfig({ ...env, ...(options.enabled === false ? {} : { TOGETHER_ENABLED: 'true' }) });
+  const handler = createEdgeHandler(config, async () => undefined, gateway, relay, async (tokens, message) => {
+    if (options.failPush) throw new Error('push down');
+    pushes.push({ tokens, message }); return tokens.slice(0, 1);
+  }, null, null, async () => undefined, togetherRpc);
+  const base = 'https://project.supabase.co/functions/v1/focusup-api';
+  const api = async (who: number | null, method: string, path: string, body?: unknown) => {
+    const response = await handler(new Request(base + path, { method, headers: { ...(who === null ? {} : { Authorization: `Bearer ${who}` }), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }));
+    const text = await response.text();
+    return { status: response.status, json: text ? JSON.parse(text) : null };
+  };
+  const team = (text: string, to = 901) => handler(new Request(base + '/v1/support/telegram', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': WEBHOOK_SECRET },
+    body: JSON.stringify({ message: { message_id: 5000, chat: { id: -1001 }, text, reply_to_message: { message_id: to } } }),
+  }));
+  const person = { displayName: 'Ana', locale: 'uz', utcOffset: 300, rulesVersion: RULES };
+  const create = (who: number, extra: object = {}) => api(who, 'POST', '/v1/together', { ...person, displayName: `P${who}`, name: 'No Reels', startsAt: new Date(Date.now() + 86_400_000).toISOString(), minPeople: 2, ...extra });
+  const join = (who: number, code: string) => api(who, 'POST', '/v1/together/join', { ...person, displayName: `P${who}`, code });
+  const say = (who: number, body: string) => api(who, 'POST', '/v1/together/messages', { clientId: crypto.randomUUID(), body });
+  return { ...data, api, team, create, join, say, pushes, posts, replies, support, forgotten, telegram, config, gateway, togetherRpc };
+}
+
+test('from an invite to a chat through the API', async (t) => {
+  const { api, create, join, say, pushes, phone, forgotten } = await server(t);
+  await phone(ANA); await phone(BEK);
+  assert.equal((await api(null, 'GET', '/v1/together')).status, 401);
+  assert.equal((await api(0, 'GET', '/v1/together')).json.group, null);
+  const created = await create(0);
+  assert.equal(created.status, 201);
+  const code: string = created.json.group.code;
+  assert.match(code, /^[A-HJKMNP-Z2-9]{8}$/);
+  const typed = `${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase();
+  assert.deepEqual([(await api(1, 'GET', `/v1/together/invite/${typed}`)).json.creatorName, (await api(1, 'GET', '/v1/together/invite/zzzz')).status], ['P0', 404]);
+  const joined = await join(1, typed);
+  assert.equal(joined.status, 200);
+  assert.equal(joined.json.people.length, 2);
+  // Two people were enough: both hear when it starts.
+  assert.equal(pushes.length, 2);
+  assert.deepEqual([pushes[0]!.message.title, pushes[0]!.message.data], ['No Reels', { kind: 'together', url: '/together' }]);
+  pushes.length = 0;
+  const sent = await say(0, '  Salom  ');
+  assert.deepEqual([sent.status, sent.json.body], [201, 'Salom']);
+  assert.deepEqual(pushes, [{ tokens: [tokenOf(BEK)], message: { title: 'P0', body: 'Salom', data: { kind: 'together', url: '/together' } } }]);
+  assert.ok(forgotten.includes(tokenOf(BEK)));
+  const view = (await api(1, 'GET', '/v1/together?after=0')).json as View;
+  assert.equal(view.messages.at(-1)?.body, 'Salom');
+  assert.deepEqual((await api(1, 'GET', `/v1/together?after=${view.cursor}`)).json.messages, []);
+  assert.equal((await api(1, 'GET', `/v1/together/messages?before=${view.cursor}`)).json.messages.length, 1);
+  assert.equal((await api(1, 'GET', '/v1/together?after=-3')).status, 400);
+  assert.equal((await create(1)).json.error.code, 'TOGETHER_ALREADY_IN_GROUP');
+  const exported = await api(0, 'GET', '/v1/me/export');
+  assert.deepEqual(exported.json.together.messages.map((item: { body: string }) => item.body), ['Salom']);
+});
+
+test('the smaller routes reach the group', async (t) => {
+  const { api, create, join, say, db } = await server(t);
+  const group = (await create(0)).json.group;
+  const bek = (await join(1, group.code)).json.me.memberId as string;
+  await join(2, group.code);
+  assert.equal((await api(1, 'PUT', '/v1/together/mute', { muted: true })).status, 204);
+  assert.equal((await api(1, 'POST', '/v1/together/status', { protected: false })).status, 204);
+  assert.equal((await api(0, 'PUT', `/v1/together/blocks/${bek}`)).status, 204);
+  await say(1, 'hidden');
+  let view = (await api(0, 'GET', '/v1/together')).json as View;
+  assert.equal(person(view, 'P1').status, 'unprotected');
+  assert.ok(!view.messages.some((message) => message.body === 'hidden'));
+  assert.equal((await api(0, 'DELETE', `/v1/together/blocks/${view.blocks[0]!.id}`)).status, 204);
+  assert.equal((await api(1, 'POST', '/v1/together/break', { groupId: group.id, breakId: crypto.randomUUID(), secondsAgo: 0, body: breakPhrases[0] })).json.error.code, 'TOGETHER_NOT_ACTIVE');
+  await db.query("update public.together_groups set starts_at = now() - interval '1 hour'");
+  const breakId = crypto.randomUUID();
+  for (const phrase of breakPhrases.slice(0, 1)) assert.equal((await api(1, 'POST', '/v1/together/break', { groupId: group.id, breakId, secondsAgo: 60, body: phrase })).status, 201);
+  assert.equal((await api(1, 'POST', '/v1/together/back', { groupId: group.id, breakId, secondsAgo: 0 })).status, 204);
+  assert.equal((await api(1, 'DELETE', `/v1/together/members/${bek}`)).status, 403);
+  assert.equal((await api(0, 'DELETE', `/v1/together/members/${bek}`)).status, 204);
+  assert.equal((await api(2, 'POST', '/v1/together/leave', { groupId: group.id })).status, 204);
+  view = (await api(0, 'GET', '/v1/together')).json as View;
+  assert.deepEqual(view.people.map((item) => item.name), ['P0']);
+});
+
+test('ordinary text passes, links and slurs do not', async (t) => {
+  for (const ok of ['soat 9.30 da', 'bugun.ertaga', '3.5 soat', 'zo\u2018r!', 'ok.me too', 'cool.app bor', 'a.b.c', ...breakPhrases]) assert.equal(messageProblem(ok), null, ok);
+  for (const bad of ['https://a.b', 'www.site.uz', 't.me/abc', 'kir: example.com', 'EXAMPLE.COM/x', 'site.link/abc']) assert.equal(messageProblem(bad), 'link', bad);
+  assert.equal(messageProblem('You WHORE!'), 'words');
+  const { create, say } = await server(t);
+  assert.equal((await create(0, { name: 'www.spam.com' })).json.error.code, 'TOGETHER_TEXT_REFUSED');
+  await create(0);
+  assert.deepEqual([(await say(0, 'https://spam.com')).status, (await say(0, 'x'.repeat(501))).status, (await say(0, '   ')).status, (await say(0, 'x'.repeat(500))).status], [400, 400, 400, 201]);
+});
+
+test('a closed server starts nothing new but lets people leave', async (t) => {
+  const { create, join, api } = await server(t, { enabled: false });
+  assert.deepEqual([(await create(0)).json.error.code, (await join(0, 'ABCDEFGH')).status, (await api(0, 'GET', '/v1/together/invite/ABCDEFGH')).status], ['TOGETHER_CLOSED', 503, 503]);
+  assert.equal((await api(0, 'POST', '/v1/together/leave', { groupId: crypto.randomUUID() })).status, 204);
+});
+
+test('reports reach the team, and its commands work', async (t) => {
+  const { create, join, say, api, team, posts, replies, support, telegram } = await server(t);
+  const code = (await create(0)).json.group.code;
+  await join(1, code);
+  const id = (await say(1, 'very rude')).json.id;
+  telegram.down = true;
+  assert.equal((await api(0, 'POST', '/v1/together/report', { messageId: id })).status, 503);
+  telegram.down = false;
+  assert.equal((await api(0, 'POST', '/v1/together/report', { messageId: id })).status, 204);
+  assert.equal((await api(0, 'POST', '/v1/together/report', { messageId: id })).status, 204);
+  assert.equal(posts.length, 1);
+  for (const part of ['No Reels', 'P1', 'very rude', '/delete', '/ban']) assert.ok(posts[0]!.includes(part), part);
+  assert.equal((await team('ok, looking')).status, 200);
+  assert.match(replies.at(-1)!, /\/delete/);
+  await team('/delete@VaqtimBot');
+  assert.deepEqual((await api(0, 'GET', '/v1/together')).json.deletedIds, [id]);
+  await team('/ban');
+  assert.equal((await create(1)).json.error.code, 'TOGETHER_BANNED');
+  assert.deepEqual(support, []);
+  await team('Hello from support', 77);
+  assert.deepEqual(support, ['Hello from support']);
+});
+
+test('a failed push does not fail sending', async (t) => {
+  const { create, join, say, phone } = await server(t, { failPush: true });
+  await phone(ANA); await phone(BEK);
+  assert.equal((await join(1, (await create(0)).json.group.code)).status, 200);
+  assert.equal((await say(0, 'hi')).status, 201);
+});
+
+test('the start is written in each phone\'s language and time', () => {
+  const startsAt = '2027-01-11T22:30:00Z';
+  assert.match(readyText({ locale: 'uz', utcOffset: 300 }, startsAt), /12\.01.*03:30/);
+  assert.match(readyText({ locale: 'ru', utcOffset: 180 }, startsAt), /12\.01.*01:30/);
+  assert.match(readyText({ locale: 'en', utcOffset: -300 }, startsAt), /Jan 11.*17:30/);
+});
+
+test('Fastify serves the same routes', async (t) => {
+  const { config, gateway, togetherRpc } = await server(t);
+  const app = await buildApp(config, gateway, null, null, async () => undefined, togetherRpc); t.after(() => app.close());
+  const headers = { authorization: 'Bearer 0' };
+  const created = await app.inject({ method: 'POST', url: '/v1/together', headers, payload: { displayName: 'Ana', name: 'No Reels', startsAt: new Date(Date.now() + 86_400_000).toISOString(), minPeople: 2, locale: 'en', utcOffset: 0, rulesVersion: RULES } });
+  assert.equal(created.statusCode, 201);
+  const view = await app.inject({ method: 'GET', url: '/v1/together?after=1', headers });
+  assert.equal(view.json().group.id, created.json().group.id);
+  assert.equal((await app.inject({ method: 'GET', url: '/v1/together' })).statusCode, 401);
 });

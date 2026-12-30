@@ -34,6 +34,8 @@ const envSchema = z.object({
   // removal, deletion and phone syncing work either way. Countries are ISO codes, comma-separated.
   FAMILY_ENROLLMENT_ENABLED: z.enum(['true', 'false']).default('false'),
   FAMILY_COUNTRIES: z.string().regex(/^[A-Z]{2}(?:,[A-Z]{2})*$/).default('UZ'),
+  // Vaqtim Together. Creating and joining groups stays closed until this is 'true'; leaving always works.
+  TOGETHER_ENABLED: z.enum(['true', 'false']).default('false'),
 });
 export type Config = z.infer<typeof envSchema>;
 
