@@ -8,7 +8,8 @@ import { useFamilyStore } from '../../../store/familyStore';
 import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
 import { clearTogether, useTogetherStore } from '../../../store/togetherStore';
 import { useWellbeingStore } from '../../../store/wellbeingStore';
-import { comeBack, createGroup, flushOutbox, inActiveChallenge, leaveGroup, phoneProtected, refreshTogether, reportStatus, startTogetherSync, takeGroupBreak } from '../sync';
+import { turnOffTarget } from '../../../features/protection/turnOffFriction';
+import { comeBack, createGroup, flushOutbox, inActiveChallenge, leaveGroup, phoneProtected, protectedApps, refreshTogether, reportStatus, startTogetherSync, takeGroupBreak } from '../sync';
 import type { TogetherView } from '../types';
 
 const mockApi = {
@@ -110,6 +111,20 @@ it('leaves at once, and an old leave names the old group', async () => {
   await createGroup({} as never);
   expect(mockApi.leaveTogether).toHaveBeenLastCalledWith('g1');
   expect(useTogetherStore.getState().group?.id).toBe('g2');
+});
+
+it('turns apps off as usual after leaving offline', () => {
+  const target = () => turnOffTarget({ hardMode: false, activeChallenge: inActiveChallenge() });
+  mockApi.leaveTogether.mockRejectedValue(offline());
+  expect(target()).toBe('break');
+  leaveGroup();
+  expect(target()).toBe('sheet');
+});
+
+it('lists the apps this phone blocks', () => {
+  expect(protectedApps()).toEqual(['instagram']);
+  setBlocked(false);
+  expect(protectedApps()).toEqual([]);
 });
 
 it('ignores an answer that was asked for before the person left', async () => {

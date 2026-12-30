@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { appCatalog } from '../apps/catalog';
 import { TurnOffSheet } from './FrictionControls';
@@ -11,6 +12,8 @@ import { useAppStore } from '../../store/appStore';
 import { useOnboardingStore } from '../../store/onboardingStore';
 import { isPlatformLocked } from '../../services/strict-mode/strictModeController';
 import { shortVideoBlockedApps } from '../../services/protection/engine';
+import { inActiveChallenge } from '../../services/together/sync';
+import { turnOffTarget } from './turnOffFriction';
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
 import type { SocialAppId } from '../../types/app';
 
@@ -65,7 +68,9 @@ export function useAppConnection() {
     }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
   };
   const disconnect = (appId: SocialAppId) => {
-    if (locked(appId)) { Alert.alert(t('ui.hardMode'), t('strictCannotChange')); return; }
+    const target = turnOffTarget({ hardMode: locked(appId), activeChallenge: inActiveChallenge() });
+    if (target === 'locked') { Alert.alert(t('ui.hardMode'), t('strictCannotChange')); return; }
+    if (target === 'break') { router.push({ pathname: '/together/break', params: { app: appId } }); return; }
     setTurnOff(appId);
   };
 

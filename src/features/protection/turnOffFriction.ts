@@ -24,6 +24,22 @@ export function formatCountdown(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+/** More characters than this arriving in one change counts as a paste. */
+const PASTE_JUMP = 10;
+/**
+ * The new text, or null when it was pasted. The context menu is hidden, but keyboards and hardware shortcuts can
+ * still paste: a jump of several characters at once is not typing.
+ */
+export function acceptTyping(previous: string, next: string): string | null {
+  return next.length - previous.length > PASTE_JUMP ? null : next;
+}
+
+/** What turning a protected app off opens. During a group challenge (Vaqtim Together) it is a break the group sees. */
+export function turnOffTarget({ hardMode, activeChallenge }: { hardMode: boolean; activeChallenge: boolean }): 'locked' | 'break' | 'sheet' {
+  if (hardMode) return 'locked';
+  return activeChallenge ? 'break' : 'sheet';
+}
+
 const fold = (char: string) => char.toLocaleLowerCase().replace(/[‘’ʻʼ`´]/, "'");
 
 /**

@@ -202,13 +202,16 @@ export async function comeBack(): Promise<void> {
 
 // --- Whether this phone still blocks ---
 
-/** A group break counts as protected: the group already sees the break itself. */
-export function phoneProtected(): boolean {
-  if (runningGroupBreak(useWellbeingStore.getState().temporary)) return true;
+/** The apps whose real app is blocked right now. */
+export function protectedApps(): SocialAppId[] {
   const { apps } = useAppStore.getState();
   const { status, checked } = useProtectionStatusStore.getState();
   const switches = shortVideoBlockedApps(apps);
-  return AVAILABLE_APPS.some((id) => apps[id].enabled && isRealAppBlocked(id, switches.includes(id), status, checked));
+  return AVAILABLE_APPS.filter((id) => apps[id].enabled && isRealAppBlocked(id, switches.includes(id), status, checked));
+}
+/** A group break counts as protected: the group already sees the break itself. */
+export function phoneProtected(): boolean {
+  return Boolean(runningGroupBreak(useWellbeingStore.getState().temporary)) || protectedApps().length > 0;
 }
 /** Tells the group when it changes, and once an hour so the group knows this phone is alive. */
 export async function reportStatus(): Promise<void> {
