@@ -29,7 +29,7 @@ const { inMemoryContext } = require('expo-router/build/testing-library/context-s
 const { navigationRef } = require('expo-router/build/global-state/navigationRef') as { navigationRef: { getRootState: () => { routes: { state?: NavigationState }[] } } };
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-jest.mock('../../../config/release', () => ({ PRO_ENABLED: true, FAMILY_ENABLED: true }));
+jest.mock('../../../config/release', () => ({ PRO_ENABLED: true, FAMILY_ENABLED: true, TOGETHER_ENABLED: true }));
 jest.mock('../../../store/accountStore', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- Jest mock factories cannot capture module imports.
   const { create } = require('zustand') as typeof import('zustand');
@@ -167,6 +167,8 @@ test.each<[string, keyof typeof people, string, string]>([
   ['a supervised child', 'child', '/family/connect', 'family/supervised'],
   ['a supervised child', 'child', '/family/add-child', '(tabs)'],
   ['a supervised child', 'child', '/strict-mode', '(tabs)'],
+  ['a supervised child', 'child', '/together/create', '(tabs)'],
+  ['a signed-out user', 'signedOut', '/together/join', 'start'],
   ['a supervised child', 'child', '/account', 'start'],
   ['a supervised child', 'child', '/auth/sign-up', 'start'],
   ['a child who is still pairing', 'pendingChild', '/settings', 'start'],
@@ -185,6 +187,7 @@ test.each<[keyof typeof people, string, string]>([
   ['signedIn', '/settings', '(tabs)'],
   ['signedIn', '/family', 'family/index'],
   ['signedIn', '/strict-mode', 'strict-mode'],
+  ['signedIn', '/together/join', 'together/join'],
   ['recovery', '/account', 'account'],
   ['child', '/family/supervised', 'family/supervised'],
   ['pendingChild', '/family/connect', 'family/connect'],

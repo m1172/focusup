@@ -15,9 +15,10 @@ let mockHydrated = true;
 let mockConfigured = true;
 let mockProEnabled = false;
 let mockFamilyEnabled = false;
+let mockTogetherEnabled = false;
 let mockFamilyRole: 'none' | 'pending' | 'child' = 'none';
 
-jest.mock('../../../config/release', () => ({ get PRO_ENABLED() { return mockProEnabled; }, get FAMILY_ENABLED() { return mockFamilyEnabled; } }));
+jest.mock('../../../config/release', () => ({ get PRO_ENABLED() { return mockProEnabled; }, get FAMILY_ENABLED() { return mockFamilyEnabled; }, get TOGETHER_ENABLED() { return mockTogetherEnabled; } }));
 jest.mock('../../../store/familyStore', () => ({ useFamilyStore: Object.assign((select: (value: object) => unknown) => select({ role: mockFamilyRole }), { subscribe: () => () => undefined }) }));
 jest.mock('../../../services/family/deviceSync', () => ({ startFamilySync: () => () => undefined }));
 jest.mock('../../../services/family/analyticsGate', () => ({ startFamilyAnalyticsGate: () => () => undefined }));
@@ -68,7 +69,7 @@ const routes = () => renderToStaticMarkup(createElement(RootLayout)).match(/(?<=
 beforeEach(() => {
   Object.defineProperty(globalThis, '__DEV__', { value: false, configurable: true, writable: true });
   mockAccount = { ready: true, user, recoveryRequired: false };
-  mockCompleted = true; mockHydrated = true; mockConfigured = true; mockProEnabled = false; mockFamilyEnabled = false; mockFamilyRole = 'none';
+  mockCompleted = true; mockHydrated = true; mockConfigured = true; mockProEnabled = false; mockFamilyEnabled = false; mockFamilyRole = 'none'; mockTogetherEnabled = false;
 });
 
 afterEach(() => { Object.defineProperty(globalThis, '__DEV__', { value: originalDevelopmentMode, configurable: true, writable: true }); });
@@ -111,6 +112,17 @@ test('restored accounts get free screens while premium deep links remain unavail
   for (const route of ['pro', 'protection', 'strict-mode', 'temporary-access']) expect(tree).not.toContain(`${route};`);
 });
 
+test('group screens need the switch, an account and a phone no parent supervises', () => {
+  const groups = () => routes().filter((route) => route.startsWith('together/'));
+  expect(groups()).toEqual([]);
+  mockTogetherEnabled = true;
+  expect(groups()).toEqual(expect.arrayContaining(['together/create;', 'together/join;', 'together/rules;']));
+  mockFamilyRole = 'child';
+  expect(groups()).toEqual([]);
+  mockFamilyRole = 'none'; mockAccount.user = null;
+  expect(groups()).toEqual([]);
+});
+
 test('recovery sessions expose account reset, but no app screens', () => {
   mockAccount.recoveryRequired = true;
   const tree = routes();
@@ -147,7 +159,7 @@ test('every root route is explicitly declared so an omitted route cannot become 
     if (entry.isDirectory()) return entry.name.startsWith('(') ? [prefix + entry.name] : collect(join(directory, entry.name), prefix + entry.name + '/');
     return entry.name.endsWith('.tsx') && entry.name !== '_layout.tsx' ? [prefix + entry.name.slice(0, -4)] : [];
   });
-  mockProEnabled = true; mockFamilyEnabled = true;
+  mockProEnabled = true; mockFamilyEnabled = true; mockTogetherEnabled = true;
   const declared = new Set(routes().map((route) => route.slice(0, -1)));
   mockAccount.user = null; mockCompleted = false;
   routes().forEach((route) => declared.add(route.slice(0, -1)));

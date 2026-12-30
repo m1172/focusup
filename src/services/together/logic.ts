@@ -56,3 +56,14 @@ export function mergeTogether(current: TogetherMessage[], view: Pick<TogetherVie
 export function unreadCount(messages: TogetherMessage[], seenId: number, myMemberId: string): number {
   return messages.filter((message) => message.id > seenId && message.memberId !== myMemberId && (message.kind === 'text' || message.kind === 'break')).length;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const two = (value: number) => String(value).padStart(2, '0');
+/** "Jan 5" in English, "05.01" in Uzbek and Russian, as in the server's push (backend/src/together.ts). */
+export function dateLabel(date: Date, locale: string): string {
+  return locale === 'en' ? `${MONTHS[date.getMonth()]} ${date.getDate()}` : `${two(date.getDate())}.${two(date.getMonth() + 1)}`;
+}
+export function startLabel(startsAt: string, locale: string): string {
+  const date = new Date(startsAt);
+  return `${dateLabel(date, locale)}, ${two(date.getHours())}:${two(date.getMinutes())}`;
+}

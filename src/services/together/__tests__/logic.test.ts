@@ -1,4 +1,4 @@
-import { challengeDay, daysHeld, inviteCode, inviteLink, mergeTogether, phaseAt, pollDelay, startDate, unreadCount } from '../logic';
+import { challengeDay, dateLabel, daysHeld, inviteCode, inviteLink, mergeTogether, phaseAt, pollDelay, startDate, startLabel, unreadCount } from '../logic';
 import type { TogetherGroup, TogetherMessage } from '../types';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
@@ -59,4 +59,11 @@ it('merges in order, once, and drops what the team deleted', () => {
 it('counts only what other people wrote as unread', () => {
   const messages = [message(1), message(2, { memberId: 'me' }), message(3, { kind: 'joined', body: null }), message(4, { kind: 'break' }), message(5)];
   expect([unreadCount(messages, 0, 'me'), unreadCount(messages, 1, 'me'), unreadCount(messages, 5, 'me')]).toEqual([3, 2, 0]);
+});
+
+it('writes the start on this phone\'s clock', () => {
+  const at = new Date(2027, 0, 5, 9, 5);
+  expect([dateLabel(at, 'en'), dateLabel(at, 'uz'), dateLabel(at, 'ru')]).toEqual(['Jan 5', '05.01', '05.01']);
+  expect(startLabel(at.toISOString(), 'en')).toBe('Jan 5, 09:05');
+  expect(startLabel(at.toISOString(), 'ru')).toBe('05.01, 09:05');
 });

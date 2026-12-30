@@ -1,4 +1,4 @@
-import { FAMILY_ENABLED, PRO_ENABLED } from '../config/release';
+import { FAMILY_ENABLED, PRO_ENABLED, TOGETHER_ENABLED } from '../config/release';
 import { useFamilyStore } from '../store/familyStore';
 import { startFamilySync } from '../services/family/deviceSync';
 import { startTogetherSync } from '../services/together/sync';
@@ -192,6 +192,10 @@ export default function RootLayout() {
       {/* Vaqtim Family, parent's phone. */}
       <Stack.Protected guard={FAMILY_ENABLED && Boolean(account.user) && familyRole === 'none'} redirectTo="(tabs)">
         <Stack.Screen name="family/index" /><Stack.Screen name="family/add-child" /><Stack.Screen name="family/child/[childId]" /><Stack.Screen name="family/pair/[childId]" />
+      </Stack.Protected>
+      {/* Vaqtim Together: groups of friends. A phone a parent supervises has none. */}
+      <Stack.Protected guard={TOGETHER_ENABLED && Boolean(account.user) && isBackendConfigured() && familyRole === 'none'} redirectTo="(tabs)">
+        <Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="(tabs)">
         <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 24 }} />
