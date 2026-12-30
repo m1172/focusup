@@ -7,7 +7,7 @@ export type FeatureStatus = 'available' | 'experimental' | 'notAvailable';
 export type FeatureGroup = 'instagram' | 'youtube' | 'tiktok' | 'general' | 'pro' | 'family';
 export type FeatureItem = { key: string; status: FeatureStatus; alwaysOn?: boolean };
 
-/** Paid plans appear only once they can be bought (PRO_ENABLED and FAMILY_ENABLED), under their own headings. */
+/** Paid plans appear only once they can be bought (PRO_ENABLED; Family also needs FAMILY_ENABLED), under their own headings. */
 export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pro?: boolean; family?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
   const paid: { group: FeatureGroup; items: FeatureItem[] }[] = [];
   if (options.pro) paid.push({ group: 'pro', items: [

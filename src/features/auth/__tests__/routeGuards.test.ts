@@ -134,6 +134,13 @@ test('retained Pro screens can be restored through the release flag after authen
   expect(routes()).not.toContain('pro;');
 });
 
+test('Pro is sold on its own while Vaqtim Family is hidden', () => {
+  mockProEnabled = true;
+  const tree = routes();
+  expect(tree).toContain('pro;');
+  for (const route of ['family/index', 'family/add-child', 'family/child/[childId]', 'family/pair/[childId]', 'family/connect']) expect(tree).not.toContain(`${route};`);
+});
+
 
 test('every root route is explicitly declared so an omitted route cannot become public automatically', () => {
   const collect = (directory: string, prefix = ''): string[] => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

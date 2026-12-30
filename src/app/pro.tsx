@@ -3,10 +3,10 @@ import { Alert, Linking, Platform } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
-import { FAMILY_ENABLED } from '../config/release';
+import { FAMILY_ENABLED, PRO_ENABLED } from '../config/release';
 import { formatInteger, unitFor } from '../features/onboarding/dayBudget';
 import { buildPlan } from '../features/onboarding/plan';
-import { paywallHeadline, startingTier } from '../features/subscription/paywall';
+import { canSellTier, paywallHeadline, paywallTiers, startingTier } from '../features/subscription/paywall';
 import { PaywallSuccess, PaywallView, type PaywallPlan } from '../features/subscription/PaywallView';
 import { useSubscription } from '../hooks/useSubscription';
 import { manageSubscriptionUrl } from '../services/subscription/manage';
@@ -29,7 +29,6 @@ export default function ProScreen() {
   const locale = useAppStore((state) => state.selectedLanguage);
   // The person's own goal from onboarding. Someone who signed in to an old account gave no answers and sees no number.
   const hoursBack = useOnboardingStore((state) => (state.committedAt ? buildPlan(totalMinutes(state), state.cut, state.age).hoursBack : 0));
-  const tiers: PaidTier[] = FAMILY_ENABLED ? ['pro', 'family'] : ['pro'];
   const selectedTier = FAMILY_ENABLED ? tier : 'pro';
   const packages = getPlanPackages(offerings[selectedTier]);
   // Someone who already pays sees the plan they have, not an offer for another one.
@@ -76,7 +75,7 @@ export default function ProScreen() {
   if (bought) return <PaywallSuccess tier={bought} onLater={close} onNext={() => router.replace(bought === 'family' ? '/family' : '/strict-mode')} />;
 
   return <PaywallView
-    tiers={tiers} tier={selectedTier} onTier={setTier}
+    tiers={paywallTiers(FAMILY_ENABLED)} tier={selectedTier} onTier={setTier}
     headline={paywallHeadline(selectedTier, source)}
     personalHours={hoursBack > 0 ? `${hours} ${unitFor(locale, hours, t('onboarding.hourWords', { returnObjects: true }) as string[])}` : null}
     plans={plans} period={period} onPeriod={setPlan} savings={savings}
@@ -85,7 +84,7 @@ export default function ProScreen() {
     loading={isLoading} pending={Boolean(pending)}
     unavailable={!isLoading && !pending && Boolean(error || !status || !terms || !privacy || !selected)}
     canRetry={Boolean(pending || error || !status || !selected)} onRetry={() => void refresh()}
-    canBuy={FAMILY_ENABLED && Boolean(selected && status && terms && privacy) && !isLoading && !error && !pending && !otherStore && !sameProduct}
+    canBuy={PRO_ENABLED && canSellTier(selectedTier, status?.tier, FAMILY_ENABLED) && Boolean(selected && status && terms && privacy) && !isLoading && !error && !pending && !otherStore && !sameProduct}
     onBuy={() => void run(false)}
     canRestore={!isLoading && Boolean(status)} onRestore={() => void run(true)}
     onClose={close} terms={terms} privacy={privacy} onLink={open}

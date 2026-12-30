@@ -34,7 +34,7 @@ function switchProblems(switches, app) {
     const built = options === null ? false : options[option] ?? fallback;
     if (built !== switches[name]) problems.push(`${name} is ${switches[name]} but "${option}" of ${plugin} in app.json is ${built}. Change both together.`);
   }
-  if (switches.PRO_ENABLED !== switches.FAMILY_ENABLED) problems.push('Pro and Family must launch together. Set PRO_ENABLED and FAMILY_ENABLED consistently.');
+  if (switches.FAMILY_ENABLED && !switches.PRO_ENABLED) problems.push('FAMILY_ENABLED is on but PRO_ENABLED is off. Family includes Pro, so it cannot be sold without it.');
   if (switches.TEMP_FORCE_PRO) problems.push('TEMP_FORCE_PRO is on in src/config/release.ts: everyone would get Pro for free.');
   return [...new Set(problems)];
 }

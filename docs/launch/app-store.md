@@ -91,6 +91,8 @@ Then in App Store Connect: test in TestFlight, attach the build to version 1.0, 
 
 ## 8. When Pro and Family launch
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 The code side is in [subscriptions-setup.md](../subscriptions-setup.md). These are the App Store Connect steps for the same submission. The Business section (Paid Apps agreement, tax, bank) is the owner's; nothing can be sold until the Paid Apps agreement is active.
 
 1. **Subscriptions:** one subscription group, four products (`focusup_pro_monthly`, `focusup_pro_annual`, `focusup_family_monthly`, `focusup_family_annual`), Family ranked above Pro. For each product: display name and description in English and Russian, price, availability, and a **review screenshot** of the paywall with that plan selected, plus a review note saying where the paywall is (Settings → Vaqtim Pro). Family Sharing for the subscriptions stays **off** (the server refuses family-shared purchases).

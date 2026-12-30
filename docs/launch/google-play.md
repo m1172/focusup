@@ -198,6 +198,8 @@ Not applicable.
 
 ## 4. When Pro and Family launch
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 The code side is in [subscriptions-setup.md](../subscriptions-setup.md). These are the Play Console steps for the same release. Setting up the payments profile (merchant account) is the owner's.
 
 1. **Subscriptions:** `focusup_pro` and `focusup_family`, each with `monthly` and `annual` auto-renewing base plans, names and benefits in English, Russian and Uzbek. Add licence testers (Settings → License testing) so test purchases are free.

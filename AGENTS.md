@@ -34,7 +34,7 @@ Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps peo
 These come straight from the project owner. Following them matters more than finishing a task.
 
 ### Money, accounts and stores
-1. **Vaqtim's existing free features stay free.** The owner approved Pro ($1.99/month, $14.99/year) and Family ($3.99/month, $29.99/year) through Apple and Google. Family includes Pro for the parent and up to three children with one supervised device each. Launch both together after Family and billing pass device QA and the owner approves release. See `docs/subscriptions-setup.md`.
+1. **Vaqtim's existing free features stay free.** The owner approved Pro ($1.99/month, $14.99/year) and Family ($3.99/month, $29.99/year) through Apple and Google. Family includes Pro for the parent and up to three children with one supervised device each. On 30 December 2026 the owner chose to hide Family for now and sell Pro alone, after billing passes device QA and the owner approves release. Don't show or promote Family until the owner brings it back. See `docs/subscriptions-setup.md`.
 2. **Never touch App Store Connect's Business section:** agreements, tax forms, DAC7, bank accounts. The developer account (team `GH6PP8FUU8`) also hosts other apps. If a submission is blocked by one of these, tell the owner what's missing and stop.
 3. **Never type passwords, card numbers or 2FA codes.** If a store console, Apple ID or Google sign-in asks for one, the owner signs in themselves.
 4. **Don't build or upload to the stores until the owner says the fixes are done.** That covers TestFlight archives and uploads, Play `.aab` uploads and `npm run release`. Finish the code, run the checks, then ask. Put several fixes into one build.
@@ -69,14 +69,14 @@ Some features are switched on or off in code. Change a switch and its partner to
 
 | Switch | File | Now | Partner that must match |
 |---|---|---|---|
-| `PRO_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | `FAMILY_ENABLED` (they launch together; `npm run release:check` fails otherwise), `FEATURE_ACCESS` in `src/services/subscription/subscriptionService.ts`, RevenueCat keys, store products, the paywall rules and store checklists in `docs/subscriptions-setup.md` |
+| `PRO_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | `FEATURE_ACCESS` in `src/services/subscription/subscriptionService.ts`, RevenueCat keys, store products, the paywall rules and store checklists in `docs/subscriptions-setup.md` |
 | `IOS_APP_BLOCKING` | `src/config/release.ts` | `true` | `familyControls` in the `withFocusUpProtection` plugin options in `app.json`; give `ios.runtimeVersion` a new value |
 | `ANDROID_APP_BLOCKING` | `src/config/release.ts` | `true` | `enabled` in the `withAndroidAccessibility` plugin options in `app.json`; give `android.runtimeVersion` a new value; Google Play needs an Accessibility declaration and a video |
 | `WEBSITE_BLOCKING` | `src/config/release.ts` | `false` | iOS applies the web filter to every web view, including Vaqtim's own, which showed "Website Not Allowed" |
-| `FAMILY_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | Server secret `FAMILY_ENROLLMENT_ENABLED` (default `false`) and `FAMILY_COUNTRIES` (`UZ`); `enabled` in the `withMonitoringTool` plugin options in `app.json` (Play's `isMonitoringTool`); the launch checks in `docs/family.md` |
+| `FAMILY_ENABLED` | `src/config/release.ts` | `false` (hidden since 30 December 2026) | `PRO_ENABLED` must be on when this is on (Family includes Pro); server secret `FAMILY_ENROLLMENT_ENABLED` (default `false`) and `FAMILY_COUNTRIES` (`UZ`); `enabled` in the `withMonitoringTool` plugin options in `app.json` (Play's `isMonitoringTool`); the launch checks in `docs/family.md` |
 | `WIDGETS_ENABLED` | `src/config/release.ts` | `true` (1.1.0) | `quickLaunchWidget` in the `withFocusUpProtection` options and `enabled` in the `withQuickLaunchWidget` options in `app.json`; new `ios.runtimeVersion` and `android.runtimeVersion` values |
 
-`npm run release:check` fails when a switch and its partner in `app.json` disagree, when Pro is on without Family, or when the support email differs between the website, `eas.json` and `.env.production` (`scripts/release-checks.js`).
+`npm run release:check` fails when a switch and its partner in `app.json` disagree, when Family is on without Pro, or when the support email differs between the website, `eas.json` and `.env.production` (`scripts/release-checks.js`).
 
 iOS and Android follow the same Protect rule (rule 10): adding an app first asks for access to block the real app (Screen Time on iOS, the Accessibility service on Android). If either switch is turned off, that platform reports that it can't block apps, and its users can't add apps on the Protect tab.
 

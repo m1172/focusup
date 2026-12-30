@@ -1,5 +1,7 @@
 # Store drafts for the paid launch (Pro and Family)
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 Drafts written on 11 November 2026 for the owner to paste. Nothing here has been entered in App Store Connect, Play Console or RevenueCat. Product IDs and prices come from [subscriptions-setup.md](../subscriptions-setup.md); the order of work is in [selling-checklist.md](selling-checklist.md).
 
 Before pasting, check every sentence against the build you are submitting. Only say what that build does (rule 14 in `AGENTS.md`).
