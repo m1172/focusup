@@ -19,6 +19,9 @@ type View = {
 };
 type Rpc = <Result = unknown>(name: string, args: Record<string, unknown>) => Promise<Result>;
 
+type Sent = { message: Message; senderName: string; tokens: string[] };
+const tokenOf = (user: string) => `ExponentPushToken[${user.slice(0, 8)}]`;
+
 async function database(t: TestContext) {
   const db = new PGlite();
   t.after(() => db.close());
@@ -60,8 +63,21 @@ async function database(t: TestContext) {
     await join(BEK, view.group!.code!); await join(DINA, view.group!.code!);
     return view.group!;
   };
-  return { db, rpc, create, join, state, leave, three };
+  const send = (user: string, body: string, now: string, client = crypto.randomUUID() as string) => rpc<Sent>('together_send', { p_user: user, p_client: client, p_body: body, p_now: now });
+  const takeBreak = (user: string, group: string, now: string, options: { id?: string; ago?: number } = {}) => rpc<Sent>('together_break', { p_user: user, p_group: group, p_break: options.id ?? crypto.randomUUID(), p_seconds_ago: options.ago ?? 0, p_body: 'I need a day', p_now: now });
+  const back = (user: string, group: string, id: string, now: string, ago = 0) => rpc('together_back', { p_user: user, p_group: group, p_break: id, p_seconds_ago: ago, p_now: now });
+  const status = (user: string, isProtected: boolean, now: string) => rpc('together_status', { p_user: user, p_protected: isProtected, p_now: now });
+  const phone = (user: string) => db.query("insert into public.support_push_tokens (token, user_id, platform) values ($1, $2, 'ios')", [tokenOf(user), user]);
+  /** Reports Bek's message and links it to Telegram post 900. */
+  const report = async (reporter: string, message: number, now: string, telegram = 900) => {
+    const made = await rpc<{ reportId: string; posted: boolean; body: string; reporterName: string; reportedName: string; groupName: string }>('together_report', { p_user: reporter, p_message: message, p_now: now });
+    await rpc('together_report_posted', { p_report: made.reportId, p_telegram: telegram });
+    return made;
+  };
+  const moderate = (telegram: number, action: string, now: string) => rpc<{ result: string } | null>('together_moderate', { p_telegram: telegram, p_action: action, p_now: now });
+  return { db, rpc, create, join, state, leave, three, send, takeBreak, back, status, phone, report, moderate };
 }
+const person = (view: View, name: string) => view.people.find((item) => item.name === name)!;
 const kinds = (view: View) => view.messages.map((message) => message.kind);
 
 test('a group starts when enough people joined', async (t) => {
@@ -210,4 +226,211 @@ test('nobody but the server role can read or call anything', async (t) => {
     }
     for (const { name } of functions) assert.equal((await db.query<{ ok: boolean }>("select has_function_privilege($1, $2::regprocedure, 'execute') as ok", [role, name])).rows[0]?.ok, false, `${role} ${name}`);
   }
+});
+
+test('messages arrive in order, once, and only for the group', async (t) => {
+  const { three, send, state, rpc } = await database(t);
+  await three();
+  const client = crypto.randomUUID();
+  const first = await send(BEK, 'Salom', at(0, 2), client);
+  assert.deepEqual([first.message.kind, first.message.body, first.message.name, first.senderName, first.message.clientId], ['text', 'Salom', 'P1', 'P1', client]);
+  const again = await send(BEK, 'Salom', at(0, 2), client);
+  assert.equal(again.message.id, first.message.id);
+  assert.deepEqual(again.tokens, []);
+  for (let index = 0; index < 230; index++) await send(ANA, `m${index}`, at(0, 3));
+
+  const newest = await state(DINA, at(0, 4));
+  assert.equal(newest.messages.length, 100);
+  assert.equal(newest.messages.at(-1)?.body, 'm229');
+  assert.equal(newest.cursor, newest.messages.at(-1)?.id);
+  assert.equal(newest.more, true);
+  const older = await rpc<{ messages: Message[]; more: boolean }>('together_older', { p_user: DINA, p_before: newest.messages[0]!.id, p_now: at(0, 4) });
+  assert.deepEqual([older.messages.length, older.messages.at(-1)?.body, older.more], [100, 'm129', true]);
+  const next = await state(DINA, at(0, 4), older.messages[0]!.id);
+  assert.deepEqual([next.messages.length, next.messages[0]?.body, next.more], [100, 'm31', true]);
+  const end = await state(DINA, at(0, 4), newest.cursor);
+  assert.deepEqual([end.messages, end.cursor, end.more], [[], newest.cursor, false]);
+
+  await assert.rejects(send(EMIR, 'hi', at(0, 4)), /TOGETHER_NOT_MEMBER/);
+  await assert.rejects(rpc('together_older', { p_user: EMIR, p_before: 999, p_now: at(0, 4) }), /TOGETHER_NOT_MEMBER/);
+});
+
+test('pushes skip the sender, the muted and people who blocked the sender', async (t) => {
+  const { three, join, send, rpc, state, phone } = await database(t);
+  const group = await three();
+  const emir = (await join(EMIR, group.code!)).view;
+  for (const user of [ANA, BEK, DINA, EMIR]) await phone(user);
+  assert.deepEqual((await send(ANA, 'one', at(0, 3))).tokens.sort(), [BEK, DINA, EMIR].map(tokenOf).sort());
+  await rpc('together_mute', { p_user: BEK, p_muted: true });
+  assert.equal((await state(BEK, at(0, 3))).me?.muted, true);
+  await rpc('together_block', { p_user: DINA, p_member: person(emir, 'P0').memberId });
+  assert.deepEqual((await send(ANA, 'two', at(0, 4))).tokens, [tokenOf(EMIR)]);
+});
+
+test('blocking hides messages but not the status, and can be undone', async (t) => {
+  const { three, send, state, rpc } = await database(t);
+  await three();
+  await send(BEK, 'rude', at(0, 3));
+  const before = await state(ANA, at(0, 3));
+  await rpc('together_block', { p_user: ANA, p_member: person(before, 'P1').memberId });
+  await rpc('together_block', { p_user: ANA, p_member: person(before, 'P1').memberId });
+  await assert.rejects(rpc('together_block', { p_user: ANA, p_member: before.me!.memberId }), /TOGETHER_NOT_MEMBER/);
+  const blocked = await state(ANA, at(0, 4));
+  assert.ok(!blocked.messages.some((message) => message.body === 'rude'));
+  assert.equal(blocked.cursor, before.cursor);
+  assert.equal(person(blocked, 'P1').status, 'in');
+  assert.deepEqual(blocked.blocks.map((block) => block.name), ['P1']);
+  assert.ok((await state(DINA, at(0, 4))).messages.some((message) => message.body === 'rude'));
+  await rpc('together_unblock', { p_user: DINA, p_block: blocked.blocks[0]!.id });
+  assert.equal((await state(ANA, at(0, 4))).blocks.length, 1);
+  await rpc('together_unblock', { p_user: ANA, p_block: blocked.blocks[0]!.id });
+  assert.ok((await state(ANA, at(0, 4))).messages.some((message) => message.body === 'rude'));
+});
+
+test('a break counts once and ends by itself', async (t) => {
+  const { three, takeBreak, back, state, phone } = await database(t);
+  const group = await three();
+  await phone(ANA);
+  const id = crypto.randomUUID();
+  const sent = await takeBreak(BEK, group.id, at(2), { id });
+  assert.deepEqual([sent.message.kind, sent.message.body, sent.senderName, sent.tokens], ['break', 'I need a day', 'P1', [tokenOf(ANA)]]);
+  assert.deepEqual((await takeBreak(BEK, group.id, at(2, 1), { id })).tokens, []);
+  await assert.rejects(takeBreak(BEK, group.id, at(2, 5)), /TOGETHER_BREAK_RUNNING/);
+  const during = person(await state(ANA, at(2, 5)), 'P1');
+  assert.deepEqual([during.status, during.breaks], ['break', 1]);
+  same(during.breakEndsAt, at(3));
+  const after = await state(ANA, at(3, 1));
+  assert.deepEqual([person(after, 'P1').status, person(after, 'P1').breaks, person(after, 'P1').breakEndsAt], ['in', 1, null]);
+  assert.deepEqual(kinds(after).slice(-3), ['started', 'break', 'back']);
+  // Early return: the group sees it once, and a late or repeated "back" changes nothing.
+  const second = crypto.randomUUID();
+  await takeBreak(BEK, group.id, at(4), { id: second });
+  await back(BEK, group.id, second, at(4, 3));
+  await back(BEK, group.id, second, at(4, 4));
+  await back(BEK, group.id, crypto.randomUUID(), at(4, 4));
+  const early = await state(ANA, at(4, 5));
+  assert.deepEqual([person(early, 'P1').status, person(early, 'P1').breaks], ['in', 2]);
+  assert.equal(kinds(early).filter((kind) => kind === 'back').length, 2);
+  await takeBreak(BEK, group.id, at(4, 6));
+});
+
+test('late and wrongly dated breaks are safe', async (t) => {
+  const { three, takeBreak, back, state, leave, create, join } = await database(t);
+  const group = await three();
+  await assert.rejects(takeBreak(BEK, group.id, at(0, 5)), /TOGETHER_NOT_ACTIVE/);
+  await takeBreak(BEK, group.id, at(5), { ago: 172_800 });
+  const late = await state(ANA, at(5));
+  assert.deepEqual(kinds(late).slice(-2), ['break', 'back']);
+  assert.deepEqual([person(late, 'P1').status, person(late, 'P1').breaks], ['in', 1]);
+  // A phone clock that runs ahead cannot date a break in the future, nor before the start.
+  await takeBreak(DINA, group.id, at(5), { ago: -99_999 });
+  same(person(await state(ANA, at(5)), 'P2').breakEndsAt, at(6));
+  await takeBreak(ANA, group.id, at(5), { ago: 999_999 });
+  assert.deepEqual([person(await state(ANA, at(5)), 'P0').status, person(await state(ANA, at(5)), 'P0').breaks], ['in', 1]);
+  const times = (await state(ANA, at(5))).messages.map((message) => Date.parse(message.createdAt));
+  assert.deepEqual(times, [...times].sort((x, y) => x - y));
+  const id = crypto.randomUUID();
+  await takeBreak(BEK, group.id, at(6), { id });
+  await back(BEK, group.id, id, at(6, 2), -500);
+  assert.equal(person(await state(ANA, at(6, 2)), 'P1').status, 'in');
+  // After the end nobody can start one, but one from before the end still counts.
+  await assert.rejects(takeBreak(BEK, group.id, at(15, 2)), /TOGETHER_NOT_ACTIVE/);
+  await takeBreak(BEK, group.id, at(15, 2), { ago: 4 * 3600 });
+  assert.equal(person(await state(ANA, at(15, 2)), 'P1').breaks, 3);
+  // Sent late, after moving on to another group: only the old group is named, and nothing changes.
+  await leave(BEK, group.id, at(16));
+  const next = await create(EMIR, { now: at(16), startsAt: at(17), min: 2 });
+  await join(BEK, next.group!.code!, at(16, 1));
+  await assert.rejects(takeBreak(BEK, group.id, at(18)), /TOGETHER_NOT_MEMBER/);
+  await assert.rejects(back(BEK, group.id, id, at(18)), /TOGETHER_NOT_MEMBER/);
+  assert.equal(person(await state(EMIR, at(18)), 'P1').breaks, 0);
+});
+
+test('status follows the last report', async (t) => {
+  const { three, status, state } = await database(t);
+  await three();
+  await status(BEK, false, at(0, 3));
+  assert.equal(person(await state(ANA, at(0, 4)), 'P1').status, 'unprotected');
+  await status(BEK, true, at(0, 5));
+  assert.equal(person(await state(ANA, at(2, 4)), 'P1').status, 'in');
+  assert.equal(person(await state(ANA, at(2, 6)), 'P1').status, 'unseen');
+  await status(EMIR, true, at(0, 5));
+});
+
+test('reports lead to delete and ban', async (t) => {
+  const { three, send, report, moderate, state, create, db } = await database(t);
+  await three();
+  const { message } = await send(BEK, 'very rude', at(0, 3));
+  const made = await report(ANA, message.id, at(0, 4));
+  assert.deepEqual([made.body, made.reporterName, made.reportedName, made.groupName, made.posted], ['very rude', 'P0', 'P1', 'No Reels', false]);
+  assert.equal((await report(ANA, message.id, at(0, 4))).posted, true);
+  assert.equal(await moderate(123, 'delete', at(0, 5)), null);
+  assert.equal((await moderate(900, 'hello', at(0, 5)))?.result, 'help');
+  assert.equal((await moderate(900, 'delete', at(0, 5)))?.result, 'deleted');
+  const view = await state(DINA, at(0, 6));
+  assert.ok(!view.messages.some((item) => item.id === message.id));
+  assert.deepEqual(view.deletedIds, [message.id]);
+  assert.equal((await db.query<{ body: string }>('select body from public.together_reports')).rows[0]?.body, 'very rude');
+  assert.equal((await moderate(900, 'ban', at(0, 7)))?.result, 'banned');
+  assert.equal((await state(BEK, at(0, 8))).group, null);
+  assert.equal(kinds(await state(ANA, at(0, 8))).at(-1), 'left');
+  await assert.rejects(create(BEK, { now: at(0, 9) }), /TOGETHER_BANNED/);
+  await assert.rejects(report(ANA, 999_999, at(0, 9)), /TOGETHER_MESSAGE_NOT_FOUND/);
+  await assert.rejects(report(BEK, message.id, at(0, 9)), /TOGETHER_NOT_MEMBER/);
+});
+
+test('only the creator removes people, and a removed or blocked person cannot come back', async (t) => {
+  const { three, rpc, state, join, leave } = await database(t);
+  const group = await three();
+  const view = await state(ANA, at(0, 2));
+  const remove = (user: string, name: string) => rpc('together_remove', { p_user: user, p_member: person(view, name).memberId, p_now: at(0, 3) });
+  await assert.rejects(remove(BEK, 'P2'), /TOGETHER_NOT_CREATOR/);
+  await assert.rejects(remove(ANA, 'P0'), /TOGETHER_NOT_MEMBER/);
+  await remove(ANA, 'P2');
+  assert.equal((await state(DINA, at(0, 4))).group, null);
+  await assert.rejects(join(DINA, group.code!, at(0, 5)), /TOGETHER_CANNOT_JOIN/);
+  await rpc('together_block', { p_user: ANA, p_member: person(view, 'P1').memberId });
+  await leave(BEK, group.id, at(0, 5));
+  await assert.rejects(join(BEK, group.code!, at(0, 6)), /TOGETHER_CANNOT_JOIN/);
+});
+
+test('old data disappears, also for groups nobody opens', async (t) => {
+  const { create, three, send, report, state, status, db } = await database(t);
+  await create(EMIR);
+  await three();
+  const { message } = await send(BEK, 'rude', at(0, 3));
+  await report(ANA, message.id, at(0, 4));
+  await create(USERS[8]!, { now: at(38), startsAt: at(39) });
+  const states = await db.query<{ state: string }>('select state from public.together_groups order by created_at, state');
+  assert.deepEqual(states.rows.map((row) => row.state).sort(), ['finished', 'gathering']);
+  // Finished at at(15), so it is gone after at(45); the report outlives the group and goes after 90 days.
+  await status(USERS[8]!, true, at(46));
+  assert.equal((await state(ANA, at(46))).group, null);
+  assert.equal((await db.query('select 1 from public.together_reports')).rows.length, 1);
+  await db.query('update public.together_reports set created_at = $1', [at(0)]);
+  await status(USERS[8]!, true, at(91));
+  assert.equal((await db.query('select 1 from public.together_reports')).rows.length, 0);
+});
+
+test('deleting an account removes its messages, breaks, blocks and membership', async (t) => {
+  const { three, send, takeBreak, rpc, state, db } = await database(t);
+  const group = await three();
+  await send(BEK, 'mine', at(1, 1));
+  await takeBreak(BEK, group.id, at(2));
+  await rpc('together_block', { p_user: BEK, p_member: person(await state(BEK, at(2)), 'P0').memberId });
+  await db.query('delete from auth.users where id = $1', [BEK]);
+  for (const table of ['breaks', 'blocks']) assert.equal((await db.query(`select 1 from public.together_${table}`)).rows.length, 0, table);
+  const view = await state(ANA, at(2, 1));
+  assert.ok(!view.messages.some((message) => message.name === 'P1'));
+  assert.deepEqual(view.people.map((item) => item.name), ['P0', 'P2']);
+});
+
+test("the export holds only the person's own messages", async (t) => {
+  const { three, send, takeBreak, rpc } = await database(t);
+  const group = await three();
+  await send(BEK, 'mine', at(1, 1)); await send(ANA, 'theirs', at(1, 1));
+  await takeBreak(BEK, group.id, at(2));
+  const data = await rpc<{ groups: { name: string; displayName: string }[]; messages: { body: string }[]; breaks: unknown[] }>('together_export', { p_user: BEK });
+  assert.deepEqual([data.groups.map((item) => [item.name, item.displayName]), data.messages.map((item) => item.body), data.breaks.length], [[['No Reels', 'P1']], ['mine', 'I need a day'], 1]);
+  assert.deepEqual(await rpc('together_export', { p_user: EMIR }), { groups: [], messages: [], breaks: [] });
 });

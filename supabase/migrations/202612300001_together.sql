@@ -109,11 +109,12 @@ end;
 $$;
 
 -- Writes one line of the chat. Callers hold the group's row lock, so ids follow commit order
--- and "messages after <id>" never skips one.
+-- and "messages after <id>" never skips one. A step written late keeps the chat in time order.
 create function api_private.together_line(p_group uuid, p_member uuid, p_kind text, p_at timestamptz, p_meta jsonb default null)
 returns void language sql security definer set search_path = ''
 as $$
-  insert into public.together_messages (group_id, member_id, kind, meta, created_at) values (p_group, p_member, p_kind, p_meta, p_at);
+  insert into public.together_messages (group_id, member_id, kind, meta, created_at) values (p_group, p_member, p_kind, p_meta,
+    greatest(p_at, (select created_at from public.together_messages where group_id = p_group order by id desc limit 1)));
 $$;
 
 -- Locks the group and brings it up to date, always taking the earliest step that is due.
@@ -191,6 +192,14 @@ as $$
     'kind', m.kind, 'body', m.body, 'startsAt', m.meta->'startsAt', 'createdAt', m.created_at);
 $$;
 
+-- Deleted by the team, or written by someone this person blocked. System lines always show.
+create function api_private.together_hidden(p_user uuid, m public.together_messages)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select m.deleted_at is not null or m.kind in ('text', 'break') and exists (select 1 from public.together_members a
+    join public.together_blocks b on b.blocked_user_id = a.user_id where a.id = m.member_id and b.user_id = p_user);
+$$;
+
 -- What one person sees: TogetherView in src/services/together/types.ts.
 create function api_private.together_view(p_user uuid, p_after bigint, p_now timestamptz)
 returns jsonb language plpgsql security definer set search_path = ''
@@ -198,22 +207,98 @@ as $$
 declare
   me public.together_members;
   g public.together_groups;
-  page jsonb;
+  ids bigint[];
 begin
   select * into me from public.together_members where user_id = p_user and left_at is null;
   if me.id is not null then g := api_private.together_settle(me.group_id, p_now); end if;
   if g.id is null then
     return jsonb_build_object('serverTime', p_now, 'group', null, 'me', null, 'people', '[]'::jsonb, 'messages', '[]'::jsonb, 'cursor', 0, 'more', false, 'deletedIds', '[]'::jsonb, 'blocks', '[]'::jsonb);
   end if;
-  select coalesce(jsonb_agg(api_private.together_message_json(m) order by m.id), '[]'::jsonb) into page from public.together_messages m where m.group_id = g.id and m.id > p_after;
+  -- Up to 100 at a time: the newest ones first, then whatever came after the last one the phone has.
+  if p_after = 0 then
+    select array_agg(id order by id) into ids from (select id from public.together_messages where group_id = g.id order by id desc limit 100) page;
+  else
+    select array_agg(id order by id) into ids from (select id from public.together_messages where group_id = g.id and id > p_after order by id limit 100) page;
+  end if;
   return jsonb_build_object(
     'serverTime', p_now,
     'group', jsonb_build_object('id', g.id, 'name', g.name, 'code', case when g.state = 'gathering' then g.code end, 'state', g.state,
       'startsAt', g.starts_at, 'endsAt', g.ends_at, 'minPeople', g.min_people, 'moves', g.moves, 'creatorMemberId', g.creator_member_id),
     'me', jsonb_build_object('memberId', me.id, 'muted', me.muted),
-    'people', (select coalesce(jsonb_agg(jsonb_build_object('memberId', m.id, 'name', m.display_name, 'status', 'in', 'breakEndsAt', null, 'breaks', 0) order by m.joined_at, m.id), '[]'::jsonb)
-      from public.together_members m where m.group_id = g.id and (m.left_at is null or g.state = 'finished' and m.left_at >= g.ended_at)),
-    'messages', page, 'cursor', 0, 'more', false, 'deletedIds', '[]'::jsonb, 'blocks', '[]'::jsonb);
+    'people', (select coalesce(jsonb_agg(jsonb_build_object('memberId', m.id, 'name', m.display_name,
+        'status', case when b.ends_at is not null then 'break' when m.reported_at < p_now - interval '48 hours' then 'unseen' when not m.protected then 'unprotected' else 'in' end,
+        'breakEndsAt', b.ends_at, 'breaks', (select count(*) from public.together_breaks where member_id = m.id)) order by m.joined_at, m.id), '[]'::jsonb)
+      from public.together_members m left join lateral (select ends_at from public.together_breaks where member_id = m.id and ended_at is null order by starts_at desc limit 1) b on true
+      where m.group_id = g.id and (m.left_at is null or g.state = 'finished' and m.left_at >= g.ended_at)),
+    'messages', (select coalesce(jsonb_agg(api_private.together_message_json(m) order by m.id), '[]'::jsonb) from public.together_messages m where m.id = any(ids) and not api_private.together_hidden(p_user, m)),
+    'cursor', coalesce(ids[cardinality(ids)], p_after),
+    'more', case when ids is null then false when p_after = 0 then exists (select 1 from public.together_messages where group_id = g.id and id < ids[1])
+      else exists (select 1 from public.together_messages where group_id = g.id and id > ids[cardinality(ids)]) end,
+    'deletedIds', (select coalesce(jsonb_agg(id order by id), '[]'::jsonb) from (select id from public.together_messages where group_id = g.id and deleted_at is not null order by id desc limit 100) gone),
+    'blocks', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name) order by created_at, id), '[]'::jsonb) from public.together_blocks where user_id = p_user));
+end;
+$$;
+
+-- Finishes what nobody opened, then deletes what is too old, a few rows per call. It runs last in its callers and
+-- skips locked rows, so it never waits for anyone.
+create function api_private.together_cleanup(p_now timestamptz)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare
+  overdue uuid;
+begin
+  for overdue in select id from public.together_groups where state = 'gathering' and starts_at < p_now or state = 'active' and ends_at < p_now
+    order by starts_at limit 20 for update skip locked loop
+    perform api_private.together_settle(overdue, p_now);
+  end loop;
+  delete from public.together_groups where id in (select id from public.together_groups where ended_at <= p_now - interval '30 days' order by ended_at limit 20 for update skip locked);
+  delete from public.together_reports where id in (select id from public.together_reports where created_at <= p_now - interval '90 days' order by created_at limit 50 for update skip locked);
+end;
+$$;
+
+-- This person's current membership, with its group locked and up to date.
+create function api_private.together_me(p_user uuid, p_group uuid, p_now timestamptz)
+returns public.together_members language plpgsql security definer set search_path = ''
+as $$
+declare
+  me public.together_members;
+begin
+  select * into me from public.together_members where user_id = p_user and left_at is null and (p_group is null or group_id = p_group);
+  if me.id is not null then
+    perform api_private.together_settle(me.group_id, p_now);
+    -- Read again: they may have been removed while this call waited for the lock.
+    select * into me from public.together_members where id = me.id and left_at is null;
+  end if;
+  if me.id is null then raise exception 'TOGETHER_NOT_MEMBER'; end if;
+  return me;
+end;
+$$;
+
+-- Who gets a push about something this person wrote.
+create function api_private.together_tokens(me public.together_members)
+returns jsonb language sql stable security definer set search_path = ''
+as $$
+  select coalesce(jsonb_agg(t.token order by t.token), '[]'::jsonb) from public.together_members m join public.support_push_tokens t on t.user_id = m.user_id
+    where m.group_id = me.group_id and m.left_at is null and m.id <> me.id and not m.muted
+      and not exists (select 1 from public.together_blocks b where b.user_id = m.user_id and b.blocked_user_id = me.user_id);
+$$;
+
+-- Saves a text once per client id; the second value says whether it is new.
+create function api_private.together_write(me public.together_members, p_kind text, p_client uuid, p_body text, p_now timestamptz)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  saved public.together_messages;
+  fresh boolean := true;
+begin
+  insert into public.together_messages (group_id, member_id, client_id, kind, body, created_at)
+    values (me.group_id, me.id, p_client, p_kind, p_body, greatest(p_now, (select created_at from public.together_messages where group_id = me.group_id order by id desc limit 1)))
+    on conflict (member_id, client_id) do nothing returning * into saved;
+  if saved.id is null then
+    fresh := false;
+    select * into saved from public.together_messages where member_id = me.id and client_id = p_client;
+  end if;
+  return jsonb_build_object('message', api_private.together_message_json(saved), 'senderName', me.display_name, 'tokens', case when fresh then api_private.together_tokens(me) else '[]'::jsonb end);
 end;
 $$;
 
@@ -243,6 +328,7 @@ as $$
 declare
   new_group uuid;
   new_member uuid;
+  result jsonb;
 begin
   perform api_private.together_free_user(p_user, p_now);
   if p_starts_at <= p_now or p_starts_at > p_now + interval '15 days' then raise exception 'TOGETHER_START_INVALID'; end if;
@@ -250,7 +336,9 @@ begin
   insert into public.together_members (group_id, user_id, display_name, locale, utc_offset, rules_version, joined_at, reported_at)
     values (new_group, p_user, btrim(p_display_name), p_locale, p_utc_offset, p_rules_version, p_now, p_now) returning id into new_member;
   update public.together_groups set creator_member_id = new_member where id = new_group;
-  return api_private.together_view(p_user, 0, p_now);
+  result := api_private.together_view(p_user, 0, p_now);
+  perform api_private.together_cleanup(p_now);
+  return result;
 end;
 $$;
 
@@ -290,6 +378,7 @@ declare
   g public.together_groups;
   member uuid;
   ready jsonb;
+  result jsonb;
 begin
   perform api_private.together_free_user(p_user, p_now);
   g := api_private.together_by_code(p_user, p_code, p_now);
@@ -304,7 +393,9 @@ begin
       'tokens', (select coalesce(jsonb_agg(t.token order by t.token), '[]'::jsonb) from public.support_push_tokens t where t.user_id = m.user_id)) order by m.joined_at, m.id))
       into ready from public.together_members m where m.group_id = g.id and m.left_at is null and not m.muted;
   end if;
-  return jsonb_build_object('view', api_private.together_view(p_user, 0, p_now), 'ready', ready);
+  result := jsonb_build_object('view', api_private.together_view(p_user, 0, p_now), 'ready', ready);
+  perform api_private.together_cleanup(p_now);
+  return result;
 end;
 $$;
 
@@ -328,6 +419,194 @@ $$;
 create function public.together_state(p_user uuid, p_after bigint, p_now timestamptz default now())
 returns jsonb language sql security definer set search_path = ''
 as $$ select api_private.together_view(p_user, p_after, p_now); $$;
+
+create function public.together_send(p_user uuid, p_client uuid, p_body text, p_now timestamptz default now())
+returns jsonb language sql security definer set search_path = ''
+as $$ select api_private.together_write(api_private.together_me(p_user, null, p_now), 'text', p_client, p_body, p_now); $$;
+
+create function public.together_older(p_user uuid, p_before bigint, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  me public.together_members := api_private.together_me(p_user, null, p_now);
+  ids bigint[];
+begin
+  select array_agg(id order by id) into ids from (select id from public.together_messages where group_id = me.group_id and id < p_before order by id desc limit 100) page;
+  return jsonb_build_object(
+    'messages', (select coalesce(jsonb_agg(api_private.together_message_json(m) order by m.id), '[]'::jsonb) from public.together_messages m where m.id = any(ids) and not api_private.together_hidden(p_user, m)),
+    'more', ids is not null and exists (select 1 from public.together_messages where group_id = me.group_id and id < ids[1]));
+end;
+$$;
+
+-- The phone's own yes or no: is at least one real app blocked? Without a group it does nothing.
+create function public.together_status(p_user uuid, p_protected boolean, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+begin
+  update public.together_members set protected = p_protected, reported_at = p_now where user_id = p_user and left_at is null;
+  perform api_private.together_cleanup(p_now);
+  return null;
+end;
+$$;
+
+-- The phone has already opened the app and says how long ago, because its clock may be wrong and it may have been offline.
+create function public.together_break(p_user uuid, p_group uuid, p_break uuid, p_seconds_ago integer, p_body text, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  me public.together_members := api_private.together_me(p_user, p_group, p_now);
+  g public.together_groups;
+  starts timestamptz;
+  result jsonb;
+begin
+  if exists (select 1 from public.together_breaks where id = p_break and member_id = me.id) then
+    return api_private.together_write(me, 'break', p_break, p_body, p_now);
+  end if;
+  select * into g from public.together_groups where id = me.group_id;
+  starts := greatest(p_now - make_interval(secs => greatest(p_seconds_ago, 0)), g.starts_at);
+  if g.state not in ('active', 'finished') or starts >= g.ends_at then raise exception 'TOGETHER_NOT_ACTIVE'; end if;
+  if exists (select 1 from public.together_breaks where member_id = me.id and starts < coalesce(ended_at, ends_at) and starts + interval '24 hours' > starts_at) then
+    raise exception 'TOGETHER_BREAK_RUNNING';
+  end if;
+  insert into public.together_breaks (id, member_id, starts_at, ends_at) values (p_break, me.id, starts, starts + interval '24 hours');
+  update public.together_members set reported_at = p_now where id = me.id;
+  result := api_private.together_write(me, 'break', p_break, p_body, p_now);
+  perform api_private.together_settle(me.group_id, p_now);
+  return result;
+end;
+$$;
+
+create function public.together_back(p_user uuid, p_group uuid, p_break uuid, p_seconds_ago integer, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  me public.together_members := api_private.together_me(p_user, p_group, p_now);
+begin
+  update public.together_breaks set ended_at = greatest(starts_at, p_now - make_interval(secs => greatest(p_seconds_ago, 0)))
+    where id = p_break and member_id = me.id and ended_at is null;
+  if found then
+    update public.together_members set reported_at = p_now where id = me.id;
+    perform api_private.together_line(me.group_id, me.id, 'back', p_now);
+  end if;
+  return null;
+end;
+$$;
+
+create function public.together_remove(p_user uuid, p_member uuid, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  me public.together_members := api_private.together_me(p_user, null, p_now);
+begin
+  if not exists (select 1 from public.together_groups where id = me.group_id and creator_member_id = me.id) then raise exception 'TOGETHER_NOT_CREATOR'; end if;
+  update public.together_members set left_at = p_now, removed = true where id = p_member and id <> me.id and group_id = me.group_id and left_at is null;
+  if not found then raise exception 'TOGETHER_NOT_MEMBER'; end if;
+  perform api_private.together_line(me.group_id, p_member, 'left', p_now);
+  return null;
+end;
+$$;
+
+create function public.together_mute(p_user uuid, p_muted boolean)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+begin
+  update public.together_members set muted = p_muted where user_id = p_user and left_at is null;
+  if not found then raise exception 'TOGETHER_NOT_MEMBER'; end if;
+  return null;
+end;
+$$;
+
+create function public.together_block(p_user uuid, p_member uuid)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  other public.together_members;
+begin
+  select o.* into other from public.together_members o join public.together_members me on me.group_id = o.group_id
+    where me.user_id = p_user and me.left_at is null and o.id = p_member and o.user_id <> p_user;
+  if other.id is null then raise exception 'TOGETHER_NOT_MEMBER'; end if;
+  insert into public.together_blocks (user_id, blocked_user_id, name) values (p_user, other.user_id, other.display_name) on conflict (user_id, blocked_user_id) do nothing;
+  return null;
+end;
+$$;
+
+create function public.together_unblock(p_user uuid, p_block uuid)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+begin
+  delete from public.together_blocks where id = p_block and user_id = p_user;
+  return null;
+end;
+$$;
+
+-- Keeps a copy of the text. Reporting the same message again returns the same report, so a failed post can be retried.
+create function public.together_report(p_user uuid, p_message bigint, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  me public.together_members := api_private.together_me(p_user, null, p_now);
+  message public.together_messages;
+  author public.together_members;
+  report public.together_reports;
+begin
+  select * into message from public.together_messages where id = p_message and group_id = me.group_id and member_id <> me.id and kind in ('text', 'break') and deleted_at is null;
+  if message.id is null then raise exception 'TOGETHER_MESSAGE_NOT_FOUND'; end if;
+  select * into author from public.together_members where id = message.member_id;
+  insert into public.together_reports (message_id, reporter_id, reported_user_id, body, created_at) values (message.id, p_user, author.user_id, message.body, p_now) on conflict (message_id, reporter_id) do nothing;
+  select * into report from public.together_reports where message_id = message.id and reporter_id = p_user;
+  return jsonb_build_object('reportId', report.id, 'posted', report.telegram_message_id is not null, 'body', report.body,
+    'reporterName', me.display_name, 'reportedName', author.display_name, 'groupName', (select name from public.together_groups where id = me.group_id));
+end;
+$$;
+
+create function public.together_report_posted(p_report uuid, p_telegram bigint)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+begin
+  update public.together_reports set telegram_message_id = p_telegram where id = p_report and telegram_message_id is null;
+  return null;
+end;
+$$;
+
+-- The team's answer to a report in Telegram. Null means this post is not a report.
+create function public.together_moderate(p_telegram bigint, p_action text, p_now timestamptz default now())
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  report public.together_reports;
+  member public.together_members;
+begin
+  select * into report from public.together_reports where telegram_message_id = p_telegram;
+  if report.id is null then return null; end if;
+  if p_action not in ('delete', 'ban') then return jsonb_build_object('result', 'help'); end if;
+  update public.together_messages set deleted_at = p_now, body = null where id = report.message_id and deleted_at is null;
+  if p_action = 'delete' then return jsonb_build_object('result', 'deleted'); end if;
+  -- The same lock as create and join, so a ban cannot miss a group they are joining right now.
+  perform pg_advisory_xact_lock(hashtextextended('together:' || report.reported_user_id::text, 0));
+  insert into public.together_bans (user_id) values (report.reported_user_id) on conflict do nothing;
+  select * into member from public.together_members where user_id = report.reported_user_id and left_at is null;
+  if member.id is not null then
+    perform api_private.together_settle(member.group_id, p_now);
+    update public.together_members set left_at = p_now, removed = true where id = member.id;
+    perform api_private.together_line(member.group_id, member.id, 'left', p_now);
+    perform api_private.together_settle(member.group_id, p_now);
+    perform api_private.together_drop_empty(member.group_id);
+  end if;
+  return jsonb_build_object('result', 'banned');
+end;
+$$;
+
+create function public.together_export(p_user uuid)
+returns jsonb language sql security definer set search_path = ''
+as $$
+  select jsonb_build_object(
+    'groups', (select coalesce(jsonb_agg(jsonb_build_object('name', g.name, 'state', g.state, 'startsAt', g.starts_at, 'displayName', m.display_name, 'joinedAt', m.joined_at, 'leftAt', m.left_at) order by m.joined_at, m.id), '[]'::jsonb)
+      from public.together_members m join public.together_groups g on g.id = m.group_id where m.user_id = p_user),
+    'messages', (select coalesce(jsonb_agg(jsonb_build_object('kind', t.kind, 'body', t.body, 'createdAt', t.created_at) order by t.id), '[]'::jsonb)
+      from public.together_messages t join public.together_members m on m.id = t.member_id where m.user_id = p_user and t.body is not null),
+    'breaks', (select coalesce(jsonb_agg(jsonb_build_object('startsAt', b.starts_at, 'endsAt', coalesce(b.ended_at, b.ends_at)) order by b.starts_at), '[]'::jsonb)
+      from public.together_breaks b join public.together_members m on m.id = b.member_id where m.user_id = p_user));
+$$;
 
 -- The server role may call the public functions; nobody may call the private ones directly.
 do $$
