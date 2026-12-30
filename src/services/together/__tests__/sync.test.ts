@@ -8,12 +8,13 @@ import { useFamilyStore } from '../../../store/familyStore';
 import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
 import { clearTogether, useTogetherStore } from '../../../store/togetherStore';
 import { useWellbeingStore } from '../../../store/wellbeingStore';
+import { syncSupportPush } from '../../../features/support/push';
 import { turnOffTarget } from '../../../features/protection/turnOffFriction';
-import { comeBack, createGroup, flushOutbox, inActiveChallenge, leaveGroup, phoneProtected, protectedApps, refreshTogether, reloadTogether, reportStatus, startTogetherSync, takeGroupBreak } from '../sync';
+import { comeBack, createGroup, flushOutbox, inActiveChallenge, joinGroup, leaveGroup, phoneProtected, protectedApps, refreshTogether, reloadTogether, reportStatus, startTogetherSync, switchGroup, takeGroupBreak } from '../sync';
 import type { TogetherView } from '../types';
 
 const mockApi = {
-  getTogether: jest.fn(), createTogether: jest.fn(), joinTogether: jest.fn(), leaveTogether: jest.fn(),
+  getTogether: jest.fn(), getTogetherInvite: jest.fn(), createTogether: jest.fn(), joinTogether: jest.fn(), leaveTogether: jest.fn(),
   sendTogetherBreak: jest.fn(), sendTogetherBack: jest.fn(), reportTogetherStatus: jest.fn(),
 };
 jest.mock('../../../config/release', () => ({ ...jest.requireActual('../../../config/release'), TOGETHER_ENABLED: true }));
@@ -23,6 +24,7 @@ jest.mock('react-native-purchases', () => ({ __esModule: true, default: {}, LOG_
 jest.mock('react-native-purchases-ui', () => ({ __esModule: true, default: {} }));
 jest.mock('../../backend/accountSession', () => ({ accountApi: () => mockApi, isBackendConfigured: () => true }));
 jest.mock('../../protection/controller', () => ({ startGroupBreak: jest.fn(), endTemporaryAccess: jest.fn() }));
+jest.mock('../../../features/support/push', () => ({ syncSupportPush: jest.fn(async () => true) }));
 jest.mock('../../analytics/productAnalytics', () => ({ captureProductEvent: jest.fn() }));
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
@@ -110,6 +112,33 @@ it('leaves at once, and an old leave names the old group', async () => {
   mockApi.createTogether.mockResolvedValue(view({}, { id: 'g2', state: 'gathering' }));
   await createGroup({} as never);
   expect(mockApi.leaveTogether).toHaveBeenLastCalledWith('g1');
+  expect(useTogetherStore.getState().group?.id).toBe('g2');
+});
+
+it('asks for notifications once someone is in a group, and only then', async () => {
+  mockApi.joinTogether.mockRejectedValueOnce(new BackendError(409, 'TOGETHER_FULL', ''));
+  await expect(joinGroup({} as never)).rejects.toMatchObject({ code: 'TOGETHER_FULL' });
+  expect(syncSupportPush).not.toHaveBeenCalled();
+  mockApi.createTogether.mockResolvedValue(view({}, { state: 'gathering' }));
+  await createGroup({} as never);
+  expect(syncSupportPush).toHaveBeenCalledTimes(1);
+  expect(syncSupportPush).toHaveBeenCalledWith(true);
+});
+
+it('leaves the old group for a new one only when the new one still takes people', async () => {
+  const body = { code: 'ABCDEFGH' } as never;
+  for (const error of [offline(), new BackendError(409, 'TOGETHER_FULL', '')]) {
+    mockApi.getTogetherInvite.mockRejectedValueOnce(error);
+    await expect(switchGroup(body)).rejects.toBe(error);
+    expect(useTogetherStore.getState().group?.id).toBe('g1');
+  }
+  expect(mockApi.leaveTogether).not.toHaveBeenCalled();
+  mockApi.getTogetherInvite.mockResolvedValue({});
+  mockApi.joinTogether.mockResolvedValue(view({}, { id: 'g2', state: 'gathering' }));
+  await switchGroup(body);
+  expect(mockApi.getTogetherInvite).toHaveBeenLastCalledWith('ABCDEFGH');
+  expect(mockApi.leaveTogether).toHaveBeenCalledWith('g1');
+  expect(mockApi.leaveTogether.mock.invocationCallOrder[0]).toBeLessThan(mockApi.joinTogether.mock.invocationCallOrder[0]!);
   expect(useTogetherStore.getState().group?.id).toBe('g2');
 });
 

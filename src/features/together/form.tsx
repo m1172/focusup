@@ -14,7 +14,7 @@ import { TOGETHER_RULES_VERSION } from '../../services/together/types';
 import { useAccountStore } from '../../store/accountStore';
 import { useTogetherStore } from '../../store/togetherStore';
 import { useAppTheme } from '../../theme';
-import { afterError, NAME_LENGTH, nextStep } from './createJoin';
+import { afterError, nameAnswer, NAME_LENGTH, nextStep } from './createJoin';
 import { useProtectedGate } from './useProtectedGate';
 
 /** One labelled text field. Masked: names and codes stay out of session replay. */
@@ -33,10 +33,11 @@ export function useMyName() {
   const [saved, setSaved] = useState<string | null>(() => cachedDisplayName(userId) || null);
   const [typed, setTyped] = useState('');
   const [asking, setAsking] = useState(false);
+  const [none, setNone] = useState(false);
   useEffect(() => {
     if (!userId || saved) return;
     let mounted = true;
-    void loadProfile(userId).catch(() => '').then((name) => { if (mounted) { if (name) setSaved(name); else setAsking(true); } });
+    void nameAnswer(() => loadProfile(userId)).then((answer) => { if (mounted) { if (answer.name) setSaved(answer.name); else { setNone(answer.none); setAsking(true); } } });
     return () => { mounted = false; };
   }, [userId, saved]);
   return {
@@ -47,7 +48,7 @@ export function useMyName() {
     /** Best effort: the group already has the name. */
     save: () => {
       const name = typed.trim();
-      if (asking && !saved && userId && name) void accountApi().saveProfile(name).then(() => rememberProfile(userId, name)).catch(() => undefined);
+      if (asking && none && !saved && userId && name) void accountApi().saveProfile(name).then(() => rememberProfile(userId, name)).catch(() => undefined);
     },
   };
 }
@@ -68,9 +69,9 @@ function RulesCheck({ checked, onChange }: { checked: boolean; onChange: (checke
 
 /**
  * The end of both forms: what is still missing, the rules the first time, and the one button. `send` does the work;
- * after it the group opens.
+ * after it the group opens. `stay` keeps the screen open when it has to explain that this person is in another group.
  */
-export function GroupSubmit({ title, valid, send, onRefusedText }: { title: string; valid: boolean; send: () => Promise<void>; onRefusedText?: () => void }) {
+export function GroupSubmit({ title, valid, send, stay, onRefusedText }: { title: string; valid: boolean; send: () => Promise<void>; stay?: () => boolean; onRefusedText?: () => void }) {
   const { t } = useTranslation();
   const gate = useProtectedGate();
   const accepted = useTogetherStore((state) => state.rulesVersion === TOGETHER_RULES_VERSION);
@@ -89,7 +90,7 @@ export function GroupSubmit({ title, valid, send, onRefusedText }: { title: stri
     } catch (failure) {
       const code = failure instanceof BackendError ? failure.code : '';
       const next = afterError(code);
-      if ('open' in next) { await refreshTogether(); router.replace(next.open); return; }
+      if ('open' in next) { await refreshTogether(); if (!stay?.()) router.replace(next.open); return; }
       setError(next.textKey);
       if (code === 'TOGETHER_TEXT_REFUSED') onRefusedText?.();
     } finally { setBusy(false); }

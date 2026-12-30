@@ -1,6 +1,7 @@
 import { resources } from '../../../translations';
 import { TOGETHER_RULES_VERSION } from '../../../services/together/types';
-import { afterError, createBody, dayChoices, defaultCreateForm, isValidForm, nextStep } from '../createJoin';
+import type { TogetherGroup } from '../../../services/together/types';
+import { afterError, createBody, dayChoices, defaultCreateForm, isValidForm, nameAnswer, nextStep, otherGroup } from '../createJoin';
 
 const now = new Date(2026, 11, 31, 20, 15);
 
@@ -40,6 +41,27 @@ it('asks for a protected app first, then the rules, then goes', () => {
 
 it('opens the group when the person is already in one', () => {
   expect(afterError('TOGETHER_ALREADY_IN_GROUP')).toEqual({ open: '/together' });
+});
+
+it('names the group that stands in the way of another invite', () => {
+  const group = (extra: Partial<TogetherGroup>): TogetherGroup => ({ id: 'g', name: 'Mine', code: 'ABCDEFGH', state: 'gathering', startsAt: '2027-01-11T04:00:00Z', endsAt: null, minPeople: 2, moves: 0, creatorMemberId: 'me', ...extra });
+  const before = Date.parse('2027-01-10T04:00:00Z'), after = Date.parse('2027-01-12T04:00:00Z');
+  expect(otherGroup(group({}), 'JJJJJJJJ', before)).toBe('Mine');
+  expect(otherGroup(group({}), 'JJJJJJJJ', after)).toBe('Mine');
+  expect(otherGroup(group({}), 'ABCDEFGH', before)).toBeNull();
+  const active = group({ state: 'active', code: null, endsAt: '2027-01-25T04:00:00Z' });
+  expect(otherGroup(active, 'JJJJJJJJ', after)).toBe('Mine');
+  // A finished or closed group holds nobody.
+  expect(otherGroup(active, 'JJJJJJJJ', Date.parse('2027-01-26T04:00:00Z'))).toBeNull();
+  expect(otherGroup(group({ state: 'closed' }), 'JJJJJJJJ', after)).toBeNull();
+  expect(otherGroup(null, 'JJJJJJJJ', before)).toBeNull();
+});
+
+it('saves a typed name to the account only when the server said it has none', async () => {
+  expect(await nameAnswer(async () => 'Ali')).toEqual({ name: 'Ali', none: false });
+  expect(await nameAnswer(async () => '')).toEqual({ name: '', none: true });
+  expect(await nameAnswer(async () => null)).toEqual({ name: '', none: false });
+  expect(await nameAnswer(async () => { throw new Error('offline'); })).toEqual({ name: '', none: false });
 });
 
 it('has a text for every server error, in every language', () => {

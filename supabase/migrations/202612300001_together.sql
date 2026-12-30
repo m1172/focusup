@@ -118,6 +118,7 @@ as $$
 $$;
 
 -- Locks the group and brings it up to date, always taking the earliest step that is due.
+-- Null when there is no such group, or when it ended 30 days ago: then it is deleted here, whoever asked.
 create function api_private.together_settle(p_group uuid, p_now timestamptz)
 returns public.together_groups language plpgsql security definer set search_path = ''
 as $$
@@ -156,6 +157,10 @@ begin
       end if;
     end if;
   end loop;
+  if g.ended_at <= p_now - interval '30 days' then
+    delete from public.together_groups where id = g.id;
+    return null;
+  end if;
   if not exists (select 1 from public.together_members where id = g.creator_member_id and group_id = g.id and left_at is null) then
     g.creator_member_id := coalesce((select id from public.together_members where group_id = g.id and left_at is null order by joined_at, id limit 1), g.creator_member_id);
   end if;
@@ -183,6 +188,18 @@ end;
 $$;
 create trigger together_member_deleted after delete on public.together_members
   for each row execute function api_private.together_member_deleted();
+
+-- However someone goes, their break ends with them, silently: nobody "comes back" to a group they left.
+create function api_private.together_member_left()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  update public.together_breaks set ended_at = greatest(starts_at, least(ends_at, new.left_at)) where member_id = new.id and ended_at is null;
+  return null;
+end;
+$$;
+create trigger together_member_left after update of left_at on public.together_members
+  for each row when (old.left_at is null and new.left_at is not null) execute function api_private.together_member_left();
 
 create function api_private.together_message_json(m public.together_messages)
 returns jsonb language sql stable security definer set search_path = ''
@@ -417,8 +434,15 @@ end;
 $$;
 
 create function public.together_state(p_user uuid, p_after bigint, p_now timestamptz default now())
-returns jsonb language sql security definer set search_path = ''
-as $$ select api_private.together_view(p_user, p_after, p_now); $$;
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  result jsonb := api_private.together_view(p_user, p_after, p_now);
+begin
+  perform api_private.together_cleanup(p_now);
+  return result;
+end;
+$$;
 
 create function public.together_send(p_user uuid, p_client uuid, p_body text, p_now timestamptz default now())
 returns jsonb language sql security definer set search_path = ''
@@ -587,10 +611,13 @@ begin
   select * into member from public.together_members where user_id = report.reported_user_id and left_at is null;
   if member.id is not null then
     perform api_private.together_settle(member.group_id, p_now);
+    -- Nothing to do when the group was old enough to be deleted just now.
     update public.together_members set left_at = p_now, removed = true where id = member.id;
-    perform api_private.together_line(member.group_id, member.id, 'left', p_now);
-    perform api_private.together_settle(member.group_id, p_now);
-    perform api_private.together_drop_empty(member.group_id);
+    if found then
+      perform api_private.together_line(member.group_id, member.id, 'left', p_now);
+      perform api_private.together_settle(member.group_id, p_now);
+      perform api_private.together_drop_empty(member.group_id);
+    end if;
   end if;
   return jsonb_build_object('result', 'banned');
 end;

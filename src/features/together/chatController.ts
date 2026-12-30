@@ -8,6 +8,11 @@ export type PendingTogether = { clientId: string; body: string; state: 'sending'
 export type ChatProblem = 'offline' | 'refused' | null;
 const MESSAGE_LENGTH = 500;
 
+/** Unsent messages outlive the screen: leaving the chat and coming back must not lose what someone wrote. In memory only. */
+type Unsent = { items: (PendingTogether & { userId: string | null; groupId: string })[]; sending: Promise<unknown>; /** The newest screen. */ changed: () => void };
+export const createUnsent = (): Unsent => ({ items: [], sending: Promise.resolve(), changed: () => undefined });
+const sharedUnsent = createUnsent();
+
 type Deps = {
   api: Pick<TogetherApi, 'sendTogetherMessage' | 'getOlderTogether'>;
   store: typeof useTogetherStore;
@@ -15,20 +20,22 @@ type Deps = {
   refresh: () => Promise<boolean>;
   newId: () => string;
   onChange: () => void;
+  unsent?: Unsent;
 };
 
 /**
  * The open chat without React: asks for news while the screen is in front, sends messages in the order they were
  * written, and keeps the ones that did not go through.
  */
-export function createChatController({ api, store, refresh, newId, onChange }: Deps) {
+export function createChatController({ api, store, refresh, newId, onChange, unsent = sharedUnsent }: Deps) {
+  unsent.changed = onChange;
   let active = false, run = 0, lastActivityAt = 0, loadingOlder = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let problem: ChatProblem = null;
-  let pending: (PendingTogether & { groupId: string })[] = [];
-  let sending: Promise<unknown> = Promise.resolve();
 
   const groupId = () => store.getState().group?.id ?? null;
+  /** The same person in the same group; someone else may have signed in since. */
+  const isMine = (item: Unsent['items'][number]) => item.groupId === groupId() && item.userId === store.getState().userId;
   const lastId = () => store.getState().messages.at(-1)?.id ?? 0;
   const markSeen = () => { if (active && lastId() > store.getState().seenId) store.setState({ seenId: lastId() }); };
   const tick = async () => {
@@ -44,30 +51,31 @@ export function createChatController({ api, store, refresh, newId, onChange }: D
     timer = setTimeout(() => { void tick(); }, pollDelay(lastActivityAt, Date.now()));
   };
 
-  const mark = (clientId: string, state: PendingTogether['state']) => { pending = pending.map((item) => item.clientId === clientId ? { ...item, state } : item); onChange(); };
-  const drop = (clientId: string) => { pending = pending.filter((item) => item.clientId !== clientId); };
+  const mark = (clientId: string, state: PendingTogether['state']) => { unsent.items = unsent.items.map((item) => item.clientId === clientId ? { ...item, state } : item); unsent.changed(); };
+  const drop = (clientId: string) => { unsent.items = unsent.items.filter((item) => item.clientId !== clientId); };
   const deliver = async (clientId: string): Promise<'sent' | 'failed' | 'refused'> => {
-    const item = pending.find((entry) => entry.clientId === clientId);
-    if (!item || item.groupId !== groupId()) return 'failed';
+    const item = unsent.items.find((entry) => entry.clientId === clientId);
+    if (!item) return 'failed';
+    if (!isMine(item)) { mark(clientId, 'failed'); return 'failed'; }
     try {
       const message = await api.sendTogetherMessage(clientId, item.body);
       drop(clientId);
       if (problem === 'refused') problem = null;
       // The cursor stays: other people may have written before this message.
-      if (item.groupId === groupId()) store.setState((state) => ({ messages: mergeTogether(state.messages, { messages: [message], deletedIds: [] }) }));
+      if (isMine(item)) store.setState((state) => ({ messages: mergeTogether(state.messages, { messages: [message], deletedIds: [] }) }));
       markSeen();
-      onChange();
+      unsent.changed();
       return 'sent';
     } catch (error) {
       const code = error instanceof BackendError ? error.code : '';
-      if (code === 'TOGETHER_TEXT_REFUSED') { drop(clientId); problem = 'refused'; onChange(); return 'refused'; }
+      if (code === 'TOGETHER_TEXT_REFUSED') { drop(clientId); problem = 'refused'; unsent.changed(); return 'refused'; }
       mark(clientId, 'failed');
       if (code === 'TOGETHER_NOT_MEMBER' && active) void tick();
       return 'failed';
     }
   };
   /** One at a time, so friends read messages in the order they were written. */
-  const queue = (clientId: string) => { const work = sending.then(() => deliver(clientId)); sending = work; return work; };
+  const queue = (clientId: string) => { const work = unsent.sending.then(() => deliver(clientId)); unsent.sending = work; return work; };
 
   return {
     /** The screen is shown and the app is in front. */
@@ -87,7 +95,7 @@ export function createChatController({ api, store, refresh, newId, onChange }: D
       const body = text.trim().slice(0, MESSAGE_LENGTH), group = groupId();
       if (!body || !group) return 'empty';
       const clientId = newId();
-      pending = [...pending, { clientId, body, state: 'sending', groupId: group }];
+      unsent.items = [...unsent.items, { clientId, body, state: 'sending', groupId: group, userId: store.getState().userId }];
       lastActivityAt = Date.now();
       onChange();
       return queue(clientId);
@@ -106,8 +114,7 @@ export function createChatController({ api, store, refresh, newId, onChange }: D
       } catch { /* Scrolling up again asks again. */ } finally { loadingOlder = false; }
     },
     state(): { pending: PendingTogether[]; problem: ChatProblem } {
-      const group = groupId();
-      return { pending: pending.filter((item) => item.groupId === group).map(({ clientId, body, state }) => ({ clientId, body, state })), problem };
+      return { pending: unsent.items.filter(isMine).map(({ clientId, body, state }) => ({ clientId, body, state })), problem };
     },
   };
 }

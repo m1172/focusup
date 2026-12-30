@@ -31,6 +31,8 @@ export const togetherTranslations = {
       creator: 'Ochgan: {{name}}',
       start: 'Boshlanishi: {{time}}',
       action: 'Qo‘shilish',
+      other: 'Siz «{{name}}» guruhidasiz. Bir vaqtda bitta guruhda bo‘lish mumkin: bunisiga qo‘shilsangiz, undan chiqasiz.',
+      switch: 'Chiqish va qo‘shilish',
     },
     rules: {
       title: 'Guruh qoidalari',
@@ -196,6 +198,8 @@ export const togetherTranslations = {
       creator: 'Создатель: {{name}}',
       start: 'Старт: {{time}}',
       action: 'Вступить',
+      other: 'Вы уже в группе «{{name}}». Можно быть только в одной: если вступите в эту, из той выйдете.',
+      switch: 'Выйти и вступить',
     },
     rules: {
       title: 'Правила группы',
@@ -361,6 +365,8 @@ export const togetherTranslations = {
       creator: 'Created by {{name}}',
       start: 'Starts {{time}}',
       action: 'Join',
+      other: 'You are in the group “{{name}}”. You can be in one group at a time: joining this one leaves that one.',
+      switch: 'Leave and join',
     },
     rules: {
       title: 'Group rules',

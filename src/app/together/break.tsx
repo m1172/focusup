@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { PostHogMaskView } from 'posthog-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppIcon } from '../../components/AppIcon';
 import { Text } from '../../components/Typography';
@@ -60,12 +61,12 @@ export default function TogetherBreakScreen() {
 
   if (view.kind === 'running') return <Screen contentStyle={{ gap: 18 }}>
     <TopBar title={t('together.break.title')} />
-    <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
+    <PostHogMaskView><Card style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
       <AppIcon appId={view.app} size={56} />
       <Text accessibilityRole="header" style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '700', textAlign: 'center' }}>{t('together.break.runningTitle', { app: appCatalog[view.app].name })}</Text>
       <Text accessibilityRole="timer" style={{ color: c.ink, fontSize: 22, lineHeight: 28, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{t('together.break.left', { time: formatDuration(Math.ceil(view.msLeft / 60_000), locale) })}</Text>
       <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20, fontWeight: '500', textAlign: 'center' }}>{t('together.break.runningBody')}</Text>
-    </Card>
+    </Card></PostHogMaskView>
     {view.waitingToSend ? <Note tone="amber" icon="info">{t('together.break.waiting')}</Note> : null}
     <ActionButton title={t('together.break.back')} disabled={busy} onPress={() => { void back(); }} />
     {leave}
@@ -75,7 +76,7 @@ export default function TogetherBreakScreen() {
     <TopBar title={t('together.break.title')} />
     {apps.length === 0 ? <Note tone="amber" icon="info">{t('together.break.errors.notProtected')}</Note> : <>
       <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20, fontWeight: '500' }}>{t('together.break.body')}</Text>
-      {askApp ? <View style={{ gap: 8 }}>
+      {askApp ? <PostHogMaskView style={{ gap: 8 }}>
         <Text style={{ color: c.text2, fontSize: 13, fontWeight: '600' }}>{t('together.break.pickApp')}</Text>
         <ListCard style={{ paddingHorizontal: 16 }}>
           {apps.map((id) => <Pressable key={id} accessibilityRole="radio" accessibilityState={{ selected: picked === id }} accessibilityLabel={appCatalog[id].name} onPress={() => setPicked(id)}
@@ -85,8 +86,8 @@ export default function TogetherBreakScreen() {
             <RadioDot selected={picked === id} />
           </Pressable>)}
         </ListCard>
-      </View> : null}
-      <PhraseField phrase={phrase} value={text} onChange={setText} />
+      </PostHogMaskView> : null}
+      <PostHogMaskView><PhraseField phrase={phrase} value={text} onChange={setText} /></PostHogMaskView>
       <ActionButton title={t('together.break.action')} disabled={busy || !picked || !phraseMatches(text, phrase)} onPress={() => { void take(); }} />
     </>}
     {leave}

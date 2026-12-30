@@ -323,6 +323,22 @@ test('a break counts once and ends by itself', async (t) => {
   await takeBreak(BEK, group.id, at(4, 6));
 });
 
+test('nobody comes back from a break after leaving, being removed or being banned', async (t) => {
+  for (const way of ['leave', 'remove', 'ban'] as const) {
+    const { three, takeBreak, leave, rpc, send, report, moderate, state, db } = await database(t);
+    const group = await three();
+    const { message } = await send(BEK, 'rude', at(1, 1));
+    await report(ANA, message.id, at(1, 2));
+    await takeBreak(BEK, group.id, at(2));
+    if (way === 'leave') await leave(BEK, group.id, at(2, 1));
+    if (way === 'remove') await rpc('together_remove', { p_user: ANA, p_member: person(await state(ANA, at(2)), 'P1').memberId, p_now: at(2, 1) });
+    if (way === 'ban') await moderate(900, 'ban', at(2, 1));
+    const lines = kinds(await state(ANA, at(4)));
+    assert.deepEqual([way, lines.includes('back'), lines.at(-1)], [way, false, 'left']);
+    same((await db.query<{ ended_at: string }>('select ended_at from public.together_breaks')).rows[0]?.ended_at, at(2, 1));
+  }
+});
+
 test('late and wrongly dated breaks are safe', async (t) => {
   const { three, takeBreak, back, state, leave, create, join } = await database(t);
   const group = await three();
@@ -419,6 +435,33 @@ test('old data disappears, also for groups nobody opens', async (t) => {
   await db.query('update public.together_reports set created_at = $1', [at(0)]);
   await status(USERS[8]!, true, at(91));
   assert.equal((await db.query('select 1 from public.together_reports')).rows.length, 0);
+});
+
+test('a group is gone 30 days after its end, also for the people who still look at it', async (t) => {
+  const { three, send, report, moderate, state, create, rpc, db } = await database(t);
+  await three();
+  const { message } = await send(BEK, 'private', at(1, 1));
+  await report(ANA, message.id, at(1, 2));
+  // Finished at at(15).
+  assert.equal((await state(ANA, at(44))).messages.some((item) => item.body === 'private'), true);
+  assert.deepEqual([(await state(ANA, at(45, 1))).group, (await state(ANA, at(45, 1))).messages], [null, []]);
+  assert.equal((await db.query('select 1 from public.together_messages')).rows.length, 0);
+  await assert.rejects(rpc('together_older', { p_user: BEK, p_before: 999, p_now: at(45, 1) }), /TOGETHER_NOT_MEMBER/);
+  await create(BEK, { now: at(45, 2), startsAt: at(46) });
+  assert.equal((await moderate(900, 'ban', at(46)))?.result, 'banned');
+  // Looking at any group is enough to clear out old reports and other people's old groups.
+  await create(ANA, { now: at(46), startsAt: at(47), min: 2 });
+  await db.query('update public.together_reports set created_at = $1', [at(0)]);
+  await state(ANA, at(91));
+  assert.equal((await db.query('select 1 from public.together_reports')).rows.length, 0);
+});
+
+test('a ban works when the old group is due for deletion', async (t) => {
+  const { three, send, report, moderate } = await database(t);
+  await three();
+  const { message } = await send(BEK, 'rude', at(1, 1));
+  await report(ANA, message.id, at(1, 2));
+  assert.equal((await moderate(900, 'ban', at(50)))?.result, 'banned');
 });
 
 test('deleting an account removes its messages, breaks, blocks and membership', async (t) => {
@@ -556,8 +599,8 @@ test('the smaller routes reach the group', async (t) => {
 });
 
 test('ordinary text passes, links and slurs do not', async (t) => {
-  for (const ok of ['soat 9.30 da', 'bugun.ertaga', '3.5 soat', 'zo\u2018r!', 'ok.me too', 'cool.app bor', 'a.b.c', ...breakPhrases]) assert.equal(messageProblem(ok), null, ok);
-  for (const bad of ['https://a.b', 'www.site.uz', 't.me/abc', 'kir: example.com', 'EXAMPLE.COM/x', 'site.link/abc']) assert.equal(messageProblem(bad), 'link', bad);
+  for (const ok of ['soat 9.30 da', 'bugun.ertaga', '3.5 soat', 'zo\u2018r!', 'ok.me too', 'cool.app bor', 'a.b.c', '9.30/10.30', 'uka.top shuni', 'ha/yo\u2018q', 'tamom.', ...breakPhrases]) assert.equal(messageProblem(ok), null, ok);
+  for (const bad of ['https://a.b', 'www.site.uz', 't.me/abc', 'kir: example.com', 'EXAMPLE.COM/x', 'site.link/abc', 'go to evil.com.', 'bit.ly.', 'evil.com.Kir', 'site.com.ua', 'a@b.com.', 'youtu.be/dQw4', 'casino.top/win', 'mysite.xyz']) assert.equal(messageProblem(bad), 'link', bad);
   assert.equal(messageProblem('You WHORE!'), 'words');
   const { create, say } = await server(t);
   assert.equal((await create(0, { name: 'www.spam.com' })).json.error.code, 'TOGETHER_TEXT_REFUSED');

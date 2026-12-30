@@ -5,30 +5,38 @@ import { PostHogMaskView } from 'posthog-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
 import { ActionButton, Card, Note, Screen, TopBar } from '../../components/ui';
-import { afterError, NAME_LENGTH, personBody } from '../../features/together/createJoin';
+import { afterError, NAME_LENGTH, otherGroup, personBody } from '../../features/together/createJoin';
 import { Field, GroupSubmit, useMyName } from '../../features/together/form';
 import { accountApi } from '../../services/backend/accountSession';
 import { BackendError } from '../../services/backend/client';
 import { inviteCode, startLabel } from '../../services/together/logic';
-import { joinGroup, refreshTogether } from '../../services/together/sync';
+import { joinGroup, refreshTogether, switchGroup, togetherNow } from '../../services/together/sync';
 import type { TogetherInvite } from '../../services/together/types';
 import { useAppStore } from '../../store/appStore';
+import { useTogetherStore } from '../../store/togetherStore';
 import { useAppTheme } from '../../theme';
 
 const shown = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;
 
+/** Another invite link may open while this screen is shown: then it starts over with the new code. */
 export default function JoinTogetherScreen() {
-  const params = useLocalSearchParams<{ code?: string }>();
+  const { code = '' } = useLocalSearchParams<{ code?: string }>();
+  return <JoinForm key={code} linked={code} />;
+}
+
+function JoinForm({ linked }: { linked: string }) {
   const { t } = useTranslation();
   const c = useAppTheme();
   const locale = useAppStore((state) => state.selectedLanguage);
   const mine = useMyName();
-  const [text, setText] = useState(() => { const code = inviteCode(params.code ?? ''); return code ? shown(code) : params.code ?? ''; });
+  const [text, setText] = useState(() => { const code = inviteCode(linked); return code ? shown(code) : linked; });
   const code = inviteCode(text);
   const [attempt, setAttempt] = useState(0);
   // The answer belongs to one code; while another one is typed it is not shown.
   const [answer, setAnswer] = useState<{ code: string; invite?: TogetherInvite; error?: string } | null>(null);
   const current = answer && answer.code === code ? answer : null;
+  const group = useTogetherStore((state) => state.group);
+  const inTheWay = code && current ? otherGroup(group, code, togetherNow()) : null;
 
   useEffect(() => {
     if (!code) return;
@@ -61,8 +69,10 @@ export default function JoinTogetherScreen() {
         <Text style={{ color: c.text2, fontSize: 14, lineHeight: 20, fontWeight: '500' }}>{t('together.joinedOf', { people: current.invite.people, min: current.invite.minPeople })}</Text>
       </Card></PostHogMaskView>
       {mine.asking ? <Field label={t('together.myName')} value={mine.name} maxLength={NAME_LENGTH} autoCapitalize="words" placeholder={t('together.myNamePlaceholder')} onChangeText={mine.setTyped} /> : null}
-      <GroupSubmit title={t('together.join.action')} valid={Boolean(mine.name.trim())} onRefusedText={mine.ask}
-        send={async () => { await joinGroup({ ...personBody(mine.name, locale, new Date()), code: code! }); mine.save(); }} />
+      {inTheWay ? <PostHogMaskView><Note tone="amber" icon="info">{t('together.join.other', { name: inTheWay })}</Note></PostHogMaskView> : null}
+      <GroupSubmit title={t(inTheWay ? 'together.join.switch' : 'together.join.action')} valid={Boolean(mine.name.trim())} onRefusedText={mine.ask}
+        stay={() => Boolean(otherGroup(useTogetherStore.getState().group, code!, togetherNow()))}
+        send={async () => { await (inTheWay ? switchGroup : joinGroup)({ ...personBody(mine.name, locale, new Date()), code: code! }); mine.save(); }} />
     </> : null}
   </Screen></KeyboardAvoidingView>;
 }

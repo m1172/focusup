@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { TOGETHER_ENABLED } from '../../config/release';
 import { AVAILABLE_APPS } from '../../features/apps/catalog';
 import { isRealAppBlocked } from '../../features/protection/nativeAppSetup';
+import { syncSupportPush } from '../../features/support/push';
 import { useAccountStore } from '../../store/accountStore';
 import { useAppStore } from '../../store/appStore';
 import { isFamilyDevice } from '../../store/familyStore';
@@ -158,6 +159,8 @@ async function enter(event: 'together_created' | 'together_joined', ask: () => P
   useTogetherStore.setState({ pendingInvite: null });
   captureProductEvent(event);
   void reportStatus();
+  // Someone who never writes also has to hear that the group starts, or that a friend takes a break. Asks once per phone.
+  void syncSupportPush(true).catch(() => undefined);
 }
 export const createGroup = (body: CreateTogetherBody) => enter('together_created', () => accountApi().createTogether(body));
 export const joinGroup = (body: JoinTogetherBody) => enter('together_joined', () => accountApi().joinTogether(body));
@@ -171,6 +174,13 @@ export function leaveGroup() {
   // The one-day opening belongs to the group, so the app is blocked again.
   if (localBreak && runningGroupBreak(useWellbeingStore.getState().temporary)?.id === localBreak.accessId) void endTemporaryAccess().catch(() => undefined);
   add({ userId, groupId: group.id, type: 'leave' });
+}
+
+/** One group at a time. Asks about the new group first, so nobody loses their group to a dead connection or a full one. */
+export async function switchGroup(body: JoinTogetherBody): Promise<void> {
+  await accountApi().getTogetherInvite(body.code);
+  leaveGroup();
+  await joinGroup(body);
 }
 
 /** True while this person's 14 days run. Uses only what the phone already knows. */

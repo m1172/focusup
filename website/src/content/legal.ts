@@ -20,8 +20,8 @@ export const privacy: Record<Locale, LegalDoc> = {
         '<b>Account:</b> your email address, display name and the sign-in method you use (email, Apple, Google or Telegram).',
         '<b>Settings backup:</b> your app settings (for example which filters are on), whether you finished the first-time setup, and the daily scrolling time you entered there, so they can be restored on a new phone. Your other setup answers (such as your age and goals) stay on your phone.',
         '<b>Support messages:</b> messages you send in the in-app support chat, with your account email and name, and a notification token so we can tell you about replies.',
-        '<b>Usage analytics, session replay and crash reports</b> (if enabled): app events such as which screens you open, weekly time summaries, recordings of Vaqtim’s own screens and crash details. Passwords, email fields, the account screen, group screens and all social network content are masked. You can turn this off at any time in Settings → Privacy.',
-        '<b>Groups with friends</b> (when available, and only if you join one): your name in the group, the group’s name and members, your messages, your breaks, whether blocking is on on your phone (yes or no, and when it was last checked), your phone’s language and time zone, a notification token, and the people you block or report. Everyone in the group sees your name, messages, breaks and whether blocking is on. They never see what you do in Instagram or any other app.',
+        '<b>Usage analytics, session replay and crash reports</b> (if enabled): app events such as which screens you open, weekly time summaries, recordings of Vaqtim’s own screens and crash details. Passwords, email fields, the account screen, names, messages and breaks in groups, and all social network content are masked. You can turn this off at any time in Settings → Privacy.',
+        '<b>Groups with friends</b> (when available, and only if you join one): your name in the group, the group’s name and members, your messages, your breaks, whether blocking is on on your phone (yes or no, and when it was last checked), your phone’s language and time zone, a notification token, the people you block or report, and whether our team closed groups to you. Everyone in the group sees your name, messages, breaks and whether blocking is on. They never see what you do in Instagram or any other app.',
         '<b>Purchases</b> (when paid plans launch): Apple or Google processes the payment. RevenueCat uses the Vaqtim account ID and store transaction data to verify and restore purchases. Vaqtim records the plan, store and expiry. Card details stay with the store.',
       ]],
       ['Why we use it', [
@@ -32,7 +32,7 @@ export const privacy: Record<Locale, LegalDoc> = {
       ]],
       ['How long we keep it', [
         'We keep your account data until you delete your account. Analytics data is kept for a limited period and deleted on request.',
-        'A group’s messages, breaks and member list are deleted within a short time after 30 days have passed since the group ended. Reports are kept for 90 days. Copies of support messages and reported messages in our team’s Telegram chat are not deleted automatically; ask us to delete them.',
+        '30 days after a group ends, nobody can open its messages, breaks and member list any more, and they are deleted the next time anyone uses groups. Reports are deleted the same way after 90 days. If our team closed groups to you, we keep that until you delete your account. Copies of support messages and reported messages in our team’s Telegram chat are not deleted automatically; ask us to delete them.',
       ]],
       ['Your choices and rights', [
         'Turn analytics and session replay off in Settings → Privacy.',
@@ -60,8 +60,8 @@ export const privacy: Record<Locale, LegalDoc> = {
         '<b>Аккаунт:</b> адрес почты, отображаемое имя и способ входа (почта, Apple, Google или Telegram).',
         '<b>Резервная копия настроек:</b> настройки приложения (например, какие фильтры включены), завершена ли первая настройка и указанное там ежедневное время в лентах, чтобы восстановить их на новом телефоне. Остальные ответы при настройке (например, возраст и цели) остаются на телефоне.',
         '<b>Сообщения в поддержку:</b> сообщения из чата поддержки в приложении вместе с почтой и именем аккаунта, а также токен уведомлений, чтобы сообщать об ответах.',
-        '<b>Аналитика, запись сеансов и отчёты о сбоях</b> (если включены): события приложения, например какие экраны вы открываете, недельные сводки времени, записи собственных экранов Vaqtim и данные о сбоях. Пароли, поля почты, экран аккаунта, экраны групп и весь контент соцсетей скрываются. Это можно выключить в Настройки → Конфиденциальность.',
-        '<b>Группы с друзьями</b> (когда станут доступны и только если вы вступите в группу): ваше имя в группе, название и участники группы, ваши сообщения, ваши перерывы, включена ли блокировка на телефоне (да или нет и время последней проверки), язык и часовой пояс телефона, токен уведомлений, а также люди, которых вы заблокировали или на которых пожаловались. Все участники группы видят ваше имя, сообщения, перерывы и включена ли блокировка. Они не видят, что вы делаете в Instagram или других приложениях.',
+        '<b>Аналитика, запись сеансов и отчёты о сбоях</b> (если включены): события приложения, например какие экраны вы открываете, недельные сводки времени, записи собственных экранов Vaqtim и данные о сбоях. Пароли, поля почты, экран аккаунта, имена, сообщения и перерывы в группах и весь контент соцсетей скрываются. Это можно выключить в Настройки → Конфиденциальность.',
+        '<b>Группы с друзьями</b> (когда станут доступны и только если вы вступите в группу): ваше имя в группе, название и участники группы, ваши сообщения, ваши перерывы, включена ли блокировка на телефоне (да или нет и время последней проверки), язык и часовой пояс телефона, токен уведомлений, люди, которых вы заблокировали или на которых пожаловались, и закрыла ли наша команда вам доступ к группам. Все участники группы видят ваше имя, сообщения, перерывы и включена ли блокировка. Они не видят, что вы делаете в Instagram или других приложениях.',
         '<b>Покупки</b> (когда появятся платные тарифы): оплату обрабатывает Apple или Google. RevenueCat использует идентификатор аккаунта Vaqtim и данные транзакций магазина для проверки и восстановления покупок. Vaqtim хранит тариф, магазин и срок действия. Данные карты остаются в магазине.',
       ]],
       ['Зачем мы их используем', [
@@ -72,7 +72,7 @@ export const privacy: Record<Locale, LegalDoc> = {
       ]],
       ['Сколько мы храним данные', [
         'Данные аккаунта хранятся, пока вы не удалите аккаунт. Аналитические данные хранятся ограниченный срок и удаляются по запросу.',
-        'Сообщения, перерывы и список участников группы удаляются вскоре после того, как пройдёт 30 дней с её окончания. Жалобы хранятся 90 дней. Копии сообщений поддержки и жалоб в Telegram-чате нашей команды автоматически не удаляются; попросите нас их удалить.',
+        'Через 30 дней после окончания группы её сообщения, перерывы и список участников уже никто не может открыть, и они удаляются, когда кто-либо в следующий раз пользуется группами. Жалобы удаляются так же через 90 дней. Если наша команда закрыла вам доступ к группам, эта отметка хранится, пока вы не удалите аккаунт. Копии сообщений поддержки и жалоб в Telegram-чате нашей команды автоматически не удаляются; попросите нас их удалить.',
       ]],
       ['Ваш выбор и права', [
         'Выключите аналитику и запись сеансов в Настройки → Конфиденциальность.',
@@ -100,8 +100,8 @@ export const privacy: Record<Locale, LegalDoc> = {
         '<b>Hisob:</b> elektron pochta manzilingiz, ismingiz va kirish usuli (pochta, Apple, Google yoki Telegram).',
         '<b>Sozlamalar zaxirasi:</b> ilova sozlamalari (masalan, qaysi filtrlar yoqilgan), dastlabki sozlash tugatilganmi va u yerda kiritilgan kunlik lenta vaqti — yangi telefonda tiklash uchun. Sozlashdagi boshqa javoblar (masalan, yosh va maqsadlar) telefoningizda qoladi.',
         '<b>Yordam xabarlari:</b> ilova ichidagi yordam chatiga yozgan xabarlaringiz, hisob pochtasi va ismi, javob haqida xabar berish uchun bildirishnoma tokeni.',
-        '<b>Analitika, sessiya yozuvi va xatolik hisobotlari</b> (yoqilgan bo‘lsa): ilova hodisalari, masalan qaysi ekranlarni ochganingiz, haftalik vaqt xulosalari, Vaqtim’ning o‘z ekranlari yozuvi va xatoliklar. Parollar, pochta maydonlari, hisob ekrani, guruh ekranlari va ijtimoiy tarmoq mazmuni yashiriladi. Buni Sozlamalar → Maxfiylik’da o‘chirishingiz mumkin.',
-        '<b>Do‘stlar bilan guruhlar</b> (ishga tushganda va faqat guruhga qo‘shilsangiz): guruhdagi ismingiz, guruh nomi va a’zolari, xabarlaringiz, tanaffuslaringiz, telefoningizda bloklash yoqilganmi (ha yoki yo‘q va oxirgi tekshirilgan vaqti), telefon tili va vaqt mintaqasi, bildirishnoma tokeni, shuningdek siz bloklagan yoki shikoyat qilgan odamlar. Guruhdagi hamma ismingiz, xabarlaringiz, tanaffuslaringiz va bloklash yoqilganini ko‘radi. Instagram yoki boshqa ilovalarda nima qilayotganingizni ko‘rmaydi.',
+        '<b>Analitika, sessiya yozuvi va xatolik hisobotlari</b> (yoqilgan bo‘lsa): ilova hodisalari, masalan qaysi ekranlarni ochganingiz, haftalik vaqt xulosalari, Vaqtim’ning o‘z ekranlari yozuvi va xatoliklar. Parollar, pochta maydonlari, hisob ekrani, guruhdagi ismlar, xabarlar va tanaffuslar hamda ijtimoiy tarmoq mazmuni yashiriladi. Buni Sozlamalar → Maxfiylik’da o‘chirishingiz mumkin.',
+        '<b>Do‘stlar bilan guruhlar</b> (ishga tushganda va faqat guruhga qo‘shilsangiz): guruhdagi ismingiz, guruh nomi va a’zolari, xabarlaringiz, tanaffuslaringiz, telefoningizda bloklash yoqilganmi (ha yoki yo‘q va oxirgi tekshirilgan vaqti), telefon tili va vaqt mintaqasi, bildirishnoma tokeni, siz bloklagan yoki shikoyat qilgan odamlar va jamoamiz sizga guruhlarni yopgan-yopmagani. Guruhdagi hamma ismingiz, xabarlaringiz, tanaffuslaringiz va bloklash yoqilganini ko‘radi. Instagram yoki boshqa ilovalarda nima qilayotganingizni ko‘rmaydi.',
         '<b>Xaridlar</b> (pullik tariflar chiqqanda): to‘lovni Apple yoki Google amalga oshiradi. RevenueCat xaridlarni tekshirish va tiklash uchun Vaqtim hisob identifikatori hamda do‘kon tranzaksiya ma’lumotlaridan foydalanadi. Vaqtim tarif, do‘kon va obuna muddatini saqlaydi. Karta ma’lumotlari do‘konda qoladi.',
       ]],
       ['Nima uchun foydalanamiz', [
@@ -112,7 +112,7 @@ export const privacy: Record<Locale, LegalDoc> = {
       ]],
       ['Qancha saqlaymiz', [
         'Hisob ma’lumotlari hisobni o‘chirguningizcha saqlanadi. Analitika cheklangan muddat saqlanadi va so‘rov bo‘yicha o‘chiriladi.',
-        'Guruh xabarlari, tanaffuslari va a’zolar ro‘yxati guruh tugaganidan 30 kun o‘tgach, tez orada o‘chiriladi. Shikoyatlar 90 kun saqlanadi. Jamoamizning Telegram chatidagi yordam xabarlari va shikoyatlar nusxasi avtomatik o‘chmaydi; ularni o‘chirishni bizdan so‘rang.',
+        'Guruh tugaganidan 30 kun o‘tgach, uning xabarlari, tanaffuslari va a’zolar ro‘yxatini hech kim ocholmaydi va kimdir guruhlardan keyingi safar foydalanganda ular o‘chiriladi. Shikoyatlar 90 kundan keyin xuddi shunday o‘chiriladi. Jamoamiz sizga guruhlarni yopgan bo‘lsa, bu belgi hisobingizni o‘chirguningizcha saqlanadi. Jamoamizning Telegram chatidagi yordam xabarlari va shikoyatlar nusxasi avtomatik o‘chmaydi; ularni o‘chirishni bizdan so‘rang.',
       ]],
       ['Tanlovingiz va huquqlaringiz', [
         'Analitika va sessiya yozuvini Sozlamalar → Maxfiylik’da o‘chiring.',

@@ -6,7 +6,7 @@ What was really looked at on a simulator, an emulator or a phone, newest first. 
 
 iPhone 13 mini simulator, Uzbek, light and dark mode, a debug build with the switch turned on by hand, and a throwaway server on this computer. A simulator can't block apps, so "protected" was faked.
 
-Seen: the empty page, creating (refused correctly when the phone can't block), joining with a code, the rules, waiting for the start, a running group on day 4, a break and the early return, the chat, a refused link, reporting, blocking and unblocking, the menu, the results, the "alone or with friends" page after onboarding, the Home row and the invite page (in a desktop browser).
+Seen: the empty page, creating (refused correctly when the phone can't block), joining with a code, the rules, waiting for the start, a running group on day 4, a break and the early return, the chat, a refused link, reporting, blocking and unblocking, the menu, the results, leaving one group for another from an invite, the "alone or with friends" page after onboarding, the Home row and the invite page (in a desktop browser).
 
 ### Still to check on two real phones (one iPhone, one Android)
 
@@ -15,6 +15,7 @@ Needs a test server with the migration, a development build and two accounts. Do
 | Check | iPhone | Android |
 |---|---|---|
 | Invite link opens the group page, with Vaqtim installed and without it | Not done | Not done |
+| Notifications are asked for once, right after creating or joining a group | Not done | Not done |
 | Join, start and chat; pushes arrive with Vaqtim closed; mute stops them | Not done | Not done |
 | A one-day break ends by itself with Vaqtim closed | Not done | Not done |
 | The same after restarting the phone during the break | Not done | Not done |

@@ -187,7 +187,7 @@ Groups, their chat, breaks and reports live in `backend/src/together.ts` and `su
 - Order: apply the migration, deploy `focusup-api`, then set the secret. Each step needs the owner's OK. The app has its own switch in `src/config/release.ts`.
 - **Reports** use the support chat's Telegram bot and group, so set that up first. A report arrives as a post that starts with 🚩. Reply `/delete` to remove the message, or `/ban` to also remove the person and close groups to them. Someone should read reports within a day. Without Telegram the report is saved, but the app says "try again".
 - Pushes go through the same Expo service as support replies.
-- Old data is removed during later requests: groups 30 days after they end, reports after 90 days. There is no scheduled job.
+- Old data is removed during later requests: groups 30 days after they end, reports after 90 days. Any request about a group does it, also reading one, and a group older than that is never shown. There is no scheduled job, so with no use at all the rows stay until the next request; the Privacy Policy says so.
 
 ## Deployment and checks
 

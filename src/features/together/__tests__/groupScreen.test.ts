@@ -1,7 +1,10 @@
 import React, { createElement, type ReactNode } from 'react';
+import TogetherBreakScreen from '../../../app/together/break';
 import TogetherScreen from '../../../app/together/index';
+import JoinTogetherScreen from '../../../app/together/join';
 import type { TogetherGroup } from '../../../services/together/types';
 import { useTogetherStore } from '../../../store/togetherStore';
+import { useWellbeingStore } from '../../../store/wellbeingStore';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Optional server renderer has no installed declarations.
 const { renderToStaticMarkup } = require('react-dom/server.node') as { renderToStaticMarkup: (node: ReactNode) => string };
@@ -21,13 +24,19 @@ jest.mock('posthog-react-native', () => {
   const React = require('react') as typeof import('react');
   return { PostHogMaskView: ({ children }: { children?: import('react').ReactNode }) => React.createElement('mask', null, children) };
 });
-jest.mock('expo-router', () => ({ router: {}, useFocusEffect: () => undefined }));
+let mockParams: { code?: string } = {};
+jest.mock('expo-router', () => ({ router: {}, useFocusEffect: () => undefined, useLocalSearchParams: () => mockParams, Redirect: () => null }));
+jest.mock('../../../components/AppIcon', () => ({ AppIcon: () => null }));
+jest.mock('../../apps/catalog', () => ({ appCatalog: { instagram: { name: 'Instagram' }, youtube: { name: 'YouTube' } } }));
+jest.mock('../useProtectedGate', () => ({ useProtectedGate: () => ({}) }));
+jest.mock('../../protection/PhraseField', () => ({ PhraseField: () => null }));
 jest.mock('expo-haptics', () => ({}));
+jest.mock('../../../utils/phoneLanguage', () => ({ phoneLanguage: () => 'en' }));
 jest.mock('expo-crypto', () => ({}));
 jest.mock('expo-clipboard', () => ({}));
 jest.mock('expo-notifications', () => ({}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { name?: string }) => values?.name ? `${key} ${values.name}` : key, i18n: { language: 'en' } }) }));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { name?: string; app?: string }) => [key, values?.name, values?.app].filter(Boolean).join(' '), i18n: { language: 'en' } }) }));
 jest.mock('../../../theme', () => ({ useAppTheme: () => ({}) }));
 jest.mock('../../../components/Typography', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- As above.
@@ -40,18 +49,20 @@ jest.mock('../../../components/ui', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- As above.
   const React = require('react') as typeof import('react');
   const box = ({ title, children }: { title?: string; children?: import('react').ReactNode }) => React.createElement('div', null, title, children);
-  return { ActionButton: box, BackButton: box, BackgroundGlow: () => null, Card: box, CircleButton: () => null, Note: box, Screen: box, Sheet: () => null, SettingRow: box, Toggle: () => null, TopBar: box, EmptyState: box };
+  return { ActionButton: box, BackButton: box, BackgroundGlow: () => null, Card: box, ListCard: box, RadioDot: () => null, CircleButton: () => null, Note: box, Screen: box, Sheet: () => null, SettingRow: box, Toggle: () => null, TopBar: box, EmptyState: box };
 });
 jest.mock('../../support/push', () => ({ syncSupportPush: jest.fn() }));
 jest.mock('../../../services/backend/accountSession', () => ({ accountApi: () => ({}) }));
 jest.mock('../../../services/notifications/notificationService', () => ({}));
 jest.mock('../../../services/notifications/supportPush', () => ({}));
-jest.mock('../../../services/together/sync', () => ({ togetherNow: () => Date.parse('2027-01-12T05:00:00Z') }));
+jest.mock('../../../services/together/sync', () => ({ togetherNow: () => Date.parse('2027-01-12T05:00:00Z'), inActiveChallenge: () => true, protectedApps: () => ['instagram', 'youtube'] }));
 
 // A server render reads a store's first state; these tests need the current one.
 beforeEach(() => { jest.spyOn(React, 'useSyncExternalStore').mockImplementation((_subscribe, getSnapshot) => getSnapshot()); });
 afterEach(() => jest.restoreAllMocks());
 
+/** What a screen returns, before React renders it. */
+const createElementOf = (screen: () => ReactNode) => screen() as { key: string | null };
 const group = (state: TogetherGroup['state']): TogetherGroup => ({ id: 'g', name: 'Secret club', code: state === 'gathering' ? 'ABCDEFGH' : null, state, startsAt: state === 'gathering' ? '2027-01-13T04:00:00Z' : '2027-01-11T04:00:00Z', endsAt: null, minPeople: 2, moves: 0, creatorMemberId: 'me' });
 const open = (state: TogetherGroup['state']) => {
   useTogetherStore.setState({
@@ -80,4 +91,24 @@ it('offers a group or a code to someone without one', () => {
   const page = renderToStaticMarkup(createElement(TogetherScreen));
   expect(page).toContain('together.empty.create');
   expect(page).toContain('together.empty.join');
+});
+
+it('keeps the app and the running break out of session replay', () => {
+  const page = () => renderToStaticMarkup(createElement(TogetherBreakScreen));
+  const outside = (html: string) => html.replace(/<mask>.*?<\/mask>/gs, '');
+  const choosing = page();
+  expect(choosing).toContain('YouTube');
+  expect(outside(choosing)).not.toContain('YouTube');
+  useTogetherStore.setState({ localBreak: { id: 'b1', groupId: 'g', app: 'instagram', accessId: 'a1', endsAt: Date.now() + 3_600_000 } });
+  useWellbeingStore.setState({ temporary: { id: 'a1', platform: 'instagram', startedAt: Date.now(), endsAt: Date.now() + 3_600_000, kind: 'group' } });
+  const running = page();
+  expect(running).toContain('together.break.runningTitle Instagram');
+  expect(outside(running)).not.toContain('runningTitle');
+});
+
+it('starts over when another invite link opens while the join screen is shown', () => {
+  const keyFor = (code?: string) => { mockParams = { code }; return createElementOf(JoinTogetherScreen).key; };
+  expect(keyFor('ABCDEFGH')).not.toBe(keyFor('JJJJJJJJ'));
+  expect(keyFor('ABCDEFGH')).toBe(keyFor('ABCDEFGH'));
+  mockParams = {};
 });
