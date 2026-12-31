@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="#F04444" />
-  <corners android:radius="16dp" />
-</shape>
+<!-- The same drawing as src/components/AppIcon.tsx; change them together. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="64dp" android:height="64dp" android:viewportWidth="100" android:viewportHeight="100">
+  <path android:fillColor="#FFFFFF" android:pathData="M30 0H70A30 30 0 0 1 100 30V70A30 30 0 0 1 70 100H30A30 30 0 0 1 0 70V30A30 30 0 0 1 30 0Z" />
+  <group android:translateX="19" android:translateY="28.3" android:scaleX="2.2143" android:scaleY="2.2143">
+    <path android:fillColor="#FF0033" android:pathData="M5.6 0H22.4A5.6 5.6 0 0 1 28 5.6V14A5.6 5.6 0 0 1 22.4 19.6H5.6A5.6 5.6 0 0 1 0 14V5.6A5.6 5.6 0 0 1 5.6 0Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M11.2 5.6L19 9.8L11.2 14Z" />
+  </group>
+</vector>

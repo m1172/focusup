@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.m1172.focusup",
-      "buildNumber": "13",
+      "buildNumber": "14",
       "runtimeVersion": "1.1.0-pro-family",
       "appleTeamId": "GH6PP8FUU8",
       "infoPlist": {
@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.m1172.focusup",
-      "versionCode": 13,
+      "versionCode": 14,
       "runtimeVersion": "1.1.0-pro-family",
       "adaptiveIcon": {
         "backgroundColor": "#5B4FE9",
