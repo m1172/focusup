@@ -1,3 +1,4 @@
+import { usePersonalReason } from '../reason/usePersonalReason';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -7,6 +8,10 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Animated, { Easing, cancelAnimation, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { Text } from '../../components/Typography';
 import { Icon } from '../../components/Icon';
+import { captureProductEvent } from '../../services/analytics/productAnalytics';
+import { ReasonCard } from '../reason/ReasonCard';
+import { reasonKind } from '../reason/reason';
+import { createTurnOffWait, type TurnOffTargetKind } from './turnOffWait';
 import { useAppStore } from '../../store/appStore';
 import { useAppTheme } from '../../theme';
 import { formatDuration } from '../../utils/formatDuration';
@@ -189,11 +194,13 @@ type Step = 'phrase' | 'wait';
  * commitment sentence letter by letter (paste is disabled), then watch a one-minute ring run down
  * with "keep it on" as the main action. `onKeep(engaged)` says whether the user had started.
  */
-export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }: { visible: boolean; name: string; minutesPerDay: number; onKeep: (engaged: boolean) => void; onTurnOff: () => void }) {
+export function TurnOffSheet({ visible, target, name, minutesPerDay, onKeep, onTurnOff }: { visible: boolean; target: TurnOffTargetKind; name: string; minutesPerDay: number; onKeep: (engaged: boolean) => void; onTurnOff: () => void }) {
   const c = useAppTheme();
   const { t } = useTranslation();
   const locale = useAppStore((s) => s.selectedLanguage);
   const insets = useSafeAreaInsets();
+  const reason = usePersonalReason();
+  const [wait] = useState(() => createTurnOffWait(captureProductEvent));
   const [step, setStep] = useState<Step>('phrase');
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
@@ -215,7 +222,22 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
     if (step !== 'wait') unlockedOnce.current = false;
   }, [left, step]);
   const matches = phraseMatches(text, phrase);
-  const keep = () => onKeep(step === 'wait' || text.length > 0);
+  const startWait = () => {
+    Keyboard.dismiss();
+    const start = Date.now();
+    setEndsAt(start + TURN_OFF_WAIT_MS);
+    setNow(start);
+    setStep('wait');
+    wait.start({ reason: reasonKind(reason), target });
+  };
+  const keep = () => {
+    wait.end('kept');
+    onKeep(step === 'wait' || text.length > 0);
+  };
+  const turnOff = () => {
+    wait.end('turned_off');
+    onTurnOff();
+  };
   const year = yearlyValue(minutesPerDay);
   const stepIndex = step === 'phrase' ? 0 : 1;
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={keep}>
@@ -255,13 +277,13 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
                 : <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500', textAlign: 'center' }}>{t('friction.offCostNoNumber', { name })}</Text>}
           </View>
 
-          {step === 'phrase' ? <PhraseField phrase={phrase} value={text} onChange={setText} onFocusChange={setFocused} /> : null}
+          {step === 'phrase' ? <PhraseField phrase={phrase} value={text} onChange={setText} onFocusChange={setFocused} /> : reason ? <ReasonCard reason={reason} /> : null}
 
           <View style={{ gap: 10 }}>
             <KeepOnButton onPress={keep} />
             {step === 'phrase'
-              ? <LeaveButton title={t('friction.continue')} enabled={matches} danger={false} onPress={() => { Keyboard.dismiss(); setEndsAt(Date.now() + TURN_OFF_WAIT_MS); setNow(Date.now()); setStep('wait'); }} />
-              : <LeaveButton title={left > 0 ? t('friction.turnOffIn', { time: formatCountdown(left) }) : t('friction.turnOff')} enabled={left === 0} danger onPress={onTurnOff} />}
+              ? <LeaveButton title={t('friction.continue')} enabled={matches} danger={false} onPress={startWait} />
+              : <LeaveButton title={left > 0 ? t('friction.turnOffIn', { time: formatCountdown(left) }) : t('friction.turnOff')} enabled={left === 0} danger onPress={turnOff} />}
           </View>
           </ScrollView>
         </Pressable>

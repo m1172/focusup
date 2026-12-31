@@ -94,7 +94,7 @@ export function useAppConnection() {
 
   const usual = usualMinutes(usualSource, shortFormMinutes, measured?.minutes ?? null);
   const minutes = turnOff && isSavingsApp(turnOff) ? appDailySavings(turnOff, apps[turnOff], usual) : 0;
-  const sheet = <>{keepRunning.sheet}<TurnOffSheet visible={Boolean(turnOff)} name={turnOff ? appCatalog[turnOff].name : ''} minutesPerDay={minutes}
+  const sheet = <>{keepRunning.sheet}<TurnOffSheet target="app" visible={Boolean(turnOff)} name={turnOff ? appCatalog[turnOff].name : ''} minutesPerDay={minutes}
     onKeep={() => setTurnOff(null)}
     // Disconnecting unlocks the real app too, so nothing stays blocked for an app Vaqtim no longer shows.
     onTurnOff={() => { if (turnOff) { setAppEnabled(turnOff, false); setBlocking(turnOff, 'blockNativeApp', false); } setTurnOff(null); }} /></>;

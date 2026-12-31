@@ -1,3 +1,4 @@
+import { usePersonalReason } from '../features/reason/usePersonalReason';
 import { useRef } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -11,7 +12,7 @@ import { useOnboardingStore } from '../store/onboardingStore';
 
 export default function MyReasonScreen() {
   const { t } = useTranslation();
-  const saved = useOnboardingStore((state) => state.reason);
+  const saved = usePersonalReason();
   const { draft, submit } = useReasonDraft(saved);
   const leaving = useRef(false);
   const finish = (reason: Reason | null) => {

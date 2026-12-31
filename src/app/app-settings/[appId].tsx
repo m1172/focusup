@@ -281,7 +281,7 @@ export default function AppSettingsScreen() {
       {savingsApp && showPaid ? <ProFiltersCard appId={savingsApp} name={app.name} shortVideoName={shortVideoName} isPro={isPro} locked={locked}
         lockedOn={(filter) => Boolean(strict?.filters[appId]?.[filter])} bursts={bursts} onLockedPress={explainLock} onEnable={enableFilter} onRequestTurnOff={(filter) => setTurnOff({ filter })} /> : null}
 
-      <TurnOffSheet visible={Boolean(turnOff)} name={turnOff?.blocking === 'blockNativeApp' ? t('browser.blockRealApp', { name: app.name }) : turnOff?.blocking === 'blockWebsite' ? t('browser.blockWebsite') : turnOff?.filter ? t(filterTitles[turnOff.filter] ?? `proFilters.${appId}.${turnOff.filter}.title`) : singleFilter ? shortVideoName : t('cleanMode')} minutesPerDay={turnOff ? turnOffMinutes(turnOff.filter, turnOff.blocking) : 0} onKeep={keepOn} onTurnOff={finishTurnOff} />
+      <TurnOffSheet target={turnOff?.filter || turnOff?.blocking ? 'filter' : 'app'} visible={Boolean(turnOff)} name={turnOff?.blocking === 'blockNativeApp' ? t('browser.blockRealApp', { name: app.name }) : turnOff?.blocking === 'blockWebsite' ? t('browser.blockWebsite') : turnOff?.filter ? t(filterTitles[turnOff.filter] ?? `proFilters.${appId}.${turnOff.filter}.title`) : singleFilter ? shortVideoName : t('cleanMode')} minutesPerDay={turnOff ? turnOffMinutes(turnOff.filter, turnOff.blocking) : 0} onKeep={keepOn} onTurnOff={finishTurnOff} />
 
       <Sheet visible={showPaid && Boolean(lockedFeature)} onClose={() => setLockedFeature(null)} title={lockedFeature?.title ?? t('subscription.proFeature')} message={t(appId === 'instagram' ? 'browser.cleanModeProDetail' : 'subscription.featureUpsell')}>
         <SheetActions

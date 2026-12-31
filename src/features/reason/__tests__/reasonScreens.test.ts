@@ -1,3 +1,6 @@
+import { useFamilyStore } from '../../../store/familyStore';
+import { usePersonalReason } from '../usePersonalReason';
+import { ReasonCard } from '../ReasonCard';
 import MyReasonScreen from '../../../app/my-reason';
 import React, { createElement, type ReactNode } from 'react';
 import ProtectStepScreen from '../../../app/onboarding/protect';
@@ -10,12 +13,10 @@ const { renderToStaticMarkup } = require('react-dom/server.node') as { renderToS
 
 let mockBusy = false;
 let mockConnected: string[] = [];
-let mockSupervised = false;
 jest.mock('../../protection/useAddApp', () => ({ useAddApp: () => ({ busy: mockBusy, isConnected: (id: string) => mockConnected.includes(id) }) }));
 jest.mock('../../protection/useAppConnection', () => ({ FEED_NAME: {} }));
 jest.mock('../../protection/useRealAppFeedName', () => ({ useRealAppFeedName: () => null }));
 jest.mock('../../protection/nativeAppSetup', () => ({}));
-jest.mock('../../../store/familyStore', () => ({ isFamilyDevice: () => mockSupervised }));
 jest.mock('../../../services/protection/nativeBridge', () => ({}));
 jest.mock('../../../services/analytics/productAnalytics', () => ({}));
 jest.mock('../../../services/notifications/reminderPreference', () => ({}));
@@ -52,7 +53,7 @@ jest.mock('../../onboarding/components', () => ({
 beforeEach(() => {
   jest.spyOn(React, 'useSyncExternalStore').mockImplementation((_subscribe, getSnapshot) => getSnapshot());
   mockBusy = false;
-  mockSupervised = false;
+  useFamilyStore.setState({ role: 'none' });
   mockConnected = ['instagram', 'youtube'];
   useOnboardingStore.setState({ protectPending: true, reason: null });
 });
@@ -81,9 +82,9 @@ it('does not ask again for an existing reason', () => {
 });
 
 it('skips the question outside personal onboarding or without protection', () => {
-  mockSupervised = true;
+  useFamilyStore.setState({ role: 'child' });
   expect(protect()).not.toContain('onboarding.goalsTitle');
-  mockSupervised = false;
+  useFamilyStore.setState({ role: 'none' });
   useOnboardingStore.setState({ protectPending: false });
   expect(protect()).not.toContain('onboarding.goalsTitle');
   useOnboardingStore.setState({ protectPending: true });
@@ -114,4 +115,26 @@ it('only offers deletion for a saved reason and masks its value', () => {
   const saved = page();
   expect(saved).toContain('reason.delete');
   expectMasked(saved, 'private words');
+});
+
+it('labels only typed reasons as written, masking both kinds of card', () => {
+  const own = renderToStaticMarkup(createElement(ReasonCard, { reason: { kind: 'own', text: 'private words' } }));
+  expectMasked(own, 'reason.youWrote', 'private words');
+  expect(own).not.toContain('reason.youChose');
+  const goal = renderToStaticMarkup(createElement(ReasonCard, { reason: { kind: 'goal', key: 'sleep' } }));
+  expectMasked(goal, 'reason.youChose', 'onboarding.goals.sleep');
+  expect(goal).not.toContain('reason.youWrote');
+});
+
+it('hides an earlier personal reminder during pairing and supervision', () => {
+  function Reminder() {
+    const reason = usePersonalReason();
+    return reason && createElement(ReasonCard, { reason });
+  }
+  useOnboardingStore.getState().setReason({ kind: 'own', text: 'private words' });
+  expect(renderToStaticMarkup(createElement(Reminder))).toContain('private words');
+  for (const role of ['pending', 'child'] as const) {
+    useFamilyStore.setState({ role });
+    expect(renderToStaticMarkup(createElement(Reminder))).toBe('');
+  }
 });
