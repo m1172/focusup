@@ -1,5 +1,7 @@
 import { useInstagramAccountsStore } from '../../../store/instagramAccountsStore';
 import { useFamilyStore } from '../../../store/familyStore';
+import { protectionBridge } from '../../protection/nativeBridge';
+import * as SecureStore from 'expo-secure-store';
 import { addInstagramAccount, instagramAccountDetected, MAX_INSTAGRAM_ACCOUNTS, removeInstagramAccount, switchInstagramAccount } from '../instagramAccounts';
 
 const mockSecure = new Map<string, string>();
@@ -118,4 +120,65 @@ test('a forged username cannot overwrite another native account session', async 
   expect(state().activeId).toBe(alice);
   await switchInstagramAccount(bob);
   expect(mockCookies).toBe(session('bob'));
+});
+
+describe('a sign-in is never thrown away', () => {
+  beforeEach(() => { mockSecure.clear(); mockCookies = '[]'; useInstagramAccountsStore.setState({ slots: [], activeId: null }); });
+
+  it('saves a signed-in account the page has not reported yet before adding another', async () => {
+    mockCookies = session('alice');
+    expect(await addInstagramAccount()).toBe(true);
+    expect(mockCookies).toBe('[]');
+    const alice = state().slots.find((slot) => slot.accountId)!;
+    expect(state().slots).toHaveLength(2);
+    expect(await switchInstagramAccount(alice.id)).toBe(true);
+    expect(mockCookies).toBe(session('alice'));
+    await instagramAccountDetected('alice', '');
+    expect(usernames()).toEqual(['alice']);
+  });
+
+  it('keeps a just-finished sign-in when switching away before the page reports it', async () => {
+    mockCookies = session('alice'); await instagramAccountDetected('alice', '');
+    const alice = state().activeId!;
+    await addInstagramAccount();
+    mockCookies = session('bob');
+    expect(await switchInstagramAccount(alice)).toBe(true);
+    const bob = state().slots.find((slot) => slot.id !== alice)!;
+    expect(await switchInstagramAccount(bob.id)).toBe(true);
+    expect(mockCookies).toBe(session('bob'));
+  });
+
+  it('keeps the newer sign-in when the browser already signed in to the chosen account', async () => {
+    mockCookies = session('alice'); await instagramAccountDetected('alice', '');
+    const alice = state().activeId!;
+    await addInstagramAccount();
+    const renewed = session('alice').replace('alice-session', 'alice-renewed');
+    mockCookies = renewed;
+    expect(await switchInstagramAccount(alice)).toBe(true);
+    expect(mockCookies).toBe(renewed);
+    expect(usernames()).toEqual(['alice']);
+  });
+
+  it('stays signed in when the current sign-in cannot be saved', async () => {
+    mockCookies = session('alice'); await instagramAccountDetected('alice', '');
+    const alice = state().activeId!;
+    await addInstagramAccount(); mockCookies = session('bob'); await instagramAccountDetected('bob', '');
+    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('keychain'));
+    await expect(switchInstagramAccount(alice)).rejects.toThrow();
+    expect(mockCookies).toBe(session('bob'));
+    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('keychain'));
+    await expect(addInstagramAccount()).rejects.toThrow();
+    expect(mockCookies).toBe(session('bob'));
+    expect(active()?.username).toBe('bob');
+  });
+
+  it('puts the current sign-in back when the other one cannot be restored', async () => {
+    mockCookies = session('alice'); await instagramAccountDetected('alice', '');
+    const alice = state().activeId!;
+    await addInstagramAccount(); mockCookies = session('bob'); await instagramAccountDetected('bob', '');
+    jest.mocked(protectionBridge.setSiteCookies).mockResolvedValueOnce(false);
+    await expect(switchInstagramAccount(alice)).rejects.toThrow('cookieRestoreFailed');
+    expect(mockCookies).toBe(session('bob'));
+    expect(active()?.username).toBe('bob');
+  });
 });
