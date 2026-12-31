@@ -40,6 +40,8 @@ export function normalizeSubscriptionError(error: unknown): SubscriptionErrorCod
 export interface SubscriptionService {
   initialize(userId?: string): Promise<void>;
   getOfferings(tier?: PaidTier): Promise<SubscriptionOffering | null>;
+  /** Whether this Apple Account can still get the product's introductory price. Always false on Android. */
+  isIntroEligible(pkg: PurchasesPackage | null): Promise<boolean>;
   getCustomerInfo(): Promise<SubscriptionCustomerInfo>;
   purchasePackage(packageId: string, tier?: PaidTier, previous?: SubscriptionStatus): Promise<PurchaseResult>;
   restorePurchases(): Promise<SubscriptionCustomerInfo>;

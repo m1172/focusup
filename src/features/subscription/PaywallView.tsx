@@ -8,8 +8,8 @@ import type { PaidTier, PlanId } from '../../services/subscription/types';
 import { RestorePurchasesButton } from './RestorePurchasesButton';
 import { paywallBenefits, type PaywallHeadline } from './paywall';
 
-/** One price row. The price is the store's own text for the full period. */
-export type PaywallPlan = { id: PlanId; price: string };
+/** One price row. The prices are the store's own text: `price` for the full period, `firstMonth` for a cheaper first month. */
+export type PaywallPlan = { id: PlanId; price: string; firstMonth?: string };
 
 export type PaywallViewProps = {
   tiers: PaidTier[];
@@ -63,19 +63,21 @@ function PlanRow({ plan, selected, savings, disabled, onPress }: { plan: Paywall
   const c = useAppTheme();
   const annual = plan.id === 'annual';
   const label = t(annual ? 'paywall.annual' : 'paywall.monthly');
-  const price = t(annual ? 'paywall.perYear' : 'paywall.perMonth', { price: plan.price });
-  return <Pressable accessibilityRole="radio" accessibilityLabel={`${label}. ${price}`} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
+  const price = t(annual ? 'paywall.perYear' : plan.firstMonth ? 'paywall.thenPerMonth' : 'paywall.perMonth', { price: plan.price });
+  const badge = annual ? (savings ? t('subscription.savePercent', { percent: savings }) : null)
+    : plan.firstMonth ? t('paywall.firstMonth', { price: plan.firstMonth }) : null;
+  return <Pressable accessibilityRole="radio" accessibilityLabel={[label, plan.firstMonth ? badge : null, price].filter(Boolean).join('. ')} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.card, borderWidth: 1.5, borderColor: selected ? c.accent : 'transparent', boxShadow: selected ? c.planSh : c.sh, opacity: pressed ? 0.85 : 1 })}>
     <RadioDot selected={selected} />
     <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <Text style={{ color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '700', letterSpacing: -0.18 }}>{label}</Text>
-        {annual && savings ? <View style={{ height: 22, paddingHorizontal: 8, borderRadius: 11, justifyContent: 'center', backgroundColor: c.mintSoft }}>
-          <Text style={{ color: c.mintInk, fontSize: 12, fontWeight: '700' }}>{t('subscription.savePercent', { percent: savings })}</Text>
+        {badge ? <View style={{ minHeight: 22, paddingVertical: 2, paddingHorizontal: 8, borderRadius: 11, justifyContent: 'center', backgroundColor: c.mintSoft }}>
+          <Text style={{ color: c.mintInk, fontSize: 12, fontWeight: '700' }}>{badge}</Text>
         </View> : null}
       </View>
     </View>
-    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flexShrink: 1, maxWidth: '46%', color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '700', textAlign: 'right' }}>{price}</Text>
+    <Text numberOfLines={plan.firstMonth ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flexShrink: 1, maxWidth: '46%', color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '700', textAlign: 'right' }}>{price}</Text>
   </Pressable>;
 }
 
@@ -101,7 +103,7 @@ export function PaywallView(props: PaywallViewProps) {
   const { tier, plans, period, loading } = props;
   const chosen = plans.find((plan) => plan.id === period) ?? null;
   const buyTitle = loading ? t('subscription.working') : props.isCurrent ? t('billing.active')
-    : chosen ? t(`paywall.cta.${chosen.id}`, { price: chosen.price }) : t('billing.subscribe');
+    : chosen ? t(`paywall.cta.${chosen.firstMonth ? 'firstMonth' : chosen.id}`, { price: chosen.price, first: chosen.firstMonth }) : t('billing.subscribe');
 
   return <Screen footer={<View style={{ gap: 8 }}>
     <ActionButton title={buyTitle} disabled={!props.canBuy} onPress={props.onBuy} />
@@ -137,7 +139,7 @@ export function PaywallView(props: PaywallViewProps) {
       {/* Name, full price and period of the chosen plan, then how renewal and cancelling work in this phone's store. */}
       <Text style={{ color: c.text2, fontSize: 11, lineHeight: 16 }}>
         {t('billing.freeNote')}{' '}
-        {chosen ? `${t(chosen.id === 'annual' ? 'billing.billedAnnual' : 'billing.billedMonthly', { name: t(`billing.${tier}`), price: chosen.price })}. ` : ''}
+        {chosen ? `${t(chosen.id === 'annual' ? 'billing.billedAnnual' : chosen.firstMonth ? 'billing.billedFirstMonth' : 'billing.billedMonthly', { name: t(`billing.${tier}`), price: chosen.price, first: chosen.firstMonth })}. ` : ''}
         {t(Platform.OS === 'ios' ? 'billing.renewIos' : 'billing.renewAndroid')}
       </Text>
       <RestorePurchasesButton onPress={props.onRestore} disabled={!props.canRestore} />

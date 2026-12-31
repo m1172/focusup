@@ -7,11 +7,12 @@ const { renderToStaticMarkup } = require('react-dom/server.node') as { renderToS
 
 let mockFamilyEnabled = false;
 let mockTier: 'free' | 'pro' | 'family' = 'free';
+let mockIntroEligible = false;
 let mockProps: PaywallViewProps | null = null;
 
 const mockOffering = (tier: string) => ({ availablePackages: [
-  { identifier: '$rc_monthly', product: { identifier: `focusup_${tier}_monthly`, price: 1.99, priceString: '$1.99', currencyCode: 'USD' } },
-  { identifier: '$rc_annual', product: { identifier: `focusup_${tier}_annual`, price: 14.99, priceString: '$14.99', currencyCode: 'USD' } },
+  { identifier: '$rc_monthly', product: { identifier: `focusup_${tier}_monthly`, price: 1.99, priceString: '$1.99', currencyCode: 'USD', introPrice: { price: 0.99, priceString: '$0.99', period: 'P1M', cycles: 1 } } },
+  { identifier: '$rc_annual', product: { identifier: `focusup_${tier}_annual`, price: 11.99, priceString: '$11.99', currencyCode: 'USD' } },
 ] });
 
 jest.mock('../../../config/release', () => ({ PRO_ENABLED: true, get FAMILY_ENABLED() { return mockFamilyEnabled; } }));
@@ -30,7 +31,7 @@ jest.mock('../../../services/subscription/revenueCat', () => ({ getPlanPackages:
 jest.mock('../../../hooks/useSubscription', () => ({ useSubscription: () => ({
   status: { tier: mockTier, store: mockTier === 'free' ? null : 'ios', productId: mockTier === 'free' ? null : `focusup_${mockTier}_annual` },
   offerings: { pro: mockOffering('pro'), family: mockOffering('family') },
-  isLoading: false, error: null, pending: null, purchase: jest.fn(), restore: jest.fn(), refresh: jest.fn(),
+  introEligible: mockIntroEligible, isLoading: false, error: null, pending: null, purchase: jest.fn(), restore: jest.fn(), refresh: jest.fn(),
 }) }));
 jest.mock('../PaywallView', () => ({ PaywallSuccess: () => null, PaywallView: (props: PaywallViewProps) => { mockProps = props; return null; } }));
 
@@ -50,4 +51,14 @@ test('a Family subscriber sees their plan but is not sold Pro while Family is hi
 
 test('both plans can be bought once Family is on', () => {
   expect(paywall('free', true)).toMatchObject({ tiers: ['pro', 'family'], canBuy: true });
+});
+
+test('the first-month price is shown with the full price, only to someone who can get it', () => {
+  mockIntroEligible = true;
+  expect(paywall('free', false)).toMatchObject({ savings: 48, plans: [{ id: 'annual', price: '$11.99' }, { id: 'monthly', price: '$1.99', firstMonth: '$0.99' }] });
+  expect(paywall('pro', false).plans[1].firstMonth).toBeUndefined();
+  mockIntroEligible = false;
+  const full = paywall('free', false);
+  expect(full.savings).toBe(50);
+  expect(full.plans[1]).toMatchObject({ price: '$1.99', firstMonth: undefined });
 });

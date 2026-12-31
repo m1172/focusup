@@ -4,8 +4,8 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 
 type Plan = { name: string; tagline: string; items: readonly string[] };
-type Labels = { monthly: string; yearly: string; perMonth: string; perYear: string; save: string; yearlyNote: string; soon: string; now: string; popular: string };
-type Price = { month: number; year: number };
+type Labels = { monthly: string; yearly: string; perMonth: string; perYear: string; save: string; yearlyNote: string; firstMonthNote: string; soon: string; now: string; popular: string };
+type Price = { month: number; year: number; firstMonth?: number };
 
 /** Free, Pro and Family side by side, with a monthly/yearly switch. Paid plans say "Coming soon" until they are on sale. */
 export function Pricing({ free, pro, family, prices, labels, live }: {
@@ -23,7 +23,7 @@ export function Pricing({ free, pro, family, prices, labels, live }: {
       </div>
       <p className="muted">{plan.tagline}</p>
       <p className="price"><b>{usd(yearly ? price.year : price.month)}</b><span>{yearly ? labels.perYear : labels.perMonth}</span></p>
-      <p className="price-note">{yearly ? labels.yearlyNote.replace('{{price}}', usd(price.year / 12)) : ' '}</p>
+      <p className="price-note">{yearly ? labels.yearlyNote.replace('{{price}}', usd(price.year / 12)) : price.firstMonth ? labels.firstMonthNote.replace('{{price}}', usd(price.firstMonth)) : ' '}</p>
       {list(plan.items)}
     </div>
   );
