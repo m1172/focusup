@@ -108,6 +108,16 @@ export function getSocialBrowserRoute(platform: SocialAppId, url: string): Socia
   }
 }
 
+/** The page where people type their name and password, or choose another way to sign in. */
+export function isSocialSignInPage(platform: SocialAppId, url: string): boolean {
+  try {
+    const { hostname, pathname } = new URL(url);
+    if (platform === 'instagram') return /(?:^|\.)instagram\.com$/.test(hostname) && /^\/accounts\/login\/?$/.test(pathname);
+    if (platform === 'tiktok') return /(?:^|\.)tiktok\.com$/.test(hostname) && /^\/login(?:\/|$)/.test(pathname);
+    return platform === 'youtube' && hostname === 'accounts.google.com';
+  } catch { return false; }
+}
+
 /** Tells opened videos apart. TikTok rewrites a video's address (the creator's name, tracking), so only its ID counts. */
 export function openedVideoKey(platform: SocialAppId, url: string): string {
   const page = url.split('#')[0] ?? '';

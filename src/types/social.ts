@@ -11,10 +11,24 @@ export type InstagramBlockerConfig = {
   stories: boolean;
   /** Messages-only mode: opens the inbox and blocks Home, Explore, Reels and Stories. Shared posts still open. */
   messagesOnly: boolean;
+  /** Pro: hide the post grid on the Search and Explore pages; people can still be searched. */
+  searchPosts: boolean;
+  /** Pro: hide comment links and close the comments page. */
+  comments: boolean;
+  /** Pro: hide Home posts that are one video. */
+  videoPosts: boolean;
+  /** Pro: Home opens Instagram's own Favorites feed. */
+  favoritesFeed: boolean;
+  /** Pro: hide the Saved tab and close the saved posts page. */
+  savedPosts: boolean;
+  /** Pro: hide Home posts Instagram labels as reposted. */
+  reposts: boolean;
+  /** Pro: hide Home posts Instagram labels as made with AI. */
+  aiPosts: boolean;
 };
 
 /** Instagram pages Vaqtim can refuse to open. */
-export type InstagramBlockedPage = 'reels' | 'stories' | 'explore' | 'homeFeed';
+export type InstagramBlockedPage = 'reels' | 'stories' | 'explore' | 'homeFeed' | 'comments' | 'savedPosts';
 
 export type InstagramFilterFeature = keyof InstagramBlockerConfig;
 export type SocialBrowserRoute = 'feed' | 'search' | 'watch' | 'subscriptions' | 'channel' | 'playlist' | 'reels' | 'shorts' | 'profile' | 'inbox' | 'other';
@@ -27,15 +41,32 @@ export type YouTubeBlockerConfig = {
   sponsoredContent: boolean;
   /** Close Explore, Trending and the other discovery pages. */
   explore: boolean;
+  /** Pro: YouTube opens on search; Home, Subscriptions and recommendations stay closed. */
+  searchOnly: boolean;
+  /** Pro: videos in lists don't start playing by themselves. */
+  feedAutoplay: boolean;
 };
+
+/** YouTube pages Vaqtim can refuse to open. */
+export type YouTubeBlockedPage = 'shorts' | 'explore' | 'searchOnly';
 
 export type YouTubeFilterFeature = keyof YouTubeBlockerConfig;
 
 export type TikTokBlockerConfig = {
   forYou: boolean;
   following: boolean;
+  friends: boolean;
   explore: boolean;
+  /** Pro: only the inbox, its messages, and videos opened from them. */
+  messagesOnly: boolean;
+  /** Pro: hide and close TikTok's search. */
+  search: boolean;
+  /** Pro: hide comments under videos. */
+  comments: boolean;
 };
+
+/** TikTok pages Vaqtim can refuse to open. */
+export type TikTokBlockedPage = 'forYou' | 'following' | 'friends' | 'explore' | 'search';
 
 export type TikTokFilterFeature = keyof TikTokBlockerConfig;
 
@@ -66,14 +97,14 @@ export type YouTubeWebViewEvent =
   | { type: 'READY'; platform: 'youtube'; observerActive: boolean }
   | { type: 'FILTER_APPLIED'; platform: 'youtube'; feature: YouTubeFilterFeature; count: number }
   | { type: 'URL_CHANGED'; platform: 'youtube'; route: SocialBrowserRoute }
-  | { type: 'BLOCKED_NAVIGATION'; platform: 'youtube'; feature: 'shorts' | 'explore' }
+  | { type: 'BLOCKED_NAVIGATION'; platform: 'youtube'; feature: YouTubeBlockedPage }
   | { type: 'ERROR'; platform: 'youtube'; scope: string };
 
 export type TikTokWebViewEvent =
   | { type: 'READY'; platform: 'tiktok'; observerActive: boolean }
   | { type: 'FILTER_APPLIED'; platform: 'tiktok'; feature: TikTokFilterFeature; count: number }
   | { type: 'URL_CHANGED'; platform: 'tiktok'; route: SocialBrowserRoute }
-  | { type: 'BLOCKED_NAVIGATION'; platform: 'tiktok'; feature: TikTokFilterFeature }
+  | { type: 'BLOCKED_NAVIGATION'; platform: 'tiktok'; feature: TikTokBlockedPage }
   | { type: 'ERROR'; platform: 'tiktok'; scope: string };
 
 export type SocialWebViewEvent = InstagramWebViewEvent | YouTubeWebViewEvent | TikTokWebViewEvent

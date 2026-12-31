@@ -20,6 +20,8 @@ type WellbeingState = {
   grayscale: boolean;
   /** Minutes a day per app before it is blocked until midnight (Pro). */
   dailyLimits: Partial<Record<SocialAppId, number>>;
+  /** Minutes in one sitting per app before the clean browser closes it (Pro). */
+  sessionLimits: Partial<Record<SocialAppId, number>>;
   /** Breaks taken today in Hard Mode, by local date. */
   breaks: { day: string; count: number };
   /** Post mode used today, by local date (free, a few a day). */
@@ -29,6 +31,7 @@ type WellbeingState = {
   setUninstallProtection: (enabled: boolean) => void;
   setGrayscale: (enabled: boolean) => void;
   setDailyLimit: (appId: SocialAppId, minutes: number | null) => void;
+  setSessionLimit: (appId: SocialAppId, minutes: number | null) => void;
   recordBreak: (day: string) => void;
   recordPost: (day: string) => void;
   setLaunchDestination: (value: WellbeingState['launchDestination']) => void;
@@ -42,9 +45,15 @@ export function validDailyLimits(value: unknown): Partial<Record<SocialAppId, nu
   return Object.fromEntries(Object.entries(value).filter(([app, minutes]) => ALL_PLATFORMS.includes(app as SocialAppId) && Number.isInteger(minutes) && (minutes as number) >= 5 && (minutes as number) <= 600)) as Partial<Record<SocialAppId, number>>;
 }
 
+/** Session limits are whole minutes between 1 and 180 for known apps. */
+export function validSessionLimits(value: unknown): Partial<Record<SocialAppId, number>> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([app, minutes]) => ALL_PLATFORMS.includes(app as SocialAppId) && Number.isInteger(minutes) && (minutes as number) >= 1 && (minutes as number) <= 180)) as Partial<Record<SocialAppId, number>>;
+}
+
 export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
   launchDestination: 'home', nativeApps: [], sleep: defaultSleepPlan, temporary: null, liveActivity: false,
-  adultFilter: false, uninstallProtection: false, grayscale: false, dailyLimits: {}, breaks: { day: '', count: 0 }, posts: { day: '', count: 0 },
+  adultFilter: false, uninstallProtection: false, grayscale: false, dailyLimits: {}, sessionLimits: {}, breaks: { day: '', count: 0 }, posts: { day: '', count: 0 },
   setLiveActivity: (liveActivity) => set({ liveActivity }),
   setAdultFilter: (adultFilter) => set({ adultFilter }),
   setUninstallProtection: (uninstallProtection) => set({ uninstallProtection }),
@@ -53,6 +62,11 @@ export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
     const dailyLimits = { ...state.dailyLimits };
     if (minutes === null) delete dailyLimits[appId]; else dailyLimits[appId] = minutes;
     return { dailyLimits };
+  }),
+  setSessionLimit: (appId, minutes) => set((state) => {
+    const sessionLimits = { ...state.sessionLimits };
+    if (minutes === null) delete sessionLimits[appId]; else sessionLimits[appId] = minutes;
+    return { sessionLimits };
   }),
   recordBreak: (day) => set((state) => ({ breaks: { day, count: state.breaks.day === day ? state.breaks.count + 1 : 1 } })),
   recordPost: (day) => set((state) => ({ posts: { day, count: state.posts.day === day ? state.posts.count + 1 : 1 } })),
@@ -67,7 +81,7 @@ export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
     && (temporary.kind === undefined || temporary.kind === 'break' || temporary.kind === 'post');
   return { ...current, launchDestination: raw.launchDestination === 'instagram' || raw.launchDestination === 'youtube' || raw.launchDestination === 'tiktok' ? raw.launchDestination : 'home', nativeApps: Array.isArray(raw.nativeApps) ? [...new Set(raw.nativeApps.filter((app) => ALL_PLATFORMS.includes(app)))] : [], sleep: validateSleepPlan(raw.sleep) ? raw.sleep : defaultSleepPlan, temporary: validTemporary ? temporary : null, liveActivity: raw.liveActivity === true,
     adultFilter: raw.adultFilter === true, uninstallProtection: raw.uninstallProtection === true, grayscale: raw.grayscale === true,
-    dailyLimits: validDailyLimits(raw.dailyLimits),
+    dailyLimits: validDailyLimits(raw.dailyLimits), sessionLimits: validSessionLimits(raw.sessionLimits),
     breaks: raw.breaks && typeof raw.breaks.day === 'string' && Number.isSafeInteger(raw.breaks.count) && raw.breaks.count >= 0 ? raw.breaks : { day: '', count: 0 },
     posts: raw.posts && typeof raw.posts.day === 'string' && Number.isSafeInteger(raw.posts.count) && raw.posts.count >= 0 ? raw.posts : { day: '', count: 0 } };
 } }));

@@ -23,6 +23,9 @@ import { shortVideoBlockedApps } from '../../services/protection/engine';
 import { enableAfterNativeBlock } from '../../features/protection/nativeAppSetup';
 import { CelebrationBurst, TurnOffSheet } from '../../features/protection/FrictionControls';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { openInsideVaqtim } from '../../features/apps/openSocialApp';
+import { useRealAppFeedName } from '../../features/protection/useRealAppFeedName';
+import { ProFiltersCard } from '../../features/apps/ProFiltersCard';
 import { appDailySavings, SHORT_VIDEO_FILTER, usualMinutes, type SavingsAppId } from '../../features/savings/savings';
 
 const filterIcons: Record<string, IconName> = {
@@ -35,7 +38,6 @@ const filterIcons: Record<string, IconName> = {
   ads: 'megaphone',
   shorts: 'shorts',
   homeRecommendations: 'home',
-  comments: 'comment',
   homeFeed: 'feed',
   stories: 'eyeOff',
   messagesOnly: 'mail',
@@ -57,6 +59,7 @@ export default function AppSettingsScreen() {
   const nativeBlockOn = useAppStore((state) => shortVideoBlockedApps({ [appId]: state.apps[appId] }).includes(appId));
   const strict = useAppStore((state) => state.strictSession);
   const locked = isPlatformLocked(appId, strict);
+  const realAppFeed = useRealAppFeedName(app?.supported ? appId : null);
   // Changes apply at once: turning on is a 2-second hold, turning off goes through TurnOffSheet.
   const enabled = saved?.enabled ?? false;
   const filters = saved?.filters ?? {};
@@ -93,9 +96,9 @@ export default function AppSettingsScreen() {
     ads: 'ads',
     shorts: 'shorts',
     homeRecommendations: 'homeRecommendations',
-    comments: 'comments',
     forYou: 'ui.forYou',
     following: 'ui.following',
+    friends: 'ui.friends',
   };
   const filterFeatures: Partial<Record<string, { feature: SubscriptionFeature; source: PaywallSource }>> =
     appId === 'instagram'
@@ -113,6 +116,7 @@ export default function AppSettingsScreen() {
       ? {
           forYou: { feature: 'tiktokForYou', source: 'tiktok_feeds' },
           following: { feature: 'tiktokFollowing', source: 'tiktok_feeds' },
+          friends: { feature: 'tiktokFriends', source: 'tiktok_feeds' },
           explore: { feature: 'tiktokExplore', source: 'tiktok_feeds' },
         }
       : {
@@ -120,7 +124,6 @@ export default function AppSettingsScreen() {
           homeRecommendations: { feature: 'youtubeHomeRecommendations', source: 'youtube_home_recommendations' },
           recommendations: { feature: 'youtubeRelatedRecommendations', source: 'youtube_related_recommendations' },
           explore: { feature: 'youtubeExplore', source: 'youtube_home_recommendations' },
-          comments: { feature: 'youtubeComments', source: 'youtube_comments' },
         };
 
   const flash = (title: string, message: string) => {
@@ -128,7 +131,8 @@ export default function AppSettingsScreen() {
     if (flashTimer.current) clearTimeout(flashTimer.current);
     flashTimer.current = setTimeout(() => setBanner(null), 1800);
   };
-  const celebrate = (key: string) => { setBursts((state) => ({ ...state, [key]: (state[key] ?? 0) + 1 })); flash(t('friction.turnedOn'), t('design.savedDetail')); };
+  const burst = (key: string) => setBursts((state) => ({ ...state, [key]: (state[key] ?? 0) + 1 }));
+  const celebrate = (key: string) => { burst(key); flash(t('friction.turnedOn'), t('design.savedDetail')); };
   // Reels/Shorts blocking starts only after the original app is blocked; other filters turn on directly.
   const blockFirst = (enable: () => void) => {
     if (!savingsApp) { enable(); return; }
@@ -139,9 +143,10 @@ export default function AppSettingsScreen() {
     const turnOn = () => { setAppEnabled(appId, true); celebrate('master'); };
     if (shortVideo && filters[shortVideo]) blockFirst(turnOn); else turnOn();
   };
+  // No banner for one filter: it would push the list down under the next tap.
   const enableFilter = (filter: string) => {
     if (locked) { explainLock(); return; }
-    const turnOn = () => { setFilter(appId, filter, true); celebrate(filter); };
+    const turnOn = () => { setFilter(appId, filter, true); burst(filter); };
     if (enabled && filter === shortVideo) blockFirst(turnOn); else turnOn();
   };
   const keepOn = (engaged: boolean) => { setTurnOff(null); if (engaged) flash(t('friction.keptTitle'), t('friction.keptBody')); };
@@ -165,8 +170,8 @@ export default function AppSettingsScreen() {
 
   const visibleFilters = (appId === 'instagram'
     ? ['reels', 'messagesOnly', 'explore', 'stories', 'recommendations', 'suggestedPosts', 'sponsoredPosts', 'homeFeed']
-    : appId === 'tiktok' ? ['forYou', 'following', 'explore']
-    : ['shorts', 'recommendations', 'homeRecommendations', 'explore', 'comments']).filter((filter) => !filterFeatures[filter] || isFeatureAvailable(filterFeatures[filter]!.feature, showPaid));
+    : appId === 'tiktok' ? ['forYou', 'following', 'friends', 'explore']
+    : ['shorts', 'recommendations', 'homeRecommendations', 'explore']).filter((filter) => !filterFeatures[filter] || isFeatureAvailable(filterFeatures[filter]!.feature, showPaid));
   // Free version: the short-video filter is the only one, so clean mode and that filter are a single control.
   const singleFilter = visibleFilters.length === 1 && visibleFilters[0] === shortVideo;
   const connectedOn = visibleEnabled && (!singleFilter || !shortVideo || locked || Boolean(filters[shortVideo]));
@@ -183,7 +188,9 @@ export default function AppSettingsScreen() {
   const feedAccess = shortVideo ? { feature: 'shortVideoControl' as const, source: filterFeatures[shortVideo]?.source ?? 'instagram_clean_browsing' } : undefined;
   const showFeedPro = () => { if (feedAccess) setLockedFeature({ title: t('ui.blockFeed', { feature: shortVideoName }), source: feedAccess.source }); };
   const moreFilters = visibleFilters.filter((filter) => filter !== shortVideo || isFeatureAvailable('shortVideoControl'));
-  const moreOn = moreFilters.filter((filter) => Boolean(filters[filter])).length;
+  // Friends had no switch of its own at first: until someone sets it, it follows Following.
+  const filterSaved = (filter: string) => Boolean(filter === 'friends' ? filters.friends ?? filters.following : filters[filter]);
+  const moreOn = moreFilters.filter(filterSaved).length;
   return (
     <Screen glowDarkOnly>
       <TopBar title={app.name} icon={<AppIcon appId={appId} size={30} />} />
@@ -207,6 +214,8 @@ export default function AppSettingsScreen() {
         {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => setTurnOff({ filter: null, blocking })} /> : null}
       </ListCard>
       {savingsApp ? <NativeAppProtectionCard appId={appId} name={app.name} feature={shortVideoName} filterOn={nativeBlockOn} /> : null}
+      {/* Android: Home opens the real app, so the version inside Vaqtim and what its filters cover are named here. */}
+      {realAppFeed ? <ListCard><SettingRow last icon={<IconTile name="globe" />} title={t('simple.feedOnly.inside', { name: app.name })} subtitle={t('simple.feedOnly.insideHint')} onPress={() => openInsideVaqtim(appId)} /></ListCard> : null}
 
       {singleFilter ? null : <>
         {/* While Pro is off the short-video block can't be turned off; it is shown above as "Always on", not again here with a Pro badge. */}
@@ -225,7 +234,7 @@ export default function AppSettingsScreen() {
             const strictBaseline = appId === 'instagram' ? filter === 'reels' : appId === 'tiktok' ? filter === 'forYou' : appId === 'youtube' && filter === 'shorts';
             const access = feedFixed && filter === shortVideo ? feedAccess : filterFeatures[filter];
             const proLocked = Boolean(access && !canUseFeature(isPro, access.feature));
-            const visibleFilter = feedFixed && filter === shortVideo ? true : proLocked ? false : locked && (strictBaseline || Boolean(strict?.filters[appId]?.[filter])) ? true : Boolean(filters[filter]);
+            const visibleFilter = feedFixed && filter === shortVideo ? true : proLocked ? false : locked && (strictBaseline || Boolean(strict?.filters[appId]?.[filter])) ? true : filterSaved(filter);
             const showPro = () => {
               if (access) setLockedFeature({ title: t(filterTitles[filter] ?? filter), source: access.source });
             };
@@ -259,7 +268,11 @@ export default function AppSettingsScreen() {
         </ListCard>
       </>}
 
-      <TurnOffSheet visible={Boolean(turnOff)} name={turnOff?.blocking === 'blockNativeApp' ? t('browser.blockRealApp', { name: app.name }) : turnOff?.blocking === 'blockWebsite' ? t('browser.blockWebsite') : turnOff?.filter ? t(filterTitles[turnOff.filter] ?? turnOff.filter) : singleFilter ? shortVideoName : t('cleanMode')} minutesPerDay={turnOff ? turnOffMinutes(turnOff.filter, turnOff.blocking) : 0} onKeep={keepOn} onTurnOff={finishTurnOff} />
+      {/* Pro filters: shown open, with what each one does. */}
+      {savingsApp && showPaid ? <ProFiltersCard appId={savingsApp} name={app.name} shortVideoName={shortVideoName} isPro={isPro} locked={locked}
+        lockedOn={(filter) => Boolean(strict?.filters[appId]?.[filter])} bursts={bursts} onLockedPress={explainLock} onEnable={enableFilter} onRequestTurnOff={(filter) => setTurnOff({ filter })} /> : null}
+
+      <TurnOffSheet visible={Boolean(turnOff)} name={turnOff?.blocking === 'blockNativeApp' ? t('browser.blockRealApp', { name: app.name }) : turnOff?.blocking === 'blockWebsite' ? t('browser.blockWebsite') : turnOff?.filter ? t(filterTitles[turnOff.filter] ?? `proFilters.${appId}.${turnOff.filter}.title`) : singleFilter ? shortVideoName : t('cleanMode')} minutesPerDay={turnOff ? turnOffMinutes(turnOff.filter, turnOff.blocking) : 0} onKeep={keepOn} onTurnOff={finishTurnOff} />
 
       <Sheet visible={showPaid && Boolean(lockedFeature)} onClose={() => setLockedFeature(null)} title={lockedFeature?.title ?? t('subscription.proFeature')} message={t(appId === 'instagram' ? 'browser.cleanModeProDetail' : 'subscription.featureUpsell')}>
         <SheetActions

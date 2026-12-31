@@ -25,6 +25,8 @@ import { FirstStepsCard } from '../../features/home/FirstStepsCard';
 import { HintRow } from '../../features/home/HintRow';
 import { firstSteps } from '../../features/home/firstSteps';
 import { PlanHintCard, showPlanHint } from '../../features/home/PlanHintCard';
+import { currentRealAppFeedName, useRealAppFeedName } from '../../features/protection/useRealAppFeedName';
+import { openSocialApp } from '../../features/apps/openSocialApp';
 import { isRealAppBlocked } from '../../features/protection/nativeAppSetup';
 import { shortVideoBlockedApps } from '../../services/protection/engine';
 import { useFamilyStore } from '../../store/familyStore';
@@ -55,21 +57,23 @@ function SavedCard({ saved, potential }: { saved: number; potential: number }) {
   </Pressable>;
 }
 
-/** One app: opens its clean version, shows whether Vaqtim hides the feed and today's time in it. */
+/** One app: opens it without the feed (the real app on Android, inside Vaqtim otherwise), shows whether Vaqtim hides the feed and today's time in it. */
 function AppLine({ appId, usedMs, last }: { appId: SavingsAppId; usedMs: number; last: boolean }) {
   const { t } = useTranslation();
   const c = useAppTheme();
   const locale = useAppStore((s) => s.selectedLanguage);
   const active = appCatalog[appId].supported && getEffectiveAppConfig(appId).enabled;
   const name = appCatalog[appId].name;
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${t('savings.open')} ${name}`} onPress={() => router.push({ pathname: '/browser/[appId]', params: { appId } })}
+  // Vaqtim measures its own browser only; where the real app opens, 0 minutes would be wrong.
+  const realApp = useRealAppFeedName(appId) !== null;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${t('savings.open')} ${name}`} onPress={() => { void openSocialApp(appId); }}
     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line, opacity: pressed ? 0.6 : 1 })}>
     <AppIcon appId={appId} size={40} />
     <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
       <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{name}</Text>
       <StatusDot on={active} label={active ? t('ui.homeHidden', { feature: featureName[appId] }) : t('ui.homeNotConnected')} />
     </View>
-    <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{formatDuration(Math.round(usedMs / 60_000), locale)}</Text>
+    {realApp && usedMs < 60_000 ? null : <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{formatDuration(Math.round(usedMs / 60_000), locale)}</Text>}
     <Icon name="chevron" size={16} color={c.text3} strokeWidth={2.2} />
   </Pressable>;
 }
@@ -125,6 +129,7 @@ export default function DashboardScreen() {
     stage,
     opened: cleanAppOpened || usedBefore,
     blocked: apps.some((id) => appSettings[id].enabled && isRealAppBlocked(id, blockSwitches.includes(id), protection, protectionChecked)),
+    realApps: currentRealAppFeedName('instagram') !== null,
     limitSet: apps.some((id) => (dailyLimits[id] ?? 0) > 0),
   });
   const nextStage = start?.nextStage;

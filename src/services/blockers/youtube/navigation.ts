@@ -1,10 +1,11 @@
-import type { YouTubeBlockerConfig } from '../../../types/social';
-import { isYouTubeExploreUrl, isYouTubeShortsUrl } from './detectors';
+import type { YouTubeBlockedPage, YouTubeBlockerConfig } from '../../../types/social';
+import { isYouTubeExploreUrl, isYouTubeShortsUrl, isYouTubeSubscriptionsUrl } from './detectors';
 
 /** Which blocked YouTube page a link leads to, or null. */
-export function youtubeBlockedPage(url: string, config: Partial<YouTubeBlockerConfig>): 'shorts' | 'explore' | null {
+export function youtubeBlockedPage(url: string, config: Partial<YouTubeBlockerConfig>): YouTubeBlockedPage | null {
   if (config.shorts && isYouTubeShortsUrl(url)) return 'shorts';
   if (config.explore && isYouTubeExploreUrl(url)) return 'explore';
+  if (config.searchOnly && isYouTubeSubscriptionsUrl(url)) return 'searchOnly';
   return null;
 }
 
@@ -12,7 +13,7 @@ export function isBlockedYouTubeNavigation(url: string, config: Partial<YouTubeB
   return youtubeBlockedPage(url, config) !== null;
 }
 
-/** Injected path listener; blocked SPA routes (Shorts, Explore) fall back to Subscriptions exactly once. */
+/** Injected path listener; blocked SPA routes (Shorts, Explore) fall back to Subscriptions (Home in search-only mode) exactly once. */
 export const youtubeNavigationListener = String.raw`
   (() => {
     const bridge = window.__focusUpYouTube;
@@ -23,7 +24,7 @@ export const youtubeNavigationListener = String.raw`
       const page = bridge.shouldBlock(location.href, bridge.config);
       if (page) {
         bridge.post({ type: 'BLOCKED_NAVIGATION', feature: page });
-        location.replace('/feed/subscriptions');
+        location.replace(bridge.safeHome ? bridge.safeHome() : '/feed/subscriptions');
         return;
       }
       const route = window.__focusUpGetRoute ? window.__focusUpGetRoute('youtube', location.href) : 'other';

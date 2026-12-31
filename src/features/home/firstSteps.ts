@@ -11,6 +11,8 @@ export type FirstStepsInput = {
   blocked: boolean;
   /** A daily limit is set for at least one app. */
   limitSet: boolean;
+  /** Android: the real app opens, so its feed has to be closed before the first open. */
+  realApps?: boolean;
 };
 
 export type FirstSteps = {
@@ -28,8 +30,9 @@ export type FirstSteps = {
  * The "Start here" card on Home. Someone who already did all three steps before the card ever showed never
  * sees it; someone who finishes them while it is showing gets the "all set" card once.
  */
-export function firstSteps({ stage, opened, blocked, limitSet }: FirstStepsInput): FirstSteps {
-  const steps: FirstSteps['steps'] = [{ id: 'open', done: opened }, { id: 'block', done: blocked }, { id: 'limit', done: limitSet }];
+export function firstSteps({ stage, opened, blocked, limitSet, realApps = false }: FirstStepsInput): FirstSteps {
+  const open = { id: 'open' as const, done: opened }, block = { id: 'block' as const, done: blocked };
+  const steps: FirstSteps['steps'] = [...(realApps ? [block, open] : [open, block]), { id: 'limit', done: limitSet }];
   const doneCount = steps.filter((step) => step.done).length;
   const next = steps.find((step) => !step.done)?.id ?? null;
   const base = { steps, doneCount, next };

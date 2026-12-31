@@ -36,7 +36,7 @@ export async function restoreCloudSettings(value: unknown): Promise<void> {
     const extended = readExtensions(snapshot);
     useAppStore.setState({ ...snapshot.preferences, apps: extended.apps });
     // A backup without extensions (an older build) leaves grayscale and daily limits as they are on this phone.
-    useWellbeingStore.setState({ ...snapshot.wellbeing, ...(extended.grayscale !== null ? { grayscale: extended.grayscale } : {}), ...(extended.dailyLimits !== null ? { dailyLimits: extended.dailyLimits } : {}) });
+    useWellbeingStore.setState({ ...snapshot.wellbeing, ...(extended.grayscale !== null ? { grayscale: extended.grayscale } : {}), ...(extended.dailyLimits !== null ? { dailyLimits: extended.dailyLimits } : {}), ...(extended.sessionLimits !== null ? { sessionLimits: extended.sessionLimits } : {}) });
   };
   apply(next);
   try { await reconcileProtection(); }

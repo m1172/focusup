@@ -1,7 +1,7 @@
 import type { TikTokBlockerConfig } from '../../../types/social';
 import type { RemotePlatformRule } from '../../../store/remoteBlockerConfigStore';
 import { normalizeTikTokBlockerConfig } from './config';
-import { tiktokExplorePathPattern, tiktokFollowingPathPattern, tiktokForYouPathPattern } from './detectors';
+import { tiktokExplorePathPattern, tiktokFollowingPathPattern, tiktokForYouPathPattern, tiktokFriendsPathPattern, tiktokSearchPathPattern } from './detectors';
 import { tiktokNavigationListener } from './navigation';
 import { tiktokSelectors } from './selectors';
 import { socialBrowserRouteScript } from '../../social-browser/routeScript';
@@ -13,9 +13,9 @@ export function generateTikTokBlockingScript(input: Partial<TikTokBlockerConfig>
   Object.entries(rule?.selectors ?? {}).forEach(([group, extra]) => { if (group in tiktokSelectors && group !== 'promoDismiss') selectors[group] = [...(selectors[group] ?? []), ...extra]; });
   return `(function(){
     'use strict';
-    var CONFIG = ${JSON.stringify({ ...config, enabled, behaviorVersion: 1, ruleKey: JSON.stringify([rule?.selectors, rule?.routes]) })};
+    var CONFIG = ${JSON.stringify({ ...config, enabled, behaviorVersion: 2, ruleKey: JSON.stringify([rule?.selectors, rule?.routes]) })};
     var REMOTE_ROUTES = ${JSON.stringify(rule?.routes ?? [])};
-    var PATHS = { forYou: new RegExp(${JSON.stringify(tiktokForYouPathPattern.source)}, 'i'), following: new RegExp(${JSON.stringify(tiktokFollowingPathPattern.source)}, 'i'), explore: new RegExp(${JSON.stringify(tiktokExplorePathPattern.source)}, 'i') };
+    var PATHS = { forYou: new RegExp(${JSON.stringify(tiktokForYouPathPattern.source)}, 'i'), following: new RegExp(${JSON.stringify(tiktokFollowingPathPattern.source)}, 'i'), friends: new RegExp(${JSON.stringify(tiktokFriendsPathPattern.source)}, 'i'), explore: new RegExp(${JSON.stringify(tiktokExplorePathPattern.source)}, 'i'), search: new RegExp(${JSON.stringify(tiktokSearchPathPattern.source)}, 'i') };
     var SELECTORS = ${JSON.stringify(selectors)};
     var MARKER = 'data-focusup-tiktok-hidden';
     var NAV_ROW = 'data-focusup-tiktok-nav-row';
@@ -30,7 +30,7 @@ export function generateTikTokBlockingScript(input: Partial<TikTokBlockerConfig>
       try {
         var parsed = new URL(url, location.href);
         if (!current || !current.enabled || !isTikTokHost(parsed.hostname)) return null;
-        var features = ['forYou', 'following', 'explore'];
+        var features = ['forYou', 'following', 'friends', 'explore', 'search'];
         for (var i = 0; i < features.length; i++) if (current[features[i]] && PATHS[features[i]].test(parsed.pathname)) return features[i];
         // Feed pages added by a remote rule count as For You.
         var path = parsed.pathname.replace(/\\/+$/, '') || '/';
@@ -100,6 +100,9 @@ export function generateTikTokBlockingScript(input: Partial<TikTokBlockerConfig>
       var on = CONFIG.enabled;
       hide('forYou', SELECTORS.forYouNavigation, rootNode, on && CONFIG.forYou, navTarget);
       hide('following', SELECTORS.followingNavigation, rootNode, on && CONFIG.following, navTarget);
+      hide('friends', SELECTORS.friendsNavigation, rootNode, on && CONFIG.friends, navTarget);
+      hide('search', SELECTORS.searchNavigation, rootNode, on && CONFIG.search, navTarget);
+      hide('comments', SELECTORS.comments, rootNode, on && CONFIG.comments);
       hide('explore', SELECTORS.exploreNavigation, rootNode, on && CONFIG.explore, navTarget);
       var videoPage = /^\\/@[^/]+\\/video\\/\\d+/.test(location.pathname);
       hide('forYou', SELECTORS.nextVideos, rootNode, on && CONFIG.forYou && videoPage, function(node) { return node.querySelector('[data-e2e="video-slide-active"]') ? null : node; });

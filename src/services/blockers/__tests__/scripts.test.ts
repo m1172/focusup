@@ -65,7 +65,8 @@ describe('generateInstagramBlockingScript', () => {
     expect(script).not.toMatch(/document\.cookie|localStorage|\[type=['\"]password['\"]\]|name=['\"]password['\"]/i);
     // Cross-document navigation flags may use only these FocusUp-owned keys.
     expect(script).toContain("var SEARCH_REQUEST_KEY = 'focusup-instagram-open-search';");
-    const storageCalls = Array.from(script.matchAll(/sessionStorage\.(?:getItem|setItem|removeItem)\((SEARCH_REQUEST_KEY)(?:\)|, '1'\))/g));
+    expect(script).toContain("var FAVORITES_KEY = 'focusup-instagram-favorites';");
+    const storageCalls = Array.from(script.matchAll(/sessionStorage\.(?:getItem|setItem|removeItem)\((?:SEARCH_REQUEST_KEY(?:\)|, '1'\))|FAVORITES_KEY(?:\)|, String\(time\)\)))/g));
     expect(storageCalls.length).toBeGreaterThan(0);
     expect(script.match(/sessionStorage/g)).toHaveLength(storageCalls.length);
     expect(script.length).toBeGreaterThan(500);

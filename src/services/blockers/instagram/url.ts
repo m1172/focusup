@@ -8,9 +8,14 @@ export const instagramStoriesRoutePattern = String.raw`^/stories/`;
 /** Messages-only mode: Home and the Explore grid (Search under /explore/search stays open). */
 export const instagramHomeRoutePattern = String.raw`^/$`;
 export const instagramExploreGridRoutePattern = String.raw`^/explore(?:/(?!search(?:/|$))[^?#]*)?/?$`;
+/** The comments page of one post. The post itself stays open. */
+export const instagramCommentsRoutePattern = String.raw`^/(?:[^/]+/)?(?:p|reel|tv)/[^/]+/comments/?$`;
+export const instagramSavedRoutePattern = String.raw`^/(?!(?:p|reel|reels|tv|explore|direct|stories|accounts)/)[^/]+/saved(?:/|$)`;
+/** Instagram's own feed of the accounts someone added to Favorites. */
+export const INSTAGRAM_FAVORITES_PATH = '/?variant=favorites';
 export const INSTAGRAM_INBOX_URL = 'https://www.instagram.com/direct/inbox/';
 
-type PageRules = { reels?: boolean; stories?: boolean; messagesOnly?: boolean };
+type PageRules = { reels?: boolean; stories?: boolean; messagesOnly?: boolean; comments?: boolean; savedPosts?: boolean; favoritesFeed?: boolean };
 
 /** Which blocked page a link leads to, or null. Sign-in pages are never blocked. */
 export function instagramBlockedPage(url: string, config: PageRules): InstagramBlockedPage | null {
@@ -22,6 +27,8 @@ export function instagramBlockedPage(url: string, config: PageRules): InstagramB
     if ((config.stories || config.messagesOnly) && new RegExp(instagramStoriesRoutePattern, 'i').test(path)) return 'stories';
     if (config.messagesOnly && new RegExp(instagramHomeRoutePattern).test(path)) return 'homeFeed';
     if (config.messagesOnly && new RegExp(instagramExploreGridRoutePattern, 'i').test(path)) return 'explore';
+    if (config.comments && new RegExp(instagramCommentsRoutePattern, 'i').test(path)) return 'comments';
+    if (config.savedPosts && new RegExp(instagramSavedRoutePattern, 'i').test(path)) return 'savedPosts';
     return null;
   } catch { return null; }
 }
@@ -32,7 +39,8 @@ export function isBlockedInstagramNavigation(url: string, config: PageRules): bo
 
 /** Where Instagram opens, and where a blocked page sends the user back to. */
 export function instagramStartUrl(config: PageRules): string {
-  return config.messagesOnly ? INSTAGRAM_INBOX_URL : 'https://www.instagram.com/';
+  if (config.messagesOnly) return INSTAGRAM_INBOX_URL;
+  return config.favoritesFeed ? `https://www.instagram.com${INSTAGRAM_FAVORITES_PATH}` : 'https://www.instagram.com/';
 }
 
 export function isInstagramAuthenticationUrl(url: string): boolean {

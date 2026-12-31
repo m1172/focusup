@@ -1,11 +1,13 @@
 import type { SocialAppId } from '../../types/app';
-import { isCleanPlatform, type InstagramBlockedPage, type SocialBrowserRoute, type SocialWebViewEvent } from '../../types/social';
+import { isCleanPlatform, type InstagramBlockedPage, type InstagramFilterFeature, type SocialBrowserRoute, type SocialWebViewEvent, type TikTokBlockedPage, type TikTokFilterFeature, type YouTubeBlockedPage, type YouTubeFilterFeature } from '../../types/social';
 
 const routes = new Set<SocialBrowserRoute>(['feed', 'search', 'watch', 'subscriptions', 'channel', 'playlist', 'reels', 'shorts', 'profile', 'inbox', 'other']);
-const instagramFeatures = new Set(['reels', 'explore', 'suggestedPosts', 'recommendations', 'sponsoredPosts', 'homeFeed', 'stories']);
-const instagramBlockedPages = new Set(['reels', 'stories', 'explore', 'homeFeed']);
-const youtubeFeatures = new Set(['shorts', 'homeRecommendations', 'recommendations', 'comments', 'sponsoredContent', 'explore']);
-const tiktokFeatures = new Set(['forYou', 'following', 'explore']);
+const instagramFeatures = new Set(['reels', 'explore', 'suggestedPosts', 'recommendations', 'sponsoredPosts', 'homeFeed', 'stories', 'searchPosts', 'comments', 'savedPosts', 'videoPosts', 'reposts', 'aiPosts']);
+const instagramBlockedPages = new Set(['reels', 'stories', 'explore', 'homeFeed', 'comments', 'savedPosts']);
+const youtubeFeatures = new Set(['shorts', 'homeRecommendations', 'recommendations', 'comments', 'sponsoredContent', 'explore', 'searchOnly', 'feedAutoplay']);
+const youtubeBlockedPages = new Set(['shorts', 'explore', 'searchOnly']);
+const tiktokFeatures = new Set(['forYou', 'following', 'friends', 'explore', 'search', 'comments']);
+const tiktokBlockedPages = new Set(['forYou', 'following', 'friends', 'explore', 'search']);
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -67,14 +69,14 @@ export function parseSocialWebViewEvent(raw: string, expectedPlatform: SocialApp
     if (value.type === 'FILTER_APPLIED' && hasOnlyKeys(value, ['type', 'platform', 'feature', 'count']) && typeof value.feature === 'string' && Number.isSafeInteger(value.count) && (value.count as number) >= 0) {
       const allowedFeatures = expectedPlatform === 'instagram' ? instagramFeatures : expectedPlatform === 'tiktok' ? tiktokFeatures : youtubeFeatures;
       if (!allowedFeatures.has(value.feature)) return null;
-      if (expectedPlatform === 'tiktok') return { type: 'FILTER_APPLIED', platform: 'tiktok', feature: value.feature as 'forYou' | 'following' | 'explore', count: value.count as number };
-      if (expectedPlatform === 'instagram') return { type: 'FILTER_APPLIED', platform: expectedPlatform, feature: value.feature as 'reels' | 'explore' | 'suggestedPosts' | 'recommendations' | 'sponsoredPosts' | 'stories', count: value.count as number };
-      return { type: 'FILTER_APPLIED', platform: expectedPlatform, feature: value.feature as 'shorts' | 'homeRecommendations' | 'recommendations' | 'comments' | 'sponsoredContent' | 'explore', count: value.count as number };
+      if (expectedPlatform === 'tiktok') return { type: 'FILTER_APPLIED', platform: 'tiktok', feature: value.feature as TikTokFilterFeature, count: value.count as number };
+      if (expectedPlatform === 'instagram') return { type: 'FILTER_APPLIED', platform: expectedPlatform, feature: value.feature as InstagramFilterFeature, count: value.count as number };
+      return { type: 'FILTER_APPLIED', platform: expectedPlatform, feature: value.feature as YouTubeFilterFeature, count: value.count as number };
     }
     if (value.type === 'BLOCKED_NAVIGATION' && hasOnlyKeys(value, ['type', 'platform', 'feature'])) {
       if (expectedPlatform === 'instagram' && typeof value.feature === 'string' && instagramBlockedPages.has(value.feature)) return { type: 'BLOCKED_NAVIGATION', platform: 'instagram', feature: value.feature as InstagramBlockedPage };
-      if (expectedPlatform === 'youtube' && (value.feature === 'shorts' || value.feature === 'explore')) return { type: 'BLOCKED_NAVIGATION', platform: 'youtube', feature: value.feature };
-      if (expectedPlatform === 'tiktok' && typeof value.feature === 'string' && tiktokFeatures.has(value.feature)) return { type: 'BLOCKED_NAVIGATION', platform: 'tiktok', feature: value.feature as 'forYou' | 'following' | 'explore' };
+      if (expectedPlatform === 'youtube' && typeof value.feature === 'string' && youtubeBlockedPages.has(value.feature)) return { type: 'BLOCKED_NAVIGATION', platform: 'youtube', feature: value.feature as YouTubeBlockedPage };
+      if (expectedPlatform === 'tiktok' && typeof value.feature === 'string' && tiktokBlockedPages.has(value.feature)) return { type: 'BLOCKED_NAVIGATION', platform: 'tiktok', feature: value.feature as TikTokBlockedPage };
       return null;
     }
     if (value.type === 'ERROR' && hasOnlyKeys(value, ['type', 'platform', 'scope']) && typeof value.scope === 'string' && /^(?:filter|script):[a-zA-Z]+$/.test(value.scope)) {

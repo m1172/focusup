@@ -80,7 +80,7 @@ FREE (no purchase needed)
 
 SUBSCRIPTIONS (Apple In-App Purchase)
 4. Settings → the plans card opens the purchase screen. It lists Vaqtim Pro and Vaqtim Family, monthly and yearly, with the store price. "Restore purchases" and "Manage subscription" are on the same screen.
-5. Vaqtim Pro adds Hard Mode (protection that needs a typed confirmation to turn off), short breaks, blocking extra apps and detailed statistics.
+5. Vaqtim Pro adds more filters inside Instagram, YouTube and TikTok, a time limit per session, a YouTube sleep timer, Hard Mode (protection that needs a typed confirmation to turn off), short breaks, blocking extra apps and detailed statistics.
 6. Vaqtim Family includes Pro for the parent and lets the parent manage up to three children, each with one phone.
 
 FAMILY (needs a second device)
@@ -140,11 +140,13 @@ The older declaration said the service cannot read screen content. That is no lo
 Vaqtim uses the AccessibilityService API only for an optional feature that the user turns on: blocking short-video feeds in the Instagram, YouTube and TikTok apps the user adds on the Protect tab.
 
 What the service does:
-1. It reads the package name of the app in the foreground, to know when one of the apps the user added is open. For TikTok, and during a schedule, Sleep Mode or a daily limit the user set, it shows a Vaqtim screen that opens the filtered version inside Vaqtim.
+1. It reads the package name of the app in the foreground, to know when one of the apps the user added is open. During a schedule, Sleep Mode or a daily limit the user set, it shows a Vaqtim screen that opens the filtered version inside Vaqtim.
 2. In Instagram and YouTube only, it checks whether the Reels or Shorts screen is visible by looking up a short, fixed list of view IDs of those screens. When one is visible, it performs the system Back action and shows a short notice, so the rest of the app (messages, posting, search, normal videos) keeps working.
 3. In the same two apps, it finds the position of the Reels or Shorts button in the bottom bar by its view ID and draws a plain patch in the bar's colour over it, so the button is not in view. The patch does not take touches or focus. To remove the patch when a keyboard, the notification shade or a dialog is over that place, the service reads the position and layer of the windows on screen, not their content.
 
-What it does not do: it does not read, store or transmit any text, messages, passwords, typed input, images or other screen content, takes no screenshots, performs no taps or gestures other than Back, and does not change settings. No accessibility data leaves the device.
+4. In TikTok only, it finds the bottom tab bar by the position of its buttons and checks which tab is selected. When the Home tab (the For You feed) is open, it opens TikTok's Inbox tab and shows the same notice, so messages, posting, search and profiles keep working.
+
+What it does not do: it does not read, store or transmit any text, messages, passwords, typed input, images or other screen content, takes no screenshots, performs no gestures and no taps other than Back and opening TikTok's Inbox tab, and does not change settings. No accessibility data leaves the device.
 
 Before the user is sent to Android settings, Vaqtim shows an in-app disclosure that explains this and asks for consent. The user can remove an app on the Protect tab or turn the service off in Android settings at any time.
 ```
@@ -156,7 +158,7 @@ Before the user is sent to Android settings, Vaqtim shows an in-app disclosure t
   4. Back in Vaqtim: the "Keep Vaqtim running" step (if the phone shows it), then YouTube shows as added.
   5. Open the real **YouTube** app. Play a normal video for a few seconds: it works.
   6. Show the bottom bar: the **Shorts** button is covered. Tap its place: Shorts opens, the app goes back and the Vaqtim notice appears.
-  7. Add **TikTok** on the Protect tab, open the real TikTok: the Vaqtim screen appears and opens the clean version.
+  7. Add **TikTok** on the Protect tab, open the real TikTok: it switches from For You to the Inbox and the Vaqtim notice appears.
   8. Back in Vaqtim, remove YouTube on the Protect tab; open YouTube Shorts again to show it is no longer blocked.
 
   Use Instagram instead of YouTube in the video only after its Reels screen has been confirmed to close on a real phone (see the checklist).

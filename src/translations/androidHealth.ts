@@ -11,7 +11,7 @@ export const androidHealthTranslations = {
     autoStart: '2. Avtoishga tushirishni yoqish',
     setupTitle: 'Oxirgi qadam: Vaqtim ishlab tursin',
     later: 'Keyinroq',
-    feedNotice: 'Vaqtim Reels va Shorts’ni yopdi. Ilovaning qolgan qismi ishlaydi.',
+    feedNotice: 'Vaqtim qisqa videolar lentasini yopdi. Ilovaning qolgan qismi ishlaydi.',
   },
   ru: {
     offTitle: 'Блокировка остановилась',
@@ -24,7 +24,7 @@ export const androidHealthTranslations = {
     autoStart: '2. Включить автозапуск',
     setupTitle: 'Последний шаг: пусть Vaqtim работает',
     later: 'Позже',
-    feedNotice: 'Vaqtim закрыл Reels и Shorts. Остальное в приложении работает.',
+    feedNotice: 'Vaqtim закрыл ленту коротких видео. Остальное в приложении работает.',
   },
   en: {
     offTitle: 'Blocking stopped',
@@ -37,6 +37,6 @@ export const androidHealthTranslations = {
     autoStart: '2. Turn on auto-start',
     setupTitle: 'Last step: keep Vaqtim running',
     later: 'Later',
-    feedNotice: 'Vaqtim closed Reels and Shorts. The rest of the app still works.',
+    feedNotice: 'Vaqtim closed the short videos. The rest of the app still works.',
   },
 } as const;

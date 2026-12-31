@@ -12,7 +12,7 @@ import { instagramBlockedPage, instagramStartUrl, isInstagramAuthenticationUrl }
 import { generateInstagramBlockingScript } from '../../services/blockers/instagram/index';
 import { generateBlockingScript } from '../../services/blockers';
 import { createYouTubeBlockingScript, isBlockedYouTubeNavigation, youtubeBlockedPage, YOUTUBE_BASE_URL } from '../../services/blockers/youtube';
-import { createTikTokBlockingScript, isBlockedTikTokNavigation, tiktokAppLinkVideoUrl, tiktokFeedFeature, TIKTOK_BASE_URL } from '../../services/blockers/tiktok';
+import { createTikTokBlockingScript, isBlockedTikTokNavigation, isTikTokAppSignIn, tiktokAppLinkVideoUrl, tiktokBlockedPage, TIKTOK_BASE_URL } from '../../services/blockers/tiktok';
 import { isSocialMessageSource, parseSocialWebViewEvent } from '../../services/social-browser/messages';
 import { classifySocialBrowserNavigation, isSameDocumentLocation, normalizeSocialBrowserLink } from '../../services/social-browser/navigation';
 import { useAppTheme } from '../../theme';
@@ -52,6 +52,8 @@ type CleanSocialWebViewProps = {
   onNavigationChange?: (navigation: WebViewNavigation) => void;
   onEvent?: (event: SocialWebViewEvent) => void;
   onExternalNavigation?: (url: string) => boolean;
+  /** TikTok's "Use TikTok app" sign-in link was tapped. Never called on a supervised phone. */
+  onAppSignIn?: (url: string) => void;
   onSettings?: () => void;
   onPageReadyChange?: (ready: boolean) => void;
   /** False while the page is kept alive off screen; media is paused when it goes false. */
@@ -87,7 +89,7 @@ export type CleanSocialWebViewHandle = WebViewHandle & {
   revalidate: () => void;
 };
 
-export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSocialWebViewProps>(function CleanSocialWebView({ platform, blockerConfig, enabled, initialUrl, fullScreen = false, coverTop = true, padBottom = false, onAppearanceChange, onNavigationChange, onEvent, onExternalNavigation, onSettings, onPageReadyChange, active = true, onContentProcessGone }, forwardedRef) {
+export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSocialWebViewProps>(function CleanSocialWebView({ platform, blockerConfig, enabled, initialUrl, fullScreen = false, coverTop = true, padBottom = false, onAppearanceChange, onNavigationChange, onEvent, onExternalNavigation, onAppSignIn, onSettings, onPageReadyChange, active = true, onContentProcessGone }, forwardedRef) {
   const c = useAppTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -106,12 +108,14 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
   const homeUrl = platform === 'instagram' && enabled ? instagramStartUrl(blockerConfig) : site?.url;
   const instagramBlocked = (url: string) => platform === 'instagram' && enabled && !isInstagramAuthenticationUrl(url) ? instagramBlockedPage(url, blockerConfig) : null;
   const [initialRequest] = useState(() => {
-    const url = normalizeSocialBrowserLink(platform, initialUrl ?? '') ?? homeUrl;
+    const requested = normalizeSocialBrowserLink(platform, initialUrl ?? '') ?? homeUrl;
+    // Plain Instagram Home opens on the chosen start page (Favorites), without loading Home first.
+    const url = platform === 'instagram' && requested === site?.url ? homeUrl : requested;
     const instagramPage = instagramBlocked(url ?? '');
     const reelsBlocked = Boolean(instagramPage);
-    const shortsBlocked = platform === 'youtube' && enabled && isBlockedYouTubeNavigation(url ?? '', blockerConfig as Partial<YouTubeBlockerConfig>);
-    const tiktokBlocked = platform === 'tiktok' && enabled && isBlockedTikTokNavigation(url ?? '', blockerConfig as Partial<TikTokBlockerConfig>) ? tiktokFeedFeature(url ?? '') : null;
-    return { url: reelsBlocked || shortsBlocked || tiktokBlocked ? homeUrl : url, reelsBlocked, instagramPage, shortsBlocked, tiktokBlocked };
+    const youtubePage = platform === 'youtube' && enabled ? youtubeBlockedPage(url ?? '', blockerConfig as Partial<YouTubeBlockerConfig>) : null;
+    const tiktokBlocked = platform === 'tiktok' && enabled ? tiktokBlockedPage(url ?? '', blockerConfig as Partial<TikTokBlockerConfig>) : null;
+    return { url: reelsBlocked || youtubePage || tiktokBlocked ? homeUrl : url, reelsBlocked, instagramPage, youtubePage, tiktokBlocked };
   });
   const source = useMemo(() => ({ uri: initialRequest.url }), [initialRequest.url]);
   const initialBlockReported = useRef(false);
@@ -128,7 +132,7 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
     if (initialBlockReported.current) return;
     initialBlockReported.current = true;
     if (initialRequest.instagramPage) onEvent?.({ type: 'BLOCKED_NAVIGATION', platform: 'instagram', feature: initialRequest.instagramPage });
-    if (initialRequest.shortsBlocked) onEvent?.({ type: 'BLOCKED_NAVIGATION', platform: 'youtube', feature: 'shorts' });
+    if (initialRequest.youtubePage) onEvent?.({ type: 'BLOCKED_NAVIGATION', platform: 'youtube', feature: initialRequest.youtubePage });
     if (initialRequest.tiktokBlocked) onEvent?.({ type: 'BLOCKED_NAVIGATION', platform: 'tiktok', feature: initialRequest.tiktokBlocked });
   }, [initialRequest, onEvent]);
   const blockerScript = useMemo(() => {
@@ -175,6 +179,7 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
         if (!open) webRef.current?.injectJavaScript(`window.location.assign(${JSON.stringify(appVideo)}); true;`);
         return false;
       }
+      if (platform === 'tiktok' && isTopFrame && !supervised && onAppSignIn && isTikTokAppSignIn(url)) { onAppSignIn(url); return false; }
       const target = classifySocialBrowserNavigation(platform, url, isTopFrame, supervised);
       if (target === 'reject') return false;
       if (!isTopFrame) return target === 'internal';
@@ -185,7 +190,7 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
         onEvent?.({ type: 'BLOCKED_NAVIGATION', platform: 'youtube', feature: youtubePage });
         return false;
       }
-      const tiktokFeature = platform === 'tiktok' && enabled && isBlockedTikTokNavigation(url, blockerConfig as Partial<TikTokBlockerConfig>) ? tiktokFeedFeature(url) : null;
+      const tiktokFeature = platform === 'tiktok' && enabled ? tiktokBlockedPage(url, blockerConfig as Partial<TikTokBlockerConfig>) : null;
       if (tiktokFeature) {
         onEvent?.({ type: 'BLOCKED_NAVIGATION', platform: 'tiktok', feature: tiktokFeature });
         return false;

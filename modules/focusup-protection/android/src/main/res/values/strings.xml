@@ -1,6 +1,6 @@
 <resources>
   <string name="focusup_protection_label">Vaqtim protection</string>
-  <string name="focusup_accessibility_description">With your permission, Vaqtim checks which app is open to show a protection screen for apps you select. In Instagram and YouTube it also looks for the Reels and Shorts screens by their screen element IDs, goes back when one opens, and covers the Reels or Shorts button in the bottom bar, so the rest of the app keeps working. It does not read messages, passwords, typed text, images or other screen contents, and nothing leaves your phone. Disable this service at any time in Android Accessibility settings.</string>
+  <string name="focusup_accessibility_description">With your permission, Vaqtim checks which app is open to show a protection screen for apps you select. In Instagram and YouTube it also looks for the Reels and Shorts screens by their screen element IDs, goes back when one opens, and covers the Reels or Shorts button in the bottom bar, so the rest of the app keeps working. In TikTok it finds the bottom tab bar by its shape and opens the Inbox tab when the For You tab is open. It does not read messages, passwords, typed text, images or other screen contents, and nothing leaves your phone. Disable this service at any time in Android Accessibility settings.</string>
   <string name="focusup_quick_description">Open clean Instagram, YouTube and TikTok in Vaqtim.</string>
   <string name="focusup_quick_instagram">Open Instagram in Vaqtim</string>
   <string name="focusup_quick_youtube">Open YouTube in Vaqtim</string>

@@ -25,6 +25,16 @@ export function isYouTubeShortsUrl(url: string): boolean {
 /** Explore, Trending and the topic pages YouTube recommends from. Search, subscriptions and videos are not matched. */
 export const youtubeExplorePathPattern = /^\/(?:feed\/(?:explore|trending|news_destination|sports_destination|gaming_destination|storefront)|gaming|destination)(?:\/|$)/i;
 
+/** The Subscriptions feed, closed in search-only mode. */
+export const youtubeSubscriptionsPathPattern = /^\/feed\/subscriptions(?:\/|$)/i;
+
+export function isYouTubeSubscriptionsUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url, 'https://m.youtube.com');
+    return ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(parsed.hostname) && youtubeSubscriptionsPathPattern.test(parsed.pathname);
+  } catch { return false; }
+}
+
 export function isYouTubeExploreUrl(url: string): boolean {
   try {
     const parsed = new URL(url, 'https://m.youtube.com');

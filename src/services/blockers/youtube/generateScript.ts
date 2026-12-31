@@ -1,6 +1,6 @@
 import type { YouTubeBlockerConfig } from '../../../types/social';
 import { normalizeYouTubeBlockerConfig } from './config';
-import { youtubeExplorePathPattern, youtubeShortsPathPattern } from './detectors';
+import { youtubeExplorePathPattern, youtubeShortsPathPattern, youtubeSubscriptionsPathPattern } from './detectors';
 import { youtubeNavigationListener } from './navigation';
 import { youtubeSelectors } from './selectors';
 import { youtubeNavigationLayoutScript } from './navigationLayout';
@@ -12,9 +12,10 @@ export function generateYouTubeBlockingScript(input: Partial<YouTubeBlockerConfi
   const registry = JSON.stringify({ ...youtubeSelectors, ...rule?.selectors });
   return `(function(){
     'use strict';
-    var CONFIG = ${JSON.stringify({ ...config, enabled, behaviorVersion: 1, ruleKey: JSON.stringify([rule?.selectors, rule?.routes]) })};
+    var CONFIG = ${JSON.stringify({ ...config, enabled, behaviorVersion: 2, ruleKey: JSON.stringify([rule?.selectors, rule?.routes]) })};
     var SHORTS_PATH = new RegExp(${JSON.stringify(youtubeShortsPathPattern.source)}, 'i');
     var EXPLORE_PATH = new RegExp(${JSON.stringify(youtubeExplorePathPattern.source)}, 'i');
+    var SUBSCRIPTIONS_PATH = new RegExp(${JSON.stringify(youtubeSubscriptionsPathPattern.source)}, 'i');
     var REMOTE_ROUTES = ${JSON.stringify(rule?.routes ?? [])};
     var SELECTORS = ${registry};
     var MARKER = 'data-focusup-youtube-hidden';
@@ -81,6 +82,13 @@ export function generateYouTubeBlockingScript(input: Partial<YouTubeBlockerConfi
       } catch (_) { root.post({ type: 'ERROR', scope: 'filter:' + feature }); log(feature + ' filter skipped after a DOM error'); }
       if (count) { root.post({ type: 'FILTER_APPLIED', feature: feature, count: count }); log(feature + ' filter applied'); }
     }
+    // The comments box is one card of a carousel. Hide the whole box when comments are its only card.
+    function commentsTarget(node) {
+      var card = node.closest('yt-carousel-item-view-model');
+      var box = card && card.closest('yt-video-metadata-carousel-view-model');
+      if (!box) return card || node;
+      return box.querySelectorAll('yt-carousel-item-view-model').length === 1 ? box : card;
+    }
     function applyFocusUpYouTubeFilters(rootNode) {
       if (!rootNode) return;
       ensureStyle();
@@ -93,19 +101,31 @@ export function generateYouTubeBlockingScript(input: Partial<YouTubeBlockerConfi
       hide('homeRecommendations', SELECTORS.homeRecommendations, rootNode, CONFIG.homeRecommendations && homePage, function(node) { return true; }, function(node) { return node; });
       var watchPage = ['youtube.com', 'www.youtube.com', 'm.youtube.com'].indexOf(location.hostname) !== -1 && location.pathname === '/watch';
       hide('recommendations', SELECTORS.recommendations, rootNode, CONFIG.recommendations && watchPage, function(node) { return true; }, function(node) { return node.closest('ytd-watch-next-secondary-results-renderer, ytm-watch-next-secondary-results-renderer') || node; });
-      hide('comments', SELECTORS.comments, rootNode, CONFIG.comments && watchPage, function(node) { return true; }, function(node) { return node; });
+      hide('comments', SELECTORS.comments, rootNode, CONFIG.comments && watchPage, function(node) { return true; }, commentsTarget);
+      hide('searchOnly', SELECTORS.subscriptionsNavigation || [], rootNode, CONFIG.searchOnly, function(node) { return true; }, function(node) { return node.closest('ytm-pivot-bar-item-renderer, yt-pivot-bar-item-view-model, ytd-guide-entry-renderer') || node; });
+      hide('feedAutoplay', SELECTORS.previews || [], rootNode, CONFIG.feedAutoplay && !watchPage, function(node) { return true; }, function(node) { return node; });
       // Explore entries in the menu and chips; the pages themselves are blocked by shouldBlock.
       hide('explore', SELECTORS.exploreNavigation || [], rootNode, CONFIG.explore, function(node) { try { return EXPLORE_PATH.test(new URL(node.getAttribute('href') || '', location.origin).pathname); } catch (_) { return false; } }, function(node) { return node.closest('ytm-compact-link-renderer, ytd-guide-entry-renderer, ytm-guide-entry-renderer, yt-chip-cloud-chip-renderer, ytm-chip-cloud-chip-renderer') || node; });
       // Sponsored content remains a no-op until a high-confidence marker is verified.
     }
     root.apply = applyFocusUpYouTubeFilters;
-    // Returns the blocked page's name ('shorts' or 'explore'), or '' when the page may open.
+    root.safeHome = function() { return root.config.searchOnly ? '/' : '/feed/subscriptions'; };
+    // Previews in lists play the same video element as an opened video, so the page's address decides.
+    if (!root.autoplayInstalled) {
+      root.autoplayInstalled = true;
+      document.addEventListener('play', function(event) {
+        if (!root.config.enabled || !root.config.feedAutoplay || location.pathname === '/watch' || SHORTS_PATH.test(location.pathname)) return;
+        if (event.target && event.target.pause) event.target.pause();
+      }, true);
+    }
+    // Returns the blocked page's name ('shorts', 'explore' or 'searchOnly'), or '' when the page may open.
     root.shouldBlock = function(url, currentConfig) {
       try {
         var parsed = new URL(url);
         if (!currentConfig || !currentConfig.enabled || ['youtube.com', 'www.youtube.com', 'm.youtube.com'].indexOf(parsed.hostname) === -1) return '';
         if (currentConfig.shorts && (SHORTS_PATH.test(parsed.pathname) || REMOTE_ROUTES.some(function(route) { return parsed.pathname === route || parsed.pathname.indexOf(route.endsWith('/') ? route : route + '/') === 0; }))) return 'shorts';
         if (currentConfig.explore && EXPLORE_PATH.test(parsed.pathname)) return 'explore';
+        if (currentConfig.searchOnly && SUBSCRIPTIONS_PATH.test(parsed.pathname)) return 'searchOnly';
         return '';
       } catch (_) { return ''; }
     };

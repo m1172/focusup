@@ -9,6 +9,13 @@ export const defaultInstagramBlockerConfig: InstagramBlockerConfig = {
   homeFeed: false,
   stories: false,
   messagesOnly: false,
+  searchPosts: false,
+  comments: false,
+  videoPosts: false,
+  favoritesFeed: false,
+  savedPosts: false,
+  reposts: false,
+  aiPosts: false,
 };
 
 /** Exact semantic labels only; Instagram layouts without these labels remain unfiltered. */
@@ -25,6 +32,14 @@ export function normalizeInstagramBlockerConfig(input: Partial<Record<string, bo
     homeFeed: input.homeFeed ?? false,
     stories: input.stories ?? false,
     messagesOnly,
+    searchPosts: input.searchPosts === true,
+    comments: input.comments === true,
+    videoPosts: input.videoPosts === true,
+    // Messages-only mode closes Home, so there is no feed to swap.
+    favoritesFeed: input.favoritesFeed === true && !messagesOnly,
+    savedPosts: input.savedPosts === true,
+    reposts: input.reposts === true,
+    aiPosts: input.aiPosts === true,
   };
   // Messages-only mode hides every feed, so a shared post can't lead into endless recommendations.
   if (messagesOnly) Object.assign(config, { reels: true, explore: true, suggestedPosts: true, recommendations: true, homeFeed: true, stories: true });

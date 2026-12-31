@@ -3,17 +3,18 @@ import type { CloudBackup, CloudSettings, CloudSettingsExtensions } from './type
 
 /**
  * Backups made by this build keep the newer settings in `extensions` (backend/src/settingsCompat.ts):
- * grayscale, daily limits and the filters the first backup format doesn't know. The old fields stay exactly
+ * grayscale, daily and session limits, and the filters the first backup format doesn't know. The old fields stay exactly
  * as before, so servers that haven't been updated still accept the rest of the backup.
  */
-export const EXTENSION_FILTERS = ['stories', 'messagesOnly'] as const;
-const isExtensionFilter = (key: string) => (EXTENSION_FILTERS as readonly string[]).includes(key);
+const FIRST_EXTENSION_FILTERS: readonly string[] = ['stories', 'messagesOnly'];
+export const EXTENSION_FILTERS: readonly string[] = [...FIRST_EXTENSION_FILTERS, 'searchPosts', 'videoPosts', 'favoritesFeed', 'savedPosts', 'reposts', 'aiPosts', 'searchOnly', 'feedAutoplay', 'friends', 'search'];
+const isExtensionFilter = (key: string) => EXTENSION_FILTERS.includes(key);
 
 type Filters = Record<string, boolean>;
 const withoutExtensionFilters = (filters: Filters | undefined) => filters ? Object.fromEntries(Object.entries(filters).filter(([key]) => !isExtensionFilter(key))) : filters;
 
 /** Moves the newer filters out of the old fields and adds grayscale and daily limits. */
-export function addExtensions(settings: CloudSettings, local: { grayscale: boolean; dailyLimits: Partial<Record<SocialAppId, number>> }): CloudSettings {
+export function addExtensions(settings: CloudSettings, local: { grayscale: boolean; dailyLimits: Partial<Record<SocialAppId, number>>; sessionLimits?: Partial<Record<SocialAppId, number>> }): CloudSettings {
   const filters: NonNullable<CloudSettingsExtensions['filters']> = {};
   const apps = Object.fromEntries(Object.entries(settings.preferences.apps).map(([appId, app]) => {
     const moved = Object.fromEntries(Object.entries(app.filters).filter(([key]) => isExtensionFilter(key)));
@@ -25,6 +26,7 @@ export function addExtensions(settings: CloudSettings, local: { grayscale: boole
     ? { ...schedule, filters: Object.fromEntries(Object.entries(schedule.filters).map(([appId, value]) => [appId, withoutExtensionFilters(value) ?? {}])) }
     : schedule);
   const extensions: CloudSettingsExtensions = { version: 1, grayscale: local.grayscale, dailyLimits: { ...local.dailyLimits } };
+  if (local.sessionLimits && Object.keys(local.sessionLimits).length) extensions.sessionLimits = { ...local.sessionLimits };
   if (Object.keys(filters).length) extensions.filters = filters;
   return { ...settings, preferences: { ...settings.preferences, apps, schedules }, extensions };
 }
@@ -33,7 +35,7 @@ export function addExtensions(settings: CloudSettings, local: { grayscale: boole
 export function readExtensions(settings: CloudSettings) {
   const extensions = settings.extensions;
   const apps = Object.fromEntries(Object.entries(settings.preferences.apps).map(([appId, app]) => [appId, { ...app, filters: { ...app.filters, ...(extensions?.filters?.[appId as SocialAppId] ?? {}) } }])) as CloudSettings['preferences']['apps'];
-  return { apps, grayscale: extensions?.grayscale ?? null, dailyLimits: extensions?.dailyLimits ?? null };
+  return { apps, grayscale: extensions?.grayscale ?? null, dailyLimits: extensions?.dailyLimits ?? null, sessionLimits: extensions?.sessionLimits ?? null };
 }
 
 export function withoutExtensions(settings: CloudSettings): CloudSettings {
@@ -42,16 +44,30 @@ export function withoutExtensions(settings: CloudSettings): CloudSettings {
   return copy;
 }
 
+/** Only what servers from before the Pro filters accept; null when the backup has nothing newer. */
+function withFirstExtensions(settings: CloudSettings): CloudSettings | null {
+  const extensions = settings.extensions;
+  if (!extensions) return null;
+  const { sessionLimits, filters, ...rest } = extensions;
+  const known = Object.fromEntries(Object.entries(filters ?? {})
+    .map(([appId, values]) => [appId, Object.fromEntries(Object.entries(values ?? {}).filter(([key]) => FIRST_EXTENSION_FILTERS.includes(key)))] as const)
+    .filter(([, values]) => Object.keys(values).length));
+  const hasNewer = Boolean(sessionLimits) || Object.values(filters ?? {}).some((values) => Object.keys(values ?? {}).some((key) => !FIRST_EXTENSION_FILTERS.includes(key)));
+  return hasNewer ? { ...settings, extensions: { ...rest, ...(Object.keys(known).length ? { filters: known } : {}) } } : null;
+}
+
 const errorCode = (error: unknown) => error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
 
 /**
- * A server that hasn't been updated rejects `extensions` (VALIDATION_ERROR). Then the backup is saved without
- * them, so everything else is still backed up; the extensions are sent again on the next change.
+ * A server that hasn't been updated rejects settings it doesn't know (VALIDATION_ERROR). Then the backup is saved
+ * without the newest ones, and if that fails too without `extensions`, so everything else is still backed up; they
+ * are sent again on the next change.
  */
 export async function saveCompatible(save: (revision: number, payload: CloudSettings) => Promise<CloudBackup>, revision: number, payload: CloudSettings): Promise<CloudBackup> {
-  try { return await save(revision, payload); }
-  catch (error) {
-    if (!payload.extensions || errorCode(error) !== 'VALIDATION_ERROR') throw error;
-    return save(revision, withoutExtensions(payload));
+  const attempts = [payload, withFirstExtensions(payload), payload.extensions ? withoutExtensions(payload) : null].filter((item): item is CloudSettings => item !== null);
+  for (const [index, attempt] of attempts.entries()) {
+    try { return await save(revision, attempt); }
+    catch (error) { if (index === attempts.length - 1 || errorCode(error) !== 'VALIDATION_ERROR') throw error; }
   }
+  throw new Error('unreachable');
 }

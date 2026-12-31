@@ -45,4 +45,10 @@ describe('firstSteps', () => {
   it('comes back as steps, not as "all set", if a step is undone before the card was closed', () => {
     expect(firstSteps({ stage: 'seen', opened: true, blocked: false, limitSet: true }).show).toBe('steps');
   });
+
+  it('asks for protection first where the real app opens (Android)', () => {
+    const view = firstSteps({ stage: 'new', opened: false, blocked: false, limitSet: false, realApps: true });
+    expect(view.steps.map((step) => step.id)).toEqual(['block', 'open', 'limit']);
+    expect(view.next).toBe('block');
+  });
 });

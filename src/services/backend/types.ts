@@ -28,7 +28,9 @@ export type CloudSettingsExtensions = {
   version: 1;
   grayscale?: boolean;
   dailyLimits?: Partial<Record<SocialAppId, number>>;
-  filters?: Partial<Record<SocialAppId, Partial<Record<'stories' | 'messagesOnly', boolean>>>>;
+  /** Pro: minutes per sitting. Unknown to servers and builds before December 2026. */
+  sessionLimits?: Partial<Record<SocialAppId, number>>;
+  filters?: Partial<Record<SocialAppId, Record<string, boolean>>>;
 };
 export type CloudOnboarding = { completed: boolean; usualMinutes: number; cut: number };
 export type CloudBackup = { revision: number; payload: CloudSettings | null; updatedAt: string | null };

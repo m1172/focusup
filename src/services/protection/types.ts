@@ -54,6 +54,8 @@ export type NativeProtectionBridge = {
   selectApps(platform: string): Promise<number>;
   applyPlan(json: string): Promise<void>;
   clearBrowserData(): Promise<boolean>;
+  /** Android: this build can close TikTok's For You tab and leave the rest of the app open. */
+  closesTabFeeds?: () => boolean;
   /** Builds before the account switcher do not have these three. Cookies cross as a JSON string. */
   supportsSecureCookies?: () => boolean;
   getSiteCookies?: (domain: string) => Promise<string>;

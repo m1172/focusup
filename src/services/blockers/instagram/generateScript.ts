@@ -4,8 +4,9 @@ import { instagramNavigationListener } from './navigation';
 import { instagramSelectors } from './selectors';
 import { socialBrowserRouteScript } from '../../social-browser/routeScript';
 import type { RemotePlatformRule } from '../../../store/remoteBlockerConfigStore';
-import { instagramAuthenticationRoutePattern, instagramExploreGridRoutePattern, instagramHomeRoutePattern, instagramReelsFeedRoutePattern, instagramStoriesRoutePattern } from './url';
-import { instagramSponsoredPostScript } from './content';
+import { INSTAGRAM_FAVORITES_PATH, instagramAuthenticationRoutePattern, instagramCommentsRoutePattern, instagramExploreGridRoutePattern, instagramHomeRoutePattern, instagramReelsFeedRoutePattern, instagramSavedRoutePattern, instagramStoriesRoutePattern } from './url';
+import { FEED_NUDGE_CSS, instagramFeedLoadingScript } from './feedLoading';
+import { instagramActionBarScript, instagramPostLabelsScript, instagramPostTypesScript, instagramSponsoredPostScript } from './content';
 import { instagramNavigationLayoutScript } from './navigationLayout';
 import { instagramSearchScript } from './search';
 import { instagramDmReelSwipeScript } from './dmReels';
@@ -21,7 +22,10 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
         return ['instagram.com', 'www.instagram.com'].indexOf(parsed.hostname) !== -1 && new RegExp(${JSON.stringify(instagramAuthenticationRoutePattern)}, 'i').test(parsed.pathname);
       } catch (_) { return false; }
     };
+    var actionBarOf = ${instagramActionBarScript};
+    var postLabels = ${instagramPostLabelsScript};
     var isSponsoredPost = ${instagramSponsoredPostScript};
+    var readPostTypes = ${instagramPostTypesScript};
     // Same rules as instagramBlockedPage() in url.ts.
     var blockedPage = function(url, config) {
       try {
@@ -32,12 +36,14 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
         if ((config.stories || config.messagesOnly) && new RegExp(${JSON.stringify(instagramStoriesRoutePattern)}, 'i').test(path)) return 'stories';
         if (config.messagesOnly && new RegExp(${JSON.stringify(instagramHomeRoutePattern)}).test(path)) return 'homeFeed';
         if (config.messagesOnly && new RegExp(${JSON.stringify(instagramExploreGridRoutePattern)}, 'i').test(path)) return 'explore';
+        if (config.comments && new RegExp(${JSON.stringify(instagramCommentsRoutePattern)}, 'i').test(path)) return 'comments';
+        if (config.savedPosts && new RegExp(${JSON.stringify(instagramSavedRoutePattern)}, 'i').test(path)) return 'savedPosts';
         return '';
       } catch (_) { return ''; }
     };
     var currentHost = window.location.hostname.toLowerCase();
     if (currentHost !== 'instagram.com' && !currentHost.endsWith('.instagram.com')) return true;
-    var CONFIG = ${JSON.stringify({ ...config, enabled, focusedSearch, behaviorVersion: 7, ruleKey: JSON.stringify([rule?.selectors, rule?.routes]) })};
+    var CONFIG = ${JSON.stringify({ ...config, enabled, focusedSearch, behaviorVersion: 8, ruleKey: JSON.stringify([rule?.selectors, rule?.routes]) })};
     var SELECTORS = ${selectorRegistry};
     var STYLE_ID = 'focusup-instagram-clean-styles';
     var MARKER = 'data-focusup-hidden';
@@ -58,6 +64,7 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
       var style = document.getElementById(STYLE_ID);
       if (!style) { var parent = document.head || document.documentElement; if (!parent) return; style = document.createElement('style'); style.id = STYLE_ID; parent.appendChild(style); }
       var css = '[' + MARKER + '] { display: none !important; }'
+        + ${JSON.stringify(FEED_NUDGE_CSS)}
         + '[data-focusup-dm-reel-lock] { overflow-y: hidden !important; scroll-snap-type: none !important; touch-action: pan-x pinch-zoom !important; overscroll-behavior-y: none !important; }'
         + '[data-focusup-nav-row] { display: flex !important; flex-direction: row !important; justify-content: space-around !important; gap: 0 !important; }'
         + '[data-focusup-nav-row] > [data-focusup-nav-item]:not([' + MARKER + ']) { display: flex !important; flex: 1 1 0% !important; width: 0 !important; min-width: 0 !important; max-width: none !important; align-items: center !important; justify-content: center !important; }';
@@ -121,11 +128,28 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
       return best;
     }
     function isSuggestedPost(article) {
-      return hasHeadingEvidence(article, ['suggested for you', 'recommended for you', 'suggested post', 'публикации для вас', 'рекомендации для вас', 'вам может понравиться', 'siz uchun tavsiya']);
+      var phrases = ['suggested for you', 'recommended for you', 'suggested post', 'публикации для вас', 'рекомендации для вас', 'вам может понравиться', 'siz uchun tavsiya'];
+      return hasHeadingEvidence(article, phrases) || postLabels(article).some(function(label) { return phrases.indexOf(label) !== -1; });
     }
     function isRecommendationSection(section) {
       return hasHeadingEvidence(section, ['suggested for you', 'recommended for you', 'people you may know', 'suggested accounts', 'рекомендации для вас', 'рекомендуемые аккаунты', 'похожие аккаунты', 'siz uchun tavsiyalar']);
     }
+    // Remembers a post's type: Instagram unloads media of posts off screen, and a hidden post is always off screen.
+    if (!root.postTypes) root.postTypes = new WeakMap();
+    function isPostType(post, type) {
+      var link = post.querySelector('a[href*="/p/"], a[href*="/reel/"]');
+      // An ad has no link to a post, so there is nothing to remember it by.
+      if (!link) return Boolean(readPostTypes(post)[type]);
+      var identity = link.getAttribute('href');
+      var known = root.postTypes.get(post);
+      if (!known || known.identity !== identity) known = { identity: identity };
+      var types = readPostTypes(post);
+      ['videoPosts', 'reposts', 'aiPosts'].forEach(function(name) { known[name] = known[name] || types[name]; });
+      root.postTypes.set(post, known);
+      return Boolean(known[type]);
+    }
+    // These depend on the page or on media that loads later, so they are checked on every pass.
+    var UNCACHED = ['reels', 'explore', 'stories', 'searchPosts', 'comments', 'savedPosts', 'videoPosts', 'reposts', 'aiPosts'];
     function detectContent(rootNode) {
       var counts = { sponsoredPosts: 0, suggestedPosts: 0 };
       matchesWithin(rootNode, 'article, [role="article"]').forEach(function(post) {
@@ -146,7 +170,7 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
         SELECTORS[feature].forEach(function(selector) {
           matchesWithin(rootNode, selector).forEach(function(candidate) {
             var key = feature + ':' + CONFIG.enabled + ':' + Object.keys(CONFIG).filter(function(name) { return name !== 'enabled' && CONFIG[name]; }).join(',') + ':' + signatureOf(candidate) + (feature === 'sponsoredPosts' ? ':' + isSponsoredPost(candidate) : '');
-            if (root.processed.get(candidate) === key && feature !== 'reels' && feature !== 'explore' && feature !== 'stories') return;
+            if (root.processed.get(candidate) === key && UNCACHED.indexOf(feature) === -1) return;
             root.processed.set(candidate, key);
             var target = matcher(candidate);
             if (target) { if (mark(target, feature)) count++; }
@@ -171,6 +195,7 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
       if (root.configKey !== JSON.stringify(CONFIG)) { restoreHidden(); root.configKey = JSON.stringify(CONFIG); }
       if (location.pathname === '/') detectContent(rootNode);
       if (!CONFIG.enabled) return;
+      if (location.pathname === '/') root.checkFeed();
       applyFeature('reels', rootNode, function(candidate) {
         var link = candidate.closest('a, button, [role="button"], [role="tab"]') || candidate;
         // Reels filtering controls the dedicated feed entry point, never Home media or profile grids.
@@ -211,14 +236,38 @@ export function generateInstagramBlockingScript(input: Partial<Record<string, bo
       if (!isHomeFeed) document.querySelectorAll('[' + MARKER + '="homeFeed"]').forEach(function(node) { node.removeAttribute(MARKER); root.processed.delete(node); });
       if (isHomeFeed) applyFeature('homeFeed', rootNode, function(post) { return post.querySelector('a[href*="/p/"], a[href*="/reel/"]') && !post.querySelector('[role="tablist"]') ? post : null; });
       if (isHomeFeed) applyFeature('sponsoredPosts', rootNode, function(post) { return isSponsoredPost(post) ? post : null; });
+      ['videoPosts', 'reposts', 'aiPosts'].forEach(function(type) {
+        applyFeature(type, rootNode, function(post) { return isHomeFeed && isPostType(post, type) ? post : null; });
+      });
+      var isSearchPage = /^\/explore(?:\/|$)/i.test(location.pathname);
+      applyFeature('searchPosts', rootNode, function(link) { return isSearchPage && /\/(?:p|reel)\/[^/]+/.test(link.getAttribute('href') || '') ? link : null; });
+      applyFeature('comments', rootNode, function(node) { return node.closest('a[href], button, [role="button"]') || node; });
+      applyFeature('savedPosts', rootNode, function(link) { return link; });
     }
+    ${instagramFeedLoadingScript}
     root.apply = applyFocusUpFilters;
     // Returns the blocked page's name, or '' when the page may open.
     root.shouldBlock = function(url, currentConfig) {
       if (!currentConfig || !currentConfig.enabled || isAuthenticationRoute(url) || isAuthenticationRoute(location.href)) return '';
       return blockedPage(url, currentConfig);
     };
-    root.safeHome = function() { return CONFIG.messagesOnly ? '/direct/inbox/' : '/'; };
+    root.safeHome = function() { return CONFIG.messagesOnly ? '/direct/inbox/' : CONFIG.favoritesFeed ? ${JSON.stringify(INSTAGRAM_FAVORITES_PATH)} : '/'; };
+    // Where plain Home leads when the Favorites feed is on, or ''. If Instagram drops the address again within
+    // seconds, plain Home stays, so the page can't reload forever. A tap on Home always tries again.
+    var FAVORITES_KEY = 'focusup-instagram-favorites';
+    root.favoritesUrl = function(url, now, tapped) {
+      if (!CONFIG.enabled || !CONFIG.favoritesFeed || isAuthenticationRoute(location.href)) return '';
+      try {
+        var parsed = new URL(url, location.origin);
+        if (['instagram.com', 'www.instagram.com'].indexOf(parsed.hostname) === -1 || parsed.pathname !== '/' || parsed.searchParams.get('variant') === 'favorites') return '';
+      } catch (_) { return ''; }
+      var time = now === undefined ? Date.now() : now;
+      var last = null;
+      try { last = Number(sessionStorage.getItem(FAVORITES_KEY)) || null; } catch (_) { return ''; }
+      if (!tapped && last !== null && time - last < 10000) return '';
+      try { sessionStorage.setItem(FAVORITES_KEY, String(time)); } catch (_) { return ''; }
+      return ${JSON.stringify(INSTAGRAM_FAVORITES_PATH)};
+    };
     root.update = function(next) {
       CONFIG = Object.assign({}, next || {});
       root.config = CONFIG;
