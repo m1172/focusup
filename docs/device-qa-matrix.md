@@ -358,8 +358,25 @@ Use a fresh development build with configured Supabase/provider credentials and 
 | Android | `focusup://open/instagram` and `focusup://open/youtube` open the real, signed-in apps | Seen, works after a fix | Instagram 460 no longer answers `instagram://app`; `instagram://mainfeed` is used |
 | Android | Real Instagram: Reels button covered, a tap on that spot stays on Home, Messages opens | Seen, works | A Reel opened from elsewhere was not tried |
 | Android | Real YouTube: Shorts button covered; a tap on it and on a Short in the feed closes at once | Seen, works | |
-| Android | Real TikTok: For You closed, the rest usable (`FeedTab.kt`) | **Not checked** | Kotlin tests pass and the debug build compiles, but the emulator had no space to install it |
+| Android | Real TikTok: For You closed, the rest usable (`FeedTab.kt`) | Seen, works (31 December) | See the next section |
 | Android | Builds without that code keep TikTok blocked whole | Seen, works | |
 | Android | TikTok's "Use TikTok app" inside Vaqtim opens TikTok's "Log in on tiktok.com with this account?" page | Seen, works | The last "Log in" tap is the owner's and was not made |
 | iPhone | The same button asks first; the one-line sign-in hint shows | Seen, works | The simulator has no TikTok, so the hand-off needs a real iPhone |
 | iPhone | "Passwords" above the keyboard on Instagram's and TikTok's sign-in pages | Seen, works | |
+
+## 31 December 2026: branch `feat/pro-filters`, the filters combined with `main`
+
+- **Android emulator** `Vaqtim_Redesign`: a new debug build with the native code, TikTok 48.3.3, Instagram and YouTube signed in by the owner.
+- **iPhone simulator**: the installed development build with this branch's JavaScript.
+- Both used a local test server and a made-up Vaqtim account.
+
+| Device | Check | Result | Notes |
+| --- | --- | --- | --- |
+| Android | Real TikTok opens from Vaqtim and moves from For You to Inbox | Seen, works | For You shows for a moment while TikTok starts |
+| Android | A tap on TikTok's Home tab goes back to Inbox, with Vaqtim's note; Profile stays open | Seen, works | Friends and posting were not tried |
+| Android | A work schedule blocks the real TikTok whole | Seen, works | |
+| Android | Real Instagram and YouTube open from Vaqtim; YouTube's Shorts button is covered | Seen, works | |
+| iPhone | Pro filter cards for the three apps; saved choices come back after signing in | Seen, works | English only |
+| iPhone | YouTube: Search only, comments and recommendations hidden, session clock, sleep timer choices | Seen, works | Neither timer was left to run out |
+
+Not checked: a real phone; "Use TikTok app" on an iPhone; the AI label filter; YouTube without autoplay in lists.
