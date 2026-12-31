@@ -1,3 +1,4 @@
+import MyReasonScreen from '../../../app/my-reason';
 import React, { createElement, type ReactNode } from 'react';
 import ProtectStepScreen from '../../../app/onboarding/protect';
 import { useOnboardingStore } from '../../../store/onboardingStore';
@@ -104,4 +105,13 @@ it('masks the entire form including answers and typed text', () => {
     return createElement(ReasonForm, { draft });
   }
   expectMasked(renderToStaticMarkup(createElement(Form)), 'private words', ...REASON_GOALS.map((key) => `onboarding.goals.${key}`));
+});
+
+it('only offers deletion for a saved reason and masks its value', () => {
+  const page = () => renderToStaticMarkup(createElement(MyReasonScreen));
+  expect(page()).not.toContain('reason.delete');
+  useOnboardingStore.getState().setReason({ kind: 'own', text: 'private words' });
+  const saved = page();
+  expect(saved).toContain('reason.delete');
+  expectMasked(saved, 'private words');
 });

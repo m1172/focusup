@@ -1,4 +1,7 @@
 import { FAMILY_ENABLED, PRO_ENABLED } from '../../config/release';
+import { PostHogMaskView } from 'posthog-react-native';
+import { reasonText } from '../../features/reason/reason';
+import { useOnboardingStore } from '../../store/onboardingStore';
 import { useFamilyStore } from '../../store/familyStore';
 import { sentences } from '../../features/family/format';
 import { useAccountStore } from '../../store/accountStore';
@@ -26,7 +29,9 @@ export default function SettingsScreen() {
   const c = useAppTheme();
   const subscription = useSubscription();
   const accountUser = useAccountStore((state) => state.user);
-  const showPaid = useFamilyStore((state) => state.role === 'none') && PRO_ENABLED && Boolean(accountUser);
+  const personal = useFamilyStore((state) => state.role === 'none');
+  const reason = useOnboardingStore((state) => state.reason);
+  const showPaid = personal && PRO_ENABLED && Boolean(accountUser);
   const supervision = useFamilyStore((state) => state.role === 'child' ? state.supervision : null);
   const supportUnread = useSupportUnread(Boolean(accountUser) && isBackendConfigured());
   const language = useAppStore((state) => state.selectedLanguage);
@@ -72,6 +77,10 @@ export default function SettingsScreen() {
     <ListCard>
       <SettingRow icon={<IconTile name="globe" tone="blue" />} title={t('language')} value={currentLanguageName} onPress={() => router.push('/language')} />
       <SettingRow icon={<IconTile name="contrast" />} title={t('theme')} value={t(`ui.themeValue.${theme}`)} onPress={() => router.push('/theme')} />
+      {personal ? <SettingRow icon={<IconTile name="target" tone="mint" />} title={t('reason.row')} chevron onPress={() => router.push('/my-reason')}
+        right={<PostHogMaskView style={{ maxWidth: '50%' }}>
+          <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13, fontWeight: '500' }}>{reason ? reasonText(reason, t) : t('reason.notSet')}</Text>
+        </PostHogMaskView>} /> : null}
       {showPaid ? <SettingRow icon={<IconTile name="bell" tone="red" />} title={t('ui.notifications')} right={<Toggle label={t('ui.notifications')} value={completionNotices} onChange={toggleCompletionNotices} />} /> : null}
       <SettingRow icon={<IconTile name="key" tone="mint" />} title={t('design.permissions')} onPress={() => router.push('/permissions')} last />
     </ListCard>
