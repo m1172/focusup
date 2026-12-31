@@ -73,7 +73,7 @@ export function reasonText(reason: Reason, t: (key: string) => string): string;
 export function asksForReason(input: { onboarding: boolean; hadReason: boolean; added: boolean; busy: boolean }): boolean;
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const own = (text: unknown) => cleanReason({ kind: 'own', text });
@@ -105,10 +105,10 @@ it('asks once in onboarding, after an app is protected and the sheets are closed
 
 Also assert `reasonKind(null)` is `'none'`, and that `reasonText` returns `onboarding.goals.sleep` for a goal with `t = (key) => key` and the typed text for `own`.
 
-- [ ] **Step 2: Run** `npx jest src/features/reason`. Expected: FAIL, module not found.
-- [ ] **Step 3: Implement `reason.ts`.** Length is counted in code points (`Array.from`), cut after the spaces are joined, then trimmed at the end.
-- [ ] **Step 4: Run** `npx jest src/features/reason`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(reason): add the rules for a personal reason`
+- [x] **Step 2: Run** `npx jest src/features/reason`. Expected: FAIL, module not found.
+- [x] **Step 3: Implement `reason.ts`.** Length is counted in code points (`Array.from`), cut after the spaces are joined, then trimmed at the end.
+- [x] **Step 4: Run** `npx jest src/features/reason`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(reason): add the rules for a personal reason`
 
 ### Task 2: Saving it on the phone only
 
@@ -118,16 +118,16 @@ Also assert `reasonKind(null)` is `'none'`, and that `reasonText` returns `onboa
 - Consumes: `Reason`, `cleanReason` from Task 1.
 - Produces: `useOnboardingStore` state `reason: Reason | null` (initially `null`) and `setReason(reason: Reason | null): void`, which stores `cleanReason(reason)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - Store: `setReason({ kind: 'own', text: '  a  b ' })` gives `{ kind: 'own', text: 'a b' }`; `setReason(null)` gives `null`.
   - Store: a saved version 5 state with `reason: { kind: 'goal', key: 'sleep' }` rehydrates to the same; one with `reason: { kind: 'goal', key: 'gone' }` and one without `reason` rehydrate to `null` and keep `shortFormMinutes: 150`.
   - Store: a saved state with `goals: ['sleep']` and no `reason` stays `reason: null`.
   - `clearFocusUpData.test.ts`, in "also forgets onboarding answers": after `setReason({ kind: 'own', text: 'private words' })` and the wipe, `reason` is `null` and no AsyncStorage value contains `private words`.
   - `settingsExtensions.test.ts`: with that reason set, `JSON.stringify(captureSettingsBackup())` contains neither `private words` nor `"reason"`.
-- [ ] **Step 2: Run** `npx jest src/store/__tests__/onboardingStore.test.ts src/services/privacy src/services/backend/__tests__/settingsExtensions.test.ts`. Expected: FAIL, `setReason is not a function`.
-- [ ] **Step 3: Implement.** Add `reason` to `Persisted` and `partialize`. Keep version 5 and `migrateOnboarding` as they are: check the stored value in the persist option `merge`, which runs on every start, not only after a version change.
-- [ ] **Step 4: Run the same command.** Expected: PASS, with the existing migration tests unchanged.
-- [ ] **Step 5: Commit** `feat(reason): keep the reason in the onboarding store`
+- [x] **Step 2: Run** `npx jest src/store/__tests__/onboardingStore.test.ts src/services/privacy src/services/backend/__tests__/settingsExtensions.test.ts`. Expected: FAIL, `setReason is not a function`.
+- [x] **Step 3: Implement.** Add `reason` to `Persisted` and `partialize`. Keep version 5 and `migrateOnboarding` as they are: check the stored value in the persist option `merge`, which runs on every start, not only after a version change.
+- [x] **Step 4: Run the same command.** Expected: PASS, with the existing migration tests unchanged.
+- [x] **Step 5: Commit** `feat(reason): keep the reason in the onboarding store`
 
 ### Task 3: Asking after the first protection
 
@@ -141,18 +141,18 @@ Also assert `reasonKind(null)` is `'none'`, and that `reasonText` returns `onboa
   - `useKeepRunningStep()` also returns `open: boolean`. `useAppConnection()` and `useAddApp()` also return `busy: boolean`.
   - `ProductEvent` gains `'reason_saved'`.
 
-- [ ] **Step 1: Write the failing tests** in `reasonScreens.test.ts`, with the mocks of `groupScreen.test.ts` (including `mask`) and `useAddApp` mocked with changeable `busy` and connected apps:
+- [x] **Step 1: Write the failing tests** in `reasonScreens.test.ts`, with the mocks of `groupScreen.test.ts` (including `mask`) and `useAddApp` mocked with changeable `busy` and connected apps:
   - Protect step, onboarding, Instagram and YouTube connected, not busy: shows `onboarding.goalsTitle` and `reason.protectedApps` with `Instagram, YouTube`, and not `TikTok`.
   - The same with `busy: true`: shows `onboarding.protect.doneTitle` and not `onboarding.goalsTitle`.
   - A reason saved before the step opened: shows `onboarding.protect.doneTitle`.
   - `ReasonForm` started with own text `private words`: the text appears only inside `<mask>`, and so do the six ready answers.
-- [ ] **Step 2: Run** `npx jest src/features/reason`. Expected: FAIL.
-- [ ] **Step 3: Add the texts** from the spec's table and register `reason` for all three languages in `src/translations/index.ts`. Run `npx jest src/translations`. Expected: PASS.
-- [ ] **Step 4: Implement `busy`.** `useAppConnection` is busy from the start of `connect` or `connectAll` until its promise settles (also on failure), or while the battery step is `open`. `useAddApp` passes it on.
-- [ ] **Step 5: Implement `ReasonForm`.** Ready answers use `AnswerChips` with `columns={2}`. One line of input with `maxLength={REASON_MAX}`. Typing clears the ready answer, picking one clears the text, and either clears the hint. The hint is announced (`accessibilityLiveRegion="polite"`). The whole form sits inside `PostHogMaskView`.
-- [ ] **Step 6: Implement the protect step.** Read `hadReason` once when the screen opens, so saving does not bring the app list back. Footer: `t('save')` and `t('onboarding.protect.later')`; both call the existing `next()`. Save stores the reason first and sends `captureProductEvent('reason_saved', { kind, source: 'onboarding' })`. `KeyboardAvoidingView` as in `AccountScreen.tsx`, so the keyboard covers neither the field nor Save. Android's Back button stays as it is.
-- [ ] **Step 7: Run** `npx jest src/features/reason src/features/protection src/features/auth src/translations`. Expected: PASS.
-- [ ] **Step 8: Commit** `feat(reason): ask for a reason once the first app is protected`
+- [x] **Step 2: Run** `npx jest src/features/reason`. Expected: FAIL.
+- [x] **Step 3: Add the texts** from the spec's table and register `reason` for all three languages in `src/translations/index.ts`. Run `npx jest src/translations`. Expected: PASS.
+- [x] **Step 4: Implement `busy`.** `useAppConnection` is busy from the start of `connect` or `connectAll` until its promise settles (also on failure), or while the battery step is `open`. `useAddApp` passes it on.
+- [x] **Step 5: Implement `ReasonForm`.** Ready answers use `AnswerChips` with `columns={2}`. One line of input with `maxLength={REASON_MAX}`. **Implementation note:** the field uses `limitReasonInput` instead of native `maxLength` so an emoji after 79 letters fits. Typing clears the ready answer, picking one clears the text, and either clears the hint. The hint is announced (`accessibilityLiveRegion="polite"`). The whole form sits inside `PostHogMaskView`.
+- [x] **Step 6: Implement the protect step.** Read `hadReason` once when the screen opens, so saving does not bring the app list back. Footer: `t('save')` and `t('onboarding.protect.later')`; both call the existing `next()`. Save stores the reason first and sends `captureProductEvent('reason_saved', { kind, source: 'onboarding' })`. `KeyboardAvoidingView` as in `AccountScreen.tsx`, so the keyboard covers neither the field nor Save. Android's Back button stays as it is.
+- [x] **Step 7: Run** `npx jest src/features/reason src/features/protection src/features/auth src/translations`. Expected: PASS.
+- [x] **Step 8: Commit** `feat(reason): ask for a reason once the first app is protected`
 
 ### Task 4: My reason in Settings
 
@@ -160,14 +160,14 @@ Also assert `reasonKind(null)` is `'none'`, and that `reasonText` returns `onboa
 
 **Interfaces:** Consumes `useReasonDraft`, `ReasonForm`, `reasonText`, `setReason`. Produces the route `/my-reason`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `guardRedirects.test.ts`, in the existing tables: `/my-reason` lands on `my-reason` for `signedIn`, on `(tabs)` for `child` and on `start` for `signedOut`.
   - `reasonScreens.test.ts`: the screen shows `reason.delete` only when a reason exists.
-- [ ] **Step 2: Run** `npx jest src/features/auth/__tests__/guardRedirects.test.ts src/features/reason`. Expected: FAIL.
-- [ ] **Step 3: Implement the screen**: `TopBar` titled `reason.row`, the question, `ReasonForm` started with the saved reason, Save, and Delete. Save sends `reason_saved` with `source: 'settings'`. Both go back. Register it in `_layout.tsx` inside the `appAllowed` group, in its own guard `familyRole === 'none'`, redirecting to `(tabs)`.
-- [ ] **Step 4: Add the row** after the theme row, only when the family role is `none`. `SettingRow`'s `value` is not masked, so pass the value through `right` inside `PostHogMaskView`, with `chevron`, one line, at most half the row wide, styled like `value`. Without a reason it shows `reason.notSet`.
-- [ ] **Step 5: Run the command from Step 2.** Expected: PASS.
-- [ ] **Step 6: Commit** `feat(reason): add My reason to Settings`
+- [x] **Step 2: Run** `npx jest src/features/auth/__tests__/guardRedirects.test.ts src/features/reason`. Expected: FAIL.
+- [x] **Step 3: Implement the screen**: `TopBar` titled `reason.row`, the question, `ReasonForm` started with the saved reason, Save, and Delete. Save sends `reason_saved` with `source: 'settings'`. Both go back. Register it in `_layout.tsx` inside the `appAllowed` group, in its own guard `familyRole === 'none'`, redirecting to `(tabs)`.
+- [x] **Step 4: Add the row** after the theme row, only when the family role is `none`. `SettingRow`'s `value` is not masked, so pass the value through `right` inside `PostHogMaskView`, with `chevron`, one line, at most half the row wide, styled like `value`. Without a reason it shows `reason.notSet`.
+- [x] **Step 5: Run the command from Step 2.** Expected: PASS.
+- [x] **Step 6: Commit** `feat(reason): add My reason to Settings`
 
 ### Task 5: The card in the wait step, and counting
 
@@ -188,35 +188,35 @@ export function createTurnOffWait(send: (event: 'turn_off_wait_started' | 'turn_
 
   - `<ReasonCard reason={reason} />`; `TurnOffSheet` gains the required prop `target: TurnOffTargetKind`. `ProductEvent` gains both event names.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `turnOffWait.test.ts`: `start` then `end('kept')` twice sends one started and one ended event with the same `reason` and `target`; `end` without `start` sends nothing; a second `start` after an `end` counts as a new wait.
   - `reasonScreens.test.ts`: `ReasonCard` shows `reason.youWrote` and the text for `own`, `reason.youChose` and `onboarding.goals.sleep` for `goal`, both inside `<mask>`.
-- [ ] **Step 2: Run** `npx jest src/features/protection/__tests__/turnOffWait.test.ts src/features/reason`. Expected: FAIL.
-- [ ] **Step 3: Implement both files.** Card: `c.soft` background, radius 18, small label in `c.ink`, the reason in 17-point bold `c.text`, centred.
-- [ ] **Step 4: Put them into `TurnOffSheet`.** The card stands between the title and the buttons, only in step `wait` and only with a reason. `start` runs when the wait begins, `end('kept')` in `keep`, `end('turned_off')` before `onTurnOff`. Closing during the typing step sends nothing.
-- [ ] **Step 5: Pass `target`** in the four callers: `useAppConnection` `app`; app settings `app` when neither a filter nor a blocking switch is being turned off, otherwise `filter`; `ExtraProtectionSettings` `extra`; `strict-mode` `hard_mode`.
-- [ ] **Step 6: Run** `npx jest src/features src/app && npm run typecheck`. Expected: PASS.
-- [ ] **Step 7: Commit** `feat(reason): show the reason while someone waits to turn protection off`
+- [x] **Step 2: Run** `npx jest src/features/protection/__tests__/turnOffWait.test.ts src/features/reason`. Expected: FAIL.
+- [x] **Step 3: Implement both files.** Card: `c.soft` background, radius 18, small label in `c.ink`, the reason in 17-point bold `c.text`, centred.
+- [x] **Step 4: Put them into `TurnOffSheet`.** The card stands between the title and the buttons, only in step `wait` and only with a reason. `start` runs when the wait begins, `end('kept')` in `keep`, `end('turned_off')` before `onTurnOff`. Closing during the typing step sends nothing.
+- [x] **Step 5: Pass `target`** in the four callers: `useAppConnection` `app`; app settings `app` when neither a filter nor a blocking switch is being turned off, otherwise `filter`; `ExtraProtectionSettings` `extra`; `strict-mode` `hard_mode`.
+- [x] **Step 6: Run** `npx jest src/features src/app && npm run typecheck`. Expected: PASS.
+- [x] **Step 7: Commit** `feat(reason): show the reason while someone waits to turn protection off`
 
 ### Task 6: Feature list and documents
 
 **Files:** Modify `src/services/capabilities/features.ts` and its test, `src/translations/features.ts`, `docs/product-capabilities.md`, `AGENTS.md` (section 1, free extras), `website/src/content/legal.ts`, `docs/superpowers/specs/2026-12-31-onboarding-permissions-design.md`
 
-- [ ] **Step 1: Write the failing test:** the `general` group contains `{ key: 'myReason', status: 'available' }`.
-- [ ] **Step 2: Run** `npx jest src/services/capabilities`. Expected: FAIL.
-- [ ] **Step 3: Implement**, with the "Features page" texts from the spec, after `postMode`.
-- [ ] **Step 4: Update the documents.** `legal.ts`: "Your other setup answers (such as your age, goals and your own reason) stay on your phone", and "your own reason" in the list of masked items. Permissions design, step 4: one line that the question now replaces the rows during onboarding. In `product-capabilities.md`, mark device behaviour as not tested.
-- [ ] **Step 5: Run** `npx jest src/services/capabilities src/translations && cd website && npm run build`. Expected: PASS. Don't deploy.
-- [ ] **Step 6: Commit** `docs(reason): list the feature and update the privacy text`
+- [x] **Step 1: Write the failing test:** the `general` group contains `{ key: 'myReason', status: 'available' }`.
+- [x] **Step 2: Run** `npx jest src/services/capabilities`. Expected: FAIL.
+- [x] **Step 3: Implement**, with the "Features page" texts from the spec, after `postMode`.
+- [x] **Step 4: Update the documents.** `legal.ts`: "Your other setup answers (such as your age, goals and your own reason) stay on your phone", and "your own reason" in the list of masked items. Permissions design, step 4: one line that the question now replaces the rows during onboarding. In `product-capabilities.md`, mark device behaviour as not tested.
+- [x] **Step 5: Run** `npx jest src/services/capabilities src/translations && cd website && npm run build`. Expected: PASS. Don't deploy.
+- [x] **Step 6: Commit** `docs(reason): list the feature and update the privacy text`
 
 ### Task 7: Whole check
 
 **Files:** Modify `docs/device-qa-matrix.md`
 
-- [ ] **Step 1: Run** `npm run lint && npm run typecheck && npm test`. Expected: all pass.
-- [ ] **Step 2: Look at it** on the existing `Vaqtim_Redesign` emulator, where blocking is real. Don't create a new emulator. Check the question after protecting three apps, Later, Save with nothing chosen, Save with own text, the wait step with and without a reason and after the minute is over, and My reason (change, delete).
-- [ ] **Step 3: Repeat the three screens** in light and dark mode, in uz, ru and en, at 320 points wide, with 80 characters of text and the keyboard open. "Keep it on" and Save must stay reachable.
-- [ ] **Step 4: Write down** in `docs/device-qa-matrix.md` what was seen, and under "Not checked" what was not. Two checks need the owner:
+- [x] **Step 1: Run** `npm run lint && npm run typecheck && npm test`. Expected: all pass.
+- [x] **Step 2: Look at it** on the existing `Vaqtim_Redesign` emulator, where blocking is real. Don't create a new emulator. Check the question after protecting three apps, Later, Save with nothing chosen, Save with own text, the wait step with and without a reason and after the minute is over, and My reason (change, delete).
+- [x] **Step 3: Repeat the three screens** in light and dark mode, in uz, ru and en, at 320 points wide, with 80 characters of text and the keyboard open. "Keep it on" and Save must stay reachable.
+- [x] **Step 4: Write down** in `docs/device-qa-matrix.md` what was seen, and under "Not checked" what was not. Two checks need the owner:
   - A real iPhone: the question after several apps at once, also with one app cancelled in Apple's list. The simulator has no Screen Time.
   - A real PostHog recording: the reason is masked in the form, the Settings row and the wait step.
-- [ ] **Step 5: Commit** `docs(reason): record the device checks`
+- [x] **Step 5: Commit** `docs(reason): record the device checks`
