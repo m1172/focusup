@@ -38,7 +38,7 @@ export default function NativeAppHandoffScreen() {
   const post = () => {
     setPosting(true);
     void startPostMode(appId, minutes).then(async () => { if (!await openRealApp(appId)) Alert.alert(t('browser.postModeTitle'), t('browser.postModeOpenFailed', { name })); })
-      .catch((error: Error) => Alert.alert(t('browser.postModeTitle'), t(error.message === 'noPostsLeft' ? 'browser.postModeNone' : error.message === 'strictActive' ? 'browser.postModeStrict' : 'browser.postModeUnavailable', { name })))
+      .catch((error: Error) => Alert.alert(t('browser.postModeTitle'), t(error.message === 'noPostsLeft' ? 'browser.postModeNone' : error.message === 'strictActive' ? 'browser.postModeStrict' : error.message === 'groupBreakRunning' ? 'together.breakRunning' : 'browser.postModeUnavailable', { name })))
       .finally(() => setPosting(false));
   };
   return <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#302538' }}>

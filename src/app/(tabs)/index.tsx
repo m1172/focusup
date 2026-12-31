@@ -27,6 +27,7 @@ import { firstSteps } from '../../features/home/firstSteps';
 import { PlanHintCard, showPlanHint } from '../../features/home/PlanHintCard';
 import { isRealAppBlocked } from '../../features/protection/nativeAppSetup';
 import { shortVideoBlockedApps } from '../../services/protection/engine';
+import { refreshTogether } from '../../services/together/sync';
 import { useFamilyStore } from '../../store/familyStore';
 import { useAccountStore } from '../../store/accountStore';
 import { useProtectionStatusStore } from '../../store/protectionStatusStore';
@@ -99,6 +100,8 @@ export default function DashboardScreen() {
   const signedIn = useAccountStore((s) => Boolean(s.user));
   const tier = useSubscriptionStore((s) => s.status?.tier);
   const planHintClosed = useAppStore((s) => s.planHintClosed);
+  // For the unread count on the Friends tab. It does nothing while groups are off or nobody is signed in.
+  useFocusEffect(useCallback(() => { void refreshTogether({ maxAgeMs: 60_000 }); }, []));
   useFocusEffect(useCallback(() => {
     if (revision < 0) return undefined;
     let active = true;

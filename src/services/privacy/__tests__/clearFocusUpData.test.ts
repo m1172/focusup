@@ -37,7 +37,11 @@ it('also forgets onboarding answers and the saved profile, so nothing is written
   const { useProfileStore } = jest.requireActual<typeof import('../../../store/profileStore')>('../../../store/profileStore');
   useOnboardingStore.getState().setShortFormMinutes(240);
   useProfileStore.getState().setProfile({ userId: '00000000-0000-0000-0000-000000000001', displayName: 'Ali', fetchedAt: Date.now() });
+  const { useTogetherStore } = jest.requireActual<typeof import('../../../store/togetherStore')>('../../../store/togetherStore');
+  useTogetherStore.setState({ userId: 'u1', pendingInvite: 'ABCDEFGH', outbox: [{ userId: 'u1', groupId: 'g1', type: 'leave' }] });
   await clearFocusUpData();
+  expect(useTogetherStore.getState()).toEqual(useTogetherStore.getInitialState());
+  expect(await AsyncStorage.getItem('focusup-together-v1')).toBeNull();
   expect(useOnboardingStore.getState().shortFormMinutes).toBe(useOnboardingStore.getInitialState().shortFormMinutes);
   expect(useProfileStore.getState().profile).toBeNull();
   expect(await AsyncStorage.getItem('focusup-profile-v1')).toBeNull();

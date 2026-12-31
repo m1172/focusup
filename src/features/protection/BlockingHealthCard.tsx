@@ -13,6 +13,7 @@ import { useProtectionStatusStore } from '../../store/protectionStatusStore';
 import type { SocialAppId } from '../../types/app';
 import { useAppTheme } from '../../theme';
 import { blockingIssue, makerName } from './blockingHealth';
+import { accessSteps, batterySteps, showGuide } from './accessPrompt';
 
 /**
  * Android only. Warns when blocking has stopped (Accessibility switched off by the system) or may stop
@@ -53,9 +54,9 @@ export function BlockingHealthCard() {
     <Text style={{ color: c.text, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>
       {off ? t('androidHealth.offBody', { apps: names }) : maker ? t('androidHealth.batteryBody', { maker }) : t('androidHealth.batteryBodyGeneric')}
     </Text>
-    {off ? <ActionButton compact title={t('androidHealth.turnOn')} onPress={() => { void protectionBridge.requestAuthorization().finally(refresh); }} />
+    {issue.kind === 'accessibilityOff' ? <ActionButton compact title={t('androidHealth.turnOn')} onPress={() => { void showGuide(accessSteps('needsPermission', issue.apps[0] ?? 'instagram', false)).then((open) => { if (open) void protectionBridge.requestAuthorization().finally(refresh); }); }} />
       : <View style={{ gap: 8 }}>
-        <ActionButton compact title={t('androidHealth.battery')} onPress={() => { void androidBackground.openBattery(); }} />
+        <ActionButton compact title={t('androidHealth.battery')} onPress={() => { void showGuide(batterySteps()).then((open) => { if (open) void androidBackground.openBattery(); }); }} />
         {issue.kind === 'battery' && issue.hasAutoStart ? <ActionButton compact secondary title={t('androidHealth.autoStart')} onPress={() => { void androidBackground.openAutoStart(); }} /> : null}
       </View>}
   </View>;

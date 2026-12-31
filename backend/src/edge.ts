@@ -11,6 +11,7 @@ import { credentialsSchema, deleteSettingsSchema, idTokenSchema, oauthExchangeSc
 import { createExpoPush, supportReplyPreview, type PushSender } from './push.ts';
 import { createSupportRelay, supportPostText, type SupportRelay, type TelegramUpdate } from './telegram.ts';
 import { createTelegramLogin, TELEGRAM_CODE_PREFIX, type TelegramLogin } from './telegramLogin.ts';
+import { createTogetherApi, togetherDatabaseError } from './together.ts';
 import { createExpoRefreshHint, createFamilyApi, createFamilyRpc, matchFamilyPath, type FamilyRefreshHint, type FamilyRpc } from './family.ts';
 
 type Result = { data?: unknown; status?: number; redirect?: string };
@@ -53,7 +54,7 @@ function telegramLoginFrom(config: Config) {
 /** Fetch-based API used by the Supabase runtime. Public login routes deliberately
  * have no platform JWT requirement; every private route verifies the user's
  * token through Auth, and the gateway uses that token for RLS-scoped data access. */
-export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, gateway: Gateway = createGateway(config), relay: SupportRelay = createSupportRelay(config), push: PushSender = createExpoPush(), telegramLogin: TelegramLogin | null = telegramLoginFrom(config), familyRpc: FamilyRpc | null = createFamilyRpc(config), familyHint: FamilyRefreshHint = createExpoRefreshHint()) {
+export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, gateway: Gateway = createGateway(config), relay: SupportRelay = createSupportRelay(config), push: PushSender = createExpoPush(), telegramLogin: TelegramLogin | null = telegramLoginFrom(config), familyRpc: FamilyRpc | null = createFamilyRpc(config), familyHint: FamilyRefreshHint = createExpoRefreshHint(), togetherRpc: FamilyRpc | null = createFamilyRpc(config, togetherDatabaseError)) {
   if (!config.SUPABASE_SECRET_KEY) throw new Error('Edge API requires a server secret key');
   const secret = config.SUPABASE_SECRET_KEY;
   const origins = config.CORS_ORIGINS.split(',').map((value) => value.trim()).filter(Boolean);
@@ -66,9 +67,11 @@ export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, ga
   // Vaqtim Family (family.ts): the same routes and checks as the Fastify app.
   const familyApi = createFamilyApi({ config, rpc: familyRpc, limit: consumeLimit, hint: familyHint });
   const billing = createBilling(config, familyRpc);
-  const familyRoutes = familyApi.routes.map((definition) => ({ definition, route: {
+  // Vaqtim Together (together.ts): routes of the same shape.
+  const togetherApi = createTogetherApi({ config, rpc: togetherRpc, limit: consumeLimit, push, forgetTokens: (tokens) => gateway.forgetSupportPushTokens(tokens), relay });
+  const familyRoutes = [...familyApi.routes, ...togetherApi.routes].map((definition) => ({ definition, route: {
     private: definition.auth === 'parent', body: definition.body,
-    run: async (body, user, request, params) => ({ ...await definition.run({ params, body, user: user ?? null, authorization: request.headers.get('authorization') }) }),
+    run: async (body, user, request, params) => ({ ...await definition.run({ params, body, user: user ?? null, authorization: request.headers.get('authorization'), query: Object.fromEntries(new URL(request.url).searchParams) }) }),
   } satisfies Route }));
 
   route('GET', '/v1/me/subscription', async (_body, user) => ({ data: await billing.get(user.id) }), privateRoute);
@@ -134,8 +137,8 @@ export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, ga
   }, privateBody);
   route('DELETE', '/v1/me/settings', async (body, user) => ({ data: await gateway.saveSettings(user, deleteSettingsSchema.parse(body).expectedRevision, null) }), privateBody);
   route('GET', '/v1/me/export', async (_body, user) => {
-    const [profile, settings, family] = await Promise.all([gateway.getProfile(user), gateway.getSettings(user), familyApi.exportFor(user)]);
-    return { data: { exportedAt: new Date().toISOString(), account: { id: user.id, email: user.email }, profile, settings, family } };
+    const [profile, settings, family, together] = await Promise.all([gateway.getProfile(user), gateway.getSettings(user), familyApi.exportFor(user), togetherApi.exportFor(user)]);
+    return { data: { exportedAt: new Date().toISOString(), account: { id: user.id, email: user.email }, profile, settings, family, together } };
   }, privateRoute);
   route('DELETE', '/v1/me', async (_body, user) => {
     await consumeLimit(`edge:delete:${await rateLimitSubject(secret, user.id)}`, 3);
@@ -193,7 +196,12 @@ export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, ga
     // Only replies inside the team chat become answers; everything else is acknowledged and dropped.
     if (!message?.reply_to_message || !relay.isTeamChat(message.chat.id)) return ok;
     const userId = await gateway.findSupportThread(message.reply_to_message.message_id);
-    if (!userId) return ok;
+    if (!userId) {
+      // Not a support thread: it may be a reported group message.
+      const answer = await togetherApi.moderate(message.reply_to_message.message_id, message.text ?? '');
+      if (answer) await relay.reply(message.chat.id, message.message_id, answer);
+      return ok;
+    }
     const text = message.text?.trim();
     if (!text) { await relay.reply(message.chat.id, message.message_id, 'Only text replies reach the app.'); return ok; }
     const saved = await gateway.addSupportMessage(userId, 'support', text.slice(0, 2000), message.message_id);

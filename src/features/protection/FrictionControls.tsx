@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,8 @@ import { useAppTheme } from '../../theme';
 import { formatDuration } from '../../utils/formatDuration';
 import { formatInteger } from '../onboarding/dayBudget';
 import { yearlyValue } from '../savings/savings';
-import { HOLD_TO_ENABLE_MS, TURN_OFF_WAIT_MS, formatCountdown, phraseMatches, secondsLeft, typingProgress } from './turnOffFriction';
+import { HOLD_TO_ENABLE_MS, TURN_OFF_WAIT_MS, formatCountdown, phraseMatches, secondsLeft } from './turnOffFriction';
+import { PhraseField } from './PhraseField';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -163,18 +164,6 @@ function CountdownRing({ endsAt, left }: { endsAt: number; left: number }) {
   </View>;
 }
 
-/** The sentence with typed letters in green, the first wrong one in red and the next one underlined. */
-function TypingTarget({ phrase, input }: { phrase: string; input: string }) {
-  const c = useAppTheme();
-  const { correct, mistake } = typingProgress(input, phrase);
-  const next = phrase.slice(correct, correct + 1);
-  return <Text selectable={false} style={{ fontSize: 16, lineHeight: 22, fontWeight: '600', letterSpacing: -0.17, color: c.text3 }}>
-    <Text style={{ color: c.mintInk }}>{phrase.slice(0, correct)}</Text>
-    {next ? <Text style={mistake ? { color: c.red, backgroundColor: c.redSoft } : { color: c.text, textDecorationLine: 'underline', textDecorationColor: c.accent }}>{next}</Text> : null}
-    <Text>{phrase.slice(correct + 1)}</Text>
-  </Text>;
-}
-
 /** The big safe choice, in the same green as a protected badge. */
 function KeepOnButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
@@ -194,8 +183,6 @@ function LeaveButton({ title, enabled, danger, onPress }: { title: string; enabl
 }
 
 type Step = 'phrase' | 'wait';
-/** More characters than this arriving in one change counts as a paste. */
-const PASTE_JUMP = 10;
 
 /**
  * Turning a protection off, as a small game you are meant to lose: see what it costs, type the
@@ -209,12 +196,13 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('phrase');
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const [endsAt, setEndsAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const phrase = t('friction.phrase');
   // Start fresh each time the sheet opens (adjusting state during render, not in an effect).
   const [openedFor, setOpenedFor] = useState(visible);
-  if (visible !== openedFor) { setOpenedFor(visible); if (visible) { setStep('phrase'); setText(''); } }
+  if (visible !== openedFor) { setOpenedFor(visible); if (visible) { setStep('phrase'); setText(''); setFocused(false); } }
   useEffect(() => {
     if (!visible || step !== 'wait') return undefined;
     const tick = setInterval(() => setNow(Date.now()), 250);
@@ -226,36 +214,10 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
     if (step === 'wait' && left === 0 && !unlockedOnce.current) { unlockedOnce.current = true; void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); }
     if (step !== 'wait') unlockedOnce.current = false;
   }, [left, step]);
-  const progress = typingProgress(text, phrase);
   const matches = phraseMatches(text, phrase);
-  const hadMistake = useRef(false);
-  const [pasteBlocked, setPasteBlocked] = useState(false);
-  // Compared on every keystroke, ahead of React state, so fast typing is never mistaken for a paste.
-  const typed = useRef('');
-  useEffect(() => { if (visible) typed.current = ''; }, [visible]);
-  const onType = (value: string) => {
-    // The context menu is hidden, but keyboards and hardware shortcuts can still paste: a jump of several
-    // characters at once is not typing, so it is refused and the field keeps what was typed by hand.
-    if (value.length - typed.current.length > PASTE_JUMP) {
-      setPasteBlocked(true);
-      setText(typed.current);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      return;
-    }
-    typed.current = value;
-    if (pasteBlocked) setPasteBlocked(false);
-    const next = typingProgress(value, phrase);
-    if (next.mistake && !hadMistake.current) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-    else if (!next.mistake && phraseMatches(value, phrase) && !phraseMatches(text, phrase)) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    hadMistake.current = next.mistake;
-    setText(value);
-  };
   const keep = () => onKeep(step === 'wait' || text.length > 0);
   const year = yearlyValue(minutesPerDay);
   const stepIndex = step === 'phrase' ? 0 : 1;
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
-  const [focused, setFocused] = useState(false);
-  const cardBorder = matches ? c.mint : 'transparent';
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={keep}>
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Pressable accessibilityLabel={t('friction.keepOn')} onPress={keep} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.45)' }}>
@@ -293,43 +255,12 @@ export function TurnOffSheet({ visible, name, minutesPerDay, onKeep, onTurnOff }
                 : <Text style={{ color: c.text2, fontSize: 14, lineHeight: 19, fontWeight: '500', textAlign: 'center' }}>{t('friction.offCostNoNumber', { name })}</Text>}
           </View>
 
-          {step === 'phrase' ? <Pressable accessibilityRole="button" accessibilityLabel={t('friction.typePhrase')} onPress={() => input.current?.focus()} style={{ gap: 10, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: cardBorder, backgroundColor: c.card2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name="key" size={14} color={c.text3} strokeWidth={2.4} />
-              <Text style={{ flex: 1, color: c.text3, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }}>{t(focused || text ? 'friction.typePhraseShort' : 'friction.tapToType')}</Text>
-              <Text style={{ color: matches ? c.mintInk : progress.mistake ? c.red : c.text3, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{t('friction.typed', { done: progress.correct, total: phrase.length })}</Text>
-            </View>
-            <TypingTarget phrase={phrase} input={text} />
-            <View style={{ height: 5, borderRadius: 3, backgroundColor: c.off, overflow: 'hidden' }}>
-              <View style={{ width: `${(progress.correct / phrase.length) * 100}%`, height: 5, borderRadius: 3, backgroundColor: progress.mistake ? c.red : c.mint }} />
-            </View>
-            <TextInput
-              ref={input}
-              value={text}
-              onChangeText={onType}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              multiline
-              placeholder={t('friction.phrasePlaceholder')}
-              placeholderTextColor={c.text3}
-              contextMenuHidden
-              autoCorrect={false}
-              spellCheck={false}
-              autoCapitalize="none"
-              autoComplete="off"
-              accessibilityLabel={t('friction.typePhrase')}
-              style={{ minHeight: 50, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: matches ? c.mint : progress.mistake ? c.red : focused ? c.accent : c.line, backgroundColor: c.card, color: c.text, fontSize: 15, lineHeight: 21, fontFamily: 'Manrope-500', textAlignVertical: 'top' }}
-            />
-            {pasteBlocked ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name="info" size={14} color={c.red} strokeWidth={2.4} />
-              <Text style={{ flex: 1, color: c.red, fontSize: 12, lineHeight: 17, fontWeight: '600' }}>{t('friction.noPaste')}</Text>
-            </View> : null}
-          </Pressable> : null}
+          {step === 'phrase' ? <PhraseField phrase={phrase} value={text} onChange={setText} onFocusChange={setFocused} /> : null}
 
           <View style={{ gap: 10 }}>
             <KeepOnButton onPress={keep} />
             {step === 'phrase'
-              ? <LeaveButton title={t('friction.continue')} enabled={matches} danger={false} onPress={() => { input.current?.blur(); setEndsAt(Date.now() + TURN_OFF_WAIT_MS); setNow(Date.now()); setStep('wait'); }} />
+              ? <LeaveButton title={t('friction.continue')} enabled={matches} danger={false} onPress={() => { Keyboard.dismiss(); setEndsAt(Date.now() + TURN_OFF_WAIT_MS); setNow(Date.now()); setStep('wait'); }} />
               : <LeaveButton title={left > 0 ? t('friction.turnOffIn', { time: formatCountdown(left) }) : t('friction.turnOff')} enabled={left === 0} danger onPress={onTurnOff} />}
           </View>
           </ScrollView>

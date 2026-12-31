@@ -154,7 +154,7 @@ test('telegram webhook turns team replies into answers and ignores forged or unr
   const handler = createEdgeHandler(supportConfig, noLimit, fakeGateway({
     findSupportThread: async (telegramId) => telegramId === 901 ? user.id : null,
     addSupportMessage: async (userId, sender, body, telegramId) => { saved.push([userId, sender, body, telegramId]); return saved.length === 1 ? { id: 8, sender, body, createdAt: '' } : null; },
-  }), fakeRelay([], replies));
+  }), fakeRelay([], replies), undefined, null, null, undefined, null);
   const reply = (text: string | undefined, chat = -1001, replyTo: number | undefined = 901, id = 950) => ({ message: { message_id: id, chat: { id: chat }, ...(text !== undefined ? { text } : {}), ...(replyTo ? { reply_to_message: { message_id: replyTo } } : {}) } });
   for (const secret of [null, 'wrong-secret-0123456789abcdef', webhookSecret + 'x']) assert.equal((await handler(webhook(reply('Hi'), secret))).status, 401);
   assert.equal((await handler(webhook(reply(' It is fixed now ')))).status, 200);

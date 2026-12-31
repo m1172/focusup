@@ -234,6 +234,10 @@ Ota-ona farzandining telefonini farzand o‘z telefonida kiritadigan kod orqali 
 8. **Accessibility declaration and video:** update both to show the family use (a parent's rule blocking an app on the child's phone) next to the personal use.
 9. **App access:** give reviewers the parent account, the steps to pair a child phone, and a note that test purchases work with the reviewer's licence. Keep `REVENUECAT_SANDBOX_PURCHASES=allow` on the server while the release is in review.
 
+### When Vaqtim Together launches
+
+The groups are in the code but switched off (`TOGETHER_ENABLED = false`). With the build that turns them on, update Data safety and the content rating: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Google's user-generated content policy asks for accepted rules, reporting and blocking; all are in the app. Deploy the website first.
+
 ## 5. Testing and release
 
 1. Internal testing: upload the first `.aab` by hand, add your own Gmail as a tester, install from the opt-in link.
