@@ -18,6 +18,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.concurrent.thread
 
 class FocusUpProtectionModule : Module() {
   private val context: Context get() = requireNotNull(appContext.reactContext)
@@ -31,6 +32,11 @@ class FocusUpProtectionModule : Module() {
   }
   override fun definition() = ModuleDefinition {
     Name("FocusUpProtection")
+    // Android keeps new cookies in memory for a while. Save them when Vaqtim leaves the screen, so a sign-in on any
+    // site survives the app being closed. flush() blocks, so it runs off the main thread.
+    OnActivityEntersBackground { thread(name = "vaqtim-save-cookies") { runCatching { CookieManager.getInstance().flush() } } }
+    // Also called every two seconds while a page is on screen: Android reports leaving too late for a quick swipe-away.
+    AsyncFunction("saveBrowserCookies") { CookieManager.getInstance().flush() }
     AsyncFunction("getStatus") {
       val plan = ProtectionPolicy.plan(context)
       val count = plan.optJSONArray("baseline")?.length() ?: 0

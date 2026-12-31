@@ -34,6 +34,7 @@ export const protectionBridge = {
   },
   async selectApps(platform: string) { return await blocking?.selectApps(platform) ?? 0; },
   async applyPlan(json: string) { if (!blocking) throw new Error('nativeUnavailable'); await blocking.applyPlan(json); },
+  async saveBrowserCookies() { await module?.saveBrowserCookies?.(); },
   async clearBrowserData() { return await module?.clearBrowserData() ?? false; },
   async reset() { await module?.reset(); },
   /** Whether this build can save and restore a site's sign-in (the account switcher). */

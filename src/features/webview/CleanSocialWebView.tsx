@@ -25,6 +25,7 @@ import { useWellbeingStore } from '../../store/wellbeingStore';
 import { canUseFeature } from '../../services/subscription/subscriptionService';
 import { createBrowserViewportScript } from '../../services/social-browser/viewport';
 import { createAppPromoScript } from '../../services/social-browser/appPromo';
+import { keepCookiesSaved } from '../../services/social-browser/cookieSaver';
 import { createPageIdleScript } from '../../services/social-browser/pageIdle';
 import { createInstagramPageScript } from '../../services/social-browser/instagramPage';
 import { protectionBridge } from '../../services/protection/nativeBridge';
@@ -147,6 +148,8 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
       lastInjectedScript.current = script;
     }
   }, [loading, script]);
+
+  useEffect(() => active ? keepCookiesSaved() : undefined, [active]);
 
   const wasHidden = useRef(false);
   const latestScript = useRef(script);
