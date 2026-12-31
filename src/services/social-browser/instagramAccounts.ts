@@ -99,29 +99,51 @@ export function instagramAccountDetected(username: string, avatar: string, now =
   });
 }
 
+/**
+ * Saves the browser's sign-in before it is cleared, also when the page has not reported the account yet.
+ * Returns it, or null when nobody is signed in. Throws when it cannot be saved, so a sign-in is never thrown away.
+ */
+async function keepBrowserSignIn(): Promise<string | null> {
+  const json = await protectionBridge.getSiteCookies(DOMAIN);
+  if (!signedIn(json)) return null;
+  if (await saveActiveInstagramSessionInternal()) return json;
+  const accountId = accountIdentity(json);
+  const { slots, activeId } = store();
+  const known = slots.find((slot) => slot.accountId === accountId) ?? slots.find((slot) => slot.id === activeId && !slot.username && !slot.accountId);
+  if (!accountId || (!known && slots.length >= MAX_INSTAGRAM_ACCOUNTS)) throw new Error('signInNotSaved');
+  const slot = { ...(known ?? { id: newId(), username: '', avatar: '' }), accountId, savedAt: Date.now() };
+  await writeSession(slot.id, json);
+  store().setSlots(known ? slots.map((item) => item.id === slot.id ? slot : item) : [...slots, slot], slot.id);
+  return json;
+}
+
 /** Signs the browser in to another saved account. The caller reloads Instagram afterwards. */
 async function switchInstagramAccountInternal(id: string): Promise<boolean> {
-  const { slots, activeId } = store();
-  if (id === activeId || !slots.some((slot) => slot.id === id) || instagramAccountsLocked()) return false;
+  const { slots, activeId: leavingId } = store();
+  if (id === leavingId || !slots.some((slot) => slot.id === id) || !canSwitchInstagramAccounts() || instagramAccountsLocked()) return false;
+  const kept = await keepBrowserSignIn();
+  // Read after saving: the browser may already be signed in to this account, with newer cookies than the saved ones.
   const saved = await readSession(id);
-  if (!saved || !canSwitchInstagramAccounts() || accountIdentity(saved) !== slots.find(slot => slot.id === id)?.accountId) return false;
-  const leaving = slots.find((slot) => slot.id === activeId);
-  const kept = await saveActiveInstagramSessionInternal().catch(() => false);
+  if (!saved || accountIdentity(saved) !== store().slots.find(slot => slot.id === id)?.accountId) return false;
   await protectionBridge.clearSiteData(DOMAIN);
-  if (!await protectionBridge.setSiteCookies(DOMAIN, saved)) throw new Error('cookieRestoreFailed');
+  if (!await protectionBridge.setSiteCookies(DOMAIN, saved)) {
+    await protectionBridge.clearSiteData(DOMAIN);
+    if (kept) await protectionBridge.setSiteCookies(DOMAIN, kept);
+    throw new Error('cookieRestoreFailed');
+  }
   // An account that was being added but never finished signing in is dropped.
-  const remaining = leaving && !leaving.username && !kept ? store().slots.filter((slot) => slot.id !== leaving.id) : store().slots;
-  store().setSlots(remaining, id);
+  store().setSlots(store().slots.filter((slot) => slot.id !== leavingId || slot.username || slot.accountId), id);
   return true;
 }
 
 /** Keeps the current sign-in, signs the browser out and adds a new account. The caller opens the login page. */
 async function addInstagramAccountInternal(): Promise<boolean> {
-  const { slots, activeId } = store();
-  if (slots.length >= MAX_INSTAGRAM_ACCOUNTS || !canSwitchInstagramAccounts() || instagramAccountsLocked()) return false;
-  const pending = slots.find((slot) => !slot.username);
-  if (pending && pending.id === activeId) return true;
-  await saveActiveInstagramSessionInternal().catch(() => false);
+  if (store().slots.length >= MAX_INSTAGRAM_ACCOUNTS || !canSwitchInstagramAccounts() || instagramAccountsLocked()) return false;
+  // Signed in, but the page has not reported the username yet: that account is not waiting for a sign-in.
+  const kept = await keepBrowserSignIn();
+  if (store().slots.length >= MAX_INSTAGRAM_ACCOUNTS) return false;
+  const pending = store().slots.find((slot) => !slot.username && !slot.accountId);
+  if (!kept && pending && pending.id === store().activeId) return true;
   await protectionBridge.clearSiteData(DOMAIN);
   const slot = pending ?? { id: newId(), username: '', avatar: '', savedAt: 0 };
   store().setSlots(pending ? store().slots : [...store().slots, slot], slot.id);

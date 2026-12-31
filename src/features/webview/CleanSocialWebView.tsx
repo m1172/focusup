@@ -250,7 +250,9 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
           originWhitelist={['*']}
           javaScriptEnabled
           domStorageEnabled
-          sharedCookiesEnabled
+          // Never turn this on: iOS then keeps a second copy of the cookies, which is saved to disk later than the
+          // browser's own, and writes it over them on every open. After the app was closed, that signed people out.
+          sharedCookiesEnabled={false}
           thirdPartyCookiesEnabled
           setSupportMultipleWindows={false}
           allowsFullscreenVideo
