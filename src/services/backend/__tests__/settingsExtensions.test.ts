@@ -1,3 +1,4 @@
+import { useOnboardingStore } from '../../../store/onboardingStore';
 import { addExtensions, readExtensions, saveCompatible, withoutExtensions } from '../settingsExtensions';
 import { isCloudSettings } from '../settingsValidation';
 import { captureSettingsBackup } from '../settingsBackup';
@@ -76,4 +77,15 @@ describe('backup extensions', () => {
     await expect(saveCompatible(save, 1, backup)).resolves.toBe(saved);
     expect(save.mock.calls[1][1].extensions).toEqual({ version: 1, grayscale: true, dailyLimits: { instagram: 30 }, filters: { instagram: { stories: true } } });
   });
+});
+
+it('keeps both personal text and the chosen goal out of backups', () => {
+  const { setReason } = useOnboardingStore.getState();
+  const original = JSON.stringify(captureSettingsBackup());
+  expect(original).not.toContain('"reason"');
+  setReason({ kind: 'own', text: 'private words' });
+  expect(JSON.stringify(captureSettingsBackup())).toBe(original);
+  setReason({ kind: 'goal', key: 'learning' });
+  expect(JSON.stringify(captureSettingsBackup())).toBe(original);
+  setReason(null);
 });

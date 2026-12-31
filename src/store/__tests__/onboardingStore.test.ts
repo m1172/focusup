@@ -45,3 +45,25 @@ describe('toggleAnswer', () => {
     expect(toggleAnswer(['nothing'], 'a', ['nothing'])).toEqual(['a']);
   });
 });
+
+describe('personal reason', () => {
+  it('cleans and removes a reason', () => {
+    const { setReason } = useOnboardingStore.getState();
+    setReason({ kind: 'own', text: '  a  b ' });
+    expect(useOnboardingStore.getState().reason).toEqual({ kind: 'own', text: 'a b' });
+    setReason(null);
+    expect(useOnboardingStore.getState().reason).toBeNull();
+  });
+
+  it.each([
+    [{ reason: { kind: 'goal', key: 'sleep' } }, { kind: 'goal', key: 'sleep' }],
+    [{ reason: { kind: 'goal', key: 'gone' } }, null],
+    [{ reason: { kind: 'own', text: '  a   b  ' } }, { kind: 'own', text: 'a b' }],
+    [{}, null],
+    [{ goals: ['sleep'] }, null],
+  ])('validates version 5 answers %j without changing the other answers', async (answers, expected) => {
+    await AsyncStorage.setItem('focusup-onboarding-v1', JSON.stringify({ state: { ...v4, ...answers }, version: 5 }));
+    await useOnboardingStore.persist.rehydrate();
+    expect(useOnboardingStore.getState()).toMatchObject({ shortFormMinutes: 150, reason: expected });
+  });
+});
