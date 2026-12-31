@@ -1,6 +1,8 @@
 # Vaqtim Pro and Family billing
 
-The app uses Apple In-App Purchase and Google Play Billing through RevenueCat. Production purchases are off. Release both tiers together after the [Family device checks](family.md), store sandbox checks and owner approval.
+The app uses Apple In-App Purchase and Google Play Billing through RevenueCat. Pro is sold on its own, after store sandbox checks and owner approval.
+
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
 
 | Tier | Monthly USD base price | Annual USD base price |
 | --- | ---: | ---: |
@@ -52,6 +54,6 @@ Provide a parent review account, test child setup steps, examples of each tier, 
 
 Test all four products, renewal, cancellation, pending payment, grace, refund, expiry and restore on both stores. Test incorrect-account restore, reinstall, same-account use on the other platform and changes between both tiers and billing periods. Confirm that one account with a current store purchase cannot buy again through the other store. On physical iPhone and Android devices, test that a fourth child is rejected and expiry preserves existing rules, hides the paid dashboard, and still allows the parent to clear blocks or unlink.
 
-Before the switches go on, confirm on real phones that each line under "Vaqtim Pro" and "Vaqtim Family" on the in-app "Vaqtim features" page is true (`src/services/capabilities/features.ts`; the two groups appear only when `PRO_ENABLED` and `FAMILY_ENABLED` are on), and change a status there if a feature is not ready. Update the website and both store listings where they say Vaqtim is free: the app stays free to use, with optional subscriptions.
+Before the switches go on, confirm on real phones that each line under "Vaqtim Pro" and "Vaqtim Family" on the in-app "Vaqtim features" page is true (`src/services/capabilities/features.ts`; the Pro group appears when `PRO_ENABLED` is on, the Family group when `FAMILY_ENABLED` is on too), and change a status there if a feature is not ready. Update the website and both store listings where they say Vaqtim is free: the app stays free to use, with optional subscriptions.
 
-When testing and owner approval are complete, apply the approved production migration and API deploy, verify notifications and both offerings, and enable the Pro and Family switches together. Run the release preflight before the approved build. Monitor activation failures, webhook delivery and restore reports during rollout. Preserve the API, receipt reconciliation and supervised-device sync if new enrollment needs to be closed.
+When testing and owner approval are complete, apply the approved production migration and API deploy, verify notifications and the offering of each plan on sale, and enable its switch. Run the release preflight before the approved build. Monitor activation failures, webhook delivery and restore reports during rollout. Preserve the API, receipt reconciliation and supervised-device sync if new enrollment needs to be closed.

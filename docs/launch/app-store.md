@@ -91,6 +91,8 @@ Then in App Store Connect: test in TestFlight, attach the build to version 1.0, 
 
 ## 8. When Pro and Family launch
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 The code side is in [subscriptions-setup.md](../subscriptions-setup.md). These are the App Store Connect steps for the same submission. The Business section (Paid Apps agreement, tax, bank) is the owner's; nothing can be sold until the Paid Apps agreement is active.
 
 1. **Subscriptions:** one subscription group, four products (`focusup_pro_monthly`, `focusup_pro_annual`, `focusup_family_monthly`, `focusup_family_annual`), Family ranked above Pro. For each product: display name and description in English and Russian, price, availability, and a **review screenshot** of the paywall with that plan selected, plus a review note saying where the paywall is (Settings → Vaqtim Pro). Family Sharing for the subscriptions stays **off** (the server refuses family-shared purchases).
@@ -111,11 +113,17 @@ To test Family you need two devices; a short video of the pairing flow is at <li
 8. **Record the Family video** for the note above (two phones are hard for a reviewer to set up), and give the reviewer account an active sandbox subscription path: nothing to pre-buy, the sandbox purchase works in the review build.
 9. **Server:** `REVENUECAT_SANDBOX_PURCHASES` must be `allow` and RevenueCat's sandbox access on **Anybody** while the build is in review, or the reviewer's purchase will not unlock.
 
+## 9. When Vaqtim Together launches
+
+The groups are in the code but switched off (`TOGETHER_ENABLED = false`). The build that turns them on has a chat between users, so change the privacy label, the age-rating answers and the review notes in the same submission: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Deploy the website first, because the Privacy Policy, the Terms and the invite page `/g/CODE` are part of it.
+
 ## Review risks to know
+
+- **Guideline 1.2 (user-generated content), only once Vaqtim Together is on:** Apple wants a filter, a way to report, a way to block and published contact details, and quick action on reports. All four are in the app; the owner's side has to read the reports.
 
 - **Guideline 5.2.2 (third-party content):** Apple can ask whether you have permission to show Instagram and YouTube. The notes above explain that users load the services' public websites with their own accounts, as similar apps on the App Store do. If Apple asks, answer in Resolution Center with the same explanation.
 - **Guideline 4.3 (similar apps):** build 6 was rejected on 7 November 2026 because its feature set matched many other apps. For build 8 the onboarding was cut from 10 steps to 4 (the age, "why", life-in-weeks, "instead", goals and hold-to-commit screens were removed) and the listing was renamed from "Block Reels & Shorts" to "Calm Social Media". The app's features did not change. A bigger alternative, task-focused sessions, is kept in the git stash "build 7: task-focused sessions".
 - **Guideline 5.1.1(iv) (permission requests):** build 8 was rejected on 16 November 2026 because the message before the Screen Time request had a "Not now" button. On iOS that message now has one button that always opens Apple's request and cannot be closed (`explainPermission` and `permissionMessageMustContinue` in `src/features/protection/nativeAppSetup.ts`). Never add a skip, cancel or close option to a message shown before an iOS permission request. Android keeps "Not now", because Google requires a way to decline.
-- **The protection step in onboarding (step 5):** it asks which app to protect first and has a "Later" button. It is a choice of app, not a message about the permission, so it must never mention Screen Time or access. The message that follows still has one button on iOS (rule above).
+- **The protection step in onboarding (step 5):** it asks which apps to block and has a "Later" button. It is a choice of apps, not a message about the permission, so it must never mention Screen Time or access. The message that follows still has one button on iOS (rule above), and so does the notifications page at the end of the step. The picture guide draws only Apple's app list, which Vaqtim opens itself. Never draw Apple's permission question or point at its Allow button.
 - **Guideline 2.3.7 (trademarks in metadata):** the description and keywords mention "Reels" and "Shorts" descriptively. If Apple objects, remove them; nothing else needs to change.
 - **Guideline 4.2 (minimum functionality):** reviewers sometimes call web-view apps "just a website". Version 1.0 has no Screen Time blocking, so this risk is higher: point to the filters that run on top of three services, the statistics, the Live Activity and the native onboarding if asked.

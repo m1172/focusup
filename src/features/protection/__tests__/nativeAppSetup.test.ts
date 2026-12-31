@@ -2,7 +2,7 @@ import { Alert, Platform } from 'react-native';
 import { protectionBridge } from '../../../services/protection/nativeBridge';
 import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
 import type { NativeProtectionStatus } from '../../../services/protection/types';
-import { enableAfterNativeBlock, ensureNativeAuthorization, isRealAppBlocked, nativeBlockState, permissionMessageMustContinue } from '../nativeAppSetup';
+import { enableAfterNativeBlock, enableAppsAfterNativeBlock, ensureNativeAuthorization, isRealAppBlocked, needsAccessFirst, nativeBlockState, permissionMessageMustContinue } from '../nativeAppSetup';
 
 jest.mock('../../../services/protection/nativeBridge', () => ({ protectionBridge: { getStatus: jest.fn(), requestAuthorization: jest.fn(), selectApps: jest.fn() } }));
 jest.mock('../../../services/protection/controller', () => ({ reconcileProtection: jest.fn(async () => undefined), resetProtectionController: jest.fn() }));
@@ -140,5 +140,70 @@ describe('An app counts as added only while its real app is blocked', () => {
     setOS('android');
     expect(isRealAppBlocked('tiktok', true, status({ authorized: true }), true)).toBe(true);
     expect(isRealAppBlocked('tiktok', true, status({ authorized: false }), true)).toBe(false);
+  });
+});
+
+describe('adding several apps at once', () => {
+  const apps = [
+    { appId: 'instagram' as const, name: 'Instagram', feature: 'Reels' },
+    { appId: 'youtube' as const, name: 'YouTube', feature: 'Shorts' },
+    { appId: 'tiktok' as const, name: 'TikTok', feature: 'For You' },
+  ];
+  beforeEach(() => { jest.clearAllMocks(); useProtectionStatusStore.getState().setStatus(status({})); });
+
+  it('on Android, one permission adds every app when the person comes back', async () => {
+    setOS('android');
+    bridge.getStatus.mockResolvedValue(status({}));
+    bridge.requestAuthorization.mockResolvedValue(false);
+    const enable = jest.fn();
+    expect(await enableAppsAfterNativeBlock(apps, enable, 0)).toBe('needsPermission');
+    expect(enable).not.toHaveBeenCalled();
+    useProtectionStatusStore.getState().setStatus(status({ authorized: true }));
+    expect(enable.mock.calls).toEqual([['instagram', true], ['youtube', true], ['tiktok', true]]);
+    expect(bridge.requestAuthorization).toHaveBeenCalledTimes(1);
+    expect(bridge.selectApps).not.toHaveBeenCalled();
+  });
+
+  it('explains the first app that still needs something, not one that is ready', () => {
+    setOS('ios');
+    const ready = status({ authorized: true, selectedPlatforms: ['instagram'] });
+    expect(needsAccessFirst(ready, ['instagram', 'youtube', 'tiktok'])).toEqual(['youtube', 'tiktok', 'instagram']);
+  });
+
+  /** An iPhone where Screen Time answers `allow` and the person ticks only `ticks` in Apple's list. */
+  const iphone = (allow: boolean, ticks: string[]) => {
+    setOS('ios');
+    let authorized = false;
+    const picked: ('instagram' | 'youtube' | 'tiktok')[] = [];
+    bridge.getStatus.mockImplementation(async () => status({ authorized, selectedPlatforms: [...picked] }));
+    bridge.requestAuthorization.mockImplementation(async () => { authorized = allow; return allow; });
+    bridge.selectApps.mockImplementation(async (id) => { if (!ticks.includes(id)) return 0; picked.push(id as 'instagram'); return 1; });
+  };
+
+  it("on iPhone, asks for Screen Time once and opens Apple's list for each app", async () => {
+    iphone(true, ['instagram', 'youtube', 'tiktok']);
+    answer(true);
+    const enable = jest.fn();
+    expect(await enableAppsAfterNativeBlock(apps, enable, 0)).toBe('active');
+    expect(bridge.requestAuthorization).toHaveBeenCalledTimes(1);
+    expect(bridge.selectApps.mock.calls).toEqual([['instagram'], ['youtube'], ['tiktok']]);
+    expect(enable.mock.calls).toEqual([['instagram', true], ['youtube', true], ['tiktok', true]]);
+  });
+
+  it('on iPhone, an app left out of the list does not stop the others', async () => {
+    iphone(true, ['youtube', 'tiktok']);
+    answer(true);
+    const enable = jest.fn();
+    await enableAppsAfterNativeBlock(apps, enable, 0);
+    expect(enable.mock.calls).toEqual([['youtube', true], ['tiktok', true]]);
+  });
+
+  it('on iPhone, stops after Screen Time is refused', async () => {
+    iphone(false, []);
+    const enable = jest.fn();
+    expect(await enableAppsAfterNativeBlock(apps, enable, 0)).toBe('needsPermission');
+    expect(bridge.requestAuthorization).toHaveBeenCalledTimes(1);
+    expect(bridge.selectApps).not.toHaveBeenCalled();
+    expect(enable).not.toHaveBeenCalled();
   });
 });

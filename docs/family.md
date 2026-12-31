@@ -1,6 +1,6 @@
 # Vaqtim Family
 
-Vaqtim Family gives one parent Pro and management of up to three children, each with one supervised phone. iPhone and Android, in any mix. Switched on in the app since 1.1.0 (`FAMILY_ENABLED`); the server still refuses new families until `FAMILY_ENROLLMENT_ENABLED` is set.
+Vaqtim Family gives one parent Pro and management of up to three children, each with one supervised phone. iPhone and Android, in any mix. **Hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold without it. The code stays, and the server refuses new families until `FAMILY_ENROLLMENT_ENABLED` is set.
 
 ## How it works
 
@@ -22,7 +22,7 @@ Vaqtim Family gives one parent Pro and management of up to three children, each 
 | Parent's usage dashboard | `src/features/family/usage.ts`, `UsagePanel.tsx` |
 | Daily limits in the browser (parent's and personal, the smaller wins; checked every 5 s; breaks don't lift a parent's limit) | `useDailyLimitReached` in `src/features/protection/dailyLimit.ts` |
 | Android: persistent "Vaqtim Family is on" notification | `src/services/family/monitoringNotice.ts` |
-| Android: Play's `isMonitoringTool` manifest flag (`child_monitoring`) | `plugins/withMonitoringTool.js` (switched on in `app.json` since 1.1.0) |
+| Android: Play's `isMonitoringTool` manifest flag (`child_monitoring`) | `plugins/withMonitoringTool.js` (off in `app.json` while Family is hidden) |
 | No analytics on child phones | `src/services/family/analyticsGate.ts`, `src/services/analytics/productAnalytics.ts` |
 | Supervised browser navigation | `classifySocialBrowserNavigation(..., supervised)` in `src/services/social-browser/navigation.ts` |
 | Downtime and under-13 browser lock | `src/features/family/browserAccess.tsx` |
@@ -50,11 +50,11 @@ Vaqtim Family gives one parent Pro and management of up to three children, each 
 
 | Switch | Where | Now |
 |---|---|---|
-| `FAMILY_ENABLED` | `src/config/release.ts` | `false`: no Settings row, no "Connect to my parent" button |
+| `FAMILY_ENABLED` | `src/config/release.ts` | `false`: no Settings row, no Children tab, no Family plan on the Pro page, no "Connect to my parent" button |
 | `FAMILY_ENROLLMENT_ENABLED` | Edge Function secret / backend env | `false` (default): no new families, children or pairings |
 | `FAMILY_COUNTRIES` | Edge Function secret / backend env | `UZ` |
 
-Phones that are already supervised keep syncing whatever the switches say, so rules, removal and release keep working.
+Phones that are already supervised keep syncing whatever the switches say, so rules, removal and release keep working. The parent's own Family screens are hidden too, so unlink test children before installing a build with Family off (deleting the parent's account also releases them).
 
 ## Before the pilot (owner decisions and approvals)
 

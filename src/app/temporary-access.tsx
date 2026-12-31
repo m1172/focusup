@@ -41,7 +41,7 @@ export default function TemporaryAccessScreen() {
     try { await startTemporaryAccess(appId, minutes); router.back(); }
     catch (error) {
       const reason = error instanceof Error ? error.message : 'failed';
-      const message = reason === 'noBreaksLeft' ? 'ui.noBreaksLeft' : reason === 'strictActive' ? 'strictCannotChange' : `wellbeing.${['nativeUnavailable', 'selectProtectedApp'].includes(reason) ? reason : 'failed'}`;
+      const message = reason === 'noBreaksLeft' ? 'ui.noBreaksLeft' : reason === 'strictActive' ? 'strictCannotChange' : reason === 'groupBreakRunning' ? 'together.breakRunning' : `wellbeing.${['nativeUnavailable', 'selectProtectedApp'].includes(reason) ? reason : 'failed'}`;
       Alert.alert(t('ui.takeBreak'), t(message));
     } finally { setBusy(false); }
   };

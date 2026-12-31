@@ -14,7 +14,7 @@ const withOption = (plugin: string, option: string, value: boolean) => {
 
 describe('release checks', () => {
   it('reads every release switch', () => {
-    expect(Object.keys(switches()).sort()).toEqual(['ANDROID_APP_BLOCKING', 'FAMILY_ENABLED', 'IOS_APP_BLOCKING', 'PRO_ENABLED', 'WEBSITE_BLOCKING', 'WIDGETS_ENABLED']);
+    expect(Object.keys(switches()).sort()).toEqual(['ANDROID_APP_BLOCKING', 'FAMILY_ENABLED', 'IOS_APP_BLOCKING', 'PRO_ENABLED', 'TOGETHER_ENABLED', 'WEBSITE_BLOCKING', 'WIDGETS_ENABLED']);
   });
   it('finds no problem in the switches and app.json as they are now', () => {
     expect(switchProblems(switches(), app())).toEqual([]);
@@ -42,8 +42,11 @@ describe('release checks', () => {
     expect(noPlugins.join(' ')).toContain('IOS_APP_BLOCKING');
     expect(noPlugins.join(' ')).toContain('ANDROID_APP_BLOCKING');
   });
-  it('never lets Pro and Family launch apart', () => {
-    expect(switchProblems({ ...switches(), PRO_ENABLED: !switches().PRO_ENABLED }, app())).toEqual([expect.stringContaining('launch together')]);
+  it('lets Pro be sold without Family, but never Family without Pro', () => {
+    const family = (value: boolean) => withOption('./plugins/withMonitoringTool', 'enabled', value);
+    expect(switchProblems({ ...switches(), PRO_ENABLED: true, FAMILY_ENABLED: false }, family(false))).toEqual([]);
+    expect(switchProblems({ ...switches(), PRO_ENABLED: true, FAMILY_ENABLED: true }, family(true))).toEqual([]);
+    expect(switchProblems({ ...switches(), PRO_ENABLED: false, FAMILY_ENABLED: true }, family(true))).toEqual([expect.stringContaining('Family includes Pro')]);
   });
 
   it('uses one support address in the website and the build settings', () => {

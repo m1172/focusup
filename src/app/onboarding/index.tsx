@@ -11,6 +11,7 @@ import { ActionButton, Card, Note, Screen } from '../../components/ui';
 import { AnswerChips, CountUp, OnboardingHeader, PoppingValue, RulerPicker, StepTitle } from '../../features/onboarding/components';
 import { FREE_HOURS, MINUTE_ANSWERS, ONBOARDING_APPS, answerFor, splitDay, unitFor, type OnboardingAppId } from '../../features/onboarding/dayBudget';
 import { appCatalog } from '../../features/apps/catalog';
+import { showGuide, usageSteps } from '../../features/protection/accessPrompt';
 import { androidUsage, type MeasuredUsage } from '../../services/device-usage/androidUsage';
 import { useAppStore } from '../../store/appStore';
 import { useOnboardingStore } from '../../store/onboardingStore';
@@ -110,7 +111,7 @@ function MeasureStep({ onManual }: { onManual: () => void }) {
   const footer = state.kind === 'ready'
     ? <ActionButton title={t('continue')} arrow onPress={() => router.push('/onboarding/age')} />
     : <View style={{ gap: 6 }}>
-      <ActionButton title={t('onboarding.allowUsage')} icon={<Icon name="lock" size={19} color="#FFFFFF" strokeWidth={2.2} />} disabled={state.kind !== 'intro'} onPress={() => { asked.current = true; void androidUsage.openSettings(); }} />
+      <ActionButton title={t('onboarding.allowUsage')} icon={<Icon name="lock" size={19} color="#FFFFFF" strokeWidth={2.2} />} disabled={state.kind !== 'intro'} onPress={() => { void showGuide(usageSteps()).then((open) => { if (!open) return; asked.current = true; void androidUsage.openSettings(); }); }} />
       <ActionButton ghost title={t('onboarding.enterManually')} onPress={onManual} />
     </View>;
   return <Screen glow={320} contentStyle={{ gap: 0 }} footer={footer}>

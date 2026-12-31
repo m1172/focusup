@@ -17,7 +17,7 @@ export const STORE = { ios: process.env.NEXT_PUBLIC_APP_STORE_URL ?? APP_STORE_U
 // Until they are on sale, the plans show "Coming soon"; build with NEXT_PUBLIC_PLANS_LIVE=1 at launch.
 export const PLANS_LIVE = process.env.NEXT_PUBLIC_PLANS_LIVE === '1';
 export const PRICES = { pro: { month: 1.99, year: 14.99 }, family: { month: 3.99, year: 29.99 } } as const;
-export const UPDATED: Record<Locale, string> = { uz: '2026-yil 29-dekabr', ru: '29 декабря 2026 г.', en: '29 December 2026' };
+export const UPDATED: Record<Locale, string> = { uz: '2026-yil 30-dekabr', ru: '30 декабря 2026 г.', en: '30 December 2026' };
 
 export const content = {
   uz: {
@@ -118,7 +118,7 @@ export const content = {
       lead: 'Vaqtim hisobingizni va u bilan bog‘liq ma’lumotlarni istalgan vaqtda o‘chirishingiz mumkin.',
       appTitle: 'Ilova ichida (eng tez)', appSteps: ['Vaqtim ilovasini oching.', 'Sozlamalar → Hisob’ga o‘ting.', '“Hisobni o‘chirish”ni bosing va tasdiqlang.'],
       mailTitle: 'Ilovaga kira olmasangiz', mail: 'Hisobingiz elektron pochtasidan bizga “Hisobni o‘chirish” mavzusida xat yozing. 30 kun ichida o‘chiramiz.',
-      whatTitle: 'Nima o‘chiriladi', what: ['Hisob (elektron pochta, ism, kirish usullari)', 'Sozlamalar zaxirasi', 'Yordam chatidagi xabarlar', 'Bildirishnoma tokenlari', 'Telefondagi barcha Vaqtim ma’lumotlari'],
+      whatTitle: 'Nima o‘chiriladi', what: ['Hisob (elektron pochta, ism, kirish usullari)', 'Sozlamalar zaxirasi', 'Yordam chatidagi xabarlar', 'Guruhdagi a’zolik va xabarlar', 'Bildirishnoma tokenlari', 'Telefondagi barcha Vaqtim ma’lumotlari'],
       keepTitle: 'Nima qoladi', keep: 'App Store yoki Google Play obunasi do‘kon hisobingizda qoladi — uni do‘kon sozlamalarida bekor qiling. Analitika yozuvlarini o‘chirishni xat orqali so‘rashingiz mumkin.',
     },
   },
@@ -221,7 +221,7 @@ export const content = {
       lead: 'Вы можете удалить аккаунт Vaqtim и связанные с ним данные в любой момент.',
       appTitle: 'В приложении (быстрее всего)', appSteps: ['Откройте Vaqtim.', 'Перейдите в Настройки → Аккаунт.', 'Нажмите «Удалить аккаунт» и подтвердите.'],
       mailTitle: 'Если не можете войти', mail: 'Напишите нам с почты аккаунта письмо с темой «Удалить аккаунт». Мы удалим его в течение 30 дней.',
-      whatTitle: 'Что удаляется', what: ['Аккаунт (почта, имя, способы входа)', 'Резервная копия настроек', 'Сообщения в чате поддержки', 'Токены уведомлений', 'Все данные Vaqtim на телефоне'],
+      whatTitle: 'Что удаляется', what: ['Аккаунт (почта, имя, способы входа)', 'Резервная копия настроек', 'Сообщения в чате поддержки', 'Участие в группе и сообщения в ней', 'Токены уведомлений', 'Все данные Vaqtim на телефоне'],
       keepTitle: 'Что остаётся', keep: 'Подписка App Store или Google Play остаётся в вашем аккаунте магазина — отмените её в настройках магазина. Удаление аналитических записей можно запросить письмом.',
     },
   },
@@ -324,7 +324,7 @@ export const content = {
       lead: 'You can delete your Vaqtim account and the data linked to it at any time.',
       appTitle: 'In the app (fastest)', appSteps: ['Open Vaqtim.', 'Go to Settings → Account.', 'Tap “Delete account” and confirm.'],
       mailTitle: 'If you can’t sign in', mail: 'Email us from your account’s email address with the subject “Delete account”. We’ll delete it within 30 days.',
-      whatTitle: 'What is deleted', what: ['Your account (email, name, sign-in methods)', 'Your settings backup', 'Support chat messages', 'Notification tokens', 'All Vaqtim data on your phone'],
+      whatTitle: 'What is deleted', what: ['Your account (email, name, sign-in methods)', 'Your settings backup', 'Support chat messages', 'Your group membership and messages', 'Notification tokens', 'All Vaqtim data on your phone'],
       keepTitle: 'What stays', keep: 'An App Store or Google Play subscription stays with your store account — cancel it in the store’s settings. You can ask us by email to delete analytics records.',
     },
   },

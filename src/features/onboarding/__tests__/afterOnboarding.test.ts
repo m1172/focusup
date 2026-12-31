@@ -1,12 +1,18 @@
-import { afterOnboarding, suggestedApp } from '../afterOnboarding';
+import { afterOnboarding, asksForNotifications } from '../afterOnboarding';
 
-const base = { protectPending: true, paywallPending: true, checked: true, supported: true, alreadyProtected: false };
+const base = { protectPending: true, togetherPending: false, paywallPending: true, checked: true, supported: true, alreadyProtected: false };
 
 describe('what opens on Home after onboarding', () => {
   it('offers protection first, then the paywall', () => {
     expect(afterOnboarding(base)).toBe('protect');
     expect(afterOnboarding({ ...base, protectPending: false })).toBe('paywall');
     expect(afterOnboarding({ ...base, protectPending: false, paywallPending: false })).toBe('none');
+  });
+
+  it('offers solo or group after protection and before the paywall', () => {
+    expect(afterOnboarding({ ...base, togetherPending: true })).toBe('protect');
+    expect(afterOnboarding({ ...base, protectPending: false, togetherPending: true })).toBe('together');
+    expect(afterOnboarding({ ...base, protectPending: false, togetherPending: true, paywallPending: false })).toBe('together');
   });
 
   it('waits until the phone says whether it can block apps', () => {
@@ -19,14 +25,19 @@ describe('what opens on Home after onboarding', () => {
   });
 });
 
-describe('the app chosen in advance', () => {
-  it('is the one measured as used most', () => {
-    expect(suggestedApp({ instagram: 20, youtube: 75, tiktok: 40 })).toBe('youtube');
+describe('the notifications page', () => {
+  const canAsk = { onboarding: true, granted: false, canAskAgain: true };
+
+  it('follows protection during onboarding while the system can still ask', () => {
+    expect(asksForNotifications(canAsk)).toBe(true);
   });
 
-  it('is Instagram without measured time', () => {
-    expect(suggestedApp(null)).toBe('instagram');
-    expect(suggestedApp({})).toBe('instagram');
-    expect(suggestedApp({ instagram: 0, youtube: 0, tiktok: 0 })).toBe('instagram');
+  it('stays away when there is nothing to ask', () => {
+    expect(asksForNotifications({ ...canAsk, granted: true })).toBe(false);
+    expect(asksForNotifications({ ...canAsk, canAskAgain: false })).toBe(false);
+  });
+
+  it('stays away when the step was opened later, from a group', () => {
+    expect(asksForNotifications({ ...canAsk, onboarding: false })).toBe(false);
   });
 });

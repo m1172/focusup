@@ -71,7 +71,7 @@
       [
         "./plugins/withMonitoringTool",
         {
-          "enabled": true
+          "enabled": false
         }
       ],
       [
