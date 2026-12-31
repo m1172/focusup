@@ -16,11 +16,14 @@ export const WEBSITE_DOMAINS: Partial<Record<SocialAppId, string[]>> = {
   tiktok: ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com'],
 };
 
-/** Original apps that open FocusUp instead. Settings saved before the switch existed follow the old rule: clean mode and the feed filter. */
+/** Instagram, YouTube and TikTok: only their switch on the Protect tab decides whether the real app may be blocked. */
+export const isShortVideoApp = (id: SocialAppId) => id in SHORT_VIDEO_FILTERS;
+
+/** Original apps that open FocusUp instead: on in the Protect tab. Settings saved before the block switch existed follow the feed filter. */
 export function shortVideoBlockedApps(apps: Partial<Record<SocialAppId, SocialAppSettings>>): SocialAppId[] {
   return (Object.keys(SHORT_VIDEO_FILTERS) as SocialAppId[]).filter((id) => {
     const app = apps[id];
-    return app?.blockNativeApp ?? Boolean(app?.enabled && app.filters[SHORT_VIDEO_FILTERS[id]!]);
+    return Boolean(app?.enabled && (app.blockNativeApp ?? app.filters[SHORT_VIDEO_FILTERS[id]!]));
   });
 }
 
@@ -142,13 +145,18 @@ export function buildNativePlan(input: PlanInput, now = new Date()): NativeProte
   const access = modeAccess(input.isPro);
   // Short-video blocking protects its original app for everyone; Pro adds other apps and Hard Mode.
   const baseline = [...new Set([...(input.filterBlocked ?? []), ...(access.extraApps ? input.baseline : [])])];
-  const routines = [...usableRoutines(input.routines, access), ...(access.sleep && input.sleep ? [sleepRoutine(input.sleep)] : [])].filter((item) => item.enabled);
+  // Schedules, sleep and daily limits never block an app that is off on the Protect tab. A Hard Mode routine still
+  // does: while it runs, the Protect tab shows its apps as on and locked.
+  const mayBlock = (id: SocialAppId) => !isShortVideoApp(id) || baseline.includes(id);
+  const routines = [...usableRoutines(input.routines, access), ...(access.sleep && input.sleep ? [sleepRoutine(input.sleep)] : [])].filter((item) => item.enabled)
+    .map((item) => item.strict ? item : { ...item, apps: item.apps.filter(mayBlock) });
+  const dailyLimits = Object.fromEntries(Object.entries(input.dailyLimits ?? {}).filter(([id]) => mayBlock(id as SocialAppId)));
   return {
     schemaVersion: 1, locale: 'en', liveActivity: false, utcOffsetMinutes: 0, baseline,
     websites: canUseFeature(input.isPro, 'blockWebsiteVersion') ? input.websites ?? {} : {},
     adultFilter: canUseFeature(input.isPro, 'adultContentFilter') && Boolean(input.adultFilter),
     uninstallProtection: canUseFeature(input.isPro, 'uninstallProtection') && Boolean(input.uninstallProtection),
-    dailyLimits: canUseFeature(input.isPro, 'dailyLimits') ? input.dailyLimits ?? {} : {},
+    dailyLimits: canUseFeature(input.isPro, 'dailyLimits') ? dailyLimits : {},
     routines,
     strict: access.strict && input.strict ? { startedAt: input.strict.startedAt ?? input.strict.endsAt - 30 * 60_000, endsAt: input.strict.endsAt, platforms: (input.strict.protectedPlatforms ?? input.strict.appIds).filter((platform) => baseline.includes(platform)) } : null,
     temporary: usableTemporary(input, access, now),
