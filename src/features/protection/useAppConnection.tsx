@@ -37,6 +37,7 @@ export function useAppConnection() {
   const status = useProtectionStatusStore((state) => state.status);
   const checked = useProtectionStatusStore((state) => state.checked);
   const [turnOff, setTurnOff] = useState<SocialAppId | null>(null);
+  const [connecting, setConnecting] = useState(0);
   const keepRunning = useKeepRunningStep();
 
   const locked = (appId: SocialAppId) => isPlatformLocked(appId, strict);
@@ -56,6 +57,7 @@ export function useAppConnection() {
   const connect = (appId: SocialAppId, confirmed = false) => {
     if (!isSavingsApp(appId)) { turnOn(appId); return; }
     const name = appCatalog[appId].name;
+    setConnecting((count) => count + 1);
     void enableAfterNativeBlock(appId, name, FEED_NAME[appId], (blocked) => {
       if (!blocked) { Alert.alert(t('ui.cannotAddTitle', { name }), t('ui.cannotAddBody')); return; }
       setBlocking(appId, 'blockNativeApp', true);
@@ -65,11 +67,13 @@ export function useAppConnection() {
     }, { confirmed }).then((state) => {
       // iOS: Screen Time access was refused, so the app stays out. Android finishes in system settings and adds it on return.
       if (state === 'needsPermission' && Platform.OS === 'ios') Alert.alert(t('ui.cannotAddTitle', { name }), t('ui.noAccessBody', { name }));
-    }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
+    }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')))
+      .finally(() => setConnecting((count) => count - 1));
   };
   /** Several apps after one explanation, which the caller has already shown (onboarding). */
   const connectAll = (appIds: SavingsAppId[]) => {
     const picked = appIds.map((appId) => ({ appId, name: appCatalog[appId].name, feature: FEED_NAME[appId] }));
+    setConnecting((count) => count + 1);
     void enableAppsAfterNativeBlock(picked, (appId, blocked) => {
       if (!blocked) return;
       setBlocking(appId, 'blockNativeApp', true);
@@ -78,7 +82,8 @@ export function useAppConnection() {
     }).then((state) => {
       if (state === 'unsupported') Alert.alert(t('ui.cannotAddAppsTitle'), t('ui.cannotAddBody'));
       if (state === 'needsPermission' && Platform.OS === 'ios') Alert.alert(t('ui.cannotAddAppsTitle'), t('ui.noAccessAppsBody'));
-    }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')));
+    }).catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')))
+      .finally(() => setConnecting((count) => count - 1));
   };
   const disconnect = (appId: SocialAppId) => {
     const target = turnOffTarget({ hardMode: locked(appId), activeChallenge: inActiveChallenge() });
@@ -89,10 +94,10 @@ export function useAppConnection() {
 
   const usual = usualMinutes(usualSource, shortFormMinutes, measured?.minutes ?? null);
   const minutes = turnOff && isSavingsApp(turnOff) ? appDailySavings(turnOff, apps[turnOff], usual) : 0;
-  const sheet = <>{keepRunning.sheet}<TurnOffSheet visible={Boolean(turnOff)} name={turnOff ? appCatalog[turnOff].name : ''} minutesPerDay={minutes}
+  const sheet = <>{keepRunning.sheet}<TurnOffSheet target="app" visible={Boolean(turnOff)} name={turnOff ? appCatalog[turnOff].name : ''} minutesPerDay={minutes}
     onKeep={() => setTurnOff(null)}
     // Disconnecting unlocks the real app too, so nothing stays blocked for an app Vaqtim no longer shows.
     onTurnOff={() => { if (turnOff) { setAppEnabled(turnOff, false); setBlocking(turnOff, 'blockNativeApp', false); } setTurnOff(null); }} /></>;
 
-  return { connect, connectAll, disconnect, isConnected, sheet };
+  return { connect, connectAll, disconnect, isConnected, sheet, busy: connecting > 0 || keepRunning.open };
 }

@@ -186,6 +186,9 @@ export default function RootLayout() {
       {/* Android widget link: real app or browser, decided by openSocialApp. */}
       <Stack.Screen name="open/[appId]" options={{ animation: 'none' }} />
       <Stack.Screen name="permissions" /><Stack.Screen name="language" /><Stack.Screen name="theme" />
+      <Stack.Protected guard={familyRole === 'none'} redirectTo="(tabs)">
+        <Stack.Screen name="my-reason" />
+      </Stack.Protected>
       {/* Opened from a blocked original app: the iOS shield button or the Android shield. */}
       <Stack.Screen name="native-app/[appId]" />
       {/* Free: schedules, sleep and daily limits only add blocking, so every user who can enter the app gets them. */}

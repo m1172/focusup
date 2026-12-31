@@ -36,6 +36,7 @@ it('also forgets onboarding answers and the saved profile, so nothing is written
   const { useOnboardingStore } = jest.requireActual<typeof import('../../../store/onboardingStore')>('../../../store/onboardingStore');
   const { useProfileStore } = jest.requireActual<typeof import('../../../store/profileStore')>('../../../store/profileStore');
   useOnboardingStore.getState().setShortFormMinutes(240);
+  useOnboardingStore.getState().setReason({ kind: 'own', text: 'private words' });
   useProfileStore.getState().setProfile({ userId: '00000000-0000-0000-0000-000000000001', displayName: 'Ali', fetchedAt: Date.now() });
   const { useTogetherStore } = jest.requireActual<typeof import('../../../store/togetherStore')>('../../../store/togetherStore');
   useTogetherStore.setState({ userId: 'u1', pendingInvite: 'ABCDEFGH', outbox: [{ userId: 'u1', groupId: 'g1', type: 'leave' }] });
@@ -43,6 +44,9 @@ it('also forgets onboarding answers and the saved profile, so nothing is written
   expect(useTogetherStore.getState()).toEqual(useTogetherStore.getInitialState());
   expect(await AsyncStorage.getItem('focusup-together-v1')).toBeNull();
   expect(useOnboardingStore.getState().shortFormMinutes).toBe(useOnboardingStore.getInitialState().shortFormMinutes);
+  expect(useOnboardingStore.getState().reason).toBeNull();
+  const values = await AsyncStorage.multiGet(await AsyncStorage.getAllKeys());
+  expect(JSON.stringify(values)).not.toContain('private words');
   expect(useProfileStore.getState().profile).toBeNull();
   expect(await AsyncStorage.getItem('focusup-profile-v1')).toBeNull();
 });

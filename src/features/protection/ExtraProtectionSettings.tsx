@@ -61,7 +61,7 @@ export function ExtraProtectionSettings({ only, title }: { only?: Key[]; title?:
             onChange={(next) => { if (next) turnOn(row); else if (row.native) setTurnOff(row.key); else set(row.key, false); }} />} />;
       })}
     </ListCard>
-    <TurnOffSheet visible={turnOff !== null} name={turnOff ? t(`ui.${turnOff}`) : ''} minutesPerDay={0}
+    <TurnOffSheet target="extra" visible={turnOff !== null} name={turnOff ? t(`ui.${turnOff}`) : ''} minutesPerDay={0}
       onKeep={() => setTurnOff(null)} onTurnOff={() => { if (turnOff) set(turnOff, false); setTurnOff(null); }} />
   </View>;
 }

@@ -2,6 +2,23 @@
 
 What was really looked at on a simulator, an emulator or a phone, newest first. "Seen" means the screen was opened and looked at in that build. **Nothing in this file was tested on a real phone.** The checks a real phone still has to pass are in [launch/selling-checklist.md](launch/selling-checklist.md), section E.
 
+## 31 December 2026 · My reason
+
+Tested on the existing Android emulator `Vaqtim_Redesign` with Vaqtim 1.1.0 (12), the development build, at 320 dp wide. A local test launcher opened this branch’s screens with in-memory settings, a sample reason and no account or analytics. The Android Accessibility service was already enabled. The native status reported Instagram, YouTube and TikTok protected.
+
+### Seen
+
+- After turning on all three apps, the battery step appeared first. Dismissing it revealed the question with all three names. Later left the answer empty. Saving an empty answer showed the hint and stayed on the form. The hint initially fell below the screen, so the form now scrolls it into view. Retested successfully.
+- Entering 81 characters saved 80. The long value in Settings initially split “My reason” mid-word. The narrower preview now keeps the English title intact. Editing, switching from text to a ready answer, saving and deleting worked. Delete returned the row to “Not set”.
+- The typing step had no card. The wait without a reason had no card either. With an 80-character answer, “You wrote” and the text remained after the full minute, when Turn off became available. The Protect tab’s Instagram switch opened the same wait. “Keep it on” left protection on.
+- Checked the question, Settings editor and wait in Uzbek, Russian and English, each in light and dark mode. The test launcher changed the locale and theme while the screens were open. The typed words stayed unchanged. The saved sleep choice and “You chose” followed the language. Save was reachable with Gboard’s floating keyboard open on both forms. The wait dismissed the keyboard and kept “Keep it on” visible.
+
+### Not checked
+
+- **Owner, real iPhone** — protect several apps together, then repeat with one cancelled in Apple’s picker. Check that the question waits for the last picker and lists only protected apps.
+- **Owner, real PostHog session replay** — verify the entire form, the Settings value and the card inside the wait modal are masked. Automated tests cover the mask wrappers on the form and card.
+- Full sign-up, a docked keyboard, a physical Android phone, cold-start persistence on hardware, live analytics delivery and changing every filter, extra protection and Hard Mode on a device. Jest covers storage, backups, data clearing, navigation guards and duplicate wait decisions.
+
 ## 30 December 2026: branch `feat/together` (Vaqtim Together)
 
 iPhone 13 mini simulator, Uzbek, light and dark mode, a debug build with the switch turned on by hand, and a throwaway server on this computer. A simulator can't block apps, so "protected" was faked.

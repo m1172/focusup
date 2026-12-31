@@ -26,7 +26,7 @@ Short links `/privacy/`, `/terms/`, `/support/` and `/delete-account/` redirect 
 
 Animations only move `transform`/`opacity`, run once when a section comes into view, and switch off for visitors who turned on "Reduce motion".
 
-**Pro and Family** prices (`PRICES` in `src/content/site.ts`) show "Coming soon" until they are on sale. Build with `NEXT_PUBLIC_PLANS_LIVE=1` once both stores sell them.
+**Pro** prices (`PRICES` in `src/content/site.ts`) show "Coming soon" until Pro is on sale. Build with `NEXT_PUBLIC_PLANS_LIVE=1` once both stores sell Pro. Family stays hidden.
 
 ## Develop and build
 

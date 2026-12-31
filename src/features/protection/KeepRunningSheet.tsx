@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ActionButton, Sheet } from '../../components/ui';
@@ -19,13 +19,21 @@ export function useKeepRunningStep() {
   const { height } = useWindowDimensions();
   const [step, setStep] = useState<{ maker: string; hasAutoStart: boolean } | null>(null);
 
+  // The status check itself can outlast the connection. Keep the next step waiting too.
+  const checking = useRef(false);
+  const [pending, setPending] = useState(false);
   const offer = useCallback(() => {
-    if (Platform.OS !== 'android' || shown) return;
+    if (Platform.OS !== 'android' || shown || checking.current) return;
+    checking.current = true;
+    setPending(true);
     void androidBackground.status().then((background) => {
       const next = keepRunningStep({ android: true, background, shown });
       if (!next) return;
       shown = true;
       setStep(next);
+    }).finally(() => {
+      checking.current = false;
+      setPending(false);
     });
   }, []);
 
@@ -49,5 +57,5 @@ export function useKeepRunningStep() {
     <ActionButton compact ghost title={t('androidHealth.later')} onPress={() => setStep(null)} />
   </Sheet>;
 
-  return { offer, sheet };
+  return { offer, sheet, open: pending || Boolean(step) };
 }

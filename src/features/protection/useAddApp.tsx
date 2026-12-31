@@ -16,7 +16,7 @@ import { isSavingsApp, useAppConnection } from './useAppConnection';
  */
 export function useAddApp() {
   const { t } = useTranslation();
-  const { connect, connectAll, disconnect, isConnected, sheet } = useAppConnection();
+  const { connect, connectAll, disconnect, isConnected, busy, sheet } = useAppConnection();
   const status = useProtectionStatusStore((state) => state.status);
 
   /** Resolves true once the person agreed to go on to the system screens. */
@@ -45,5 +45,5 @@ export function useAddApp() {
     if (!rest.length) { requestConnect(first); return; }
     void explain(first, true).then((agreed) => { if (agreed) connectAll([first, ...rest]); });
   };
-  return { requestConnect, requestConnectAll, disconnect, isConnected, sheet };
+  return { requestConnect, requestConnectAll, disconnect, isConnected, busy, sheet };
 }

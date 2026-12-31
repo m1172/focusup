@@ -227,7 +227,7 @@ h1, h2, h3 { margin: 0; font-weight: 800; color: var(--text); }
 .pricing { display: grid; gap: 22px; }
 .period { align-items: center; }
 .save { padding: 0 12px 0 8px; font-size: 13px; font-weight: 800; color: var(--mint-ink); white-space: nowrap; }
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 @media (max-width: 940px) { .plans { grid-template-columns: 1fr; } }
 .plan { display: flex; flex-direction: column; gap: 8px; }
 .plan.featured { border: 2px solid var(--accent); box-shadow: var(--shadow-lg); }

@@ -2,6 +2,7 @@ import { TOGETHER_ENABLED } from '../config/release';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { cleanReason, type Reason } from '../features/reason/reason';
 import { ONBOARDING_APPS } from '../features/onboarding/dayBudget';
 import type { MeasuredUsage } from '../services/device-usage/androidUsage';
 
@@ -24,6 +25,8 @@ type OnboardingState = {
   tried: string[];
   /** What the user wants to spend the time on instead. */
   goals: string[];
+  /** A private reminder, independent of the old goals question. */
+  reason: Reason | null;
   /** Optional invite code, kept on this device and sent only as an analytics property. */
   referralCode: string;
   /** When the user held the commit button. */
@@ -41,6 +44,7 @@ type OnboardingState = {
   setAge: (age: number) => void;
   setReasons: (reasons: string[]) => void;
   setTried: (tried: string[]) => void;
+  setReason: (reason: Reason | null) => void;
   setGoals: (goals: string[]) => void;
   setReferralCode: (code: string) => void;
   commit: (paywall: boolean) => void;
@@ -49,7 +53,7 @@ type OnboardingState = {
   clearPaywall: () => void;
 };
 
-type Persisted = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured' | 'measuredAt' | 'cut' | 'age' | 'reasons' | 'tried' | 'goals' | 'referralCode' | 'committedAt' | 'protectPending' | 'togetherPending' | 'paywallPending'>;
+type Persisted = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured' | 'measuredAt' | 'cut' | 'age' | 'reasons' | 'tried' | 'goals' | 'reason' | 'referralCode' | 'committedAt' | 'protectPending' | 'togetherPending' | 'paywallPending'>;
 
 export const ONBOARDING_STORE_VERSION = 5;
 
@@ -90,6 +94,7 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   reasons: [],
   tried: [],
   goals: [],
+  reason: null,
   referralCode: '',
   committedAt: null,
   protectPending: false,
@@ -102,6 +107,7 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   setAge: (age) => set({ age }),
   setReasons: (reasons) => set({ reasons }),
   setTried: (tried) => set({ tried }),
+  setReason: (reason) => set({ reason: cleanReason(reason) }),
   setGoals: (goals) => set({ goals }),
   setReferralCode: (referralCode) => set({ referralCode }),
   commit: (paywall) => set({ committedAt: Date.now(), protectPending: true, togetherPending: TOGETHER_ENABLED, paywallPending: paywall }),
@@ -112,7 +118,11 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   name: 'focusup-onboarding-v1',
   storage: createJSONStorage(() => AsyncStorage),
   version: ONBOARDING_STORE_VERSION,
-  partialize: ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, protectPending, togetherPending, paywallPending }): Persisted => ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, protectPending, togetherPending, paywallPending }),
+  partialize: ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, reason, referralCode, committedAt, protectPending, togetherPending, paywallPending }): Persisted => ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, reason, referralCode, committedAt, protectPending, togetherPending, paywallPending }),
+  merge: (persisted, current) => {
+    const saved = persisted as Partial<Persisted> | undefined;
+    return { ...current, ...saved, reason: cleanReason(saved?.reason) };
+  },
   migrate: (persisted, version) => migrateOnboarding(persisted, version) as OnboardingState,
 }));
 

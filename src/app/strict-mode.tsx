@@ -155,7 +155,7 @@ export default function StrictModeScreen() {
         </>
       )}
 
-      <TurnOffSheet visible={turnOffOpen} name={t('ui.hardMode')} minutesPerDay={0} onKeep={() => setTurnOffOpen(false)} onTurnOff={() => { setTurnOffOpen(false); void endStrictModeEarly(); }} />
+      <TurnOffSheet target="hard_mode" visible={turnOffOpen} name={t('ui.hardMode')} minutesPerDay={0} onKeep={() => setTurnOffOpen(false)} onTurnOff={() => { setTurnOffOpen(false); void endStrictModeEarly(); }} />
 
       <Sheet visible={confirmOpen} onClose={() => setConfirmOpen(false)} title={t('ui.strictConfirmTitle')} message={selectedDuration === HARD_MODE_OPEN_MINUTES ? t('ui.strictConfirmBodyOpen') : t('ui.strictConfirmBody', { duration: durationName(selectedDuration) })}>
         <SheetActions cancel={t('ui.strictCancel')} confirm={t('ui.strictConfirm')} onCancel={() => setConfirmOpen(false)} onConfirm={confirmStart} />

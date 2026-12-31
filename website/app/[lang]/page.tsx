@@ -168,7 +168,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
             <Words className="h2" text={t.pricing.title} />
             <Reveal delay={0.15}><p className="lead">{t.pricing.lead}</p></Reveal>
           </div>
-          <Reveal><Pricing free={t.pricing.free} pro={t.pricing.pro} family={t.pricing.family} prices={PRICES} labels={t.pricing} live={PLANS_LIVE} /></Reveal>
+          <Reveal><Pricing free={t.pricing.free} pro={t.pricing.pro} prices={PRICES} labels={t.pricing} live={PLANS_LIVE} /></Reveal>
           <p className="muted platform-note">{t.pricing.fine}</p>
         </div>
       </section>
