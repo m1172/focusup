@@ -13,6 +13,10 @@ describe('classifySocialBrowserNavigation', () => {
     'https://accounts.google.com/lifecycle/steps/signup/name?continue=https%3A%2F%2Fwww.youtube.com%2F',
     'https://accounts.youtube.com/accounts/SetSID',
     'https://accounts.google.co.uk/accounts/SetSID',
+    'https://accounts.google.com.tr/accounts/SetSID',
+    'https://accounts.google.kz/accounts/SetSID',
+    'https://accounts.google.co.in/accounts/SetSID',
+    'https://accounts.google.com.br/accounts/SetSID',
   ])('keeps YouTube sign-in and sign-up inside the WebView: %s', (url) => {
     expect(classifySocialBrowserNavigation('youtube', url, true)).toBe('internal');
   });
@@ -20,6 +24,8 @@ describe('classifySocialBrowserNavigation', () => {
     expect(classifySocialBrowserNavigation('instagram', 'https://accounts.google.com/ServiceLogin', true)).toBe('external');
     expect(isYouTubeGoogleAuthUrl('https://accounts.google.com.evil.test/')).toBe(false);
     expect(isYouTubeGoogleAuthUrl('http://accounts.google.com/')).toBe(false);
+    // Fits the pattern of a country address, but is not one of Google's own domains.
+    for (const host of ['accounts.google.xx', 'accounts.google.com.xx', 'accounts.google.co', 'google.kz', 'evil.accounts.google.kz']) expect(isYouTubeGoogleAuthUrl(`https://${host}/accounts/SetSID`)).toBe(false);
   });
   it.each([
     'https://apps.apple.com/app/instagram/id389801252',

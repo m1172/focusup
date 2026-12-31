@@ -1,6 +1,7 @@
 import type { SocialBrowserRoute } from '../../types/social';
 import type { SocialAppId } from '../../types/app';
 import { isCleanPlatform } from '../../types/social';
+import { GOOGLE_ACCOUNT_HOSTS } from './googleHosts';
 import { isTikTokAppLink } from '../blockers/tiktok/detectors';
 
 export const socialBrowserHome = {
@@ -144,7 +145,7 @@ export function isYouTubeGoogleAuthUrl(url: string): boolean {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:') return false;
     // Google finishes sign-in by setting cookies on regional hosts such as accounts.google.co.uk.
-    return parsed.hostname === 'accounts.youtube.com' || ['accounts.google.com', 'accounts.google.co.uk', 'accounts.google.de', 'accounts.google.fr', 'accounts.google.pl', 'accounts.google.co.uz', 'accounts.google.ru'].includes(parsed.hostname);
+    return parsed.hostname === 'accounts.youtube.com' || GOOGLE_ACCOUNT_HOSTS.has(parsed.hostname);
   } catch {
     return false;
   }
