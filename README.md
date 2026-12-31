@@ -187,7 +187,7 @@ The app uses the RevenueCat native SDK. Configure the stores and RevenueCat dash
 10. Copy the RevenueCat **public SDK keys** into `.env` using the names in `.env.example`, or add those same `EXPO_PUBLIC_` variables to the EAS development and production environments.
 11. Create and install a fresh Expo development build after installing the native RevenueCat packages. Use `npx eas-cli build --profile development --platform all` or local `npx expo run:ios` / `npx expo run:android`. Each native dependency change requires a new build.
 
-The app automatically displays the localized prices returned by the store. Configure price points in App Store Connect and Google Play Console; the suggested business target is about $1.99/month and $14.99/year equivalent, but neither amount is embedded in the app. RevenueCat secret keys, App Store private keys, and Google service account keys must remain server-side and must never be added to the client.
+The app automatically displays the localized prices returned by the store. Configure price points in App Store Connect and Google Play Console; the suggested business target is about $1.99/month (first month $0.99 for new subscribers) and $11.99/year equivalent, but no amount is embedded in the app. RevenueCat secret keys, App Store private keys, and Google service account keys must remain server-side and must never be added to the client.
 
 The app reads only the active `pro` entitlement. The annual card is promoted when available, and savings are shown only when both plans have comparable numeric prices in the same currency. If keys, offerings, connectivity, or store products are unavailable, the free app remains usable and the paywall provides a retry state.
 

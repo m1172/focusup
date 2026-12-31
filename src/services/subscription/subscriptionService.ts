@@ -69,7 +69,8 @@ export function canUseFeature(isPro: boolean, feature: SubscriptionFeature, proE
   return FEATURE_ACCESS[feature] === 'free' || (FEATURE_ACCESS[feature] === 'pro' && proEnabled && isPro);
 }
 
-export function calculateAnnualSavings(monthly: PurchasesPackage | null | undefined, annual: PurchasesPackage | null | undefined): number | null {
+/** How much less the annual plan costs than the first 12 months paid monthly. `firstMonth` is the first month's own price, if lower. */
+export function calculateAnnualSavings(monthly: PurchasesPackage | null | undefined, annual: PurchasesPackage | null | undefined, firstMonth?: number): number | null {
   if (!monthly || !annual) return null;
   const monthProduct = monthly.product;
   const annualProduct = annual.product;
@@ -78,7 +79,7 @@ export function calculateAnnualSavings(monthly: PurchasesPackage | null | undefi
   const monthPrice = 'price' in monthProduct ? monthProduct.price : undefined;
   const annualPrice = 'price' in annualProduct ? annualProduct.price : undefined;
   if (!currency || currency !== annualCurrency || typeof monthPrice !== 'number' || typeof annualPrice !== 'number' || monthPrice <= 0 || annualPrice <= 0) return null;
-  const monthlyAnnualized = monthPrice * 12;
+  const monthlyAnnualized = monthPrice * 11 + (firstMonth ?? monthPrice);
   if (monthlyAnnualized <= annualPrice) return null;
   return Math.round(((monthlyAnnualized - annualPrice) / monthlyAnnualized) * 100);
 }

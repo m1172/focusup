@@ -7,6 +7,7 @@ import type { DiagnosticsByPlatform, WebViewDiagnostics } from '../types/social'
 import { currentSupervisionRules } from './familyStore';
 import { familyBlockedApps, familyForcedFilters } from '../services/family/resolver';
 import type { FirstStepsStage } from '../features/home/firstSteps';
+import { phoneLanguage } from '../utils/phoneLanguage';
 
 type AppState = {
   onboardingCompleted: boolean;
@@ -69,7 +70,8 @@ const starterSchedules: FocusSchedule[] = [
 
 export const useAppStore = create<AppState>()(persist((set, get) => ({
   onboardingCompleted: false,
-  selectedLanguage: 'uz',
+  // Only a new user starts in the phone's language; a saved choice always wins.
+  selectedLanguage: phoneLanguage(),
   themeMode: 'system',
   apps: defaults,
   schedules: starterSchedules,

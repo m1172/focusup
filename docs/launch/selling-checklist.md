@@ -1,10 +1,12 @@
 # Selling checklist: Vaqtim Pro and Vaqtim Family
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 Written 11 November 2026. Every step from "the code is ready" to "people can buy", in order. **You** = the owner (your accounts, passwords, phones, decisions). **Claude** = can be done in this repository when you ask. Nothing below has been started unless it says "Done".
 
-Rules that apply the whole way (`AGENTS.md` section 2): nobody but you opens App Store Connect's Business section or types a password or code; no store build, deploy, migration or over-the-air update without your yes; Pro and Family go on together; the free features stay free.
+Rules that apply the whole way (`AGENTS.md` section 2): nobody but you opens App Store Connect's Business section or types a password or code; no store build, deploy, migration or over-the-air update without your yes; Family stays hidden until the owner brings it back; the free features stay free.
 
-Prices: Pro $1.99 a month, $14.99 a year. Family $3.99 a month, $29.99 a year. No trials.
+Prices: Pro $1.99 a month (first month $0.99 for new subscribers), $11.99 a year. Family $3.99 a month, $29.99 a year. No free trials. How to set the first-month offer in both stores: [subscriptions-setup.md](../subscriptions-setup.md#first-month-offer).
 
 ## A. Code (now)
 
@@ -70,7 +72,7 @@ Fix what fails, then repeat the failed checks.
 | 29 | Production database: apply the migrations that are still missing | Claude, after your yes |
 | 30 | Production API: set `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_ENVIRONMENT=PRODUCTION`, then deploy `focusup-api` (after `npm run backend:check`). This deploy also lets parents save the "one Instagram account only" rule | You set the secrets; Claude deploys after your yes |
 | 31 | Website deploy: publishes `android-feed-screens.json` next to `blocker-config.json`. Done on 29 December 2026 | Claude, after your yes |
-| 32 | In the code, together: `PRO_ENABLED = true`, `FAMILY_ENABLED = true`, `withMonitoringTool` `enabled: true` in `app.json`, new `ios.runtimeVersion` and `android.runtimeVersion`, higher build numbers. Then `npm run release:check` must pass (it fails if any pair disagrees). Done in the code for 1.1.0, build 10; the settings check passed on 29 December 2026 | Claude, after your yes |
+| 32 | In the code: `PRO_ENABLED = true` (`FAMILY_ENABLED` and `withMonitoringTool` stay `false`), new `ios.runtimeVersion` and `android.runtimeVersion`, higher build numbers. Then `npm run release:check` must pass (it fails if any pair disagrees). Done in the code for 1.1.0, build 10; the settings check passed on 29 December 2026 | Claude, after your yes |
 | 33 | Server: `FAMILY_ENROLLMENT_ENABLED=true` (`FAMILY_COUNTRIES` stays `UZ`) | You or Claude after your yes |
 | 34 | One store build per platform: `npm run release`. Play upload is by hand (the automatic upload has no permission on this account) | Claude builds after your yes; you upload to Play and add the iOS build to the TestFlight groups |
 | 35 | Store forms: subscriptions attached to the iOS submission, new review notes, privacy label, Play data safety, the new Accessibility declaration and its video, the monitoring-tool and audience answers | You paste from [store-drafts.md](store-drafts.md) |

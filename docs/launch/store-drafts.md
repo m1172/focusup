@@ -1,5 +1,7 @@
 # Store drafts for the paid launch (Pro and Family)
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 Drafts written on 11 November 2026 for the owner to paste. Nothing here has been entered in App Store Connect, Play Console or RevenueCat. Product IDs and prices come from [subscriptions-setup.md](../subscriptions-setup.md); the order of work is in [selling-checklist.md](selling-checklist.md).
 
 Before pasting, check every sentence against the build you are submitting. Only say what that build does (rule 14 in `AGENTS.md`).
@@ -14,8 +16,8 @@ Group name (shown on the manage screen): **Vaqtim**. Rank **Family above Pro**; 
 
 | Product ID | Price | English name | Russian name | Uzbek name |
 |---|---|---|---|---|
-| `focusup_pro_monthly` | $1.99 / month | Vaqtim Pro (monthly) | Vaqtim Pro (месяц) | Vaqtim Pro (oylik) |
-| `focusup_pro_annual` | $14.99 / year | Vaqtim Pro (yearly) | Vaqtim Pro (год) | Vaqtim Pro (yillik) |
+| `focusup_pro_monthly` | $1.99 / month, first month $0.99 | Vaqtim Pro (monthly) | Vaqtim Pro (месяц) | Vaqtim Pro (oylik) |
+| `focusup_pro_annual` | $11.99 / year | Vaqtim Pro (yearly) | Vaqtim Pro (год) | Vaqtim Pro (yillik) |
 | `focusup_family_monthly` | $3.99 / month | Vaqtim Family (monthly) | Vaqtim Family (месяц) | Vaqtim Family (oylik) |
 | `focusup_family_annual` | $29.99 / year | Vaqtim Family (yearly) | Vaqtim Family (год) | Vaqtim Family (yillik) |
 
@@ -79,7 +81,7 @@ FREE (no purchase needed)
 3. On the Protect tab, tap an app to add it. Vaqtim explains the Screen Time permission, iOS asks for it and shows Apple's app picker; choose the same app there. The original app is then locked and opening it leads back to the clean version inside Vaqtim. Schedules, Sleep Mode and daily limits on this tab are free too.
 
 SUBSCRIPTIONS (Apple In-App Purchase)
-4. Settings → the plans card opens the purchase screen. It lists Vaqtim Pro and Vaqtim Family, monthly and yearly, with the store price. "Restore purchases" and "Manage subscription" are on the same screen.
+4. Settings → the plans card opens the purchase screen. It lists Vaqtim Pro and Vaqtim Family, monthly and yearly, with the store price. A new subscriber also sees the introductory price of the first month of Vaqtim Pro (monthly), with the full price after it. "Restore purchases" and "Manage subscription" are on the same screen.
 5. Vaqtim Pro adds more filters inside Instagram, YouTube and TikTok, a time limit per session, a YouTube sleep timer, Hard Mode (protection that needs a typed confirmation to turn off), short breaks, blocking extra apps and detailed statistics.
 6. Vaqtim Family includes Pro for the parent and lets the parent manage up to three children, each with one phone.
 
@@ -163,7 +165,52 @@ Before the user is sent to Android settings, Vaqtim shows an in-app disclosure t
 
   Use Instagram instead of YouTube in the video only after its Reels screen has been confirmed to close on a real phone (see the checklist).
 
-## 7. What is not drafted here
+## 7. Vaqtim Together (groups with friends): what changes when it launches
+
+Use this section only with the first build that has `TOGETHER_ENABLED = true`. It adds a chat between users, so it goes out in a store build with these answers changed in the same submission.
+
+**App Store privacy label.** Both types are already in the table of [app-store.md §4](app-store.md#4-app-privacy-the-privacy-nutrition-label); they get a second reason:
+
+| Data type | Linked to the user | Used for | Why |
+|---|---|---|---|
+| User Content → Other User Content | Yes | App Functionality | Group messages, group name, breaks and reports |
+| Contact Info → Name | Yes | App Functionality | The name the other people in the group see |
+| Usage Data → Other Usage Data | Yes | App Functionality | Whether blocking is on, one yes or no, shown to the group |
+
+Check Apple's current wording for *User Content → Emails or Text Messages* before submitting. If it covers messages sent inside an app, choose that type for the group chat. Tracking: **No**.
+
+**Apple age rating.** User-generated content: **Yes**. Messaging and chat: **Yes**, now also Vaqtim's own chat between people who know each other's code, not only Instagram messages.
+
+**Google Play data safety.** Add or change:
+
+| Data type | Collected | Shared | Optional? | Purposes |
+|---|---|---|---|---|
+| Messages → Other in-app messages (group chat, next to the support chat) | Yes | No | Optional | App functionality |
+| Personal info → Name (shown to the group) | Yes | No | Optional | App functionality |
+| App activity → Other actions (breaks, whether blocking is on) | Yes | No | Optional | App functionality |
+
+What a person sends to their own group is sent because they chose to, and Telegram and Expo process it for us, so none of it counts as "shared". Data deletion: messages go with the account.
+
+**Google Play content rating (IARC).** Users can interact or exchange content: **Yes**, also through Vaqtim's own chat. Users can report and block: **Yes**. The chat is not public.
+
+**Review notes** (add to the notes in §3):
+
+```
+GROUPS WITH FRIENDS (free, optional)
+Home → "Leave Reels with friends". Up to 8 people who have the same invite code leave Reels together for 14 days and can write to each other. There is no public list of groups or people. The app works fully without a group.
+The demo account is already in a group with sample messages.
+- Rules: shown before a person creates or joins a group, and part of the Terms of Use.
+- Filter: messages with offensive words or links are refused.
+- Report or block: tap a message from someone else. Reports reach our team, who delete the message or close groups to the person.
+- Leave or mute: the menu at the top right of the group.
+- Contact: Settings → "Chat with the team", or the support email in the listing.
+```
+
+Before submitting, make the demo group: the review account and a second account of ours, a few sample messages, and a start day so that the group is still running during the review. Check that the menu names above match the build.
+
+**What someone has to do every day after launch:** read the reports in the support Telegram group and answer them with `/delete` or `/ban`.
+
+## 8. What is not drafted here
 
 - Screenshots of the purchase screen (Apple asks for one per subscription for review): take them from the sandbox build.
 - Prices per country: pick the price points in each console and check the Uzbekistan storefront.

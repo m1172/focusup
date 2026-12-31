@@ -1,6 +1,6 @@
 import { FEATURE_ACCESS } from '../../../services/subscription/subscriptionService';
 import { paywallTranslations } from '../../../translations/paywall';
-import { paywallBenefits, paywallHeadline, startingTier, type PaywallHeadline } from '../paywall';
+import { canSellTier, paywallBenefits, paywallHeadline, paywallTiers, startingTier, type PaywallHeadline } from '../paywall';
 
 const languages = ['uz', 'ru', 'en'] as const;
 
@@ -72,6 +72,26 @@ describe('paywallHeadline', () => {
     for (const language of languages) {
       for (const headline of headlines) expect(paywallTranslations[language].headline[headline]).toBeTruthy();
     }
+  });
+});
+
+describe('what is on sale', () => {
+  it('sells Pro alone while Family is hidden', () => {
+    expect(paywallTiers(false)).toEqual(['pro']);
+    expect(canSellTier('pro', 'free', false)).toBe(true);
+    expect(canSellTier('pro', undefined, false)).toBe(true);
+    expect(canSellTier('pro', 'pro', false)).toBe(true);
+    expect(canSellTier('family', 'free', false)).toBe(false);
+  });
+
+  it('never sells Pro to someone whose Family plan already includes it while Family is hidden', () => {
+    expect(canSellTier('pro', 'family', false)).toBe(false);
+  });
+
+  it('sells both plans and changes between them once Family is on', () => {
+    expect(paywallTiers(true)).toEqual(['pro', 'family']);
+    expect(canSellTier('family', 'pro', true)).toBe(true);
+    expect(canSellTier('pro', 'family', true)).toBe(true);
   });
 });
 

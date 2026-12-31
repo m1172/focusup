@@ -16,8 +16,9 @@ export const STORE = { ios: process.env.NEXT_PUBLIC_APP_STORE_URL ?? APP_STORE_U
 // Pro and Family: base USD prices (docs/subscriptions-setup.md). The stores show the local price.
 // Until they are on sale, the plans show "Coming soon"; build with NEXT_PUBLIC_PLANS_LIVE=1 at launch.
 export const PLANS_LIVE = process.env.NEXT_PUBLIC_PLANS_LIVE === '1';
-export const PRICES = { pro: { month: 1.99, year: 14.99 }, family: { month: 3.99, year: 29.99 } } as const;
-export const UPDATED: Record<Locale, string> = { uz: '2026-yil 29-dekabr', ru: '29 декабря 2026 г.', en: '29 December 2026' };
+// `firstMonth`: what a new Pro subscriber pays for the first month of the monthly plan.
+export const PRICES = { pro: { month: 1.99, year: 11.99, firstMonth: 0.99 }, family: { month: 3.99, year: 29.99 } } as const;
+export const UPDATED: Record<Locale, string> = { uz: '2026-yil 30-dekabr', ru: '30 декабря 2026 г.', en: '30 December 2026' };
 
 export const content = {
   uz: {
@@ -99,7 +100,7 @@ export const content = {
     pricing: {
       title: 'Asosiysi bepul. Ko‘proq kerak bo‘lsa — Pro va Family',
       lead: 'Reels, Shorts va For You’siz ijtimoiy tarmoqlar hamma uchun bepul. Pro va Family qo‘shimcha imkoniyatlar beradi.',
-      monthly: 'Oylik', yearly: 'Yillik', perMonth: '/oy', perYear: '/yil', save: 'Yillikda tejaysiz', yearlyNote: 'oyiga {{price}} ga teng',
+      monthly: 'Oylik', yearly: 'Yillik', perMonth: '/oy', perYear: '/yil', save: 'Yillikda tejaysiz', yearlyNote: 'oyiga {{price}} ga teng', firstMonthNote: 'yangi obunachiga birinchi oy {{price}}',
       soon: 'Tez orada', now: 'Hozir mavjud', popular: 'Oila uchun',
       free: { name: 'Bepul', price: '$0', tagline: 'Har kim uchun, doim', items: ['Instagram, YouTube va TikTok Reels, Shorts va For You’siz', 'Asl ilovalarni bloklash', 'Explore, tavsiyalar va Stories filtrlari', 'Jadvallar, uyqu rejimi va kunlik limitlar', 'Post rejimi', 'Oq-qora rejim'] },
       pro: { name: 'Pro', tagline: 'Qat’iy bo‘lishni istaganlar uchun', items: ['Bepul tarifdagi hamma narsa', 'Qattiq rejim: tugaguncha o‘chirib bo‘lmaydi', 'Tanaffuslar: ilovani bir necha daqiqaga ochish', 'Boshqa ilovalarni ham bloklash', 'Batafsil statistika', 'YouTube izohlarini yashirish', 'iPhone: kattalar saytlari filtri va o‘chirishdan himoya'] },
@@ -118,7 +119,7 @@ export const content = {
       lead: 'Vaqtim hisobingizni va u bilan bog‘liq ma’lumotlarni istalgan vaqtda o‘chirishingiz mumkin.',
       appTitle: 'Ilova ichida (eng tez)', appSteps: ['Vaqtim ilovasini oching.', 'Sozlamalar → Hisob’ga o‘ting.', '“Hisobni o‘chirish”ni bosing va tasdiqlang.'],
       mailTitle: 'Ilovaga kira olmasangiz', mail: 'Hisobingiz elektron pochtasidan bizga “Hisobni o‘chirish” mavzusida xat yozing. 30 kun ichida o‘chiramiz.',
-      whatTitle: 'Nima o‘chiriladi', what: ['Hisob (elektron pochta, ism, kirish usullari)', 'Sozlamalar zaxirasi', 'Yordam chatidagi xabarlar', 'Bildirishnoma tokenlari', 'Telefondagi barcha Vaqtim ma’lumotlari'],
+      whatTitle: 'Nima o‘chiriladi', what: ['Hisob (elektron pochta, ism, kirish usullari)', 'Sozlamalar zaxirasi', 'Yordam chatidagi xabarlar', 'Guruhdagi a’zolik va xabarlar', 'Bildirishnoma tokenlari', 'Telefondagi barcha Vaqtim ma’lumotlari'],
       keepTitle: 'Nima qoladi', keep: 'App Store yoki Google Play obunasi do‘kon hisobingizda qoladi — uni do‘kon sozlamalarida bekor qiling. Analitika yozuvlarini o‘chirishni xat orqali so‘rashingiz mumkin.',
     },
   },
@@ -202,7 +203,7 @@ export const content = {
     pricing: {
       title: 'Главное бесплатно. Нужно больше — Pro и Family',
       lead: 'Соцсети без Reels, Shorts и For You бесплатны для всех. Pro и Family добавляют больше возможностей.',
-      monthly: 'Месяц', yearly: 'Год', perMonth: '/мес', perYear: '/год', save: 'Выгоднее за год', yearlyNote: 'это {{price}} в месяц',
+      monthly: 'Месяц', yearly: 'Год', perMonth: '/мес', perYear: '/год', save: 'Выгоднее за год', yearlyNote: 'это {{price}} в месяц', firstMonthNote: 'первый месяц {{price}} для новых подписчиков',
       soon: 'Скоро', now: 'Уже доступно', popular: 'Для семьи',
       free: { name: 'Бесплатно', price: '$0', tagline: 'Для всех, навсегда', items: ['Instagram, YouTube и TikTok без Reels, Shorts и For You', 'Блокировка настоящих приложений', 'Фильтры Explore, рекомендаций и Stories', 'Расписания, режим сна и дневные лимиты', 'Режим публикации', 'Чёрно-белый режим'] },
       pro: { name: 'Pro', tagline: 'Для тех, кто хочет строже', items: ['Всё из бесплатного', 'Строгий режим: не выключить до конца', 'Перерывы: открыть приложение на несколько минут', 'Блокировка других приложений', 'Подробная статистика', 'Скрытие комментариев YouTube', 'iPhone: фильтр сайтов для взрослых и защита от удаления'] },
@@ -221,7 +222,7 @@ export const content = {
       lead: 'Вы можете удалить аккаунт Vaqtim и связанные с ним данные в любой момент.',
       appTitle: 'В приложении (быстрее всего)', appSteps: ['Откройте Vaqtim.', 'Перейдите в Настройки → Аккаунт.', 'Нажмите «Удалить аккаунт» и подтвердите.'],
       mailTitle: 'Если не можете войти', mail: 'Напишите нам с почты аккаунта письмо с темой «Удалить аккаунт». Мы удалим его в течение 30 дней.',
-      whatTitle: 'Что удаляется', what: ['Аккаунт (почта, имя, способы входа)', 'Резервная копия настроек', 'Сообщения в чате поддержки', 'Токены уведомлений', 'Все данные Vaqtim на телефоне'],
+      whatTitle: 'Что удаляется', what: ['Аккаунт (почта, имя, способы входа)', 'Резервная копия настроек', 'Сообщения в чате поддержки', 'Участие в группе и сообщения в ней', 'Токены уведомлений', 'Все данные Vaqtim на телефоне'],
       keepTitle: 'Что остаётся', keep: 'Подписка App Store или Google Play остаётся в вашем аккаунте магазина — отмените её в настройках магазина. Удаление аналитических записей можно запросить письмом.',
     },
   },
@@ -305,7 +306,7 @@ export const content = {
     pricing: {
       title: 'The essentials are free. Want more? Pro and Family',
       lead: 'Social apps without Reels, Shorts and For You are free for everyone. Pro and Family add more.',
-      monthly: 'Monthly', yearly: 'Yearly', perMonth: '/mo', perYear: '/yr', save: 'Save with yearly', yearlyNote: 'just {{price}} a month',
+      monthly: 'Monthly', yearly: 'Yearly', perMonth: '/mo', perYear: '/yr', save: 'Save with yearly', yearlyNote: 'just {{price}} a month', firstMonthNote: 'first month {{price}} for new subscribers',
       soon: 'Coming soon', now: 'Available now', popular: 'For families',
       free: { name: 'Free', price: '$0', tagline: 'For everyone, always', items: ['Instagram, YouTube and TikTok without Reels, Shorts and For You', 'Block the real apps', 'Explore, recommendation and Stories filters', 'Schedules, Sleep Mode and daily limits', 'Post mode', 'Grayscale'] },
       pro: { name: 'Pro', tagline: 'For when you want it stricter', items: ['Everything in Free', 'Hard Mode: can’t be turned off until it ends', 'Breaks: open an app for a few minutes', 'Block other apps too', 'Detailed statistics', 'Hide YouTube comments', 'iPhone: adult-site filter and delete protection'] },
@@ -324,7 +325,7 @@ export const content = {
       lead: 'You can delete your Vaqtim account and the data linked to it at any time.',
       appTitle: 'In the app (fastest)', appSteps: ['Open Vaqtim.', 'Go to Settings → Account.', 'Tap “Delete account” and confirm.'],
       mailTitle: 'If you can’t sign in', mail: 'Email us from your account’s email address with the subject “Delete account”. We’ll delete it within 30 days.',
-      whatTitle: 'What is deleted', what: ['Your account (email, name, sign-in methods)', 'Your settings backup', 'Support chat messages', 'Notification tokens', 'All Vaqtim data on your phone'],
+      whatTitle: 'What is deleted', what: ['Your account (email, name, sign-in methods)', 'Your settings backup', 'Support chat messages', 'Your group membership and messages', 'Notification tokens', 'All Vaqtim data on your phone'],
       keepTitle: 'What stays', keep: 'An App Store or Google Play subscription stays with your store account — cancel it in the store’s settings. You can ask us by email to delete analytics records.',
     },
   },

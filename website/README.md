@@ -15,6 +15,8 @@ Short links `/privacy/`, `/terms/`, `/support/` and `/delete-account/` redirect 
 
 **`/app`** is the link to share: iPhone and iPad open the App Store app, Android opens the Google Play app, and computers land on the home page's download section (`#download`). If a store app can't open (some in-app browsers block it), the page falls back to the store's web page and shows an "Open in …" button. It is a Cloudflare Pages Function (`functions/app/index.ts`), so it only works on Cloudflare (or `npx wrangler pages dev out`), not with `npm run preview`.
 
+**`/g/CODE`** is an invite to a group in Vaqtim Together. It shows the code with "Open Vaqtim" (`focusup://together/join?code=…`) and the store link, and opens nothing by itself, because iPhone shows an error when the app is missing. A wrong code goes to the home page. The function is `functions/g/[code].ts`, the page is `src/content/invite.ts`, and its tests are in the app (`src/features/together/__tests__/entry.test.ts`). To see it locally: `npm run build && npx wrangler pages dev out`.
+
 ## Where things are
 
 - `src/content/site.ts`: all page text in Uzbek, Russian and English, plus the support email and store links.

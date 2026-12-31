@@ -15,9 +15,10 @@ let mockHydrated = true;
 let mockConfigured = true;
 let mockProEnabled = false;
 let mockFamilyEnabled = false;
+let mockTogetherEnabled = false;
 let mockFamilyRole: 'none' | 'pending' | 'child' = 'none';
 
-jest.mock('../../../config/release', () => ({ get PRO_ENABLED() { return mockProEnabled; }, get FAMILY_ENABLED() { return mockFamilyEnabled; } }));
+jest.mock('../../../config/release', () => ({ get PRO_ENABLED() { return mockProEnabled; }, get FAMILY_ENABLED() { return mockFamilyEnabled; }, get TOGETHER_ENABLED() { return mockTogetherEnabled; } }));
 jest.mock('../../../store/familyStore', () => ({ useFamilyStore: Object.assign((select: (value: object) => unknown) => select({ role: mockFamilyRole }), { subscribe: () => () => undefined }) }));
 jest.mock('../../../services/family/deviceSync', () => ({ startFamilySync: () => () => undefined }));
 jest.mock('../../../services/family/analyticsGate', () => ({ startFamilyAnalyticsGate: () => () => undefined }));
@@ -43,6 +44,7 @@ jest.mock('../../../theme', () => ({ useAppTheme: () => ({ background: '#fff' })
 jest.mock('../../../components/ScreenStatusBar', () => ({ ScreenStatusBar: () => null }));
 jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
 jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
+jest.mock('../../../features/together/TogetherPushOpener', () => ({ TogetherPushOpener: () => null }));
 jest.mock('../../../features/support/push', () => ({ syncSupportPush: jest.fn() }));
 jest.mock('../../../services/performance/tapTiming', () => ({ perfLogsEnabled: false, recordTap: jest.fn(), startMainThreadSampler: jest.fn() }));
 jest.mock('react-native-gesture-handler', () => ({}));
@@ -59,7 +61,7 @@ jest.mock('expo-router', () => {
     Protected: ({ guard, children }: { guard: boolean; children: import('react').ReactNode }) => guard ? children : null,
     Screen: ({ name }: { name: string }) => React.createElement('span', null, name + ';'),
   });
-  return { Stack, router: {}, useRootNavigationState: () => undefined, useSegments: () => ['(tabs)'] };
+  return { Stack, router: {}, useRootNavigationState: () => undefined, useSegments: () => ['(tabs)'], usePathname: () => '/' };
 });
 
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'user@example.com' };
@@ -68,7 +70,7 @@ const routes = () => renderToStaticMarkup(createElement(RootLayout)).match(/(?<=
 beforeEach(() => {
   Object.defineProperty(globalThis, '__DEV__', { value: false, configurable: true, writable: true });
   mockAccount = { ready: true, user, recoveryRequired: false };
-  mockCompleted = true; mockHydrated = true; mockConfigured = true; mockProEnabled = false; mockFamilyEnabled = false; mockFamilyRole = 'none';
+  mockCompleted = true; mockHydrated = true; mockConfigured = true; mockProEnabled = false; mockFamilyEnabled = false; mockFamilyRole = 'none'; mockTogetherEnabled = false;
 });
 
 afterEach(() => { Object.defineProperty(globalThis, '__DEV__', { value: originalDevelopmentMode, configurable: true, writable: true }); });
@@ -105,8 +107,21 @@ test('restored accounts get free screens while premium deep links remain unavail
   expect(tree).toContain('(tabs);'); expect(tree).toContain('browser/[appId];');
   // Blocked original apps hand off to this page in the free release.
   expect(tree).toContain('native-app/[appId];');
+  // The last onboarding step opens after the account exists, so it is an app screen.
+  expect(tree).toContain('onboarding/protect;');
   for (const route of ['sleep', 'schedule', 'daily-limits']) expect(tree).toContain(`${route};`);
   for (const route of ['pro', 'protection', 'strict-mode', 'temporary-access']) expect(tree).not.toContain(`${route};`);
+});
+
+test('group screens need the switch, an account and a phone no parent supervises', () => {
+  const groups = () => routes().filter((route) => route.startsWith('together/'));
+  expect(groups()).toEqual([]);
+  mockTogetherEnabled = true;
+  expect(groups()).toEqual(expect.arrayContaining(['together/create;', 'together/join;', 'together/rules;']));
+  mockFamilyRole = 'child';
+  expect(groups()).toEqual([]);
+  mockFamilyRole = 'none'; mockAccount.user = null;
+  expect(groups()).toEqual([]);
 });
 
 test('recovery sessions expose account reset, but no app screens', () => {
@@ -132,13 +147,20 @@ test('retained Pro screens can be restored through the release flag after authen
   expect(routes()).not.toContain('pro;');
 });
 
+test('Pro is sold on its own while Vaqtim Family is hidden', () => {
+  mockProEnabled = true;
+  const tree = routes();
+  expect(tree).toContain('pro;');
+  for (const route of ['family/index', 'family/add-child', 'family/child/[childId]', 'family/pair/[childId]', 'family/connect']) expect(tree).not.toContain(`${route};`);
+});
+
 
 test('every root route is explicitly declared so an omitted route cannot become public automatically', () => {
   const collect = (directory: string, prefix = ''): string[] => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory()) return entry.name.startsWith('(') ? [prefix + entry.name] : collect(join(directory, entry.name), prefix + entry.name + '/');
     return entry.name.endsWith('.tsx') && entry.name !== '_layout.tsx' ? [prefix + entry.name.slice(0, -4)] : [];
   });
-  mockProEnabled = true; mockFamilyEnabled = true;
+  mockProEnabled = true; mockFamilyEnabled = true; mockTogetherEnabled = true;
   const declared = new Set(routes().map((route) => route.slice(0, -1)));
   mockAccount.user = null; mockCompleted = false;
   routes().forEach((route) => declared.add(route.slice(0, -1)));

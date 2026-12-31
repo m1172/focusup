@@ -1,5 +1,6 @@
 import type { SubscriptionStatus } from '../subscription/types';
 import type { FamilyChild, FamilyClaim, FamilyDeviceSync, FamilyDeviceSyncRequest, FamilyOverview, FamilyPolicyRecord } from '../family/types';
+import type { CreateTogetherBody, JoinTogetherBody, TogetherBackBody, TogetherBreakBody, TogetherInvite, TogetherMessage, TogetherView } from '../together/types';
 import type { FamilyPolicy } from '../family/policy';
 import type { Account, AccountExport, AccountProfile, AuthSession, CloudBackup, CloudSettings, Credentials, OAuthProvider, SupportMessage, SupportThread } from './types';
 
@@ -97,5 +98,25 @@ export function createBackendClient(options: Options) {
     syncFamilyDevice: (body: FamilyDeviceSyncRequest) => request<FamilyDeviceSync>('/v1/family/device/sync', 'POST', body),
     releaseFamilyDevice: () => request<{ ok: boolean }>('/v1/family/device/release', 'POST'),
     endFamilySupervision: () => request<{ state: 'released' }>('/v1/family/device/end-supervision', 'POST'),
+    // Vaqtim Together (backend/src/together.ts).
+    getTogether: (after = 0) => request<TogetherView>(`/v1/together?after=${Math.max(0, Math.floor(after))}`),
+    getOlderTogether: (before: number) => request<{ messages: TogetherMessage[]; more: boolean }>(`/v1/together/messages?before=${Math.max(0, Math.floor(before))}`),
+    createTogether: (body: CreateTogetherBody) => request<TogetherView>('/v1/together', 'POST', body),
+    getTogetherInvite: (code: string) => request<TogetherInvite>(`/v1/together/invite/${encodeURIComponent(code)}`),
+    joinTogether: (body: JoinTogetherBody) => request<TogetherView>('/v1/together/join', 'POST', body),
+    leaveTogether: (groupId: string) => request<void>('/v1/together/leave', 'POST', { groupId }),
+    sendTogetherMessage: (clientId: string, body: string) => request<TogetherMessage>('/v1/together/messages', 'POST', { clientId, body }),
+    reportTogetherStatus: (isProtected: boolean) => request<void>('/v1/together/status', 'POST', { protected: isProtected }),
+    sendTogetherBreak: (body: TogetherBreakBody) => request<TogetherMessage>('/v1/together/break', 'POST', body),
+    sendTogetherBack: (body: TogetherBackBody) => request<void>('/v1/together/back', 'POST', body),
+    reportTogetherMessage: (messageId: number) => request<void>('/v1/together/report', 'POST', { messageId }),
+    blockTogetherMember: (memberId: string) => request<void>(`/v1/together/blocks/${encodeURIComponent(memberId)}`, 'PUT'),
+    unblockTogether: (blockId: string) => request<void>(`/v1/together/blocks/${encodeURIComponent(blockId)}`, 'DELETE'),
+    removeTogetherMember: (memberId: string) => request<void>(`/v1/together/members/${encodeURIComponent(memberId)}`, 'DELETE'),
+    muteTogether: (muted: boolean) => request<void>('/v1/together/mute', 'PUT', { muted }),
   };
 }
+
+/** The group part of the client. */
+export type TogetherApi = Pick<ReturnType<typeof createBackendClient>, 'getTogether' | 'getOlderTogether' | 'createTogether' | 'getTogetherInvite' | 'joinTogether' | 'leaveTogether' | 'sendTogetherMessage'
+  | 'reportTogetherStatus' | 'sendTogetherBreak' | 'sendTogetherBack' | 'reportTogetherMessage' | 'blockTogetherMember' | 'unblockTogether' | 'removeTogetherMember' | 'muteTogether'>;

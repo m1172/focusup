@@ -22,6 +22,8 @@ import { BlockingSwitches } from '../../features/protection/BlockingSwitches';
 import { shortVideoBlockedApps } from '../../services/protection/engine';
 import { enableAfterNativeBlock } from '../../features/protection/nativeAppSetup';
 import { CelebrationBurst, TurnOffSheet } from '../../features/protection/FrictionControls';
+import { turnOffTarget } from '../../features/protection/turnOffFriction';
+import { inActiveChallenge, protectedApps } from '../../services/together/sync';
 import { useOnboardingStore } from '../../store/onboardingStore';
 import { openInsideVaqtim } from '../../features/apps/openSocialApp';
 import { useRealAppFeedName } from '../../features/protection/useRealAppFeedName';
@@ -149,6 +151,13 @@ export default function AppSettingsScreen() {
     const turnOn = () => { setFilter(appId, filter, true); burst(filter); };
     if (enabled && filter === shortVideo) blockFirst(turnOn); else turnOn();
   };
+  // During a group challenge, opening the real app is a break the group sees (Vaqtim Together).
+  const requestTurnOff = (change: { filter: string | null; blocking?: BlockingSwitch }) => {
+    const opensRealApp = change.blocking ? change.blocking === 'blockNativeApp' : change.filter === null;
+    const inGroup = opensRealApp && inActiveChallenge() && protectedApps().includes(appId);
+    if (turnOffTarget({ hardMode: locked, activeChallenge: inGroup }) === 'break') { router.push({ pathname: '/together/break', params: { app: appId } }); return; }
+    setTurnOff(change);
+  };
   const keepOn = (engaged: boolean) => { setTurnOff(null); if (engaged) flash(t('friction.keptTitle'), t('friction.keptBody')); };
   const finishTurnOff = () => {
     if (!turnOff) return;
@@ -208,10 +217,10 @@ export default function AppSettingsScreen() {
             <Text style={{ color: c.mintInk, fontSize: 13, fontWeight: '600' }}>{t('ui.alwaysOn')}</Text>
           </Pressable> : <View>
             <Toggle label={t('ui.blockFeed', { feature: shortVideoName })} value={connectedOn} disabled={locked} onDisabledPress={explainLock}
-              onChange={(next) => { if (next) { if (singleFilter) enableShortVideo(); else enableMaster(); } else setTurnOff({ filter: null }); }} />
+              onChange={(next) => { if (next) { if (singleFilter) enableShortVideo(); else enableMaster(); } else requestTurnOff({ filter: null }); }} />
             <CelebrationBurst trigger={bursts.master ?? 0} />
           </View>} />
-        {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => setTurnOff({ filter: null, blocking })} /> : null}
+        {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => requestTurnOff({ filter: null, blocking })} /> : null}
       </ListCard>
       {savingsApp ? <NativeAppProtectionCard appId={appId} name={app.name} feature={shortVideoName} filterOn={nativeBlockOn} /> : null}
       {/* Android: Home opens the real app, so the version inside Vaqtim and what its filters cover are named here. */}
@@ -258,7 +267,7 @@ export default function AppSettingsScreen() {
                 </View>
                 <View>
                   <Toggle label={label} value={visibleFilter} disabled={locked || unsupported || proLocked} onDisabledPress={locked ? explainLock : proLocked ? showPro : undefined}
-                    onChange={(next) => { if (next) enableFilter(filter); else setTurnOff({ filter }); }} />
+                    onChange={(next) => { if (next) enableFilter(filter); else requestTurnOff({ filter }); }} />
                   <CelebrationBurst trigger={bursts[filter] ?? 0} />
                 </View>
               </Pressable>

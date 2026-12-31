@@ -198,6 +198,8 @@ Not applicable.
 
 ## 4. When Pro and Family launch
 
+> **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
+
 The code side is in [subscriptions-setup.md](../subscriptions-setup.md). These are the Play Console steps for the same release. Setting up the payments profile (merchant account) is the owner's.
 
 1. **Subscriptions:** `focusup_pro` and `focusup_family`, each with `monthly` and `annual` auto-renewing base plans, names and benefits in English, Russian and Uzbek. Add licence testers (Settings → License testing) so test purchases are free.
@@ -231,6 +233,10 @@ Ota-ona farzandining telefonini farzand o‘z telefonida kiritadigan kod orqali 
 7. **Monitoring declaration:** the Family build sets `android.app.isMonitoringTool = child_monitoring` (`withMonitoringTool` `{ "enabled": true }`; `npm run release:check` fails if it and `FAMILY_ENABLED` disagree). Keep the persistent "Vaqtim Family is on" notification and the app's own icon; never hide the app on a child's phone.
 8. **Accessibility declaration and video:** update both to show the family use (a parent's rule blocking an app on the child's phone) next to the personal use.
 9. **App access:** give reviewers the parent account, the steps to pair a child phone, and a note that test purchases work with the reviewer's licence. Keep `REVENUECAT_SANDBOX_PURCHASES=allow` on the server while the release is in review.
+
+### When Vaqtim Together launches
+
+The groups are in the code but switched off (`TOGETHER_ENABLED = false`). With the build that turns them on, update Data safety and the content rating: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Google's user-generated content policy asks for accepted rules, reporting and blocking; all are in the app. Deploy the website first.
 
 ## 5. Testing and release
 

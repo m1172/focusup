@@ -18,6 +18,8 @@ type SubscriptionState = {
   isPro: boolean;
   status: SubscriptionStatus | null;
   offerings: Record<PaidTier, PurchasesOffering | null>;
+  /** This Apple Account can still get the first-month price of Pro. */
+  introEligible: boolean;
   error: SubscriptionErrorCode | null;
   pending: Pending | null;
   initialize: () => Promise<void>;
@@ -28,7 +30,7 @@ type SubscriptionState = {
 
 const empty = {
   isInitialized: false, isLoading: false, isPro: false, status: null,
-  offerings: { pro: null, family: null }, error: null, pending: null,
+  offerings: { pro: null, family: null }, introEligible: false, error: null, pending: null,
 };
 const account = () => {
   const session = useAccountStore.getState();
@@ -140,8 +142,10 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => {
             sdkOwner = id;
           }
           const [pro, family] = await Promise.all([billing.getOfferings('pro'), billing.getOfferings('family')]);
+          // Not knowing means the full price is shown. It never stops the refresh.
+          const introEligible = await billing.isIntroEligible(getPlanPackages(pro).monthly).catch(() => false);
           if (!current(id, epoch)) return;
-          set({ offerings: { pro, family } });
+          set({ offerings: { pro, family }, introEligible });
         } catch (error) { storeError = error ?? new Error('RevenueCat failed.'); }
         if (!current(id, epoch)) return;
         await reconcile(id, epoch);

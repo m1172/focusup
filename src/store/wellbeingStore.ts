@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { SocialAppId } from '../types/app';
 import type { SleepPlan, TemporaryAccess } from '../services/protection/types';
-import { ALL_PLATFORMS, validateSleepPlan } from '../services/protection/engine';
+import { ALL_PLATFORMS, longestAccessMinutes, validateSleepPlan } from '../services/protection/engine';
 
 export const defaultSleepPlan: SleepPlan = { enabled: false, bedtime: '22:30', wakeTime: '07:00', windDownMinutes: 30, morningMinutes: 30, weekdays: [0, 1, 2, 3, 4, 5, 6], apps: ['instagram', 'youtube', 'tiktok'], allowedApps: [], notify: false };
 type WellbeingState = {
@@ -77,8 +77,8 @@ export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
 }), { name: 'focusup-wellbeing-v1', version: 1, storage: createJSONStorage(() => AsyncStorage), merge: (persisted, current) => {
   const raw = persisted && typeof persisted === 'object' ? persisted as Partial<WellbeingState> : {};
   const temporary = raw.temporary;
-  const validTemporary = temporary && ALL_PLATFORMS.includes(temporary.platform) && typeof temporary.id === 'string' && temporary.id.length < 100 && Number.isFinite(temporary.startedAt) && Number.isFinite(temporary.endsAt) && temporary.endsAt > temporary.startedAt && temporary.endsAt - temporary.startedAt <= 120 * 60_000
-    && (temporary.kind === undefined || temporary.kind === 'break' || temporary.kind === 'post');
+  const validTemporary = temporary && ALL_PLATFORMS.includes(temporary.platform) && typeof temporary.id === 'string' && temporary.id.length < 100 && Number.isFinite(temporary.startedAt) && Number.isFinite(temporary.endsAt) && temporary.endsAt > temporary.startedAt && temporary.endsAt - temporary.startedAt <= longestAccessMinutes(temporary.kind) * 60_000
+    && (temporary.kind === undefined || temporary.kind === 'break' || temporary.kind === 'post' || temporary.kind === 'group');
   return { ...current, launchDestination: raw.launchDestination === 'instagram' || raw.launchDestination === 'youtube' || raw.launchDestination === 'tiktok' ? raw.launchDestination : 'home', nativeApps: Array.isArray(raw.nativeApps) ? [...new Set(raw.nativeApps.filter((app) => ALL_PLATFORMS.includes(app)))] : [], sleep: validateSleepPlan(raw.sleep) ? raw.sleep : defaultSleepPlan, temporary: validTemporary ? temporary : null, liveActivity: raw.liveActivity === true,
     adultFilter: raw.adultFilter === true, uninstallProtection: raw.uninstallProtection === true, grayscale: raw.grayscale === true,
     dailyLimits: validDailyLimits(raw.dailyLimits), sessionLimits: validSessionLimits(raw.sessionLimits),

@@ -1,6 +1,9 @@
-import { FAMILY_ENABLED, PRO_ENABLED } from '../config/release';
+import { FAMILY_ENABLED, PRO_ENABLED, TOGETHER_ENABLED } from '../config/release';
 import { useFamilyStore } from '../store/familyStore';
 import { startFamilySync } from '../services/family/deviceSync';
+import { startTogetherSync } from '../services/together/sync';
+import { InviteCatcher } from '../features/together/InviteCatcher';
+import { TogetherPushOpener } from '../features/together/TogetherPushOpener';
 import { startSupervisionNotice } from '../services/family/monitoringNotice';
 import { startFamilyAnalyticsGate } from '../services/family/analyticsGate';
 import { FamilyNotice } from '../features/family/FamilyNotice';
@@ -38,7 +41,7 @@ import { useNativeAppHandoff } from '../hooks/useNativeAppHandoff';
 import { AnalyticsObserver } from '../components/AnalyticsObserver';
 import { startSettingsSync } from '../services/backend/settingsSyncRuntime';
 import { BrowserLayer } from '../features/webview/BrowserLayer';
-import { OnboardingPaywall } from '../features/onboarding/OnboardingPaywall';
+import { OnboardingFollowUp } from '../features/onboarding/OnboardingFollowUp';
 import { useOnboardingStore } from '../store/onboardingStore';
 import { takeReturningSignIn } from '../features/auth/navigation';
 import { SupportReplyOpener } from '../features/support/SupportReplyOpener';
@@ -126,6 +129,7 @@ export default function RootLayout() {
     const wellbeingChanges = useWellbeingStore.subscribe(reconcileNative);
     const familyChanges = useFamilyStore.subscribe((state, previous) => { if (state.supervision !== previous.supervision || state.role !== previous.role) reconcileNative(); });
     const stopFamilySync = startFamilySync();
+    const stopTogetherSync = startTogetherSync();
     const stopSupervisionNotice = startSupervisionNotice();
     const entitlementChanges = useSubscriptionStore.subscribe((next, previous) => {
       if (next.isPro !== previous.isPro || next.isInitialized !== previous.isInitialized) {
@@ -151,10 +155,10 @@ export default function RootLayout() {
       if (PRO_ENABLED && data?.kind === 'strict-mode-end') router.push('/strict-mode');
       if (data?.kind === 'wellbeing') router.push('/(tabs)/focus');
     });
-    return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
+    return () => { stopAnalyticsGate(); familyChanges(); stopFamilySync(); stopTogetherSync(); stopSupervisionNotice(); stopSettingsSync(); nativeHydration(); appNativeHydration(); appChanges(); wellbeingChanges(); entitlementChanges(); stopHydrationListener(); clearInterval(reconcileTimer); appStateListener.remove(); supportPush(); pushTokenListener.remove(); notificationListener.remove(); };
   }, [hydrated]);
   if ((!fontsLoaded && !fontError) || !hydrated || !account.ready) return <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center' }}><ActivityIndicator accessibilityLabel={i18n.t('cloudAuth.loading')} /></View>;
-  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingPaywall enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
+  return <SafeAreaProvider><View style={{ flex: 1 }} onTouchEnd={perfLogsEnabled ? recordTap : undefined}><AnalyticsObserver /><FamilyNotice /><AccessSheet /><NativeHandoff enabled={appAllowed} /><OnboardingFollowUp enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /><SupportReplyOpener enabled={Boolean(account.user) && !account.recoveryRequired && isBackendConfigured()} />{TOGETHER_ENABLED ? <InviteCatcher enabled={appAllowed && familyRole === 'none' && Boolean(account.user)} /> : null}<TogetherPushOpener enabled={TOGETHER_ENABLED && appAllowed && familyRole === 'none'} /><ScreenStatusBar /><Stack screenOptions={{ headerShown: false, statusBarStyle: c.isDark ? 'light' : 'dark', statusBarHidden: false, contentStyle: { backgroundColor: c.background }, animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: 280 }}>
     <Stack.Screen name="index" /><Stack.Screen name="+not-found" /><Stack.Screen name="start" />
     {/* redirectTo takes the name of a screen in this Stack. A link ("/start") is deprecated and showed an empty screen first. */}
     <Stack.Protected guard={!completed} redirectTo="start">
@@ -174,6 +178,8 @@ export default function RootLayout() {
     </Stack.Protected>
     <Stack.Protected guard={appAllowed} redirectTo="start">
       <Stack.Screen name="(tabs)" />
+      {/* The last onboarding step. It opens on Home once the account exists, so a blocked app never leaves someone without Vaqtim. */}
+      <Stack.Screen name="onboarding/protect" options={{ gestureEnabled: false }} />
       <Stack.Screen name="app-settings/[appId]" />
       {/* The page is drawn by BrowserLayer above the stack, so this route must not be a native modal, which would cover it. */}
       <Stack.Screen name="browser/[appId]" options={{ animation: 'fade', animationDuration: 120, statusBarHidden: Platform.OS === 'ios' }} />
@@ -190,6 +196,10 @@ export default function RootLayout() {
       {/* Vaqtim Family, parent's phone. */}
       <Stack.Protected guard={FAMILY_ENABLED && Boolean(account.user) && familyRole === 'none'} redirectTo="(tabs)">
         <Stack.Screen name="family/index" /><Stack.Screen name="family/add-child" /><Stack.Screen name="family/child/[childId]" /><Stack.Screen name="family/pair/[childId]" />
+      </Stack.Protected>
+      {/* Vaqtim Together: groups of friends. A phone a parent supervises has none. */}
+      <Stack.Protected guard={TOGETHER_ENABLED && Boolean(account.user) && isBackendConfigured() && familyRole === 'none'} redirectTo="(tabs)">
+        <Stack.Screen name="onboarding/together" /><Stack.Screen name="together/break" /><Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="(tabs)">
         <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 24 }} />

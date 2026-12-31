@@ -34,6 +34,19 @@ export function paywallBenefits(tier: PaidTier, access: Record<string, string> =
   return BENEFITS[tier].filter((benefit) => !benefit.feature || access[benefit.feature] === 'pro');
 }
 
+/** The plans the page offers. While Family is hidden (`FAMILY_ENABLED`), Pro is sold alone. */
+export function paywallTiers(familyOn: boolean): PaidTier[] {
+  return familyOn ? ['pro', 'family'] : ['pro'];
+}
+
+/**
+ * Whether this plan may be sold to this account. While Family is hidden, someone who still has a Family plan is not
+ * sold Pro: Family already includes it, so the purchase would only be a downgrade.
+ */
+export function canSellTier(tier: PaidTier, current: 'free' | PaidTier | undefined, familyOn: boolean): boolean {
+  return paywallTiers(familyOn).includes(tier) && (familyOn || current !== 'family');
+}
+
 /** The plan the page opens on. Family includes Pro, so a Family subscriber is never opened on a Pro offer. */
 export function startingTier(asked: string | undefined, current: 'free' | PaidTier | undefined): PaidTier {
   return asked === 'family' || current === 'family' ? 'family' : 'pro';

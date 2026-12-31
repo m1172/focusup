@@ -11,8 +11,8 @@ export type SleepPlan = {
   allowedApps: SocialAppId[];
   notify: boolean;
 };
-/** A break (Pro) or Post mode (free, a few short ones a day for posting in the real app). */
-export type TemporaryAccess = { id: string; platform: SocialAppId; startedAt: number; endsAt: number; kind?: 'break' | 'post' };
+/** A break (Pro), Post mode (free, a few short ones a day for posting in the real app) or a one-day group break (free, Vaqtim Together). */
+export type TemporaryAccess = { id: string; platform: SocialAppId; startedAt: number; endsAt: number; kind?: 'break' | 'post' | 'group' };
 export type NativeProtectionPlan = {
   schemaVersion: 1;
   locale: 'uz' | 'ru' | 'en';

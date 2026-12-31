@@ -2,8 +2,8 @@ import { Tabs } from 'expo-router';
 import { BottomNavigation, type TabKey } from '../../components/BottomNavigation';
 import { useAppTheme } from '../../theme';
 
-const routeToTab: Record<string, TabKey> = { index: 'home', focus: 'protect', children: 'children', statistics: 'stats', settings: 'settings' };
-const tabToRoute: Record<TabKey, string> = { home: 'index', protect: 'focus', children: 'children', stats: 'statistics', settings: 'settings' };
+const routeToTab: Record<string, TabKey> = { index: 'home', focus: 'protect', together: 'together', children: 'children', statistics: 'stats', settings: 'settings' };
+const tabToRoute: Record<TabKey, string> = { home: 'index', protect: 'focus', together: 'together', children: 'children', stats: 'statistics', settings: 'settings' };
 
 export default function TabLayout() {
   const c = useAppTheme();
@@ -13,6 +13,7 @@ export default function TabLayout() {
   >
     <Tabs.Screen name="index" />
     <Tabs.Screen name="focus" />
+    <Tabs.Screen name="together" />
     <Tabs.Screen name="children" />
     <Tabs.Screen name="statistics" />
     <Tabs.Screen name="settings" />

@@ -1,11 +1,16 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, createElement, type ComponentType, type ReactElement } from 'react';
-import { router, Slot } from 'expo-router';
+import { act, createElement, useEffect, type ComponentType, type ReactElement } from 'react';
+import { router, Slot, usePathname } from 'expo-router';
 import RootLayout from '../../../app/_layout';
 import type { SessionState } from '../../../services/backend/sessionManager';
 import type { FamilyRole } from '../../../store/familyStore';
 import { useOnboardingStore } from '../../../store/onboardingStore';
+import { useProtectionStatusStore } from '../../../store/protectionStatusStore';
+import { useTogetherStore } from '../../../store/togetherStore';
+import { protectionBridge } from '../../../services/protection/nativeBridge';
+import { leaveProtectStep } from '../../onboarding/afterOnboarding';
+import { openGroup } from '../../together/openGroup';
 import { useEntryRedirect } from '../useEntryRedirect';
 import { useLeaveWhenSignedIn } from '../useLeaveWhenSignedIn';
 
@@ -26,7 +31,10 @@ const { inMemoryContext } = require('expo-router/build/testing-library/context-s
 const { navigationRef } = require('expo-router/build/global-state/navigationRef') as { navigationRef: { getRootState: () => { routes: { state?: NavigationState }[] } } };
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-jest.mock('../../../config/release', () => ({ PRO_ENABLED: true, FAMILY_ENABLED: true }));
+let mockTogetherEnabled = true;
+let mockLink: string | null = null;
+jest.mock('../../../config/release', () => ({ PRO_ENABLED: true, FAMILY_ENABLED: true, get TOGETHER_ENABLED() { return mockTogetherEnabled; } }));
+jest.mock('expo-linking', () => ({ ...jest.requireActual<object>('expo-linking'), useLinkingURL: () => mockLink }));
 jest.mock('../../../store/accountStore', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- Jest mock factories cannot capture module imports.
   const { create } = require('zustand') as typeof import('zustand');
@@ -34,20 +42,22 @@ jest.mock('../../../store/accountStore', () => {
   const useAccountStore = Object.assign((select: (account: object) => unknown = (account) => account) => mockPhone((state) => select(state.account)), { subscribe: () => () => undefined, getState: () => mockPhone.getState().account });
   return { mockPhone, useAccountStore };
 });
+function MockPathReader() { const pathname = usePathname(); useEffect(() => { shownPath = pathname; }, [pathname]); return null; }
 let mockLaunchDestination = 'home';
+let mockApps: object = {};
 // A function, because the mocks below run before this file's constants exist.
 function mockIdleStore() { return { subscribe: () => () => undefined, persist: { hasHydrated: () => false, onFinishHydration: () => () => undefined } }; }
 jest.mock('../../../store/appStore', () => ({ useAppStore: Object.assign((select: (value: object) => unknown) => {
   const completed = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.completed);
-  return select({ selectedLanguage: 'en', themeMode: 'system', onboardingCompleted: completed });
+  return select({ selectedLanguage: 'en', themeMode: 'system', onboardingCompleted: completed, apps: mockApps });
 }, mockIdleStore(), { getState: () => {
   const { mockPhone } = jest.requireMock('../../../store/accountStore');
-  return { onboardingCompleted: mockPhone.getState().completed, completeOnboarding: () => mockPhone.setState({ completed: true }) };
+  return { apps: mockApps, onboardingCompleted: mockPhone.getState().completed, completeOnboarding: () => mockPhone.setState({ completed: true }) };
 } }) }));
 jest.mock('../../../store/familyStore', () => ({ useFamilyStore: Object.assign((select: (value: object) => unknown) => {
   const role = jest.requireMock('../../../store/accountStore').mockPhone((state: Phone) => state.role);
   return select({ role });
-}, mockIdleStore(), { getState: () => ({ role: 'none' }) }) }));
+}, mockIdleStore(), { getState: () => ({ role: 'none' }) }), isFamilyDevice: () => false }));
 jest.mock('../../../store/wellbeingStore', () => ({ useWellbeingStore: Object.assign(mockIdleStore(), { getState: () => ({ launchDestination: mockLaunchDestination }) }) }));
 jest.mock('../../../store/subscriptionStore', () => ({ useSubscriptionStore: Object.assign({ getState: () => ({ initialize: async () => undefined, isInitialized: false }) }, mockIdleStore()) }));
 jest.mock('../../../hooks/useLaunchReadiness', () => ({ useLaunchReadiness: () => true }));
@@ -71,13 +81,14 @@ jest.mock('../../../services/performance/tapTiming', () => ({ perfLogsEnabled: f
 jest.mock('../../../i18n', () => ({ __esModule: true, default: { language: 'en', t: (key: string) => key } }));
 jest.mock('../../../theme', () => ({ useAppTheme: () => ({ background: '#fff', isDark: false }) }));
 jest.mock('../../../components/ScreenStatusBar', () => ({ ScreenStatusBar: () => null }));
-jest.mock('../../../components/AnalyticsObserver', () => ({ AnalyticsObserver: () => null }));
+jest.mock('../../../components/AnalyticsObserver', () => ({ AnalyticsObserver: MockPathReader }));
 jest.mock('../../../components/AppErrorBoundary', () => ({ AppErrorBoundary: ({ error }: { error: Error }) => { throw error; } }));
 jest.mock('../../../features/family/FamilyNotice', () => ({ FamilyNotice: () => null }));
 jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () => null }));
 jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
 jest.mock('../../../features/webview/browserUserAgent', () => ({ loadBrowserUserAgent: async () => undefined }));
 jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
+jest.mock('../../../features/together/TogetherPushOpener', () => ({ TogetherPushOpener: () => null }));
 jest.mock('../../../features/support/push', () => ({ syncSupportPush: async () => undefined }));
 jest.mock('react-native-gesture-handler', () => ({}));
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
@@ -114,6 +125,9 @@ const stack = () => {
   return root ? root.routes.slice(0, root.index + 1).map((route) => route.name) : [];
 };
 const shown = () => stack().at(-1);
+let shownPath = '';
+/** The address of the shown screen, tabs included. */
+const path = () => shownPath;
 
 async function open(person: Phone, location: string, followLaunchScreen = false) {
   // As in the app: the layout shows a spinner until the saved account is loaded.
@@ -163,6 +177,8 @@ test.each<[string, keyof typeof people, string, string]>([
   ['a supervised child', 'child', '/family/connect', 'family/supervised'],
   ['a supervised child', 'child', '/family/add-child', '(tabs)'],
   ['a supervised child', 'child', '/strict-mode', '(tabs)'],
+  ['a supervised child', 'child', '/together/create', '(tabs)'],
+  ['a signed-out user', 'signedOut', '/together/join', 'start'],
   ['a supervised child', 'child', '/account', 'start'],
   ['a supervised child', 'child', '/auth/sign-up', 'start'],
   ['a child who is still pairing', 'pendingChild', '/settings', 'start'],
@@ -181,6 +197,7 @@ test.each<[keyof typeof people, string, string]>([
   ['signedIn', '/settings', '(tabs)'],
   ['signedIn', '/family', 'family/index'],
   ['signedIn', '/strict-mode', 'strict-mode'],
+  ['signedIn', '/together/join', 'together/join'],
   ['recovery', '/account', 'account'],
   ['child', '/family/supervised', 'family/supervised'],
   ['pendingChild', '/family/connect', 'family/connect'],
@@ -244,7 +261,7 @@ test('a refreshed session leaves the open screen alone while the launch screen i
   expect(stack()).toEqual(['index', '(tabs)', 'account']);
 });
 
-describe('the paywall after onboarding', () => {
+describe('after onboarding', () => {
   const paywalls = () => stack().filter((name) => name === 'pro').length;
   const paywallPending = () => useOnboardingStore.getState().paywallPending;
   /** plan.tsx: the answers are saved first, then someone without an account goes on to the account step. */
@@ -262,7 +279,16 @@ describe('the paywall after onboarding', () => {
     for (const step of ['/onboarding/age', '/onboarding/plan'] as const) await act(async () => { router.push(step); });
     await act(async () => { useOnboardingStore.getState().commit(true); phone.setState({ completed: true }); router.replace('/'); });
   };
-  afterEach(async () => { mockLaunchDestination = 'home'; await act(async () => { useOnboardingStore.getState().clearPaywall(); }); });
+  // The choice between a group and solo has its own tests below; the others look at what follows it.
+  beforeEach(() => { mockTogetherEnabled = false; });
+  afterEach(async () => {
+    mockLaunchDestination = 'home'; mockTogetherEnabled = true; mockLink = null;
+    await act(async () => {
+      const onboarding = useOnboardingStore.getState();
+      onboarding.clearPaywall(); onboarding.clearProtectStep(); onboarding.clearTogetherStep();
+      useTogetherStore.setState({ pendingInvite: null });
+    });
+  });
 
   test.each([
     ['a new user signs up from onboarding', signUpFromOnboarding],
@@ -334,5 +360,122 @@ describe('the paywall after onboarding', () => {
     await act(async () => { phone.setState({ account: signedIn, completed: true }); });
     expect(shown()).toBe('(tabs)');
     expect(paywalls()).toBe(0);
+  });
+
+  describe('with groups switched on', () => {
+    beforeEach(() => { mockTogetherEnabled = true; });
+    const pendingInvite = () => useTogetherStore.getState().pendingInvite;
+
+    test.each([
+      ['a new user signs up from onboarding', signUpFromOnboarding],
+      ['a signed-in user finishes the plan', finishPlanSignedIn],
+    ])('offers a group or solo once when %s; Back means solo, and the paywall follows', async (_label, finish) => {
+      await finish();
+      expect(stack()).toEqual(['(tabs)', 'onboarding/together']);
+      // Closing the app here means solo too.
+      expect(useOnboardingStore.getState().togetherPending).toBe(false);
+      expect(paywallPending()).toBe(true);
+      await act(async () => { router.back(); });
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+      await act(async () => { router.back(); });
+      expect(stack()).toEqual(['(tabs)']);
+    });
+
+    test('the paywall waits until someone who picked a group leaves the group tab', async () => {
+      await signUpFromOnboarding();
+      await act(async () => { router.replace('/together/create'); });
+      expect(stack()).toEqual(['(tabs)', 'together/create']);
+      await act(async () => { openGroup(); });
+      expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+      await act(async () => { router.navigate('/'); });
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+    });
+
+    test.each(['/', '/settings', '/support', '/browser/instagram', '/together/join'])('opens the group tab from %s without a second copy of the tabs', async (from) => {
+      await open(people.signedIn, '/', true);
+      await act(async () => { router.push(from as '/'); });
+      await act(async () => { openGroup(); });
+      expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+    });
+
+    test('opens the group tab when the app started on another screen', async () => {
+      await open(people.signedIn, '/together/join');
+      await act(async () => { openGroup(); });
+      expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+    });
+
+    test('someone who finished onboarding before never sees the choice', async () => {
+      await open(people.signedIn, '/', true);
+      expect(stack()).toEqual(['(tabs)']);
+    });
+
+    test('keeps an invite opened before sign-in and opens it instead of the choice', async () => {
+      mockLink = 'focusup://together/join?code=ABCDEFGH';
+      await open(people.newUser, '/', true);
+      expect(pendingInvite()).toBe('ABCDEFGH');
+      // The person comes back later, without the link.
+      await act(async () => { renderer?.unmount(); });
+      mockLink = null;
+      await signUpFromOnboarding();
+      expect(stack()).toEqual(['(tabs)', 'together/join']);
+      expect(pendingInvite()).toBeNull();
+      await act(async () => { router.back(); });
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+    });
+
+    test('an invite the router already opened does not open again on Home', async () => {
+      mockLink = 'focusup://together/join?code=ABCDEFGH';
+      await open(people.signedIn, '/together/join?code=ABCDEFGH');
+      expect(shown()).toBe('together/join');
+      await act(async () => { router.replace('/(tabs)'); });
+      expect(stack()).toEqual(['(tabs)']);
+    });
+
+    test('an invite never opens on a supervised phone', async () => {
+      mockLink = 'focusup://together/join?code=ABCDEFGH';
+      await open(people.child, '/', true);
+      expect(stack()).toEqual(['(tabs)']);
+    });
+  });
+
+  describe('on a phone that can block apps', () => {
+    const phoneStatus = { supported: true, authorized: true, selectedCount: 1, active: true, selectedPlatforms: ['instagram' as const] };
+    let getStatus: jest.SpyInstance;
+    beforeEach(() => {
+      useProtectionStatusStore.setState({ checked: false });
+      getStatus = jest.spyOn(protectionBridge, 'getStatus').mockResolvedValue(phoneStatus);
+    });
+    afterEach(() => {
+      getStatus.mockRestore();
+      mockApps = {};
+      useProtectionStatusStore.setState({ checked: false, status: { supported: false, authorized: false, selectedCount: 0, active: false } });
+    });
+
+    test.each([
+      ['a new user signs up from onboarding', signUpFromOnboarding],
+      ['a signed-in user finishes the plan', finishPlanSignedIn],
+    ])('the protection step opens on top of Home when %s, and the paywall follows it once', async (_label, finish) => {
+      await finish();
+      expect(stack()).toEqual(['(tabs)', 'onboarding/protect']);
+      expect(paywallPending()).toBe(true);
+      await act(async () => { leaveProtectStep(); });
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+      await act(async () => { router.back(); });
+      expect(stack()).toEqual(['(tabs)']);
+    });
+
+    test('the step comes back when the app was closed before it was answered', async () => {
+      await signUpFromOnboarding();
+      await act(async () => { renderer?.unmount(); });
+      await open(people.signedIn, '/', true);
+      expect(shown()).toBe('onboarding/protect');
+    });
+
+    test('is skipped when an app is already protected', async () => {
+      mockApps = { instagram: { enabled: true, filters: { reels: true }, blockNativeApp: true } };
+      await signUpFromOnboarding();
+      expect(stack()).toEqual(['(tabs)', 'pro']);
+      expect(useOnboardingStore.getState().protectPending).toBe(false);
+    });
   });
 });

@@ -20,6 +20,11 @@ export function isSupportReply(notification: Notifications.Notification | null |
   return notification?.request.content.data?.kind === SUPPORT_REPLY_KIND;
 }
 
+/** A message, a break or "your group is ready" in Vaqtim Together (backend/src/together.ts). It uses the same device token. */
+export function isTogetherPush(notification: Notifications.Notification | null | undefined): boolean {
+  return notification?.request.content.data?.kind === 'together';
+}
+
 async function read(): Promise<Saved> {
   try {
     const value: unknown = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY)) ?? '{}');

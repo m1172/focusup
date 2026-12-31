@@ -1,7 +1,8 @@
+import { TOGETHER_ENABLED } from '../config/release';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { ONBOARDING_APPS, type OnboardingAppId } from '../features/onboarding/dayBudget';
+import { ONBOARDING_APPS } from '../features/onboarding/dayBudget';
 import type { MeasuredUsage } from '../services/device-usage/androidUsage';
 
 /**
@@ -27,8 +28,12 @@ type OnboardingState = {
   referralCode: string;
   /** When the user held the commit button. */
   committedAt: number | null;
+  /** Offer to protect an app once after onboarding finishes. */
+  protectPending: boolean;
   /** Show the paywall once after onboarding finishes (only set while Pro is on). */
   paywallPending: boolean;
+  /** Set by commit() when groups are on: the choice between a group and solo has not been shown yet. */
+  togetherPending: boolean;
   setShortFormMinutes: (minutes: number) => void;
   setMeasured: (usage: MeasuredUsage) => void;
   chooseEstimate: () => void;
@@ -39,10 +44,12 @@ type OnboardingState = {
   setGoals: (goals: string[]) => void;
   setReferralCode: (code: string) => void;
   commit: (paywall: boolean) => void;
+  clearProtectStep: () => void;
+  clearTogetherStep: () => void;
   clearPaywall: () => void;
 };
 
-type Persisted = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured' | 'measuredAt' | 'cut' | 'age' | 'reasons' | 'tried' | 'goals' | 'referralCode' | 'committedAt' | 'paywallPending'>;
+type Persisted = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured' | 'measuredAt' | 'cut' | 'age' | 'reasons' | 'tried' | 'goals' | 'referralCode' | 'committedAt' | 'protectPending' | 'togetherPending' | 'paywallPending'>;
 
 export const ONBOARDING_STORE_VERSION = 5;
 
@@ -67,6 +74,8 @@ export function migrateOnboarding(persisted: unknown, version: number): Partial<
     goals: strings(old.goals),
     referralCode: typeof old.referralCode === 'string' ? old.referralCode : '',
     committedAt: old.committedAt ?? null,
+    protectPending: false,
+    togetherPending: false,
     paywallPending: false,
   };
 }
@@ -83,6 +92,8 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   goals: [],
   referralCode: '',
   committedAt: null,
+  protectPending: false,
+  togetherPending: false,
   paywallPending: false,
   setShortFormMinutes: (shortFormMinutes) => set({ shortFormMinutes, source: 'estimate' }),
   setMeasured: (measured) => set({ measured, measuredAt: Date.now(), source: 'measured' }),
@@ -93,13 +104,15 @@ export const useOnboardingStore = create<OnboardingState>()(persist((set) => ({
   setTried: (tried) => set({ tried }),
   setGoals: (goals) => set({ goals }),
   setReferralCode: (referralCode) => set({ referralCode }),
-  commit: (paywall) => set({ committedAt: Date.now(), paywallPending: paywall }),
+  commit: (paywall) => set({ committedAt: Date.now(), protectPending: true, togetherPending: TOGETHER_ENABLED, paywallPending: paywall }),
+  clearProtectStep: () => set({ protectPending: false }),
+  clearTogetherStep: () => set({ togetherPending: false }),
   clearPaywall: () => set({ paywallPending: false }),
 }), {
   name: 'focusup-onboarding-v1',
   storage: createJSONStorage(() => AsyncStorage),
   version: ONBOARDING_STORE_VERSION,
-  partialize: ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, paywallPending }): Persisted => ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, paywallPending }),
+  partialize: ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, protectPending, togetherPending, paywallPending }): Persisted => ({ source, shortFormMinutes, measured, measuredAt, cut, age, reasons, tried, goals, referralCode, committedAt, protectPending, togetherPending, paywallPending }),
   migrate: (persisted, version) => migrateOnboarding(persisted, version) as OnboardingState,
 }));
 
@@ -109,11 +122,6 @@ type Answers = Pick<OnboardingState, 'source' | 'shortFormMinutes' | 'measured'>
 export function totalMinutes(state: Answers) {
   if (state.source === 'measured' && state.measured) return ONBOARDING_APPS.reduce((sum, id) => sum + (state.measured?.minutes[id] ?? 0), 0);
   return state.shortFormMinutes;
-}
-
-/** Per-app minutes when measured; empty for the single-question estimate. */
-export function measuredMinutes(state: Answers): Partial<Record<OnboardingAppId, number>> {
-  return state.source === 'measured' && state.measured ? state.measured.minutes : {};
 }
 
 /** Adds `key` to a multi-select answer, or removes it when already picked. `only` keys clear the rest. */
