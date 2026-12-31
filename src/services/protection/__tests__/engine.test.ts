@@ -82,7 +82,37 @@ describe('local protection policy', () => {
 
   it('blocks the original app from its own switch, independent of the feed filter', () => {
     expect(shortVideoBlockedApps({ instagram: { enabled: true, filters: { reels: true }, blockNativeApp: false } })).toEqual([]);
-    expect(shortVideoBlockedApps({ youtube: { enabled: false, filters: {}, blockNativeApp: true } })).toEqual(['youtube']);
+    expect(shortVideoBlockedApps({ youtube: { enabled: true, filters: {}, blockNativeApp: true } })).toEqual(['youtube']);
+  });
+
+  describe('an app that is off on the Protect tab is never blocked', () => {
+    const allDay: FocusSchedule = { id: 'day', name: 'Day', enabled: true, start: '00:00', end: '23:59', weekdays: [0, 1, 2, 3, 4, 5, 6], apps: ['instagram', 'youtube', 'tiktok'] };
+    const sleep = { ...defaultSleepPlan, enabled: true };
+    const limits = { instagram: 15, youtube: 30, tiktok: 45 };
+    const planFor = (filterBlocked: ('instagram' | 'youtube' | 'tiktok')[], routines = [allDay]) => buildNativePlan({ ...input, baseline: [], filterBlocked, routines, sleep, dailyLimits: limits, isPro: false });
+
+    it.each(['instagram', 'youtube', 'tiktok'] as const)('%s: a used-up daily limit, a schedule and sleep leave the real app open', (app) => {
+      const others = (['instagram', 'youtube', 'tiktok'] as const).filter((id) => id !== app);
+      const plan = planFor(others);
+      expect(plan.baseline).toEqual(others);
+      expect(plan.dailyLimits).not.toHaveProperty(app);
+      expect(Object.keys(plan.dailyLimits)).toEqual(others);
+      expect(plan.routines.map((item) => item.id)).toEqual(['day', 'focusup-sleep']);
+      expect(plan.routines.every((item) => !item.apps.includes(app))).toBe(true);
+      expect(plan.routines.every((item) => others.every((id) => item.apps.includes(id)))).toBe(true);
+    });
+    it('keeps every rule for apps that are on', () => {
+      const plan = planFor(['instagram', 'youtube', 'tiktok']);
+      expect(plan.dailyLimits).toEqual(limits);
+      expect(plan.routines.every((item) => item.apps.length === 3)).toBe(true);
+    });
+    it('keeps an app closed during a Hard Mode routine, which also shows it as on', () => {
+      const plan = buildNativePlan({ ...input, baseline: [], filterBlocked: [], routines: [{ ...allDay, strict: true }] });
+      expect(plan.routines[0].apps).toEqual(['instagram', 'youtube', 'tiktok']);
+    });
+    it('ignores a leftover block switch once the app is off', () => {
+      expect(shortVideoBlockedApps({ instagram: { enabled: false, filters: { reels: true }, blockNativeApp: true } })).toEqual([]);
+    });
   });
 
   it('lists website domains only for apps whose website switch is on', () => {

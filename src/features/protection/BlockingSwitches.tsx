@@ -27,6 +27,7 @@ type Props = {
 export function BlockingSwitches({ appId, name, feature, locked, onLockedPress, onRequestTurnOff }: Props) {
   const { t } = useTranslation();
   const setBlocking = useAppStore((state) => state.setBlocking);
+  const setAppEnabled = useAppStore((state) => state.setAppEnabled);
   const nativeOn = useAppStore((state) => shortVideoBlockedApps({ [appId]: state.apps[appId] }).includes(appId));
   const websiteOn = useAppStore((state) => Boolean(state.apps[appId]?.blockWebsite));
   const [busy, setBusy] = useState<BlockingSwitch | null>(null);
@@ -39,7 +40,8 @@ export function BlockingSwitches({ appId, name, feature, locked, onLockedPress, 
   const turnOnNative = () => {
     setBusy('blockNativeApp');
     void enableAfterNativeBlock(appId, name, feature, (blocked) => {
-      if (blocked) setBlocking(appId, 'blockNativeApp', true);
+      // Same switch as on the Protect tab, so both always show the same state.
+      if (blocked) { setBlocking(appId, 'blockNativeApp', true); setAppEnabled(appId, true); }
       else Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.nativeUnavailable'));
     })
       .catch(() => Alert.alert(t('wellbeing.nativeTitle'), t('wellbeing.failed')))

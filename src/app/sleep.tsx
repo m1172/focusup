@@ -79,6 +79,7 @@ export default function SleepScreen() {
 
     <GroupLabel title={t('simple.sleep.appsTitle')} />
     <ListCard><PlatformPicker value={sleep.apps} onChange={(apps) => setSleep((current) => ({ ...current, apps }))} /></ListCard>
+    <Text style={{ paddingHorizontal: 4, color: c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{t('ui.protectFirstNote')}</Text>
 
     <ListCard>
       <SettingRow last title={t('simple.sleep.notify')} right={<Toggle label={t('simple.sleep.notify')} value={sleep.notify} onChange={(notify) => {
