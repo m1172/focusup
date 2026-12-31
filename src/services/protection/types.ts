@@ -54,6 +54,8 @@ export type NativeProtectionBridge = {
   selectApps(platform: string): Promise<number>;
   applyPlan(json: string): Promise<void>;
   clearBrowserData(): Promise<boolean>;
+  /** Android: writes the browser's cookies to disk now. Missing in older builds. */
+  saveBrowserCookies?: () => Promise<void>;
   /** Builds before the account switcher do not have these three. Cookies cross as a JSON string. */
   supportsSecureCookies?: () => boolean;
   getSiteCookies?: (domain: string) => Promise<string>;
