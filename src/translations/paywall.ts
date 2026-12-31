@@ -4,6 +4,7 @@ export const paywallTranslations = {
     tier: { pro: 'Pro', family: 'Family' },
     forWhom: { pro: 'O‘zim uchun', family: 'Farzandlarim uchun' },
     headline: {
+      filters: 'Ilovalarda faqat keragi qolsin',
       pro: 'O‘zingizga bergan so‘zda turing',
       hardMode: 'Qattiq rejim bilan so‘zingizda turing',
       breaks: 'Tanaffus oling, keyin yana yopiladi',
@@ -19,11 +20,12 @@ export const paywallTranslations = {
     personal: 'Maqsadingiz: yiliga taxminan {{hours}} qaytarish.',
     benefitsTitle: { pro: 'Pro nima beradi', family: 'Family nima beradi' },
     benefits: {
+      filters: { title: 'Instagram, YouTube va TikTok uchun ko‘proq filtr', body: 'Izohlar, qidiruvdagi postlar va videolarni yashiring yoki faqat xabarlarni qoldiring.' },
+      session: { title: 'Bir martalik vaqt limiti', body: 'Ilova siz tanlagan 5–30 daqiqadan keyin yopiladi.' },
       hardMode: { title: 'Qattiq rejim', body: 'Blokni bir tegish bilan o‘chirib bo‘lmaydi.' },
       breaks: { title: 'Tanaffuslar', body: 'Kuniga 2 marta 5, 10 yoki 15 daqiqaga ochasiz. Keyin yana yopiladi.' },
       apps: { title: 'Boshqa ilovalarni bloklash', body: 'O‘zingiz tanlagan boshqa ilovalar ham yopiladi.' },
       statistics: { title: 'To‘liq statistika', body: 'Hafta, oy va yil bo‘yicha ko‘rasiz.' },
-      comments: { title: 'YouTube izohlarini yashirish', body: 'Videoni ko‘rasiz, izohlarga berilib ketmaysiz.' },
       parentPro: { title: 'Sizga Pro', body: 'Pro’dagi hamma narsa sizning telefoningizda ishlaydi.' },
       children: { title: 'Uchtagacha farzand', body: 'Har bir farzandga bitta telefon.' },
       rules: { title: 'Limit va jadvallar', body: 'Uyqu, dars vaqti va kunlik limitni o‘zingiz qo‘yasiz.' },
@@ -51,14 +53,15 @@ export const paywallTranslations = {
       paid: 'Obuna faol. Endi rozilikni tasdiqlang.',
     },
     hint: {
-      pro: 'Qattiq rejim, tanaffuslar va to‘liq statistika.',
-      family: 'Qattiq rejim, tanaffuslar va farzandlar uchun boshqaruv.',
+      pro: 'Ko‘proq filtr, qattiq rejim, tanaffuslar va to‘liq statistika.',
+      family: 'Ko‘proq filtr, qattiq rejim va farzandlar uchun boshqaruv.',
     },
   },
   ru: {
     tier: { pro: 'Pro', family: 'Family' },
     forWhom: { pro: 'Для меня', family: 'Для моих детей' },
     headline: {
+      filters: 'Оставьте в приложениях только нужное',
       pro: 'Держите слово, которое дали себе',
       hardMode: 'Строгий режим помогает держать слово',
       breaks: 'Сделайте перерыв, потом снова закроется',
@@ -74,11 +77,12 @@ export const paywallTranslations = {
     personal: 'Ваша цель: вернуть около {{hours}} в год.',
     benefitsTitle: { pro: 'Что даёт Pro', family: 'Что даёт Family' },
     benefits: {
+      filters: { title: 'Больше фильтров для Instagram, YouTube и TikTok', body: 'Скрывайте комментарии, публикации в поиске и видео или оставьте только сообщения.' },
+      session: { title: 'Лимит на один заход', body: 'Приложение закроется через 5–30 минут, как вы выберете.' },
       hardMode: { title: 'Строгий режим', body: 'Блокировку нельзя снять одним касанием.' },
       breaks: { title: 'Перерывы', body: 'Открываете на 5, 10 или 15 минут, 2 раза в день. Потом снова закрывается.' },
       apps: { title: 'Блокировка других приложений', body: 'Закрываются и другие приложения, которые вы выберете.' },
       statistics: { title: 'Полная статистика', body: 'Смотрите за неделю, месяц и год.' },
-      comments: { title: 'Скрытие комментариев YouTube', body: 'Смотрите видео и не уходите в комментарии.' },
       parentPro: { title: 'Pro для вас', body: 'Всё из Pro работает на вашем телефоне.' },
       children: { title: 'До трёх детей', body: 'Один телефон на каждого ребёнка.' },
       rules: { title: 'Лимиты и расписания', body: 'Сон, учёбу и дневной лимит задаёте вы.' },
@@ -106,14 +110,15 @@ export const paywallTranslations = {
       paid: 'Подписка активна. Теперь подтвердите согласие.',
     },
     hint: {
-      pro: 'Строгий режим, перерывы и полная статистика.',
-      family: 'Строгий режим, перерывы и управление для детей.',
+      pro: 'Больше фильтров, строгий режим, перерывы и полная статистика.',
+      family: 'Больше фильтров, строгий режим и управление для детей.',
     },
   },
   en: {
     tier: { pro: 'Pro', family: 'Family' },
     forWhom: { pro: 'For me', family: 'For my children' },
     headline: {
+      filters: 'Keep only what you need in each app',
       pro: 'Keep the promise you made to yourself',
       hardMode: 'Keep your word with Hard Mode',
       breaks: 'Take a break, then it closes again',
@@ -129,11 +134,12 @@ export const paywallTranslations = {
     personal: 'Your goal: about {{hours}} back every year.',
     benefitsTitle: { pro: 'What Pro gives you', family: 'What Family gives you' },
     benefits: {
+      filters: { title: 'More filters for Instagram, YouTube and TikTok', body: 'Hide comments, search posts and videos, or keep only messages.' },
+      session: { title: 'Time limit per session', body: 'The app closes after the 5–30 minutes you pick.' },
       hardMode: { title: 'Hard Mode', body: 'The block cannot be turned off with one tap.' },
       breaks: { title: 'Breaks', body: 'Open for 5, 10 or 15 minutes, twice a day. Then it closes again.' },
       apps: { title: 'Block other apps', body: 'Other apps you choose are closed too.' },
       statistics: { title: 'Full statistics', body: 'See your week, month and year.' },
-      comments: { title: 'Hide YouTube comments', body: 'Watch the video without getting pulled into comments.' },
       parentPro: { title: 'Pro for you', body: 'Everything in Pro works on your own phone.' },
       children: { title: 'Up to three children', body: 'One phone for each child.' },
       rules: { title: 'Limits and schedules', body: 'You set bedtime, study time and the daily limit.' },
@@ -161,8 +167,8 @@ export const paywallTranslations = {
       paid: 'Your subscription is active. Now confirm your consent.',
     },
     hint: {
-      pro: 'Hard Mode, breaks and full statistics.',
-      family: 'Hard Mode, breaks and controls for your children.',
+      pro: 'More filters, Hard Mode, breaks and full statistics.',
+      family: 'More filters, Hard Mode and controls for your children.',
     },
   },
 } as const;

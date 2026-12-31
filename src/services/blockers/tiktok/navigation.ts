@@ -1,9 +1,19 @@
-import type { TikTokBlockerConfig } from '../../../types/social';
+import type { TikTokBlockedPage, TikTokBlockerConfig } from '../../../types/social';
 import { tiktokFeedFeature } from './detectors';
 
-export function isBlockedTikTokNavigation(url: string, config: Partial<TikTokBlockerConfig>): boolean {
-  const feature = tiktokFeedFeature(url);
-  return Boolean(feature && config[feature]);
+/**
+ * Which blocked page a link leads to, or null. Takes the saved filters as they are: a Friends switch nobody has set
+ * follows Following, and inbox-only mode closes every feed.
+ */
+export function tiktokBlockedPage(url: string, filters: Partial<TikTokBlockerConfig>): TikTokBlockedPage | null {
+  const page = tiktokFeedFeature(url);
+  if (!page) return null;
+  const blocked = filters.messagesOnly || (page === 'friends' ? filters.friends ?? filters.following : filters[page]);
+  return blocked ? page : null;
+}
+
+export function isBlockedTikTokNavigation(url: string, filters: Partial<TikTokBlockerConfig>): boolean {
+  return tiktokBlockedPage(url, filters) !== null;
 }
 
 /** Injected path listener; blocked feeds fall back to the inbox. */

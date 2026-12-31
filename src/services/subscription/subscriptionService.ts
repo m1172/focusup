@@ -28,6 +28,25 @@ export const FEATURE_ACCESS = {
   dailyLimits: 'free',
   tiktokFollowing: 'free',
   tiktokExplore: 'free',
+  // TikTok's Friends feed was always hidden together with Following, so it stays free.
+  tiktokFriends: 'free',
+  // Extra filters per app (1.1.0). Everything above that was free stays free.
+  instagramSearchPosts: 'pro',
+  instagramComments: 'pro',
+  instagramVideoPosts: 'pro',
+  instagramFavorites: 'pro',
+  instagramSaved: 'pro',
+  instagramReposts: 'pro',
+  instagramAiPosts: 'pro',
+  youtubeSearchOnly: 'pro',
+  youtubeFeedAutoplay: 'pro',
+  tiktokInboxOnly: 'pro',
+  tiktokSearch: 'pro',
+  tiktokComments: 'pro',
+  /** Close the clean browser after a set time in one sitting. The daily limit stays free. */
+  sessionLimit: 'pro',
+  /** YouTube stops by itself after a chosen time. */
+  sleepTimer: 'pro',
   strictMode: 'pro',
   schedules: 'free',
   advancedStatistics: 'pro',

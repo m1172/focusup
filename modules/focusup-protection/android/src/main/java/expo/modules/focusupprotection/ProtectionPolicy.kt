@@ -100,5 +100,10 @@ object ProtectionPolicy {
     }
   }
 
+  /** Whether TikTok's tab bar was found in the installed version. Asked again after every update of the app. */
+  private fun versionOf(context: Context, packageName: String): String = runCatching { context.packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+  fun tabBarSeen(context: Context, packageName: String): Boolean = versionOf(context, packageName).let { it.isNotEmpty() && preferences(context).getString("tabBar.$packageName", "") == it }
+  fun markTabBarSeen(context: Context, packageName: String) { if (!tabBarSeen(context, packageName)) preferences(context).edit().putString("tabBar.$packageName", versionOf(context, packageName)).apply() }
+
   fun feedNotice(context: Context): String = plan(context).optString("feedNotice").take(120)
 }

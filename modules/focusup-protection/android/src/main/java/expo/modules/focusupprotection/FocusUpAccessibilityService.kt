@@ -40,6 +40,7 @@ class FocusUpAccessibilityService : AccessibilityService() {
     event ?: return
     if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
       foregroundPlatform = ProtectionPolicy.platformFor(event.packageName?.toString())
+      if (foregroundPlatform in FeedTab.platforms) FeedTab.isMainScreen(event.className?.toString())?.let { onMainScreen = it; barMissingSince = 0L } else forgetTabs()
       enforce()
       checkFeed(force = true)
       return
@@ -74,7 +75,7 @@ class FocusUpAccessibilityService : AccessibilityService() {
   }
   private fun enforce() {
     val platform = foregroundPlatform ?: return
-    if (!ProtectionPolicy.shouldBlock(this, platform) || System.currentTimeMillis() - lastShieldAt < 1500) return
+    if (!(ProtectionPolicy.shouldBlock(this, platform) || (barUnreadable && ProtectionPolicy.blocksFeed(this, platform))) || System.currentTimeMillis() - lastShieldAt < 1500) return
     lastShieldAt = System.currentTimeMillis()
     runCatching { startActivity(Intent(this, FocusUpShieldActivity::class.java).putExtra("platform", platform).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
   }
@@ -91,6 +92,7 @@ class FocusUpAccessibilityService : AccessibilityService() {
     lastFeedCheckAt = now
     // Whole-app blocking, Post mode and breaks: nothing to close and nothing to cover.
     if (!ProtectionPolicy.blocksFeed(this, platform, now)) { removeCover(); return }
+    if (platform in FeedTab.platforms) { removeCover(); checkFeedTab(platform, now); return }
     val screens = ProtectionPolicy.feedScreens(this, platform)
     val root = if (screens.isEmpty()) null else rootInActiveWindow
     if (root == null || ProtectionPolicy.platformFor(root.packageName?.toString()) != platform) { removeCover(); return }
@@ -104,8 +106,68 @@ class FocusUpAccessibilityService : AccessibilityService() {
     handler.removeCallbacks(recheck)
     handler.postDelayed(recheck, 300)
     handler.postDelayed(recheck, 700)
+    notifyFeedClosed(now)
+  }
+  private fun notifyFeedClosed(now: Long) {
     val notice = ProtectionPolicy.feedNotice(this)
     if (notice.isNotEmpty() && now - lastNoticeAt > 4000) { lastNoticeAt = now; showNotice(notice) }
+  }
+  private var tabBar: AccessibilityNodeInfo? = null
+  private var onMainScreen = false
+  private var barMissingSince = 0L
+  /** The main screen is open but its tab bar can't be found: this version of the app is blocked whole. */
+  private var barUnreadable = false
+  private fun forgetTabs() { tabBar = null; onMainScreen = false; barMissingSince = 0L; barUnreadable = false }
+  /**
+   * TikTok: while the Home tab (For You) is open, open the Inbox tab instead, so messages, posting, search, Friends and
+   * the profile stay usable. This one tap on a tab is the only thing Vaqtim ever taps in another app.
+   */
+  private fun checkFeedTab(platform: String, now: Long) {
+    val root = rootInActiveWindow ?: return
+    if (ProtectionPolicy.platformFor(root.packageName?.toString()) != platform) return
+    val tabs = readTabs(tabBar?.takeIf { runCatching { it.windowId == root.windowId && it.refresh() }.getOrDefault(false) }) ?: findTabs(root)
+    if (tabs == null) {
+      tabBar = null
+      // A dialog or a page over the bar is fine once the bar was seen in this version. Never seen: fail closed.
+      val frame = Rect().also { root.getBoundsInScreen(it) }
+      val covers = frame.width() >= resources.displayMetrics.widthPixels && frame.height() >= resources.displayMetrics.heightPixels * 0.85
+      if (!onMainScreen || !covers || ProtectionPolicy.tabBarSeen(this, root.packageName.toString())) { barMissingSince = 0L; return }
+      if (barMissingSince == 0L) barMissingSince = now
+      if (now - barMissingSince > 6000) { barUnreadable = true; enforce() }
+      return
+    }
+    barMissingSince = 0L; barUnreadable = false
+    ProtectionPolicy.markTabBarSeen(this, root.packageName.toString())
+    val (nodes, items) = tabs
+    val target = FeedTab.tabToOpen(items) ?: return
+    if (now - lastLeaveAt < 500) return
+    lastLeaveAt = now
+    if (!runCatching { nodes[target].performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)) return
+    handler.removeCallbacks(recheck)
+    handler.postDelayed(recheck, 600)
+    notifyFeedClosed(now)
+  }
+  private fun readTabs(bar: AccessibilityNodeInfo?): Pair<List<AccessibilityNodeInfo>, List<FeedTab.Item>>? {
+    if (bar == null || !bar.isVisibleToUser || bar.childCount !in 4..6) return null
+    val nodes = (0 until bar.childCount).map { bar.getChild(it) ?: return null }
+    val items = nodes.map { node -> node.refresh(); val b = Rect().also { node.getBoundsInScreen(it) }; FeedTab.Item(b.left, b.top, b.right, b.bottom, node.isClickable, node.isSelected) }
+    val metrics = android.util.DisplayMetrics().also { @Suppress("DEPRECATION") (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(it) }
+    return if (FeedTab.isBar(items, metrics.widthPixels, metrics.heightPixels)) nodes to items else null
+  }
+  /** Looks only along the bottom edge, and gives up after a fixed number of elements. */
+  private fun findTabs(root: AccessibilityNodeInfo): Pair<List<AccessibilityNodeInfo>, List<FeedTab.Item>>? {
+    val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+    val edge = resources.displayMetrics.heightPixels * 0.85
+    val bounds = Rect()
+    var left = 400
+    while (queue.isNotEmpty() && left-- > 0) {
+      val node = queue.removeFirst()
+      node.getBoundsInScreen(bounds)
+      if (bounds.isEmpty || bounds.bottom < edge || !node.isVisibleToUser) continue
+      if (bounds.top > edge) runCatching { readTabs(node) }.getOrNull()?.let { tabBar = node; return it }
+      for (index in 0 until node.childCount) node.getChild(index)?.let { queue.add(it) }
+    }
+    return null
   }
   private val recheck = Runnable { checkFeed(force = true) }
   private var coverView: View? = null

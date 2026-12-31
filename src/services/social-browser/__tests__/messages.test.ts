@@ -86,3 +86,16 @@ test('credential-bearing events accept only the matching social origin', () => {
   expect(isSocialMessageSource('https://www.instagram.com/', 'instagram')).toBe(true);
   for (const url of ['https://instagram.com.evil.test/', 'https://accounts.google.com/', 'http://instagram.com/', 'https://user@instagram.com/', 'bad']) expect(isSocialMessageSource(url, 'instagram')).toBe(false);
 });
+
+it('accepts the pages and filters added with Pro, each only for its own site', () => {
+  const parse = (type: string, platform: 'instagram' | 'youtube' | 'tiktok', feature: string) => parseSocialWebViewEvent(JSON.stringify({ type, platform, feature, ...(type === 'FILTER_APPLIED' ? { count: 1 } : {}) }), platform);
+  const pages = { instagram: ['comments', 'savedPosts'], youtube: ['searchOnly'], tiktok: ['friends', 'search'] } as const;
+  const filters = { instagram: ['searchPosts', 'comments', 'savedPosts', 'videoPosts', 'reposts', 'aiPosts'], youtube: ['searchOnly', 'feedAutoplay'], tiktok: ['friends', 'search', 'comments'] } as const;
+  for (const platform of ['instagram', 'youtube', 'tiktok'] as const) {
+    for (const feature of pages[platform]) expect(parse('BLOCKED_NAVIGATION', platform, feature)).toEqual({ type: 'BLOCKED_NAVIGATION', platform, feature });
+    for (const feature of filters[platform]) expect(parse('FILTER_APPLIED', platform, feature)).toEqual({ type: 'FILTER_APPLIED', platform, feature, count: 1 });
+  }
+  expect(parse('BLOCKED_NAVIGATION', 'youtube', 'savedPosts')).toBeNull();
+  expect(parse('BLOCKED_NAVIGATION', 'tiktok', 'comments')).toBeNull();
+  expect(parse('BLOCKED_NAVIGATION', 'instagram', 'videoPosts')).toBeNull();
+});

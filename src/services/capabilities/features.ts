@@ -11,11 +11,15 @@ export type FeatureItem = { key: string; status: FeatureStatus; alwaysOn?: boole
 export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pro?: boolean; family?: boolean; together?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
   const paid: { group: FeatureGroup; items: FeatureItem[] }[] = [];
   if (options.pro) paid.push({ group: 'pro', items: [
+    // Website filters: they can miss things when a site changes its page.
+    { key: 'proInstagram', status: 'experimental' },
+    { key: 'proYoutube', status: 'experimental' },
+    { key: 'proTiktok', status: 'experimental' },
+    { key: 'sessionLimit', status: 'available' },
+    { key: 'sleepTimer', status: 'available' },
     { key: 'hardMode', status: 'available' },
     { key: 'breaks', status: 'available' },
     { key: 'extraApps', status: 'available' },
-    // A website filter like the others: it can miss comments when YouTube changes its page.
-    { key: 'youtubeComments', status: 'experimental' },
     { key: 'advancedStats', status: 'available' },
   ] });
   if (options.family) paid.push({ group: 'family', items: [
@@ -43,6 +47,7 @@ export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pr
     { group: 'tiktok', items: [
       { key: 'forYou', status: 'available', alwaysOn: true },
       { key: 'following', status: 'available' },
+      { key: 'friends', status: 'available' },
       { key: 'tiktokExplore', status: 'available' },
     ] },
     { group: 'general', items: [

@@ -19,6 +19,7 @@
       "runtimeVersion": "1.1.0-pro-family",
       "appleTeamId": "GH6PP8FUU8",
       "infoPlist": {
+        "LSApplicationQueriesSchemes": ["snssdk1233"],
         "com.posthog.posthog.CAPTURE_PUSH_NOTIFICATION_OPENED": false,
         "UIViewControllerBasedStatusBarAppearance": true,
         "NSCameraUsageDescription": "Allow the social website to use your camera when you choose to capture or upload media.",

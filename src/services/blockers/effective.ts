@@ -3,17 +3,12 @@ import { supportedAppIds, useAppStore } from '../../store/appStore';
 import { isScheduleActive } from '../schedules/time';
 import { useSubscriptionStore } from '../../store/subscriptionStore';
 import { isRemoteFeatureEnabled } from '../../store/remoteBlockerConfigStore';
-import { canUseFeature, type SubscriptionFeature } from '../subscription/subscriptionService';
+import { canUseFeature, FEATURE_ACCESS } from '../subscription/subscriptionService';
+import { filterFeature, PAGE_MODES } from './filterAccess';
 import { useWellbeingStore } from '../../store/wellbeingStore';
 import { sleepRoutine } from '../protection/engine';
 import { currentSupervisionRules } from '../../store/familyStore';
 import { activeDowntime, familyForcedFilters, isBrowserApp } from '../family/resolver';
-
-const filterFeature: Partial<Record<SocialAppId, Record<string, SubscriptionFeature>>> = {
-  instagram: { reels: 'instagramReels', explore: 'instagramExplore', recommendations: 'instagramRecommendations', suggestedPosts: 'instagramSuggestedPosts', homeFeed: 'instagramHomeFeed', sponsoredPosts: 'instagramSponsored', stories: 'instagramStories', messagesOnly: 'focusedMessages' },
-  youtube: { shorts: 'youtubeShorts', homeRecommendations: 'youtubeHomeRecommendations', recommendations: 'youtubeRelatedRecommendations', explore: 'youtubeExplore', comments: 'youtubeComments' },
-  tiktok: { forYou: 'tiktokForYou', following: 'tiktokFollowing', explore: 'tiktokExplore' },
-};
 
 const SHORT_VIDEO: Partial<Record<SocialAppId, string>> = { instagram: 'reels', youtube: 'shorts', tiktok: 'forYou' };
 
@@ -27,7 +22,7 @@ const SHORT_VIDEO: Partial<Record<SocialAppId, string>> = { instagram: 'reels', 
  */
 export function isFilterAdjustable(appId: SocialAppId, key: string, isPro: boolean): boolean {
   if (SHORT_VIDEO[appId] === key) return canUseFeature(isPro, 'shortVideoControl');
-  const access = filterFeature[appId]?.[key];
+  const access = filterFeature(appId, key);
   return !access || canUseFeature(isPro, access);
 }
 
@@ -46,12 +41,14 @@ export function getEffectiveAppConfig(appId: SocialAppId, now = new Date()) {
   const strict = canUseFeature(isPro, 'strictMode') && state.strictSession && state.strictSession.endsAt > Date.now() && (state.strictSession.protectedPlatforms ?? state.strictSession.appIds).includes(appId) ? state.strictSession : null;
   const enabled = base.enabled || scheduled || Boolean(strict);
   const short = SHORT_VIDEO[appId];
-  // An app that is not added keeps only the short-video block, not the other filters saved for it.
-  const filters: Record<string, boolean> = enabled ? { ...base.filters } : short ? { [short]: true } : {};
+  // An app that is not added keeps only the short-video block, not the free filters saved for it. Those are saved as on
+  // for everyone; a Pro filter is only ever on because the person chose it, so it works right away.
+  const chosenPro = Object.fromEntries(Object.entries(base.filters).filter(([key, on]) => { const feature = filterFeature(appId, key); return on && feature && FEATURE_ACCESS[feature] === 'pro' && canUseFeature(isPro, feature); }));
+  const filters: Record<string, boolean> = enabled ? { ...base.filters } : short ? { ...chosenPro, [short]: true } : {};
   for (const routine of scheduledRoutines) {
     const specific = routine.filters?.[appId];
-    // A routine turns the saved filters on, but not the modes that change what the page shows (Home posts, messages only).
-    if (specific) Object.assign(filters, specific); else Object.keys(base.filters).forEach((key) => { if (key !== 'homeFeed' && key !== 'messagesOnly') filters[key] = true; });
+    // A routine turns the saved filters on, but not the modes that change what the page shows (PAGE_MODES).
+    if (specific) Object.assign(filters, specific); else Object.keys(base.filters).forEach((key) => { if (!PAGE_MODES.includes(key)) filters[key] = true; });
   }
   const strictFilters = strict?.filters[appId];
   if (strictFilters) Object.entries(strictFilters).forEach(([key, value]) => { if (value) filters[key] = true; });
@@ -61,7 +58,7 @@ export function getEffectiveAppConfig(appId: SocialAppId, now = new Date()) {
   if (appId === 'instagram' || appId === 'youtube' || appId === 'tiktok') {
     Object.keys(filters).forEach((feature) => {
       if (!isRemoteFeatureEnabled(appId, feature)) filters[feature] = false;
-      const access = filterFeature[appId]?.[feature];
+      const access = filterFeature(appId, feature);
       if (access && !canUseFeature(isPro, access)) filters[feature] = false;
     });
   }

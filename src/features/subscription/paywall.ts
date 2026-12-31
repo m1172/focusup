@@ -13,11 +13,12 @@ export type PaywallBenefit = {
 /** What each plan gives. Only things the app really does; see docs/product-capabilities.md. */
 const BENEFITS: Record<PaidTier, PaywallBenefit[]> = {
   pro: [
+    { id: 'filters', icon: 'sliders', feature: 'instagramSearchPosts' },
+    { id: 'session', icon: 'clock', feature: 'sessionLimit' },
     { id: 'hardMode', icon: 'lock', feature: 'strictMode' },
-    { id: 'breaks', icon: 'clock', feature: 'temporaryAccess' },
+    { id: 'breaks', icon: 'lockOpen', feature: 'temporaryAccess' },
     { id: 'apps', icon: 'apps', feature: 'nativeProtection' },
     { id: 'statistics', icon: 'stats', feature: 'advancedStatistics' },
-    { id: 'comments', icon: 'comment', feature: 'youtubeComments' },
   ],
   family: [
     { id: 'parentPro', icon: 'sparkle' },
@@ -51,9 +52,12 @@ export function startingTier(asked: string | undefined, current: 'free' | PaidTi
   return asked === 'family' || current === 'family' ? 'family' : 'pro';
 }
 
-export type PaywallHeadline = 'pro' | 'hardMode' | 'breaks' | 'statistics' | 'apps' | 'comments' | 'family';
+export type PaywallHeadline = 'pro' | 'filters' | 'hardMode' | 'breaks' | 'statistics' | 'apps' | 'comments' | 'family';
 
 const HEADLINE_BY_SOURCE = new Map<string, PaywallHeadline>([
+  ['instagram_filters', 'filters'],
+  ['youtube_filters', 'filters'],
+  ['tiktok_filters', 'filters'],
   ['strict_mode', 'hardMode'],
   ['breaks', 'breaks'],
   ['advanced_statistics', 'statistics'],

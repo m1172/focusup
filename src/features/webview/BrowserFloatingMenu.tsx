@@ -16,6 +16,8 @@ type Props = {
   onToggle: () => void; onBack: () => void; onHome: () => void; onReload: () => void;
   onForward: () => void; onAccount: () => void; onLink: () => void; onSettings: () => void;
   fullScreen: boolean; onToggleFullScreen: () => void;
+  /** YouTube's sleep timer; null where it isn't offered. */
+  sleepLabel: string | null; onSleep: () => void;
 };
 
 type Latest = { area: Area | null; base: { left: number; top: number } | null; insets: Insets; props: Props };
@@ -88,11 +90,15 @@ export function BrowserFloatingMenu(props: Props) {
   // The toolbar opens on the side of the screen with more room: below a button in the top half, above it otherwise.
   const below = Boolean(area && base && base.top + MENU_BUTTON_SIZE / 2 < area.height / 2);
   const onRight = Boolean(area && base && base.left + MENU_BUTTON_SIZE / 2 >= area.width / 2);
-  const screenMode = props.expanded ? <Pressable accessibilityRole="button" accessibilityLabel={t(props.fullScreen ? 'browser.showControls' : 'browser.fullScreen')}
+  const screenMode = props.expanded ? <View style={styles.pills}>{props.sleepLabel ? <Pressable accessibilityRole="button" accessibilityLabel={props.sleepLabel}
+    onPress={props.onSleep} style={({ pressed }) => [styles.screenMode, pressed && { opacity: 0.7 }]}>
+    <Ionicons name="moon-outline" size={20} color="#FFFFFF" />
+    <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>{props.sleepLabel}</Text>
+  </Pressable> : null}<Pressable accessibilityRole="button" accessibilityLabel={t(props.fullScreen ? 'browser.showControls' : 'browser.fullScreen')}
     onPress={props.onToggleFullScreen} style={({ pressed }) => [styles.screenMode, pressed && { opacity: 0.7 }]}>
     <Ionicons name={props.fullScreen ? 'contract-outline' : 'expand-outline'} size={20} color="#FFFFFF" />
     <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>{t(props.fullScreen ? 'browser.showControls' : 'browser.fullScreen')}</Text>
-  </Pressable> : null;
+  </Pressable></View> : null;
   const toolbar = props.expanded ? <View style={styles.toolbar}>
     {actions.map((action) => <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label}
       accessibilityState={{ disabled: Boolean(action.disabled) }} disabled={action.disabled} onPress={action.onPress}
@@ -118,6 +124,7 @@ export function BrowserFloatingMenu(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   screenMode: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12, minHeight: 44, borderRadius: 24, backgroundColor: '#41494DF5', borderColor: '#FFFFFF40', borderWidth: 1 },
   panel: { position: 'absolute', gap: 14 },
   fabSpot: { position: 'absolute', width: MENU_BUTTON_SIZE, height: MENU_BUTTON_SIZE },

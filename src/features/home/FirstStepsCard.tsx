@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import type { IconName } from '../../components/Icon';
 import type { FirstStepId, FirstSteps } from './firstSteps';
 import { HintRow } from './HintRow';
+import { openSocialApp } from '../apps/openSocialApp';
 
 const go: Record<FirstStepId, () => void> = {
-  open: () => router.push({ pathname: '/browser/[appId]', params: { appId: 'instagram' } }),
+  open: () => { void openSocialApp('instagram'); },
   block: () => router.navigate('/focus'),
   limit: () => router.push('/daily-limits'),
 };

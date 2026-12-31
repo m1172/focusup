@@ -41,7 +41,7 @@ function ProtectRow({ appId, on, last, onToggle }: { appId: SocialAppId; on: boo
   const { t } = useTranslation();
   const c = useAppTheme();
   const name = appCatalog[appId].name;
-  // Android keeps Instagram and YouTube working with only Reels or Shorts closed, so the line says that.
+  // Android keeps the apps working with only Reels, Shorts or For You closed, so the line says that.
   const feed = useRealAppFeedName(appId);
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('ui.appSettings', { name })} onPress={() => router.push({ pathname: '/app-settings/[appId]', params: { appId } })}

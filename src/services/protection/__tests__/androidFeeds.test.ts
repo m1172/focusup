@@ -1,11 +1,24 @@
-import { ANDROID_FEED_BUTTONS, ANDROID_FEED_SCREENS, androidFeedButtons, androidFeedScreens, feedOnlyApps, realAppFeedName, setRemoteFeedButtons, setRemoteFeedScreens } from '../androidFeeds';
+import { ANDROID_FEED_BUTTONS, ANDROID_FEED_SCREENS, androidFeedButtons, androidFeedScreens, feedOnlyApps, realAppFeedName, setRemoteFeedButtons, setRemoteFeedScreens, setTabFeedSupport } from '../androidFeeds';
 
 describe('Android feeds-only blocking', () => {
-  afterEach(() => { setRemoteFeedScreens(null); setRemoteFeedButtons(null); });
+  afterEach(() => { setRemoteFeedScreens(null); setRemoteFeedButtons(null); setTabFeedSupport(false); });
 
   it('keeps Instagram and YouTube usable with only Reels and Shorts blocked, and TikTok fully blocked', () => {
     expect(feedOnlyApps(['instagram', 'youtube', 'tiktok'], true)).toEqual(['instagram', 'youtube']);
     expect(ANDROID_FEED_SCREENS.tiktok).toBeUndefined();
+  });
+  it('keeps TikTok usable without For You where the phone can close its Home tab', () => {
+    setTabFeedSupport(true);
+    expect(feedOnlyApps(['instagram', 'tiktok'], true)).toEqual(['instagram', 'tiktok']);
+    expect(feedOnlyApps(['instagram', 'tiktok'], true, ['tiktok'])).toEqual(['instagram']);
+    expect(feedOnlyApps(['tiktok'], false)).toEqual([]);
+    expect(realAppFeedName('tiktok', true)).toBe('For You');
+    expect(realAppFeedName('tiktok', false)).toBeNull();
+    expect(androidFeedScreens().tiktok).toBeUndefined();
+  });
+  it('blocks TikTok whole in builds that cannot close its Home tab', () => {
+    expect(feedOnlyApps(['tiktok'], true)).toEqual([]);
+    expect(realAppFeedName('tiktok', true)).toBeNull();
   });
   it('does nothing on iPhone, where the whole app is blocked and opens Vaqtim', () => {
     expect(feedOnlyApps(['instagram', 'youtube'], false)).toEqual([]);

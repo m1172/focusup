@@ -9,9 +9,20 @@ export const simpleTranslations = {
     filtersOn: 'Yoqilgan: {{count}}',
     earlier: '{{label}}: oldinroq',
     later: '{{label}}: keyinroq',
+    appSignIn: {
+      title: 'TikTok ilovasi orqali kirish',
+      body: 'Parol kerak emas. TikTok {{minutes}} daqiqaga ochiladi: u yerda kirishni tasdiqlang va Vaqtimga qayting. Bu bugungi 3 ta ochishdan bittasini ishlatadi.',
+      bodyOpen: 'Parol kerak emas. TikTok ochiladi: u yerda kirishni tasdiqlang va Vaqtimga qayting.',
+      open: 'TikTok’ni ochish',
+      notInstalled: 'Bu telefonda TikTok ilovasi topilmadi. Boshqa usulda kiring.',
+      hintTikTok: 'Bir marta kirasiz. TikTok ilovasi telefoningizda bo‘lsa, «Use TikTok app»ni bosing: parol kerak emas.',
+      hintPasswords: 'Bir marta kirasiz. Parolni yozmaslik uchun klaviatura ustidagi kalit belgisini bosing.',
+    },
     feedOnly: {
       title: '{{name}} ilovasida {{feed}} yopiq',
       hint: 'Telefoningizdagi ilovada {{feed}} yopiladi. Qolgani ishlayveradi.',
+      inside: '{{name}}’ni Vaqtim ichida ochish',
+      insideHint: 'Bu sahifadagi boshqa filtrlar faqat shu yerda ishlaydi.',
     },
     access: {
       howTitle: 'Qanday yoqiladi',
@@ -47,9 +58,20 @@ export const simpleTranslations = {
     filtersOn: 'Включено: {{count}}',
     earlier: '{{label}}: раньше',
     later: '{{label}}: позже',
+    appSignIn: {
+      title: 'Вход через приложение TikTok',
+      body: 'Пароль не нужен. TikTok откроется на {{minutes}} минут: подтвердите вход там и вернитесь в Vaqtim. Это займёт одно из 3 открытий на сегодня.',
+      bodyOpen: 'Пароль не нужен. Откроется TikTok: подтвердите вход там и вернитесь в Vaqtim.',
+      open: 'Открыть TikTok',
+      notInstalled: 'Приложение TikTok не найдено на этом телефоне. Войдите другим способом.',
+      hintTikTok: 'Войти нужно один раз. Если приложение TikTok есть на телефоне, нажмите «Use TikTok app»: пароль не нужен.',
+      hintPasswords: 'Войти нужно один раз. Чтобы не вводить пароль, нажмите на значок ключа над клавиатурой.',
+    },
     feedOnly: {
       title: 'В приложении {{name}} закрыт {{feed}}',
       hint: 'Закрывает {{feed}} в приложении на телефоне. Остальное продолжает работать.',
+      inside: 'Открыть {{name}} внутри Vaqtim',
+      insideHint: 'Остальные фильтры на этой странице работают только там.',
     },
     access: {
       howTitle: 'Как включить',
@@ -85,9 +107,20 @@ export const simpleTranslations = {
     filtersOn: 'On: {{count}}',
     earlier: '{{label}}: earlier',
     later: '{{label}}: later',
+    appSignIn: {
+      title: 'Sign in with the TikTok app',
+      body: 'No password needed. TikTok opens for {{minutes}} minutes: confirm the sign-in there, then come back to Vaqtim. This uses one of today’s 3 openings.',
+      bodyOpen: 'No password needed. TikTok opens: confirm the sign-in there, then come back to Vaqtim.',
+      open: 'Open TikTok',
+      notInstalled: 'The TikTok app isn’t on this phone. Sign in another way.',
+      hintTikTok: 'You sign in once. If the TikTok app is on this phone, tap “Use TikTok app”: no password needed.',
+      hintPasswords: 'You sign in once. To skip typing, tap the key above the keyboard and pick your saved password.',
+    },
     feedOnly: {
       title: '{{feed}} closed in the {{name}} app',
       hint: 'Closes {{feed}} in the app on your phone. The rest keeps working.',
+      inside: 'Open {{name}} inside Vaqtim',
+      insideHint: 'The other filters on this page only work there.',
     },
     access: {
       howTitle: 'How to turn it on',

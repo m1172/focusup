@@ -11,6 +11,11 @@ describe('paywallBenefits', () => {
     for (const benefit of pro) expect(FEATURE_ACCESS[benefit.feature!]).toBe('pro');
   });
 
+  it('leads with the extra filters, and names no filter count that could go stale', () => {
+    expect(paywallBenefits('pro')[0]?.id).toBe('filters');
+    for (const language of languages) expect(paywallTranslations[language].benefits.filters.title).not.toMatch(/\d/);
+  });
+
   it('drops a line as soon as its feature becomes free', () => {
     const ids = paywallBenefits('pro', { ...FEATURE_ACCESS, strictMode: 'free' }).map((benefit) => benefit.id);
     expect(ids).not.toContain('hardMode');
@@ -47,6 +52,7 @@ describe('paywallHeadline', () => {
     expect(paywallHeadline('pro', 'advanced_statistics')).toBe('statistics');
     expect(paywallHeadline('pro', 'extra_apps')).toBe('apps');
     expect(paywallHeadline('pro', 'youtube_comments')).toBe('comments');
+    for (const app of ['instagram', 'youtube', 'tiktok']) expect(paywallHeadline('pro', `${app}_filters`)).toBe('filters');
   });
 
   it('falls back to the general Pro headline', () => {
@@ -62,7 +68,7 @@ describe('paywallHeadline', () => {
   });
 
   it('has text for every headline in uz, ru and en', () => {
-    const headlines: PaywallHeadline[] = ['pro', 'hardMode', 'breaks', 'statistics', 'apps', 'comments', 'family'];
+    const headlines: PaywallHeadline[] = ['pro', 'hardMode', 'breaks', 'statistics', 'apps', 'comments', 'filters', 'family'];
     for (const language of languages) {
       for (const headline of headlines) expect(paywallTranslations[language].headline[headline]).toBeTruthy();
     }

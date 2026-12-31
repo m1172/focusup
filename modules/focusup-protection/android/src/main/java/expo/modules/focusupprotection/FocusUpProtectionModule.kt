@@ -66,6 +66,8 @@ class FocusUpProtectionModule : Module() {
         promise.resolve(true)
       }
     }.runOnQueue(Queues.MAIN)
+    /** TikTok: this build can close the For You tab and leave the rest open (FeedTab.kt). */
+    Function("closesTabFeeds") { true }
     Function("supportsSecureCookies") { WebViewFeature.isFeatureSupported(WebViewFeature.GET_COOKIE_INFO) && WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA) }
     AsyncFunction("getSiteCookies") { domain: String ->
       require(domain in siteDomains && WebViewFeature.isFeatureSupported(WebViewFeature.GET_COOKIE_INFO)) { "secureCookiesUnavailable" }

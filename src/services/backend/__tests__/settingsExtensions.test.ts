@@ -50,4 +50,30 @@ describe('backup extensions', () => {
     await expect(saveCompatible(conflict, 1, backup)).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
     expect(conflict).toHaveBeenCalledTimes(1);
   });
+
+  it('backs up Pro filters and session limits, and restores them', () => {
+    const apps = useAppStore.getState().apps;
+    useAppStore.setState({ apps: { ...apps, instagram: { enabled: true, filters: { reels: true, videoPosts: true, stories: false } }, youtube: { enabled: true, filters: { shorts: true, comments: true, searchOnly: true } }, tiktok: { enabled: true, filters: { forYou: true, friends: false, messagesOnly: true } } } });
+    useWellbeingStore.setState({ sessionLimits: { youtube: 15 } });
+    const backup = captureSettingsBackup();
+    expect(isCloudSettings(backup)).toBe(true);
+    expect(backup.preferences.apps.tiktok.filters).toEqual({ forYou: true });
+    expect(backup.extensions?.sessionLimits).toEqual({ youtube: 15 });
+    const restored = readExtensions(backup);
+    expect(restored.apps.instagram.filters).toEqual({ reels: true, videoPosts: true, stories: false });
+    expect(restored.apps.youtube.filters).toEqual({ shorts: true, comments: true, searchOnly: true });
+    expect(restored.apps.tiktok.filters).toEqual({ forYou: true, friends: false, messagesOnly: true });
+    expect(restored.sessionLimits).toEqual({ youtube: 15 });
+    expect(isCloudSettings({ ...backup, extensions: { ...backup.extensions, sessionLimits: { youtube: 0 } } })).toBe(false);
+  });
+
+  it('a server without the Pro filters still gets everything it knows', async () => {
+    useAppStore.setState({ apps: { ...useAppStore.getState().apps, instagram: { enabled: true, filters: { reels: true, stories: true, videoPosts: true } }, tiktok: { enabled: true, filters: { forYou: true, search: true } } } });
+    useWellbeingStore.setState({ sessionLimits: { instagram: 10 } });
+    const backup = captureSettingsBackup();
+    const saved = { revision: 2, payload: null, updatedAt: null };
+    const save = jest.fn().mockRejectedValueOnce(new BackendError(400, 'VALIDATION_ERROR', 'bad')).mockResolvedValueOnce(saved);
+    await expect(saveCompatible(save, 1, backup)).resolves.toBe(saved);
+    expect(save.mock.calls[1][1].extensions).toEqual({ version: 1, grayscale: true, dailyLimits: { instagram: 30 }, filters: { instagram: { stories: true } } });
+  });
 });

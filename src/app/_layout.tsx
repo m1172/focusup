@@ -183,6 +183,8 @@ export default function RootLayout() {
       <Stack.Screen name="app-settings/[appId]" />
       {/* The page is drawn by BrowserLayer above the stack, so this route must not be a native modal, which would cover it. */}
       <Stack.Screen name="browser/[appId]" options={{ animation: 'fade', animationDuration: 120, statusBarHidden: Platform.OS === 'ios' }} />
+      {/* Android widget link: real app or browser, decided by openSocialApp. */}
+      <Stack.Screen name="open/[appId]" options={{ animation: 'none' }} />
       <Stack.Screen name="permissions" /><Stack.Screen name="language" /><Stack.Screen name="theme" />
       {/* Opened from a blocked original app: the iOS shield button or the Android shield. */}
       <Stack.Screen name="native-app/[appId]" />

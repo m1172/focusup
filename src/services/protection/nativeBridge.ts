@@ -1,6 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 import { ANDROID_APP_BLOCKING, IOS_APP_BLOCKING } from '../../config/release';
+import { setTabFeedSupport } from './androidFeeds';
 import type { ChildAuthorizationResult, NativeProtectionBridge, NativeProtectionStatus } from './types';
 
 const module = requireOptionalNativeModule<NativeProtectionBridge>('FocusUpProtection');
@@ -8,6 +9,7 @@ const module = requireOptionalNativeModule<NativeProtectionBridge>('FocusUpProte
 // block other apps. Usage access, Live Activities and clearing browser data live in the same module and keep working.
 const appBlocking = Platform.OS === 'android' ? ANDROID_APP_BLOCKING : Platform.OS === 'ios' ? IOS_APP_BLOCKING : true;
 const blocking = appBlocking ? module : null;
+setTabFeedSupport(Platform.OS === 'android' && blocking?.closesTabFeeds?.() === true);
 const pendingLaunches = ['instagram', 'youtube', 'tiktok', 'protection', 'instagram:open', 'instagram:link', 'youtube:open', 'youtube:link', 'tiktok:open', 'tiktok:link'] as const;
 export type PendingLaunch = typeof pendingLaunches[number];
 const unavailable: NativeProtectionStatus = { supported: false, authorized: false, selectedCount: 0, active: false };

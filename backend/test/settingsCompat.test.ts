@@ -69,3 +69,53 @@ test('the Edge Function follows the same rules', async () => {
   assert.equal(saved.status, 200);
   assert.deepEqual(saves[0]?.extensions, extensions);
 });
+
+// Builds from December 2026 also send `x-vaqtim-extras: 1`: they know the Pro filters and session limits.
+const extras = { ...extensions, sessionLimits: { youtube: 15 }, filters: { instagram: { stories: true, messagesOnly: false, videoPosts: true }, tiktok: { friends: false, search: true } } };
+const withExtras: Settings = { ...settings, extensions: extras };
+const v2 = { authorization, 'x-vaqtim-settings': '2' };
+const v3 = { ...v2, 'x-vaqtim-extras': '1' };
+
+test('the 1.1.0 test builds never see settings their strict check would reject', async (t) => {
+  const { gateway } = memoryGateway(withExtras);
+  const app = await buildApp(config, gateway); t.after(() => app.close());
+  assert.deepEqual((await app.inject({ method: 'GET', url: '/v1/me/settings', headers: v2 })).json().payload.extensions, extensions);
+  assert.deepEqual((await app.inject({ method: 'GET', url: '/v1/me/settings', headers: v3 })).json().payload.extensions, extras);
+  assert.equal((await app.inject({ method: 'GET', url: '/v1/me/settings', headers: { authorization } })).json().payload.extensions, undefined);
+});
+
+test('a save from a 1.1.0 test build changes what it knows and keeps the rest', async (t) => {
+  const { gateway, saves } = memoryGateway(withExtras);
+  const app = await buildApp(config, gateway); t.after(() => app.close());
+  const known = { version: 1 as const, grayscale: false, dailyLimits: {}, filters: { instagram: { stories: false, messagesOnly: false } } };
+  const response = await app.inject({ method: 'PUT', url: '/v1/me/settings', headers: v2, payload: { expectedRevision: 1, payload: { ...settings, extensions: known } } });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(saves[0]?.extensions, { ...known, sessionLimits: { youtube: 15 }, filters: { instagram: { stories: false, messagesOnly: false, videoPosts: true }, tiktok: { friends: false, search: true } } });
+  assert.deepEqual(response.json().payload.extensions, known);
+});
+
+test('a current build can clear the newer settings', async (t) => {
+  const { gateway, saves } = memoryGateway(withExtras);
+  const app = await buildApp(config, gateway); t.after(() => app.close());
+  const response = await app.inject({ method: 'PUT', url: '/v1/me/settings', headers: v3, payload: { expectedRevision: 1, payload: withExtensions } });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(saves[0]?.extensions, extensions);
+});
+
+test('session limits are checked like the other settings', async (t) => {
+  const { gateway, saves } = memoryGateway(null);
+  const app = await buildApp(config, gateway); t.after(() => app.close());
+  for (const sessionLimits of [{ instagram: 0 }, { instagram: 181 }, { instagram: 1.5 }, { other: 10 }]) {
+    const response = await app.inject({ method: 'PUT', url: '/v1/me/settings', headers: v3, payload: { expectedRevision: 0, payload: { ...settings, extensions: { ...extensions, sessionLimits } } } });
+    assert.equal(response.statusCode, 400);
+  }
+  assert.equal(saves.length, 0);
+});
+
+test('the Edge Function also hides the newer settings from 1.1.0 test builds', async () => {
+  const { gateway } = memoryGateway(withExtras);
+  const handler = createEdgeHandler({ ...config, SUPABASE_SECRET_KEY: 'server-test-secret', AUTH_REDIRECT_URL: 'focusup://auth/callback' }, async () => {}, gateway);
+  const get = async (headers: Record<string, string>) => await (await handler(new Request('https://project.supabase.co/functions/v1/focusup-api/v1/me/settings', { headers }))).json() as Backup;
+  assert.deepEqual((await get(v2)).payload?.extensions, extensions);
+  assert.deepEqual((await get(v3)).payload?.extensions, extras);
+});

@@ -128,22 +128,28 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => {
           cacheLoaded = true;
           set({ isInitialized: true });
         }
-        if (sdkOwner !== id) {
-          if (isRevenueCatConfigured()) await identifySubscriptionUser(id);
-          else await billing.initialize(id);
-          sdkOwner = id;
-        }
+        // Vaqtim's server decides the plan, so a RevenueCat failure must never hide a paid one.
         if (!get().status) {
-          const cached = await accountApi().getSubscription().catch(() => null);
+          const known = await accountApi().getSubscription().catch(() => null);
           if (!current(id, epoch)) return;
-          if (cached) applyStatus(cached);
+          if (known) applyStatus(known);
         }
-        const [pro, family] = await Promise.all([billing.getOfferings('pro'), billing.getOfferings('family')]);
-        // Not knowing means the full price is shown. It never stops the refresh.
-        const introEligible = await billing.isIntroEligible(getPlanPackages(pro).monthly).catch(() => false);
+        let storeError: unknown = null;
+        try {
+          if (sdkOwner !== id) {
+            if (isRevenueCatConfigured()) await identifySubscriptionUser(id);
+            else await billing.initialize(id);
+            sdkOwner = id;
+          }
+          const [pro, family] = await Promise.all([billing.getOfferings('pro'), billing.getOfferings('family')]);
+          // Not knowing means the full price is shown. It never stops the refresh.
+          const introEligible = await billing.isIntroEligible(getPlanPackages(pro).monthly).catch(() => false);
+          if (!current(id, epoch)) return;
+          set({ offerings: { pro, family }, introEligible });
+        } catch (error) { storeError = error ?? new Error('RevenueCat failed.'); }
         if (!current(id, epoch)) return;
-        set({ offerings: { pro, family }, introEligible });
         await reconcile(id, epoch);
+        if (storeError) throw storeError;
       } catch (error) {
         if (current(id, epoch)) set({ error: normalizeSubscriptionError(error) });
       } finally {

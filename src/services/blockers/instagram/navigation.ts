@@ -18,7 +18,15 @@ export const instagramNavigationListener = String.raw`
     document.addEventListener('click', (event) => {
       const target = event.target && (event.target.nodeType === 1 ? event.target : event.target.parentElement);
       const link = target && target.closest('a[href]');
-      if (!link || !block(link.href)) return;
+      if (!link) return;
+      const favorites = bridge.favoritesUrl ? bridge.favoritesUrl(link.href, Date.now(), true) : '';
+      if (favorites) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        location.assign(favorites);
+        return;
+      }
+      if (!block(link.href)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     }, true);
@@ -36,6 +44,8 @@ export const instagramNavigationListener = String.raw`
         location.replace(safeUrl());
         return;
       }
+      const favorites = bridge.favoritesUrl ? bridge.favoritesUrl(location.href) : '';
+      if (favorites) { location.replace(favorites); return; }
       lastSafeUrl = location.href;
       const route = window.__focusUpGetRoute ? window.__focusUpGetRoute('instagram', location.href) : 'other';
       bridge.apply(document);

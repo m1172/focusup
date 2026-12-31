@@ -21,12 +21,12 @@ export const FEED_APP_PACKAGES: Record<FeedOnlyApp, string> = {
  * Android: instead of blocking the whole real app, Vaqtim can leave only its short-video screen
  * (Instagram Reels, YouTube Shorts) and keep the rest of the app working, like posting and messages.
  * The Accessibility service looks for these view IDs on screen; when one is visible it goes back.
- * TikTok's main screen is its For You feed, so TikTok stays fully blocked.
+ * TikTok has no such screen: see setTabFeedSupport below.
  *
- * YouTube: read from the Shorts player on an emulator, then seen working in YouTube 21.32.4 (November 2026):
+ * YouTube: read from the Shorts player on an emulator, then seen working in YouTube 21.32.4 and 21.51.370 (December 2026):
  * Shorts goes back, Home, search and a normal video stay open. `reel_time_bar` is left out on purpose: it is
  * also there on Home and on normal videos.
- * Instagram: not checked on a device yet.
+ * Instagram: not seen closing a Reels screen on a device yet; its button cover below was (460.0.0.45.74, December 2026).
  * The list on the website (remote-config/androidFeedScreens.ts) replaces either one without a new build.
  */
 export const ANDROID_FEED_SCREENS: Partial<Record<SocialAppId, string[]>> = {
@@ -38,8 +38,8 @@ export const ANDROID_FEED_SCREENS: Partial<Record<SocialAppId, string[]>> = {
  * Android can't take a button out of another app, so the service draws a patch in the bar's colour over it.
  * The patch takes no touches: a tap on that spot still opens the feed, which is then closed as before.
  *
- * YouTube: the Shorts button has no ID; it is the second tappable item of `pivot_bar` (YouTube 21.32.4, November 2026).
- * Instagram: `clips_tab` is written from memory and not checked on a device yet. A wrong ID covers nothing.
+ * YouTube: the Shorts button has no ID; it is the second tappable item of `pivot_bar` (YouTube 21.32.4 and 21.51.370, December 2026).
+ * Instagram: `clips_tab`, seen working in Instagram 460.0.0.45.74 (December 2026). A wrong ID covers nothing.
  */
 export const ANDROID_FEED_BUTTONS: AndroidFeedButtons = {
   instagram: [{ id: 'com.instagram.android:id/clips_tab', light: '#FFFFFF', dark: '#000000' }],
@@ -77,12 +77,19 @@ export function androidFeedButtons(): AndroidFeedButtons {
   return result;
 }
 
-const FEED_NAMES: Record<FeedOnlyApp, string> = { instagram: 'Reels', youtube: 'Shorts' };
+const FEED_NAMES: Partial<Record<SocialAppId, string>> = { instagram: 'Reels', youtube: 'Shorts', tiktok: 'For You' };
+
+/**
+ * TikTok's For You feed is a tab, not a screen of its own: the service opens the Inbox tab whenever it is selected
+ * (FeedTab.kt). Builds without that code answer "no", and there TikTok stays blocked whole.
+ */
+let closesTabs = false;
+export function setTabFeedSupport(supported: boolean) { closesTabs = supported; }
+const keepsRealApp = (app: SocialAppId) => (app === 'tiktok' ? closesTabs : Boolean(androidFeedScreens()[app]?.length));
 
 /** The feed that is closed inside the real app ("Reels"), or null when the whole app is blocked instead. */
 export function realAppFeedName(app: SocialAppId, android: boolean): string | null {
-  if (!android || !androidFeedScreens()[app]?.length) return null;
-  return FEED_NAMES[app as FeedOnlyApp] ?? null;
+  return android && keepsRealApp(app) ? FEED_NAMES[app] ?? null : null;
 }
 
 /**
@@ -91,6 +98,5 @@ export function realAppFeedName(app: SocialAppId, android: boolean): string | nu
  */
 export function feedOnlyApps(baseline: SocialAppId[], android: boolean, wholeApps: SocialAppId[] = []): SocialAppId[] {
   if (!android) return [];
-  const screens = androidFeedScreens();
-  return baseline.filter((app) => Boolean(screens[app]?.length) && !wholeApps.includes(app));
+  return baseline.filter((app) => keepsRealApp(app) && !wholeApps.includes(app));
 }

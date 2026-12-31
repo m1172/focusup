@@ -141,6 +141,29 @@ In a debug build the developer menu comes first after a cold start; the widget's
 - Push messages, widgets and a restart on a real phone.
 - The real Instagram and TikTok apps.
 
+## 29 December 2026: branch `feat/pro-app-filters` (Pro filters, session limit, sleep timer)
+
+Development build with a local test server and a made-up Vaqtim account. The owner signed in to Instagram on the Android emulator; nobody was signed in to YouTube or TikTok.
+
+| Device | Check | Result | Notes |
+|---|---|---|---|
+| Android emulator | Pro card on Free and Pro for all three apps; the offer sheet and paywall open | Seen, works | Uzbek and English, light mode |
+| Android emulator, iPhone simulator | YouTube: comments and related videos hidden | Seen, works | |
+| Android emulator | YouTube search only: Home empty, Subscriptions closed, results work | Seen, works | |
+| Android emulator | YouTube: no autoplay in lists | Not proven | Lists did not autoplay with the filter off either |
+| Android emulator | TikTok: comment button hidden, search closed | Seen, works | |
+| Android emulator | 5-minute session limit closes YouTube; opening it again starts a new session | Seen, works | |
+| Android emulator | Sleep timer button and sheet in the floating menu | Seen | The timer running out was not waited for |
+| Android emulator | Instagram signed in: posts in Search hidden; comment buttons gone, comments pages and Saved closed; Saved tab hidden | Seen, works | Search results: 24 of 24 posts hidden, people kept |
+| Android emulator | Instagram signed in: Favorites instead of Home | Seen, works | The account has no favorites, so Instagram's empty page showed |
+| Android emulator | Instagram signed in: video posts, reposts, suggested posts and ads hidden, other posts kept | Seen, works after a fix | Posts no longer have a `<header>`, so ads, suggested posts and reposts were not recognised before |
+| Android emulator | Instagram Home keeps loading when many posts are hidden | Seen, works after a fix | The feed stopped for good when the last loaded post was hidden |
+| Android emulator | Instagram: posts labelled as AI | Not proven | No such post came up |
+| Android to iPhone | New filters and the session limit restored by signing in on the other phone | Seen, works | Local server with this branch's code, not the live server |
+| Both | Pro still loads when RevenueCat fails | Seen, works | The test key makes RevenueCat fail |
+
+Not checked: YouTube and TikTok signed in (Subscriptions, TikTok inbox only); Instagram signed in on an iPhone, or in Russian or Uzbek; Russian and dark mode on a device; a real iPhone or Android phone.
+
 ## 29 December 2026: branch `release/1.1.0-build-11` with uncommitted TikTok fixes
 
 - **iPhone simulator** "Vaqtim Redesign" and **Android emulator** `Vaqtim_Redesign` (debug build, versionCode 10), both running the branch's JavaScript from a local Metro server against a local test API with made-up accounts.
@@ -324,3 +347,36 @@ Use a fresh development build with configured Supabase/provider credentials and 
 - Restore with notification permission denied and with Strict Mode/a strict routine active. Verify native app selections, temporary access and RevenueCat entitlement remain unchanged.
 - Export account JSON through the share sheet and verify that passwords, tokens, analytics, cookies and browsing content are absent.
 - Delete only the backup, then delete the cloud account with DELETE confirmation. Local settings must remain; store subscriptions must still be managed in the store.
+
+## 29 December 2026: branch `feat/pro-app-filters`, real apps on Android and shorter sign-in on iPhone
+
+- **Android emulator** `Vaqtim_Redesign` with this branch's JavaScript in the installed 1.1.0 (10) development build, and Instagram 460.0.0.45.74, YouTube 21.51.370 and TikTok 48.3.3 signed in by the owner.
+- **iPhone simulator** without the real apps.
+
+| Device | Check | Result | Notes |
+| --- | --- | --- | --- |
+| Android | `focusup://open/instagram` and `focusup://open/youtube` open the real, signed-in apps | Seen, works after a fix | Instagram 460 no longer answers `instagram://app`; `instagram://mainfeed` is used |
+| Android | Real Instagram: Reels button covered, a tap on that spot stays on Home, Messages opens | Seen, works | A Reel opened from elsewhere was not tried |
+| Android | Real YouTube: Shorts button covered; a tap on it and on a Short in the feed closes at once | Seen, works | |
+| Android | Real TikTok: For You closed, the rest usable (`FeedTab.kt`) | Seen, works (31 December) | See the next section |
+| Android | Builds without that code keep TikTok blocked whole | Seen, works | |
+| Android | TikTok's "Use TikTok app" inside Vaqtim opens TikTok's "Log in on tiktok.com with this account?" page | Seen, works | The last "Log in" tap is the owner's and was not made |
+| iPhone | The same button asks first; the one-line sign-in hint shows | Seen, works | The simulator has no TikTok, so the hand-off needs a real iPhone |
+| iPhone | "Passwords" above the keyboard on Instagram's and TikTok's sign-in pages | Seen, works | |
+
+## 31 December 2026: branch `feat/pro-filters`, the filters combined with `main`
+
+- **Android emulator** `Vaqtim_Redesign`: a new debug build with the native code, TikTok 48.3.3, Instagram and YouTube signed in by the owner.
+- **iPhone simulator**: the installed development build with this branch's JavaScript.
+- Both used a local test server and a made-up Vaqtim account.
+
+| Device | Check | Result | Notes |
+| --- | --- | --- | --- |
+| Android | Real TikTok opens from Vaqtim and moves from For You to Inbox | Seen, works | For You shows for a moment while TikTok starts |
+| Android | A tap on TikTok's Home tab goes back to Inbox, with Vaqtim's note; Profile stays open | Seen, works | Friends and posting were not tried |
+| Android | A work schedule blocks the real TikTok whole | Seen, works | |
+| Android | Real Instagram and YouTube open from Vaqtim; YouTube's Shorts button is covered | Seen, works | |
+| iPhone | Pro filter cards for the three apps; saved choices come back after signing in | Seen, works | English only |
+| iPhone | YouTube: Search only, comments and recommendations hidden, session clock, sleep timer choices | Seen, works | Neither timer was left to run out |
+
+Not checked: a real phone; "Use TikTok app" on an iPhone; the AI label filter; YouTube without autoplay in lists.

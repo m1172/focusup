@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom';
 import { generateTikTokBlockingScript } from '../generateScript';
 import { isBlockedTikTokNavigation } from '../navigation';
-import { isTikTokVideoUrl, tiktokAppLinkVideoUrl, tiktokFeedFeature } from '../detectors';
+import { isTikTokAppSignIn, isTikTokVideoUrl, tiktokAppLinkVideoUrl, tiktokFeedFeature } from '../detectors';
 import { classifySocialBrowserNavigation, getSocialBrowserRoute, normalizeSocialBrowserLink } from '../../../social-browser/navigation';
 
 type BrowserWindow = Window & typeof globalThis & { __focusUpTikTok?: { observer: MutationObserver }; ReactNativeWebView?: { postMessage: (value: string) => void } };
@@ -15,7 +15,8 @@ describe('TikTok feed detection', () => {
     ['https://www.tiktok.com/en/', 'forYou'],
     ['https://www.tiktok.com/live', 'forYou'],
     ['https://www.tiktok.com/following', 'following'],
-    ['https://www.tiktok.com/friends', 'following'],
+    ['https://www.tiktok.com/friends', 'friends'],
+    ['https://www.tiktok.com/search?q=cooking', 'search'],
     ['https://www.tiktok.com/explore', 'explore'],
     ['https://m.tiktok.com/discover', 'explore'],
   ])('classifies %s as %s', (url, feature) => {
@@ -27,11 +28,14 @@ describe('TikTok feed detection', () => {
     'https://www.tiktok.com/messages',
     'https://www.tiktok.com/@creator',
     'https://www.tiktok.com/@creator/video/7300000000000000000',
-    'https://www.tiktok.com/search?q=cooking',
     'https://www.tiktok.com/profile',
     'https://example.com/',
   ])('keeps %s open', (url) => {
     expect(tiktokFeedFeature(url)).toBeNull();
+  });
+
+  it('keeps search open unless its filter is on', () => {
+    expect(isBlockedTikTokNavigation('https://www.tiktok.com/search?q=cooking', { forYou: true, following: true, explore: true })).toBe(false);
   });
 
   it('blocks only the feeds whose filter is on', () => {
@@ -160,5 +164,34 @@ describe('TikTok page script', () => {
     const again = later.cloneNode(true) as HTMLElement; again.id = 'again'; again.addEventListener('click', click);
     document.body.appendChild(again);
     return new Promise<void>((resolve) => { setTimeout(() => { expect(click).toHaveBeenCalledTimes(1); resolve(); }, 100); });
+  });
+});
+
+describe('sign-in through the TikTok app', () => {
+  const link = (target: string) => `https://app-va.tiktokv.com/redirect?decode_once=1&dl=https%3A%2F%2Fwww.tiktok.com%2Flogin&redirect_url=${encodeURIComponent(target)}`;
+  const confirm = 'https://inapp.tiktokv.com/unified-wallet/login-confirm?client_id=1&token=abc&state=x';
+
+  it('knows the "Use TikTok app" link of the sign-in page', () => {
+    expect(isTikTokAppSignIn(link(confirm))).toBe(true);
+  });
+
+  it('knows the form Android gets (seen with TikTok 48.3.3)', () => {
+    expect(isTikTokAppSignIn(`tiktok://webview?url=${encodeURIComponent(confirm)}&hide_nav_bar=1&link_type=deeplink`)).toBe(true);
+    for (const url of [
+      'tiktok://webview?url=https%3A%2F%2Fexample.com%2Funified-wallet%2Flogin-confirm%3Ftoken%3Dabc',
+      `tiktok://feed?url=${encodeURIComponent(confirm)}`, 'tiktok://webview', `snssdk1233://webview?url=${encodeURIComponent(confirm)}`,
+    ]) expect(isTikTokAppSignIn(url)).toBe(false);
+  });
+
+  it('takes nothing else for it, so no other page can open the app', () => {
+    for (const url of [
+      link('snssdk1233://aweme/detail/7723695799699246354'), link('snssdk1233://feed'),
+      link('https://inapp.tiktokv.com/unified-wallet/login-confirm?client_id=1'),
+      link('https://inapp.tiktokv.com/other?token=abc'),
+      link('https://example.com/unified-wallet/login-confirm?token=abc'),
+      link('https://inapp.tiktokv.com.example.com/unified-wallet/login-confirm?token=abc'),
+      link(confirm).replace('app-va.tiktokv.com', 'example.com'), link(confirm).replace('https://app', 'http://app'),
+      link(confirm).replace('/redirect', '/other'), confirm, 'https://www.tiktok.com/login', '',
+    ]) expect(isTikTokAppSignIn(url)).toBe(false);
   });
 });

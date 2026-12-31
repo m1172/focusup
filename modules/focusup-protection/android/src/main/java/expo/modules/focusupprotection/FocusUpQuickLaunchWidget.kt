@@ -9,7 +9,8 @@ import android.net.Uri
 import android.widget.RemoteViews
 
 /**
- * Home Screen quick launch: opens Vaqtim's clean Instagram, YouTube or TikTok through a focusup:// link,
+ * Home Screen quick launch: opens Instagram, YouTube or TikTok without their feeds through a focusup:// link
+ * (`/open/<app>` picks the real app or the version inside Vaqtim),
  * so every tap goes through the app's normal checks (sign-in, age, family rules, downtime, limits).
  * It shows no names, usage or other personal data. Added to the manifest by plugins/withQuickLaunchWidget.js.
  */
@@ -25,7 +26,7 @@ class FocusUpQuickLaunchWidget : AppWidgetProvider() {
   }
 
   private fun open(context: Context, app: String, request: Int): PendingIntent {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("focusup://browser/$app")).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("focusup://open/$app")).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     return PendingIntent.getActivity(context, request, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   }
 }
