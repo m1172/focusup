@@ -3,11 +3,12 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { SocialAppId } from '../types/app';
 import type { SleepPlan, TemporaryAccess } from '../services/protection/types';
-import { ALL_PLATFORMS, longestAccessMinutes, validateSleepPlan } from '../services/protection/engine';
+import { ALL_PLATFORMS, isShortVideoApp, longestAccessMinutes, validateSleepPlan } from '../services/protection/engine';
 
 export const defaultSleepPlan: SleepPlan = { enabled: false, bedtime: '22:30', wakeTime: '07:00', windDownMinutes: 30, morningMinutes: 30, weekdays: [0, 1, 2, 3, 4, 5, 6], apps: ['instagram', 'youtube', 'tiktok'], allowedApps: [], notify: false };
 type WellbeingState = {
   launchDestination: 'home' | 'instagram' | 'youtube' | 'tiktok';
+  /** Extra blocked apps (Pro). Never Instagram, YouTube or TikTok: their Protect switch decides (appStore). */
   nativeApps: SocialAppId[];
   sleep: SleepPlan;
   temporary: TemporaryAccess | null;
@@ -57,7 +58,7 @@ export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
   recordBreak: (day) => set((state) => ({ breaks: { day, count: state.breaks.day === day ? state.breaks.count + 1 : 1 } })),
   recordPost: (day) => set((state) => ({ posts: { day, count: state.posts.day === day ? state.posts.count + 1 : 1 } })),
   setLaunchDestination: (launchDestination) => set({ launchDestination }),
-  setNativeApps: (nativeApps) => set({ nativeApps: [...new Set(nativeApps)] }),
+  setNativeApps: (nativeApps) => set({ nativeApps: [...new Set(nativeApps)].filter((app) => !isShortVideoApp(app)) }),
   setSleep: (sleep) => set({ sleep }),
   setTemporary: (temporary) => set({ temporary }),
 }), { name: 'focusup-wellbeing-v1', version: 1, storage: createJSONStorage(() => AsyncStorage), merge: (persisted, current) => {
@@ -65,7 +66,7 @@ export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
   const temporary = raw.temporary;
   const validTemporary = temporary && ALL_PLATFORMS.includes(temporary.platform) && typeof temporary.id === 'string' && temporary.id.length < 100 && Number.isFinite(temporary.startedAt) && Number.isFinite(temporary.endsAt) && temporary.endsAt > temporary.startedAt && temporary.endsAt - temporary.startedAt <= longestAccessMinutes(temporary.kind) * 60_000
     && (temporary.kind === undefined || temporary.kind === 'break' || temporary.kind === 'post' || temporary.kind === 'group');
-  return { ...current, launchDestination: raw.launchDestination === 'instagram' || raw.launchDestination === 'youtube' || raw.launchDestination === 'tiktok' ? raw.launchDestination : 'home', nativeApps: Array.isArray(raw.nativeApps) ? [...new Set(raw.nativeApps.filter((app) => ALL_PLATFORMS.includes(app)))] : [], sleep: validateSleepPlan(raw.sleep) ? raw.sleep : defaultSleepPlan, temporary: validTemporary ? temporary : null, liveActivity: raw.liveActivity === true,
+  return { ...current, launchDestination: raw.launchDestination === 'instagram' || raw.launchDestination === 'youtube' || raw.launchDestination === 'tiktok' ? raw.launchDestination : 'home', nativeApps: Array.isArray(raw.nativeApps) ? [...new Set(raw.nativeApps.filter((app) => ALL_PLATFORMS.includes(app) && !isShortVideoApp(app)))] : [], sleep: validateSleepPlan(raw.sleep) ? raw.sleep : defaultSleepPlan, temporary: validTemporary ? temporary : null, liveActivity: raw.liveActivity === true,
     adultFilter: raw.adultFilter === true, uninstallProtection: raw.uninstallProtection === true, grayscale: raw.grayscale === true,
     dailyLimits: validDailyLimits(raw.dailyLimits),
     breaks: raw.breaks && typeof raw.breaks.day === 'string' && Number.isSafeInteger(raw.breaks.count) && raw.breaks.count >= 0 ? raw.breaks : { day: '', count: 0 },
