@@ -58,6 +58,7 @@ export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pr
       { key: 'sleep', status: 'available' },
       { key: 'dailyLimits', status: 'available' },
       { key: 'postMode', status: 'available' },
+      { key: 'myReason', status: 'available' },
       ...(options.together ? [{ key: 'together', status: 'available' as const }] : []),
       { key: 'grayscale', status: 'available' },
       { key: 'layout', status: 'available' },

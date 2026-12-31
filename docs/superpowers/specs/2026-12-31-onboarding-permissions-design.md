@@ -25,7 +25,7 @@ Not goals: camera and microphone (asked when someone takes a photo or records), 
 1. **What should Vaqtim block?** Three rows, each saying what closes. "Turn on protection" or "Later". The page never names Screen Time or access.
 2. **Access.** One dialog for all chosen apps. Android: one Accessibility permission adds them all. iPhone: one Screen Time request, then Apple's list once per app, because Vaqtim cannot see which app was ticked.
 3. **Battery (Android only).** Unchanged, shown when battery saving could stop the blocking.
-4. **Protection is on.** Each row says what is blocked now.
+4. **Protection is on.** Each row says what is blocked now. During onboarding, once the permission sheets close, people without a saved reason see the protected app names and the optional My reason question in place of the rows.
 5. **Notifications.** Only during onboarding, and only while the system can still ask. iPhone has one button that always leads to Apple's request; Android also has "Not now".
 
 "Later" and Android's Back leave the whole step. An app counts as added only while its real app is blocked (AGENTS.md rule 10). Then the choice between alone and friends follows (while groups are on), then the paywall.

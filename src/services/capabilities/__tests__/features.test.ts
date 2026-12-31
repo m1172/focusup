@@ -39,3 +39,8 @@ describe('Vaqtim features page', () => {
     for (const locale of ['uz', 'ru', 'en'] as const) for (const key of keys) expect(featuresTranslations[locale].item).toHaveProperty(key);
   });
 });
+
+it('lists My reason as an available free feature', () => {
+  const general = vaqtimFeatures({ widget: false }).find(({ group }) => group === 'general');
+  expect(general?.items).toContainEqual({ key: 'myReason', status: 'available' });
+});
