@@ -40,7 +40,7 @@ export const privacy: Record<Locale, LegalDoc> = {
         `Ask us for a copy of your data, to correct it, or to delete analytics records: ${mail}.`,
       ]],
       ['Children', [
-        'When Family is available, a parent can link a child’s phone after giving consent. Vaqtim stores the child’s nickname, date of birth, supervision rules and device status. The paid dashboard uses daily time in Vaqtim browsers for up to seven days. Supervised phones send no app analytics, and children under 13 receive blocking only.',
+        'When parental supervision is available, a parent can link a child’s phone after giving consent. Vaqtim stores the child’s nickname, date of birth, supervision rules and device status. The paid dashboard uses daily time in Vaqtim browsers for up to seven days. Supervised phones send no app analytics, and children under 13 receive blocking only.',
       ]],
       ['Changes', [
         'If we change this policy, we will update the date below and, for important changes, tell you in the app.',
@@ -80,7 +80,7 @@ export const privacy: Record<Locale, LegalDoc> = {
         `Запросите копию своих данных, их исправление или удаление аналитических записей: ${mail}.`,
       ]],
       ['Дети', [
-        'Когда Family доступен, родитель может подключить телефон ребёнка после подтверждения согласия. Vaqtim хранит имя и дату рождения ребёнка, правила контроля и состояние устройства. Платная панель показывает время использования браузеров Vaqtim за период до семи дней. Подконтрольные телефоны не отправляют аналитику. Для детей младше 13 лет доступна только блокировка.',
+        'Когда доступен родительский контроль, родитель может подключить телефон ребёнка после подтверждения согласия. Vaqtim хранит имя и дату рождения ребёнка, правила контроля и состояние устройства. Платная панель показывает время использования браузеров Vaqtim за период до семи дней. Подконтрольные телефоны не отправляют аналитику. Для детей младше 13 лет доступна только блокировка.',
       ]],
       ['Изменения', [
         'Если мы изменим политику, мы обновим дату ниже, а о важных изменениях сообщим в приложении.',
@@ -120,7 +120,7 @@ export const privacy: Record<Locale, LegalDoc> = {
         `Ma’lumotlaringiz nusxasini, ularni tuzatishni yoki analitika yozuvlarini o‘chirishni so‘rang: ${mail}.`,
       ]],
       ['Bolalar', [
-        'Family mavjud bo‘lganda ota-ona rozilik berib, farzandining telefonini ulashi mumkin. Vaqtim farzandning taxallusi, tug‘ilgan sanasi, nazorat qoidalari va qurilma holatini saqlaydi. Pullik panel Vaqtim brauzerlarida o‘tkazilgan kunlik vaqtni yetti kungacha ko‘rsatadi. Nazoratdagi telefonlar analitika yubormaydi. 13 yoshdan kichik bolalar uchun faqat bloklash ishlaydi.',
+        'Ota-ona nazorati mavjud bo‘lganda ota-ona rozilik berib, farzandining telefonini ulashi mumkin. Vaqtim farzandning taxallusi, tug‘ilgan sanasi, nazorat qoidalari va qurilma holatini saqlaydi. Pullik panel Vaqtim brauzerlarida o‘tkazilgan kunlik vaqtni yetti kungacha ko‘rsatadi. Nazoratdagi telefonlar analitika yubormaydi. 13 yoshdan kichik bolalar uchun faqat bloklash ishlaydi.',
       ]],
       ['O‘zgarishlar', [
         'Siyosatni o‘zgartirsak, quyidagi sanani yangilaymiz, muhim o‘zgarishlar haqida esa ilovada xabar beramiz.',
@@ -139,7 +139,7 @@ export const terms: Record<Locale, LegalDoc> = {
       ['Social networks', ['When you use a social network inside Vaqtim, its own terms and privacy policy apply to you. Social networks change their websites, so filtering may sometimes miss a section or stop working until we update it.']],
       ['Acceptable use', ['Don’t misuse Vaqtim: don’t try to break, overload or reverse-engineer our services, access other people’s accounts, or use Vaqtim to break the law or a social network’s rules.']],
       ['Groups with friends', ['In a group, be kind: no insults, threats, sexual content, spam or links, and no sharing of other people’s private information. You are responsible for what you write. Anyone in the group can report a message, block a person or leave at any time. Our team reads reported messages and can delete a message or close groups to a person who breaks these rules.']],
-      ['Paid plans', ['Paid plans, when available, are sold through the App Store or Google Play and renew automatically until cancelled in your store account settings. The store shows the price and billing period before you buy. Refunds follow the store’s rules. Deleting your Vaqtim account does not cancel your store subscription. When Family expires, existing child rules stay in place until the parent clears or removes them.']],
+      ['Paid plans', ['Paid plans, when available, are sold through the App Store or Google Play and renew automatically until cancelled in your store account settings. The store shows the price and billing period before you buy. Refunds follow the store’s rules. Deleting your Vaqtim account does not cancel your store subscription. When a parental supervision subscription expires, existing child rules stay in place until the parent clears or removes them.']],
       ['No guarantee', ['Vaqtim is provided “as is”. We work hard to keep it reliable, but we can’t promise it will always be available or remove every short video. To the extent the law allows, we are not liable for indirect losses from using the app.']],
       ['Ending', ['You can stop using Vaqtim and delete your account at any time. We may suspend accounts that break these terms.']],
       ['Changes', ['We may update these terms. If changes are important, we will tell you in the app before they apply.']],
@@ -154,7 +154,7 @@ export const terms: Record<Locale, LegalDoc> = {
       ['Соцсети', ['Когда вы пользуетесь соцсетью внутри Vaqtim, к вам применяются её собственные условия и политика конфиденциальности. Соцсети меняют свои сайты, поэтому фильтр иногда может пропустить раздел или перестать работать до нашего обновления.']],
       ['Допустимое использование', ['Не злоупотребляйте Vaqtim: не пытайтесь взломать, перегрузить или декомпилировать наши сервисы, получить доступ к чужим аккаунтам или использовать Vaqtim для нарушения закона или правил соцсетей.']],
       ['Группы с друзьями', ['Будьте добры друг к другу: без оскорблений, угроз, сексуального контента, спама и ссылок, без чужих личных данных. Вы отвечаете за то, что пишете. Любой участник может пожаловаться на сообщение, заблокировать человека или выйти из группы в любой момент. Наша команда читает сообщения, на которые пожаловались, и может удалить сообщение или закрыть группы для человека, который нарушает эти правила.']],
-      ['Платные тарифы', ['Платные тарифы, когда появятся, продаются через App Store или Google Play и продлеваются автоматически, пока вы не отмените их в настройках аккаунта магазина. Магазин показывает цену и период оплаты до покупки. Возвраты регулируются правилами магазина. Удаление аккаунта Vaqtim не отменяет подписку. После окончания Family действующие правила ребёнка сохраняются, пока родитель не снимет их или не отключит устройство.']],
+      ['Платные тарифы', ['Платные тарифы, когда появятся, продаются через App Store или Google Play и продлеваются автоматически, пока вы не отмените их в настройках аккаунта магазина. Магазин показывает цену и период оплаты до покупки. Возвраты регулируются правилами магазина. Удаление аккаунта Vaqtim не отменяет подписку. После окончания подписки на родительский контроль действующие правила ребёнка сохраняются, пока родитель не снимет их или не отключит устройство.']],
       ['Без гарантий', ['Vaqtim предоставляется «как есть». Мы стараемся, чтобы он работал надёжно, но не можем обещать, что он всегда будет доступен или уберёт каждое короткое видео. В пределах, разрешённых законом, мы не отвечаем за косвенные убытки от использования приложения.']],
       ['Прекращение', ['Вы можете прекратить пользоваться Vaqtim и удалить аккаунт в любой момент. Мы можем заблокировать аккаунты, нарушающие эти условия.']],
       ['Изменения', ['Мы можем обновлять условия. О важных изменениях мы сообщим в приложении до их вступления в силу.']],
@@ -169,7 +169,7 @@ export const terms: Record<Locale, LegalDoc> = {
       ['Ijtimoiy tarmoqlar', ['Vaqtim ichida ijtimoiy tarmoqdan foydalanganingizda uning o‘z shartlari va maxfiylik siyosati amal qiladi. Tarmoqlar saytlarini o‘zgartirib turadi, shuning uchun filtr ba’zan biror bo‘limni o‘tkazib yuborishi yoki biz yangilaguncha ishlamay qolishi mumkin.']],
       ['Ruxsat etilgan foydalanish', ['Vaqtim’dan noto‘g‘ri foydalanmang: xizmatlarimizni buzish, ortiqcha yuklash yoki teskari muhandislik qilishga urinmang, boshqalarning hisoblariga kirmang va Vaqtim’dan qonun yoki tarmoq qoidalarini buzish uchun foydalanmang.']],
       ['Do‘stlar bilan guruhlar', ['Guruhda hurmat bilan yozing: haqorat, tahdid, jinsiy mazmun, spam va havolalar mumkin emas, boshqalarning shaxsiy ma’lumotini tarqatmang. Yozganlaringiz uchun o‘zingiz javobgarsiz. Har kim xabar ustidan shikoyat qilishi, odamni bloklashi yoki guruhdan istalgan vaqtda chiqishi mumkin. Jamoamiz shikoyat qilingan xabarlarni o‘qiydi va qoidani buzgan odamning xabarini o‘chirishi yoki unga guruhlarni yopishi mumkin.']],
-      ['Pullik tariflar', ['Pullik tariflar chiqqanda App Store yoki Google Play orqali sotiladi va do‘kon hisobi sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi. Do‘kon xariddan oldin narx va to‘lov davrini ko‘rsatadi. Pul do‘kon qoidalariga muvofiq qaytariladi. Vaqtim hisobini o‘chirish do‘kondagi obunani bekor qilmaydi. Family muddati tugagach, ota-ona mavjud qoidalarni olib tashlamaguncha yoki qurilmani uzmaguncha ular amal qiladi.']],
+      ['Pullik tariflar', ['Pullik tariflar chiqqanda App Store yoki Google Play orqali sotiladi va do‘kon hisobi sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi. Do‘kon xariddan oldin narx va to‘lov davrini ko‘rsatadi. Pul do‘kon qoidalariga muvofiq qaytariladi. Vaqtim hisobini o‘chirish do‘kondagi obunani bekor qilmaydi. Ota-ona nazorati obunasi tugagach, ota-ona mavjud qoidalarni olib tashlamaguncha yoki qurilmani uzmaguncha ular amal qiladi.']],
       ['Kafolat yo‘q', ['Vaqtim «boricha» taqdim etiladi. Ishonchli ishlashi uchun harakat qilamiz, lekin u doim mavjud bo‘lishi yoki har bir qisqa videoni olib tashlashiga va’da bera olmaymiz. Qonun ruxsat bergan darajada ilovadan foydalanish bilan bog‘liq bilvosita zararlar uchun javobgar emasmiz.']],
       ['Tugatish', ['Vaqtim’dan foydalanishni to‘xtatib, hisobingizni istalgan vaqtda o‘chirishingiz mumkin. Ushbu shartlarni buzgan hisoblarni to‘xtatishimiz mumkin.']],
       ['O‘zgarishlar', ['Shartlarni yangilashimiz mumkin. Muhim o‘zgarishlar haqida ular kuchga kirishidan oldin ilovada xabar beramiz.']],

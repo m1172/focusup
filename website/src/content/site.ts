@@ -13,12 +13,12 @@ export const SUPPORT_EMAIL = 'vaqtim.app@gmail.com';
 // Store links (src/content/stores.ts). Set a NEXT_PUBLIC_* variable to an empty string at build time to show
 // "coming soon" instead.
 export const STORE = { ios: process.env.NEXT_PUBLIC_APP_STORE_URL ?? APP_STORE_URL, android: process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? PLAY_STORE_URL };
-// Pro and Family: base USD prices (docs/subscriptions-setup.md). The stores show the local price.
-// Until they are on sale, the plans show "Coming soon"; build with NEXT_PUBLIC_PLANS_LIVE=1 at launch.
+// Pro: base USD prices (docs/subscriptions-setup.md). The stores show the local price.
+// Until Pro is on sale, it shows "Coming soon"; build with NEXT_PUBLIC_PLANS_LIVE=1 at launch.
 export const PLANS_LIVE = process.env.NEXT_PUBLIC_PLANS_LIVE === '1';
 // `firstMonth`: what a new Pro subscriber pays for the first month of the monthly plan.
-export const PRICES = { pro: { month: 1.99, year: 11.99, firstMonth: 0.99 }, family: { month: 3.99, year: 29.99 } } as const;
-export const UPDATED: Record<Locale, string> = { uz: '2026-yil 30-dekabr', ru: '30 декабря 2026 г.', en: '30 December 2026' };
+export const PRICES = { pro: { month: 1.99, year: 11.99, firstMonth: 0.99 } } as const;
+export const UPDATED: Record<Locale, string> = { uz: '2026-yil 31-dekabr', ru: '31 декабря 2026 г.', en: '31 December 2026' };
 
 export const content = {
   uz: {
@@ -59,7 +59,7 @@ export const content = {
     faq: {
       title: 'Ko‘p beriladigan savollar',
       items: [
-        ['Vaqtim bepulmi?', 'Ha. Instagram, YouTube va TikTok’ni Reels, Shorts va For You’siz ishlatish bepul. Pro va Family — qo‘shimcha imkoniyatlarga ega ixtiyoriy pullik tariflar.'],
+        ['Vaqtim bepulmi?', 'Ha. Instagram, YouTube va TikTok’ni Reels, Shorts va For You’siz ishlatish bepul. Pro — qo‘shimcha imkoniyatlarga ega ixtiyoriy pullik tarif.'],
         ['O‘z hisobimdan foydalana olamanmi?', 'Ha. Vaqtim ichida o‘z Instagram yoki YouTube hisobingizga kirasiz. Xabarlar, obunalar va postlaringiz o‘zgarmaydi.'],
         ['Kirish xavfsizmi?', 'Siz Instagram va Google’ning o‘z sahifalarida kirasiz. Parolingiz bizning serverimizga hech qachon yuborilmaydi.'],
         ['Asl ilovani bloklaydimi?', 'Ixtiyoriy. iPhone’da asl ilovani ochsangiz, o‘rniga Vaqtim ochiladi. Android’da asl Instagram va YouTube’da faqat Reels va Shorts yopiladi, TikTok esa to‘liq bloklanadi. Istalgan vaqtda o‘chirasiz.'],
@@ -98,13 +98,12 @@ export const content = {
       fine: 'Umumiy taqqoslash. Imkoniyatlar mahsulot, tarif va telefonga qarab farq qiladi.',
     },
     pricing: {
-      title: 'Asosiysi bepul. Ko‘proq kerak bo‘lsa — Pro va Family',
-      lead: 'Reels, Shorts va For You’siz ijtimoiy tarmoqlar hamma uchun bepul. Pro va Family qo‘shimcha imkoniyatlar beradi.',
+      title: 'Asosiysi bepul. Ko‘proq kerak bo‘lsa — Pro',
+      lead: 'Reels, Shorts va For You’siz ijtimoiy tarmoqlar hamma uchun bepul. Pro qo‘shimcha imkoniyatlar beradi.',
       monthly: 'Oylik', yearly: 'Yillik', perMonth: '/oy', perYear: '/yil', save: 'Yillikda tejaysiz', yearlyNote: 'oyiga {{price}} ga teng', firstMonthNote: 'yangi obunachiga birinchi oy {{price}}',
-      soon: 'Tez orada', now: 'Hozir mavjud', popular: 'Oila uchun',
+      soon: 'Tez orada', now: 'Hozir mavjud',
       free: { name: 'Bepul', price: '$0', tagline: 'Har kim uchun, doim', items: ['Instagram, YouTube va TikTok Reels, Shorts va For You’siz', 'Asl ilovalarni bloklash', 'Explore, tavsiyalar va Stories filtrlari', 'Jadvallar, uyqu rejimi va kunlik limitlar', 'Post rejimi', 'Oq-qora rejim'] },
       pro: { name: 'Pro', tagline: 'Qat’iy bo‘lishni istaganlar uchun', items: ['Bepul tarifdagi hamma narsa', 'Qattiq rejim: tugaguncha o‘chirib bo‘lmaydi', 'Tanaffuslar: ilovani bir necha daqiqaga ochish', 'Boshqa ilovalarni ham bloklash', 'Batafsil statistika', 'YouTube izohlarini yashirish', 'iPhone: kattalar saytlari filtri va o‘chirishdan himoya'] },
-      family: { name: 'Family', tagline: 'Ota-ona va 3 tagacha bola', items: ['Ota-ona uchun Pro', '3 tagacha bola, har biriga bitta telefon', 'Bola hisob ochmaydi: bitta kod bilan ulanadi', 'Qaysi ilovalar bloklanishini tanlaysiz', 'Har bir ilova uchun kunlik limit', 'Uyqu va dars vaqtlari', 'Bola Vaqtim ichida qancha vaqt o‘tkazganini ko‘rasiz'] },
       fine: 'Narxlar AQSh dollarida. App Store va Google Play o‘z valyutangizdagi narxni ko‘rsatadi. Obuna avtomatik yangilanadi, do‘kon sozlamalarida istalgan vaqtda bekor qilasiz.',
     },
     final: { title: 'Kamroq lenta. Ko‘proq hayot.', lead: 'Vaqtimni yuklab oling va vaqtingizni qaytarib oling.' },
@@ -162,7 +161,7 @@ export const content = {
     faq: {
       title: 'Частые вопросы',
       items: [
-        ['Vaqtim бесплатный?', 'Да. Пользоваться Instagram, YouTube и TikTok без Reels, Shorts и For You — бесплатно. Pro и Family — необязательные платные тарифы с дополнительными возможностями.'],
+        ['Vaqtim бесплатный?', 'Да. Пользоваться Instagram, YouTube и TikTok без Reels, Shorts и For You — бесплатно. Pro — необязательный платный тариф с дополнительными возможностями.'],
         ['Можно использовать свой аккаунт?', 'Да. Внутри Vaqtim вы входите в свой Instagram или YouTube. Сообщения, подписки и посты не меняются.'],
         ['Безопасно ли входить?', 'Вы входите на страницах самого Instagram и Google. Ваш пароль никогда не отправляется на наш сервер.'],
         ['Блокирует ли он оригинальное приложение?', 'По желанию. На iPhone при открытии настоящего приложения вместо него открывается Vaqtim. На Android в настоящих Instagram и YouTube закрываются только Reels и Shorts, а TikTok блокируется целиком. Выключить можно в любой момент.'],
@@ -201,13 +200,12 @@ export const content = {
       fine: 'Общее сравнение. Возможности зависят от продукта, тарифа и телефона.',
     },
     pricing: {
-      title: 'Главное бесплатно. Нужно больше — Pro и Family',
-      lead: 'Соцсети без Reels, Shorts и For You бесплатны для всех. Pro и Family добавляют больше возможностей.',
+      title: 'Главное бесплатно. Нужно больше — Pro',
+      lead: 'Соцсети без Reels, Shorts и For You бесплатны для всех. Pro добавляет больше возможностей.',
       monthly: 'Месяц', yearly: 'Год', perMonth: '/мес', perYear: '/год', save: 'Выгоднее за год', yearlyNote: 'это {{price}} в месяц', firstMonthNote: 'первый месяц {{price}} для новых подписчиков',
-      soon: 'Скоро', now: 'Уже доступно', popular: 'Для семьи',
+      soon: 'Скоро', now: 'Уже доступно',
       free: { name: 'Бесплатно', price: '$0', tagline: 'Для всех, навсегда', items: ['Instagram, YouTube и TikTok без Reels, Shorts и For You', 'Блокировка настоящих приложений', 'Фильтры Explore, рекомендаций и Stories', 'Расписания, режим сна и дневные лимиты', 'Режим публикации', 'Чёрно-белый режим'] },
       pro: { name: 'Pro', tagline: 'Для тех, кто хочет строже', items: ['Всё из бесплатного', 'Строгий режим: не выключить до конца', 'Перерывы: открыть приложение на несколько минут', 'Блокировка других приложений', 'Подробная статистика', 'Скрытие комментариев YouTube', 'iPhone: фильтр сайтов для взрослых и защита от удаления'] },
-      family: { name: 'Family', tagline: 'Родитель и до 3 детей', items: ['Pro для родителя', 'До 3 детей, по одному телефону на каждого', 'Ребёнку не нужен аккаунт: подключение по одному коду', 'Вы выбираете, какие приложения блокировать', 'Дневной лимит для каждого приложения', 'Время сна и уроков', 'Видно, сколько времени ребёнок провёл в Vaqtim'] },
       fine: 'Цены в долларах США. App Store и Google Play покажут цену в вашей валюте. Подписка продлевается автоматически, отменить можно в любой момент в настройках магазина.',
     },
     final: { title: 'Меньше ленты. Больше жизни.', lead: 'Скачайте Vaqtim и верните своё время.' },
@@ -265,7 +263,7 @@ export const content = {
     faq: {
       title: 'Frequently asked questions',
       items: [
-        ['Is Vaqtim free?', 'Yes. Using Instagram, YouTube and TikTok without Reels, Shorts and For You is free. Pro and Family are optional paid plans with extra tools.'],
+        ['Is Vaqtim free?', 'Yes. Using Instagram, YouTube and TikTok without Reels, Shorts and For You is free. Pro is an optional paid plan with extra tools.'],
         ['Can I use my own account?', 'Yes. You sign in to your own Instagram or YouTube inside Vaqtim. Your messages, subscriptions and posts don’t change.'],
         ['Is signing in safe?', 'You sign in on Instagram’s and Google’s own pages. Your password is never sent to our server.'],
         ['Does it block the real app?', 'If you want. On iPhone, opening the real app opens Vaqtim instead. On Android, only Reels and Shorts close inside the real Instagram and YouTube, and TikTok is blocked whole. You can turn it off any time.'],
@@ -304,13 +302,12 @@ export const content = {
       fine: 'A general comparison. Features vary by product, plan and phone.',
     },
     pricing: {
-      title: 'The essentials are free. Want more? Pro and Family',
-      lead: 'Social apps without Reels, Shorts and For You are free for everyone. Pro and Family add more.',
+      title: 'Free and Pro plans',
+      lead: 'Social apps without Reels, Shorts and For You are free for everyone. Pro adds extra tools.',
       monthly: 'Monthly', yearly: 'Yearly', perMonth: '/mo', perYear: '/yr', save: 'Save with yearly', yearlyNote: 'just {{price}} a month', firstMonthNote: 'first month {{price}} for new subscribers',
-      soon: 'Coming soon', now: 'Available now', popular: 'For families',
+      soon: 'Coming soon', now: 'Available now',
       free: { name: 'Free', price: '$0', tagline: 'For everyone, always', items: ['Instagram, YouTube and TikTok without Reels, Shorts and For You', 'Block the real apps', 'Explore, recommendation and Stories filters', 'Schedules, Sleep Mode and daily limits', 'Post mode', 'Grayscale'] },
       pro: { name: 'Pro', tagline: 'For when you want it stricter', items: ['Everything in Free', 'Hard Mode: can’t be turned off until it ends', 'Breaks: open an app for a few minutes', 'Block other apps too', 'Detailed statistics', 'Hide YouTube comments', 'iPhone: adult-site filter and delete protection'] },
-      family: { name: 'Family', tagline: 'A parent and up to 3 children', items: ['Pro for the parent', 'Up to 3 children, one phone each', 'No account for your child: they connect with one code', 'Choose which apps are blocked', 'A daily limit for each app', 'Bedtime and homework time', 'See how long your child spends in Vaqtim'] },
       fine: 'Prices in US dollars. The App Store and Google Play show the price in your currency. Subscriptions renew automatically; cancel any time in your store settings.',
     },
     final: { title: 'Less scrolling. More life.', lead: 'Download Vaqtim and take your time back.' },
