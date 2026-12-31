@@ -1,5 +1,5 @@
 import { onboardingTranslations } from '../../../translations/onboarding';
-import { asksForReason, cleanReason, REASON_GOALS, reasonKind, reasonText } from '../reason';
+import { asksForReason, cleanReason, limitReasonInput, REASON_GOALS, reasonKind, reasonText } from '../reason';
 
 const own = (text: unknown) => cleanReason({ kind: 'own', text });
 
@@ -9,6 +9,8 @@ it('cleans typed text', () => {
   expect(own('a'.repeat(200))).toEqual({ kind: 'own', text: 'a'.repeat(80) });
 });
 it('never cuts an emoji in half or leaves a space at the end', () => {
+  expect(limitReasonInput(`${'a'.repeat(79)}😀b`)).toBe(`${'a'.repeat(79)}😀`);
+  expect(limitReasonInput(' a   b ')).toBe('a b ');
   expect(own(`${'a'.repeat(79)}😀b`)).toEqual({ kind: 'own', text: `${'a'.repeat(79)}😀` });
   expect(own(`${'a'.repeat(79)} b`)).toEqual({ kind: 'own', text: 'a'.repeat(79) });
 });

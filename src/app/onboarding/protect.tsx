@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AppIcon } from '../../components/AppIcon';
 import { Icon, type IconName } from '../../components/Icon';
 import { Text } from '../../components/Typography';
-import { ActionButton, Card, Screen, StatusDot } from '../../components/ui';
+import { ActionButton, Card, Note, Screen, StatusDot } from '../../components/ui';
 import { TOGETHER_ENABLED } from '../../config/release';
 import { AVAILABLE_APPS, appCatalog } from '../../features/apps/catalog';
 import { asksForNotifications, leaveProtectStep } from '../../features/onboarding/afterOnboarding';
@@ -16,6 +16,10 @@ import { permissionMessageMustContinue } from '../../features/protection/nativeA
 import { FEED_NAME } from '../../features/protection/useAppConnection';
 import { useAddApp } from '../../features/protection/useAddApp';
 import { useRealAppFeedName } from '../../features/protection/useRealAppFeedName';
+import { asksForReason } from '../../features/reason/reason';
+import { ReasonEditor, useReasonDraft } from '../../features/reason/ReasonForm';
+import { captureProductEvent } from '../../services/analytics/productAnalytics';
+import { isFamilyDevice } from '../../store/familyStore';
 import type { SavingsAppId } from '../../features/savings/savings';
 import { requestWellbeingReminders } from '../../services/notifications/reminderPreference';
 import { protectionBridge } from '../../services/protection/nativeBridge';
@@ -86,9 +90,12 @@ export default function ProtectStepScreen() {
   const [selected, setSelected] = useState<SavingsAppId[]>([...AVAILABLE_APPS]);
   // A group can open this step later; notifications belong to onboarding only.
   const [onboarding] = useState(() => useOnboardingStore.getState().protectPending);
+  // Keep the question mounted while next() checks notification permissions after saving.
+  const [hadReason] = useState(() => Boolean(useOnboardingStore.getState().reason));
   const [notices, setNotices] = useState(false);
-  const { requestConnectAll, isConnected, sheet } = useAddApp();
-  const added = AVAILABLE_APPS.some((appId) => isConnected(appId));
+  const { requestConnectAll, isConnected, busy, sheet } = useAddApp();
+  const connected = AVAILABLE_APPS.filter(isConnected);
+  const added = connected.length > 0;
 
   useEffect(() => { void protectionBridge.getStatus().then(useProtectionStatusStore.getState().setStatus); }, []);
   // Android's Back button leaves the step like "Later", so it does not open again on Home.
@@ -108,11 +115,14 @@ export default function ProtectStepScreen() {
     setSelected((current) => AVAILABLE_APPS.filter((id) => current.includes(id) !== (id === appId)));
   };
   if (notices) return <NotificationsPage />;
+  if (asksForReason({ onboarding: onboarding && !isFamilyDevice(), hadReason, added, busy })) {
+    return <ReasonPage apps={connected.map((id) => appCatalog[id].name).join(', ')} next={next} />;
+  }
 
   const footer = added
-    ? <ActionButton title={t('continue')} arrow onPress={next} />
+    ? <ActionButton title={t('continue')} arrow disabled={busy} onPress={next} />
     : <View style={{ gap: 6 }}>
-      <ActionButton title={t('onboarding.protect.action')} disabled={selected.length === 0} onPress={() => requestConnectAll(selected)} />
+      <ActionButton title={t('onboarding.protect.action')} disabled={busy || selected.length === 0} onPress={() => requestConnectAll(selected)} />
       <ActionButton ghost compact title={t('onboarding.protect.later')} onPress={leaveProtectStep} />
     </View>;
   return <Screen glow={300} contentStyle={{ gap: 0 }} footer={footer}>
@@ -126,4 +136,31 @@ export default function ProtectStepScreen() {
     </View>
     {sheet}
   </Screen>;
+}
+
+function ReasonPage({ apps, next }: { apps: string; next: () => void }) {
+  const { t } = useTranslation();
+  const { draft, submit } = useReasonDraft(null);
+  const leaving = useRef(false);
+  const later = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    next();
+  };
+  const save = () => {
+    const reason = submit();
+    if (!reason || leaving.current) return;
+    useOnboardingStore.getState().setReason(reason);
+    captureProductEvent('reason_saved', { kind: reason.kind, source: 'onboarding' });
+    later();
+  };
+  const footer = <View style={{ gap: 6 }}>
+    <ActionButton title={t('save')} onPress={save} />
+    <ActionButton ghost compact title={t('onboarding.protect.later')} onPress={later} />
+  </View>;
+  return <ReasonEditor draft={draft} footer={footer}>
+    <OnboardingHeader step={ONBOARDING_STEPS} from={ONBOARDING_STEPS} back={false} />
+    <Note icon="shieldCheck">{t('reason.protectedApps', { apps })}</Note>
+    <StepTitle title={t('onboarding.goalsTitle')} body={t('reason.body')} />
+  </ReasonEditor>;
 }

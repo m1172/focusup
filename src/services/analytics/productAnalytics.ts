@@ -84,6 +84,7 @@ type ProductEvent =
   | 'paywall_viewed' | 'subscription_plan_selected' | 'purchase_started' | 'purchase_completed'
   | 'purchase_cancelled' | 'purchase_failed' | 'restore_started' | 'purchase_restored'
   | 'together_created' | 'together_joined' | 'together_started' | 'together_break_taken' | 'together_finished'
+  | 'reason_saved'
   | 'usage_weekly';
 type Properties = Record<string, string | number | boolean | undefined>;
 function safely(action: () => void) { try { action(); } catch { /* Observability must never interrupt the app. */ } }
