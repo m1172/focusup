@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="#111827" />
-  <corners android:radius="16dp" />
-</shape>
+<!-- The same drawing as src/components/AppIcon.tsx; change them together. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="64dp" android:height="64dp" android:viewportWidth="100" android:viewportHeight="100">
+  <path android:fillColor="#000000" android:pathData="M30 0H70A30 30 0 0 1 100 30V70A30 30 0 0 1 70 100H30A30 30 0 0 1 0 70V30A30 30 0 0 1 30 0Z" />
+  <path android:strokeColor="#40FFFFFF" android:strokeWidth="2" android:pathData="M30 1H70A29 29 0 0 1 99 30V70A29 29 0 0 1 70 99H30A29 29 0 0 1 1 70V30A29 29 0 0 1 30 1Z" />
+  <group android:translateX="22.00" android:translateY="18.50" android:scaleX="0.109375" android:scaleY="0.109375">
+    <path android:fillColor="#25F4EE" android:pathData="M448 209.9a210.1 210.1 0 0 1 -122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a74.6 74.6 0 1 0 52.2 71.2V0l88 0a121.2 121.2 0 0 0 1.9 22.2h0A122.2 122.2 0 0 0 381 102.4a121.4 121.4 0 0 0 67 20.1z" />
+  </group>
+  <group android:translateX="29.00" android:translateY="25.50" android:scaleX="0.109375" android:scaleY="0.109375">
+    <path android:fillColor="#FE2C55" android:pathData="M448 209.9a210.1 210.1 0 0 1 -122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a74.6 74.6 0 1 0 52.2 71.2V0l88 0a121.2 121.2 0 0 0 1.9 22.2h0A122.2 122.2 0 0 0 381 102.4a121.4 121.4 0 0 0 67 20.1z" />
+  </group>
+  <group android:translateX="25.50" android:translateY="22.00" android:scaleX="0.109375" android:scaleY="0.109375">
+    <path android:fillColor="#FFFFFF" android:pathData="M448 209.9a210.1 210.1 0 0 1 -122.8-39.3V349.4A162.6 162.6 0 1 1 185 188.3V278.2a74.6 74.6 0 1 0 52.2 71.2V0l88 0a121.2 121.2 0 0 0 1.9 22.2h0A122.2 122.2 0 0 0 381 102.4a121.4 121.4 0 0 0 67 20.1z" />
+  </group>
+</vector>
