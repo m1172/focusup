@@ -1,3 +1,7 @@
 # Reviewed historical public PostHog project token, not a secret API key.
 # https://posthog.com/docs/feature-flags/installation
 021b773173ed5ec33ac92268689d6481d82d54ca:.env.example:generic-api-key:24
+# Firebase Android client key: public by design, it ships inside every Android build. Not a service account key.
+# https://firebase.google.com/docs/projects/api-keys
+6f787873ef32458620addae1a6ac28145d80f5f4:google-services.json:gcp-api-key:18
+6f787873ef32458620addae1a6ac28145d80f5f4:google-services.json:generic-api-key:18
