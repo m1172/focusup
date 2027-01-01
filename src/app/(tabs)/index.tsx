@@ -58,14 +58,14 @@ function SavedCard({ saved, potential }: { saved: number; potential: number }) {
   </Pressable>;
 }
 
-/** One app: opens it without the feed (the real app on Android, inside Vaqtim otherwise), shows whether Vaqtim hides the feed and today's time in it. */
+/** One app: opens it without the feed (the real app on Android, inside OwnMinute otherwise), shows whether OwnMinute hides the feed and today's time in it. */
 function AppLine({ appId, usedMs, last }: { appId: SavingsAppId; usedMs: number; last: boolean }) {
   const { t } = useTranslation();
   const c = useAppTheme();
   const locale = useAppStore((s) => s.selectedLanguage);
   const active = appCatalog[appId].supported && getEffectiveAppConfig(appId).enabled;
   const name = appCatalog[appId].name;
-  // Vaqtim measures its own browser only; where the real app opens, 0 minutes would be wrong.
+  // OwnMinute measures its own browser only; where the real app opens, 0 minutes would be wrong.
   const realApp = useRealAppFeedName(appId) !== null;
   return <Pressable accessibilityRole="button" accessibilityLabel={`${t('savings.open')} ${name}`} onPress={() => { void openSocialApp(appId); }}
     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line, opacity: pressed ? 0.6 : 1 })}>

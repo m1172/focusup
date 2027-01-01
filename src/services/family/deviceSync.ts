@@ -18,10 +18,10 @@ import { getUnsavedActiveMs } from '../analytics/sessionTracker';
 import { addLocalDays, getLocalDateKey } from '../../utils/date';
 
 /**
- * The supervised phone's side of Vaqtim Family. It checks in on launch, on returning to the
+ * The supervised phone's side of OwnMinute Family. It checks in on launch, on returning to the
  * foreground, every 30 seconds while open, and when a "family-refresh" push arrives. The OS does
  * not guarantee background delivery, so saved rules keep working offline and changes wait until
- * the next check-in. It reports permission and blocking state, and daily minutes in Vaqtim's clean
+ * the next check-in. It reports permission and blocking state, and daily minutes in OwnMinute's clean
  * browsers (at most once a minute). Never URLs, searches, accounts, messages or other apps.
  */
 
@@ -52,7 +52,7 @@ export function recoverFamilyCredentials(): Promise<void> {
 
 /** The child's phone redeems the parent's code with the child's own name; the phone is supervised right away. */
 export async function claimFamilyCode(code: string, name: string): Promise<void> {
-  if (!isBackendConfigured()) throw new BackendError(503, 'NOT_CONFIGURED', 'Vaqtim is not connected.');
+  if (!isBackendConfigured()) throw new BackendError(503, 'NOT_CONFIGURED', 'OwnMinute is not connected.');
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') throw new BackendError(400, 'UNSUPPORTED_PLATFORM', 'Use an iPhone or Android phone.');
   const claimed = await deviceApi(null).claimFamilyPairing(code, Platform.OS, name.trim().slice(0, 40));
   await secret.write(claimed.deviceSecret);

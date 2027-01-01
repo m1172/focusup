@@ -2,7 +2,7 @@ import { addSessionTime, SESSION_LIMIT_OPTIONS, SLEEP_TIMER_OPTIONS } from '../s
 import { useWellbeingStore, validSessionLimits } from '../../../store/wellbeingStore';
 
 describe('time limit per session', () => {
-  it('counts only while Vaqtim is on screen', () => {
+  it('counts only while OwnMinute is on screen', () => {
     expect(addSessionTime(10_000, 1_000, 2_000, true)).toBe(11_000);
     expect(addSessionTime(10_000, 1_000, 2_000, false)).toBe(10_000);
   });

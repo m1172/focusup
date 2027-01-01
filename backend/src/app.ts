@@ -68,7 +68,7 @@ export async function buildApp(config: Config, gateway: Gateway = createGateway(
     return request.identity;
   };
   const authLimit = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
-  // Vaqtim Family (family.ts): the same routes and checks as the Edge Function. Fastify limits by address instead of the shared counter.
+  // OwnMinute Family (family.ts): the same routes and checks as the Edge Function. Fastify limits by address instead of the shared counter.
   const familyApi = createFamilyApi({ config, rpc: familyRpc, limit: async () => undefined, hint: familyHint });
   const billing = createBilling(config, familyRpc);
   const togetherApi = createTogetherApi({ config, rpc: togetherRpc, limit: async () => undefined, push: createExpoPush(), forgetTokens: (tokens) => gateway.forgetSupportPushTokens(tokens), relay: createSupportRelay(config) });

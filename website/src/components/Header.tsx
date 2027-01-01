@@ -22,7 +22,7 @@ export function Header({ lang }: { lang: Locale }) {
     <motion.header className="header" initial={{ y: -90, opacity: 0 }} animate={{ y: hidden ? -100 : 0, opacity: 1 }} transition={{ duration: 0.5 }}>
       <div className="wrap">
         <div className="header-bar">
-          <Link className="brand" href={`/${lang}/`} aria-label="Vaqtim"><Wordmark size={34} /></Link>
+          <Link className="brand" href={`/${lang}/`} aria-label="OwnMinute"><Wordmark size={34} /></Link>
           <nav className="nav" aria-label="Main">
             <Link className="hide-sm" href={`/${lang}/#how`}>{t.how}</Link>
             <Link className="hide-sm" href={`/${lang}/support/`}>{t.support}</Link>

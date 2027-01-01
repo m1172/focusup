@@ -1,4 +1,4 @@
-<!-- Window changes tell Vaqtim which app is open. In Instagram and YouTube it also looks up the view IDs of the
+<!-- Window changes tell OwnMinute which app is open. In Instagram and YouTube it also looks up the view IDs of the
      Reels and Shorts screens (not text, messages or images) so it can leave just those screens, and the place of
      the Reels/Shorts button so it can cover it. The window list is only used to take the cover away while a keyboard, the notification shade or a dialog
      is over the button. In TikTok it looks for the bottom tab bar by its shape and opens the Inbox tab while the

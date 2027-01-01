@@ -88,6 +88,6 @@ export default function SettingsScreen() {
       <SettingRow icon={<IconTile name="shield" tone="mint" />} title={t('ui.privacy')} onPress={() => router.push('/privacy')} last />
     </ListCard>
 
-    <Text style={{ color: c.text3, fontSize: 12, fontWeight: '500', textAlign: 'center' }}>Vaqtim · {t('settingsPages.version', { version })}</Text>
+    <Text style={{ color: c.text3, fontSize: 12, fontWeight: '500', textAlign: 'center' }}>OwnMinute · {t('settingsPages.version', { version })}</Text>
   </Screen>;
 }

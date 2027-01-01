@@ -33,7 +33,7 @@ export function normalizeSocialBrowserLink(platform: SocialAppId, input: string)
 
 /**
  * Embedded frames belong to the current page and must never launch an external browser.
- * `supervised` (Vaqtim Family): nothing leaves Vaqtim. Outside links are rejected instead of opened elsewhere,
+ * `supervised` (OwnMinute Family): nothing leaves OwnMinute. Outside links are rejected instead of opened elsewhere,
  * and sign-in pages are allowed only on their exact sign-in routes.
  */
 export function classifySocialBrowserNavigation(platform: SocialAppId, value: string, isTopFrame = true, supervised = false): 'internal' | 'external' | 'reject' {
@@ -164,7 +164,7 @@ export function isTikTokThirdPartyAuthUrl(url: string): boolean {
 
 const appStoreHosts = ['apps.apple.com', 'itunes.apple.com', 'play.google.com', 'app.link', 'onelink.me'];
 
-/** App-store and deep links would leave Vaqtim for the native Instagram, YouTube or TikTok app. */
+/** App-store and deep links would leave OwnMinute for the native Instagram, YouTube or TikTok app. */
 export function isAppHandoffUrl(url: string): boolean {
   try {
     const { hostname } = new URL(url);

@@ -21,7 +21,7 @@ export const FEED_NAME: Record<SavingsAppId, string> = { instagram: 'Reels', you
 export const isSavingsApp = (appId: SocialAppId): appId is SavingsAppId => appId in SHORT_VIDEO_FILTER;
 
 /**
- * Connecting an app to Vaqtim (clean mode with its short-video feed hidden, after blocking the real app)
+ * Connecting an app to OwnMinute (clean mode with its short-video feed hidden, after blocking the real app)
  * and disconnecting it behind the typing step. Used by the Protect tab; render `sheet` once there.
  */
 export function useAppConnection() {
@@ -42,7 +42,7 @@ export function useAppConnection() {
 
   const locked = (appId: SocialAppId) => isPlatformLocked(appId, strict);
   const blockSwitches = shortVideoBlockedApps(apps);
-  // Added = shown in Vaqtim AND the real app is blocked right now. Without the block (no Screen Time access,
+  // Added = shown in OwnMinute AND the real app is blocked right now. Without the block (no Screen Time access,
   // app not picked in Apple's list, permission taken back) the app is not added.
   const isConnected = (appId: SocialAppId) => locked(appId) || (Boolean(apps[appId]?.enabled)
     && (!isSavingsApp(appId) || isRealAppBlocked(appId, blockSwitches.includes(appId), status, checked)));
@@ -96,7 +96,7 @@ export function useAppConnection() {
   const minutes = turnOff && isSavingsApp(turnOff) ? appDailySavings(turnOff, apps[turnOff], usual) : 0;
   const sheet = <>{keepRunning.sheet}<TurnOffSheet target="app" visible={Boolean(turnOff)} name={turnOff ? appCatalog[turnOff].name : ''} minutesPerDay={minutes}
     onKeep={() => setTurnOff(null)}
-    // Disconnecting unlocks the real app too, so nothing stays blocked for an app Vaqtim no longer shows.
+    // Disconnecting unlocks the real app too, so nothing stays blocked for an app OwnMinute no longer shows.
     onTurnOff={() => { if (turnOff) { setAppEnabled(turnOff, false); setBlocking(turnOff, 'blockNativeApp', false); } setTurnOff(null); }} /></>;
 
   return { connect, connectAll, disconnect, isConnected, sheet, busy: connecting > 0 || keepRunning.open };

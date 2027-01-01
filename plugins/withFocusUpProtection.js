@@ -15,20 +15,20 @@ const allExtensions = [
 const plainExtension = (name) => name === 'FocusUpLiveActivity' || name === 'FocusUpQuickLaunch';
 // Widget picker text for the quick-launch widget, in each app language.
 const quickLaunchStrings = {
-  en: 'Open clean Instagram, YouTube and TikTok in Vaqtim.',
-  ru: 'Открывайте чистые Instagram, YouTube и TikTok в Vaqtim.',
-  uz: 'Vaqtim’da toza Instagram, YouTube va TikTok’ni oching.',
-  es: 'Abre Instagram, YouTube y TikTok limpios en Vaqtim.',
-  fr: 'Ouvrez Instagram, YouTube et TikTok épurés dans Vaqtim.',
-  de: 'Öffne Instagram, YouTube und TikTok aufgeräumt in Vaqtim.',
-  pt: 'Abra Instagram, YouTube e TikTok limpos no Vaqtim.',
-  tr: 'Sade Instagram, YouTube ve TikTok’u Vaqtim’de aç.',
-  id: 'Buka Instagram, YouTube, dan TikTok yang bersih di Vaqtim.',
-  hi: 'Vaqtim में साफ़ Instagram, YouTube और TikTok खोलें।',
-  bn: 'Vaqtim-এ পরিষ্কার Instagram, YouTube ও TikTok খুলুন।',
-  'zh-Hans': '在 Vaqtim 中打开清爽的 Instagram、YouTube 和 TikTok。',
-  ja: 'すっきりしたInstagram、YouTube、TikTokをVaqtimで開きます。',
-  ko: 'Vaqtim에서 깔끔한 Instagram, YouTube, TikTok을 여세요.',
+  en: 'Open clean Instagram, YouTube and TikTok in OwnMinute.',
+  ru: 'Открывайте чистые Instagram, YouTube и TikTok в OwnMinute.',
+  uz: 'OwnMinute’da toza Instagram, YouTube va TikTok’ni oching.',
+  es: 'Abre Instagram, YouTube y TikTok limpios en OwnMinute.',
+  fr: 'Ouvrez Instagram, YouTube et TikTok épurés dans OwnMinute.',
+  de: 'Öffne Instagram, YouTube und TikTok aufgeräumt in OwnMinute.',
+  pt: 'Abra Instagram, YouTube e TikTok limpos no OwnMinute.',
+  tr: 'Sade Instagram, YouTube ve TikTok’u OwnMinute’te aç.',
+  id: 'Buka Instagram, YouTube, dan TikTok yang bersih di OwnMinute.',
+  hi: 'OwnMinute में साफ़ Instagram, YouTube और TikTok खोलें।',
+  bn: 'OwnMinute-এ পরিষ্কার Instagram, YouTube ও TikTok খুলুন।',
+  'zh-Hans': '在 OwnMinute 中打开清爽的 Instagram、YouTube 和 TikTok。',
+  ja: 'すっきりしたInstagram、YouTube、TikTokをOwnMinuteで開きます。',
+  ko: 'OwnMinute에서 깔끔한 Instagram, YouTube, TikTok을 여세요.',
 };
 // Screen Time (Family Controls) needs Apple's distribution approval before TestFlight/App Store builds can be signed.
 // With { "familyControls": false } the entitlement and the three Screen Time extensions are left out; the Live
@@ -57,7 +57,7 @@ function withFocusUpProtection(config, { familyControls = true, quickLaunchWidge
       else fs.writeFileSync(path.join(directory, 'PrivacyInfo.xcprivacy'), plist.default.build({ NSPrivacyTracking: false, NSPrivacyCollectedDataTypes: [], NSPrivacyAccessedAPITypes: [] }));
       const extension = { NSExtensionPointIdentifier: ext.point };
       if (!plainExtension(ext.name)) extension.NSExtensionPrincipalClass = `$(PRODUCT_MODULE_NAME).${ext.name}`;
-      fs.writeFileSync(path.join(directory, 'Info.plist'), plist.default.build({ CFBundleDisplayName: 'Vaqtim', CFBundleExecutable: '$(EXECUTABLE_NAME)', CFBundleIdentifier: '$(PRODUCT_BUNDLE_IDENTIFIER)', CFBundleName: '$(PRODUCT_NAME)', CFBundlePackageType: 'XPC!', CFBundleShortVersionString: config.version ?? '1.0.0', CFBundleVersion: '$(CURRENT_PROJECT_VERSION)', FocusUpAppGroup: group, NSExtension: extension, ...(ext.name === 'FocusUpLiveActivity' ? { NSSupportsLiveActivities: true } : {}) }));
+      fs.writeFileSync(path.join(directory, 'Info.plist'), plist.default.build({ CFBundleDisplayName: 'OwnMinute', CFBundleExecutable: '$(EXECUTABLE_NAME)', CFBundleIdentifier: '$(PRODUCT_BUNDLE_IDENTIFIER)', CFBundleName: '$(PRODUCT_NAME)', CFBundlePackageType: 'XPC!', CFBundleShortVersionString: config.version ?? '1.0.0', CFBundleVersion: '$(CURRENT_PROJECT_VERSION)', FocusUpAppGroup: group, NSExtension: extension, ...(ext.name === 'FocusUpLiveActivity' ? { NSSupportsLiveActivities: true } : {}) }));
       fs.writeFileSync(path.join(directory, `${ext.name}.entitlements`), plist.default.build({ 'com.apple.security.application-groups': [group], ...(plainExtension(ext.name) ? {} : { 'com.apple.developer.family-controls': true }) }));
       if (ext.strings) for (const [language, text] of Object.entries(quickLaunchStrings)) {
         fs.mkdirSync(path.join(directory, `${language}.lproj`), { recursive: true });

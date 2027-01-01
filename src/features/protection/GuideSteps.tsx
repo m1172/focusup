@@ -54,7 +54,7 @@ function Picture({ picture }: { picture: GuidePicture }) {
     </View>;
     case 'appleSave': return <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flex: 1 }} />
-      <Text style={{ color: c.text, fontSize: 13, fontWeight: '700' }}>Vaqtim</Text>
+      <Text style={{ color: c.text, fontSize: 13, fontWeight: '700' }}>OwnMinute</Text>
       <View style={{ flex: 1, alignItems: 'flex-end' }}><Target round={20}><Text style={{ color: c.ink, fontSize: 13, lineHeight: 17, fontWeight: '700' }}>{picture.save}</Text></Target></View>
     </View>;
   }

@@ -1,4 +1,4 @@
-# Selling checklist: Vaqtim Pro and Vaqtim Family
+# Selling checklist: OwnMinute Pro and OwnMinute Family
 
 > **Family is hidden since 30 December 2026** (`FAMILY_ENABLED = false`): the owner is not working on it for now, and Pro is sold on its own. Skip the Family steps below (products, entitlement, offering, server switch, store texts, forms and tests) until the owner brings it back.
 
@@ -42,7 +42,7 @@ Prices: Pro $1.99 a month (first month $0.99 for new subscribers), $11.99 a year
 |---|---|---|---|
 | 14 | Update packages to the versions Expo SDK 58 expects: `npx expo install --fix`, then lint, typecheck and tests | Claude | Done on 28 December 2026 on the branch `chore/update-dependencies` (13 packages, including expo, expo-router and react-native). It changes native code, so it needs a new store build. Run `npx expo install --check` again right before that build |
 | 15 | `npx expo-doctor` | Claude | 20 of 20 checks pass on 28 December 2026, after step 14 |
-| 16 | **Check Instagram's Reels screen IDs on a real Android phone.** Open the real Instagram with Vaqtim protecting it and tap Reels. If it does not go back: read the IDs (`adb shell uiautomator dump`), put them in `website/public/android-feed-screens.json` and in `ANDROID_FEED_SCREENS` | You sign in to Instagram; Claude reads the IDs | YouTube was seen working on an emulator on 11 November (Shorts goes back; Home, search and a normal video stay open), not yet on a phone. Instagram's IDs were never checked, and neither was the ID of its Reels button (`clips_tab`, used for the cover; read it in the same dump and put it in `buttons` in the same file and in `ANDROID_FEED_BUTTONS`). Until this is done, treat "Reels closed inside the real Instagram on Android" as unproven. An empty list `"instagram": []` in that file makes Android block the whole Instagram app again, which is the safe fallback |
+| 16 | **Check Instagram's Reels screen IDs on a real Android phone.** Open the real Instagram with OwnMinute protecting it and tap Reels. If it does not go back: read the IDs (`adb shell uiautomator dump`), put them in `website/public/android-feed-screens.json` and in `ANDROID_FEED_SCREENS` | You sign in to Instagram; Claude reads the IDs | YouTube was seen working on an emulator on 11 November (Shorts goes back; Home, search and a normal video stay open), not yet on a phone. Instagram's IDs were never checked, and neither was the ID of its Reels button (`clips_tab`, used for the cover; read it in the same dump and put it in `buttons` in the same file and in `ANDROID_FEED_BUTTONS`). Until this is done, treat "Reels closed inside the real Instagram on Android" as unproven. An empty list `"instagram": []` in that file makes Android block the whole Instagram app again, which is the safe fallback |
 | 17 | Staging: a separate Supabase project; apply the migrations there first (`202611090002_billing`, `202611090003_security`, `202611100001_family_simple_pairing`, after checking which ones production already has), deploy the API there with the sandbox RevenueCat secrets | You approve; Claude runs | Never point sandbox purchases at the production database |
 | 18 | Security gate (rule 21): on staging, prove the gateway overwrites the client-IP header before `EDGE_TRUSTED_CLIENT_IP_HEADER` is ever turned on; check the native cookie behaviour on a phone | Claude prepares the test, you approve | [security.md](../security.md) |
 | 19 | Local test builds with the paid switches on (development builds on your phones, not store builds): `PRO_ENABLED`, `FAMILY_ENABLED`, `withMonitoringTool` `enabled: true`, API pointed at staging | Claude builds when you say; you install | The Android code already compiles in a local debug build (11 November); these are the first builds with the paid screens on |
@@ -53,10 +53,10 @@ Tick each on iPhone and on Android. Details per feature: [device-qa-matrix.md](.
 
 | # | Check |
 |---|---|
-| 20 | First use in Uzbek on a small phone: onboarding, sign-up, add Instagram on the Protect tab through the access page, then the real app is blocked and leads to Vaqtim |
-| 21 | Android: after turning the service on, the "Keep Vaqtim running" step opens the right battery and auto-start screens on that phone; blocking still works after a night and after a restart |
-| 22 | Android: in the real YouTube, the Shorts button is covered in light and in dark mode, Shorts goes back with the notice and normal videos, search and comments work (seen on an emulator in light mode; repeat on the phone). Same for Instagram Reels after step 16. TikTok opens the Vaqtim screen |
-| 23 | iPhone: Screen Time prompt, Apple's app list, the purple shield, "Open in Vaqtim", removing an app unblocks it |
+| 20 | First use in Uzbek on a small phone: onboarding, sign-up, add Instagram on the Protect tab through the access page, then the real app is blocked and leads to OwnMinute |
+| 21 | Android: after turning the service on, the "Keep OwnMinute running" step opens the right battery and auto-start screens on that phone; blocking still works after a night and after a restart |
+| 22 | Android: in the real YouTube, the Shorts button is covered in light and in dark mode, Shorts goes back with the notice and normal videos, search and comments work (seen on an emulator in light mode; repeat on the phone). Same for Instagram Reels after step 16. TikTok opens the OwnMinute screen |
+| 23 | iPhone: Screen Time prompt, Apple's app list, the purple shield, "Open in OwnMinute", removing an app unblocks it |
 | 24 | Post mode (5, 10, 15, 30 minutes; three a day), Sleep Mode overnight, a schedule, a daily limit, offline, restart, time-zone change |
 | 25 | Purchases in sandbox: all four products, restore, cancel, expiry, Pro to Family upgrade, yearly to monthly, restore on the wrong account, the same account on the other platform |
 | 26 | Hard Mode and breaks (Pro) |
@@ -82,7 +82,7 @@ Fix what fails, then repeat the failed checks.
 
 ## If something goes wrong after launch
 
-- **Reels or Shorts stop closing in a real Android app:** edit `android-feed-screens.json` (new IDs, or an empty list to block the whole app) and deploy the website. Phones pick it up the next time Vaqtim is opened (it asks the website at most once every 15 minutes).
+- **Reels or Shorts stop closing in a real Android app:** edit `android-feed-screens.json` (new IDs, or an empty list to block the whole app) and deploy the website. Phones pick it up the next time OwnMinute is opened (it asks the website at most once every 15 minutes).
 - **The cover over the Reels or Shorts button sits in the wrong place or has the wrong colour:** in the same file, fix that app's entry under `buttons`, or give it an empty list (`"youtube": []`) to switch the cover off, and deploy the website. Closing the feed keeps working either way.
-- **A filter breaks inside Vaqtim's browser:** `blocker-config.json`, same way.
+- **A filter breaks inside OwnMinute's browser:** `blocker-config.json`, same way.
 - **Purchases fail:** new sign-ups for Family can be closed on the server (`FAMILY_ENROLLMENT_ENABLED=false`) without touching phones that are already supervised. Keep the API and the webhook running so existing buyers keep their plan.

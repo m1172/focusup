@@ -2,6 +2,6 @@
   "ios": {
     "NSCameraUsageDescription": "写真や動画の撮影またはアップロードを選んだときに、SNSサイトがカメラを使用することを許可します。",
     "NSMicrophoneUsageDescription": "動画や音声の機能を選んだときに、SNSサイトが音声を録音することを許可します。",
-    "NSPhotoLibraryUsageDescription": "SNSサイトに直接アップロードする写真や動画を選びます。Vaqtimが自社のサーバーにアップロードすることはありません。"
+    "NSPhotoLibraryUsageDescription": "SNSサイトに直接アップロードする写真や動画を選びます。OwnMinuteが自社のサーバーにアップロードすることはありません。"
   }
 }

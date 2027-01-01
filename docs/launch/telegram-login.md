@@ -1,14 +1,14 @@
-# Telegram login on the Vaqtim website domain
+# Telegram login on the OwnMinute website domain
 
 Telegram tells people which website they signed in to ("You have successfully logged in on …"). With Supabase's
-hosted Telegram login that is the raw Supabase address. These steps move it to the Vaqtim website,
-`vaqtim.pages.dev` (and later `vaqtim.com`, once that domain is connected to the same Pages project).
+hosted Telegram login that is the raw Supabase address. These steps move it to the OwnMinute website,
+`vaqtim.pages.dev` (and later `ownminute.app`, once that domain is connected to the same Pages project).
 The app itself does not change and needs no new build.
 
 How it works: the app opens Telegram's own login page → Telegram sends the user back to
 `https://vaqtim.pages.dev/telegram/callback` (a Pages Function, `website/functions/telegram/callback.ts`) →
 the function passes that to the Edge API, which checks Telegram's signed answer and sends the app a one-time
-code → the app trades the code for a Vaqtim session. Existing Telegram accounts are kept (matched by
+code → the app trades the code for an OwnMinute session. Existing Telegram accounts are kept (matched by
 Telegram user ID). Only `/telegram/callback` runs code; the rest of the website stays static.
 
 Do the steps in this order, so Telegram login keeps working the whole time.
@@ -51,13 +51,13 @@ the Supabase-hosted login.
 ## 5. Test on a phone
 
 Sign in with Telegram. The Telegram message should now name `vaqtim.pages.dev`. Sign in again with the same
-Telegram account and check it is the same Vaqtim account (same settings). Once it works, the old Supabase
+Telegram account and check it is the same OwnMinute account (same settings). Once it works, the old Supabase
 callback URL can be removed from BotFather.
 
-## Moving to vaqtim.com later
+## Moving to ownminute.app later
 
-Connect vaqtim.com to the same Pages project, add `https://vaqtim.com/telegram/callback` in BotFather, then set
-`TELEGRAM_LOGIN_ORIGIN=https://vaqtim.com` and redeploy the function. Accounts are matched by Telegram ID, so
+Connect ownminute.app to the same Pages project, add `https://ownminute.app/telegram/callback` in BotFather, then set
+`TELEGRAM_LOGIN_ORIGIN=https://ownminute.app` and redeploy the function. Accounts are matched by Telegram ID, so
 nobody loses their account.
 
 New accounts get an internal address `tg-<telegram id>@<website host>`. No email is ever sent to it.

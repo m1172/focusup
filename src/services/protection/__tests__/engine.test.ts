@@ -121,7 +121,7 @@ describe('local protection policy', () => {
     expect(websites.instagram).toContain('www.instagram.com');
     // Website blocking is Pro: Free customers' saved switches stay stored but inactive.
     expect(buildNativePlan({ ...input, baseline: [], websites, isPro: false }).websites).toEqual({});
-    // WEBSITE_BLOCKING is off: iOS's web filter would also block Vaqtim's own browser, so even Pro sends no domains.
+    // WEBSITE_BLOCKING is off: iOS's web filter would also block OwnMinute's own browser, so even Pro sends no domains.
     expect(buildNativePlan({ ...input, baseline: [], websites, isPro: true }).websites).toEqual({});
   });
 

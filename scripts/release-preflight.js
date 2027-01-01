@@ -54,7 +54,7 @@ const gradleProps = path.join(require('os').homedir(), '.gradle', 'gradle.proper
 const signing = fs.existsSync(gradleProps) && /^FOCUSUP_UPLOAD_STORE_FILE=/m.test(fs.readFileSync(gradleProps, 'utf8'));
 if (!signing) warnings.push('No Android upload key in ~/.gradle/gradle.properties: the .aab will be debug-signed and Google Play will reject it.');
 
-console.log(`Vaqtim ${app.version} (iOS build ${app.ios.buildNumber}, Android versionCode ${app.android.versionCode}), Pro ${proEnabled ? 'on' : 'off'}, Family ${switches.FAMILY_ENABLED ? 'on' : 'off'}`);
+console.log(`OwnMinute ${app.version} (iOS build ${app.ios.buildNumber}, Android versionCode ${app.android.versionCode}), Pro ${proEnabled ? 'on' : 'off'}, Family ${switches.FAMILY_ENABLED ? 'on' : 'off'}`);
 warnings.forEach((w) => console.warn(`warning: ${w}`));
 if (problems.length) {
   problems.forEach((p) => console.error(`error: ${p}`));

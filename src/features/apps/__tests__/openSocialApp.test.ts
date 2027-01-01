@@ -12,13 +12,13 @@ const working: NativeProtectionStatus = { supported: true, authorized: true, sel
 
 describe('openPlace', () => {
   const base = { appId: 'youtube' as const, feed: 'Shorts', installed: true, status: working };
-  it('opens the real app only while Vaqtim closes its feed there', () => {
+  it('opens the real app only while OwnMinute closes its feed there', () => {
     expect(openPlace(base)).toBe('realApp');
     expect(openPlace({ ...base, status: { ...working, protectedPlatforms: ['instagram'] } })).toBe('setUp');
     expect(openPlace({ ...base, status: { ...working, authorized: false, protectedPlatforms: [] } })).toBe('setUp');
   });
 
-  it('keeps the version inside Vaqtim when the real app is blocked whole, missing, or cannot be protected', () => {
+  it('keeps the version inside OwnMinute when the real app is blocked whole, missing, or cannot be protected', () => {
     expect(openPlace({ ...base, feed: null })).toBe('browser');
     expect(openPlace({ ...base, installed: false })).toBe('browser');
     expect(openPlace({ ...base, status: { ...working, supported: false } })).toBe('browser');
@@ -54,14 +54,14 @@ describe('openSocialApp', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/app-settings/[appId]', params: { appId: 'instagram' } });
   });
 
-  it('opens inside Vaqtim when the real app will not open, never a web browser', async () => {
+  it('opens inside OwnMinute when the real app will not open, never a web browser', async () => {
     jest.spyOn(Linking, 'openURL').mockImplementation(async (url: string) => { opened.push(url); throw new Error('No activity found'); });
     await openSocialApp('youtube');
     expect(opened.some((url) => url.startsWith('https:'))).toBe(false);
     expect(router.push).toHaveBeenCalledWith(inside('youtube'));
   });
 
-  it('opens inside Vaqtim on iPhone, for TikTok, and when the feed list is switched off', async () => {
+  it('opens inside OwnMinute on iPhone, for TikTok, and when the feed list is switched off', async () => {
     await openSocialApp('tiktok');
     setRemoteFeedScreens({ youtube: [] });
     await openSocialApp('youtube');

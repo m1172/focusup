@@ -147,7 +147,7 @@ test('retained Pro screens can be restored through the release flag after authen
   expect(routes()).not.toContain('pro;');
 });
 
-test('Pro is sold on its own while Vaqtim Family is hidden', () => {
+test('Pro is sold on its own while OwnMinute Family is hidden', () => {
   mockProEnabled = true;
   const tree = routes();
   expect(tree).toContain('pro;');
@@ -177,7 +177,7 @@ test('development builds cannot bypass authentication', () => {
   expect(routes()).not.toContain('browser/[appId];');
 });
 
-test('Vaqtim Family screens stay hidden while the release switch is off, and supervised phones get no account screens', () => {
+test('OwnMinute Family screens stay hidden while the release switch is off, and supervised phones get no account screens', () => {
   expect(routes()).not.toContain('family/index;');
   mockAccount.user = null; mockCompleted = false;
   expect(routes()).not.toContain('family/connect;');

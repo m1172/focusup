@@ -7,6 +7,6 @@ describe('sentences', () => {
     expect(sentences('YouTube is closed right now. your parent set this time.')).toBe('YouTube is closed right now. Your parent set this time.');
   });
   it('leaves names and web addresses alone', () => {
-    expect(sentences('Supervised by Aziza, see vaqtim.com')).toBe('Supervised by Aziza, see vaqtim.com');
+    expect(sentences('Supervised by Aziza, see ownminute.app')).toBe('Supervised by Aziza, see ownminute.app');
   });
 });

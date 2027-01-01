@@ -10,7 +10,7 @@ import android.provider.Settings
 
 /**
  * Some phones (Xiaomi, Samsung, Huawei, Oppo, Vivo, OnePlus and others) stop background apps to save battery,
- * which also stops Vaqtim's blocking. These helpers report that and open the right Settings screen.
+ * which also stops OwnMinute's blocking. These helpers report that and open the right Settings screen.
  * No special permission is used: the person changes the setting themselves.
  */
 object BackgroundAccess {

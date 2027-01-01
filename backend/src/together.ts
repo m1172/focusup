@@ -8,7 +8,7 @@ import { messageProblem } from './togetherFilter.ts';
 import { backSchema, breakSchema, codeParamSchema, createGroupSchema, cursorSchema, idParamSchema, joinGroupSchema, leaveGroupSchema, muteSchema, reportSchema, sendMessageSchema, statusSchema } from './togetherSchemas.ts';
 
 /**
- * Vaqtim Together routes, shared by the Fastify app and the production Edge Function, like family.ts.
+ * OwnMinute Together routes, shared by the Fastify app and the production Edge Function, like family.ts.
  * Every route needs a verified account, and every database step is one server-role function
  * (supabase/migrations/202612300001_together.sql).
  */

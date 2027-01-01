@@ -2,9 +2,9 @@ import type { SocialAppId } from '../../types/app';
 import type { BackgroundStatus } from '../../services/device-background/androidBackground';
 
 export type BlockingIssue =
-  /** Android switched Vaqtim's Accessibility service off (it does after some updates and restarts). */
+  /** Android switched OwnMinute's Accessibility service off (it does after some updates and restarts). */
   | { kind: 'accessibilityOff'; apps: SocialAppId[] }
-  /** Battery saving can stop Vaqtim in the background, and blocking with it. */
+  /** Battery saving can stop OwnMinute in the background, and blocking with it. */
   | { kind: 'battery'; maker: string; hasAutoStart: boolean };
 
 /** What stops the real apps from being blocked on this Android phone, most urgent first. Nothing to report: null. */
@@ -16,7 +16,7 @@ export function blockingIssue(input: { android: boolean; wantedApps: SocialAppId
 }
 
 /**
- * Android setup: right after an app is added, the "keep Vaqtim running" step shows when battery saving could stop
+ * Android setup: right after an app is added, the "keep OwnMinute running" step shows when battery saving could stop
  * the blocking. Once per app run, so "Later" is respected; the card on Home stays as the reminder.
  */
 export function keepRunningStep(input: { android: boolean; background: BackgroundStatus | null; shown: boolean }): { maker: string; hasAutoStart: boolean } | null {

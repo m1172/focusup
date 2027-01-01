@@ -1,8 +1,8 @@
 <resources>
-  <string name="focusup_protection_label">Vaqtim সুরক্ষা</string>
-  <string name="focusup_accessibility_description">আপনার অনুমতি নিয়ে Vaqtim দেখে কোন অ্যাপ খোলা আছে, যাতে আপনার বেছে নেওয়া অ্যাপে সুরক্ষা স্ক্রিন দেখানো যায়। Instagram ও YouTube-এ এটি স্ক্রিনের উপাদানের আইডি দিয়ে Reels ও Shorts স্ক্রিন খুঁজে নেয়, সেগুলো খুললে পেছনে ফিরিয়ে আনে এবং নিচের বারের Reels বা Shorts বোতাম ঢেকে দেয়, যাতে অ্যাপের বাকি অংশ কাজ করে। TikTok-এ এটি আকৃতি দেখে নিচের ট্যাব বার খুঁজে নেয় এবং ‘আপনার জন্য’ ট্যাব খোলা থাকলে ইনবক্স ট্যাব খোলে। এটি বার্তা, পাসওয়ার্ড, টাইপ করা লেখা, ছবি বা স্ক্রিনের অন্য কিছু পড়ে না এবং কিছুই আপনার ফোনের বাইরে যায় না। Android-এর অ্যাক্সেসিবিলিটি সেটিংস থেকে যেকোনো সময় এই পরিষেবা বন্ধ করতে পারেন।</string>
-  <string name="focusup_quick_description">Vaqtim-এ পরিষ্কার Instagram, YouTube ও TikTok খুলুন।</string>
-  <string name="focusup_quick_instagram">Vaqtim-এ Instagram খুলুন</string>
-  <string name="focusup_quick_youtube">Vaqtim-এ YouTube খুলুন</string>
-  <string name="focusup_quick_tiktok">Vaqtim-এ TikTok খুলুন</string>
+  <string name="focusup_protection_label">OwnMinute সুরক্ষা</string>
+  <string name="focusup_accessibility_description">আপনার অনুমতি নিয়ে OwnMinute দেখে কোন অ্যাপ খোলা আছে, যাতে আপনার বেছে নেওয়া অ্যাপে সুরক্ষা স্ক্রিন দেখানো যায়। Instagram ও YouTube-এ এটি স্ক্রিনের উপাদানের আইডি দিয়ে Reels ও Shorts স্ক্রিন খুঁজে নেয়, সেগুলো খুললে পেছনে ফিরিয়ে আনে এবং নিচের বারের Reels বা Shorts বোতাম ঢেকে দেয়, যাতে অ্যাপের বাকি অংশ কাজ করে। TikTok-এ এটি আকৃতি দেখে নিচের ট্যাব বার খুঁজে নেয় এবং ‘আপনার জন্য’ ট্যাব খোলা থাকলে ইনবক্স ট্যাব খোলে। এটি বার্তা, পাসওয়ার্ড, টাইপ করা লেখা, ছবি বা স্ক্রিনের অন্য কিছু পড়ে না এবং কিছুই আপনার ফোনের বাইরে যায় না। Android-এর অ্যাক্সেসিবিলিটি সেটিংস থেকে যেকোনো সময় এই পরিষেবা বন্ধ করতে পারেন।</string>
+  <string name="focusup_quick_description">OwnMinute-এ পরিষ্কার Instagram, YouTube ও TikTok খুলুন।</string>
+  <string name="focusup_quick_instagram">OwnMinute-এ Instagram খুলুন</string>
+  <string name="focusup_quick_youtube">OwnMinute-এ YouTube খুলুন</string>
+  <string name="focusup_quick_tiktok">OwnMinute-এ TikTok খুলুন</string>
 </resources>

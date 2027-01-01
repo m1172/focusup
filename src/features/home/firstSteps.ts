@@ -5,7 +5,7 @@ export type FirstStepsStage = 'new' | 'seen' | 'finished';
 
 export type FirstStepsInput = {
   stage: FirstStepsStage;
-  /** A clean app has been opened inside Vaqtim at least once. */
+  /** A clean app has been opened inside OwnMinute at least once. */
   opened: boolean;
   /** A real app is blocked right now (isRealAppBlocked). */
   blocked: boolean;

@@ -22,7 +22,7 @@ type AppState = {
   webViewDiagnostics: DiagnosticsByPlatform;
   /** Home's "Start here" card. Kept on this phone only, never backed up. */
   firstSteps: FirstStepsStage;
-  /** A clean app has been opened inside Vaqtim at least once on this phone. */
+  /** A clean app has been opened inside OwnMinute at least once on this phone. */
   cleanAppOpened: boolean;
   /** The person closed the Pro and Family card on Home. */
   planHintClosed: boolean;
@@ -90,7 +90,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
     return { apps: { ...state.apps, [appId]: { ...state.apps[appId], enabled } } };
   }),
   setFilter: (appId, filter, enabled) => set((state) => {
-    // Vaqtim Family: a filter the parent requires cannot be switched off on the child's phone.
+    // OwnMinute Family: a filter the parent requires cannot be switched off on the child's phone.
     if (!enabled && familyForcedFilters(appId, currentSupervisionRules())[filter]) return state;
     if (PRO_ENABLED && state.strictSession && state.strictSession.endsAt > Date.now() && state.strictSession.appIds.includes(appId)) return state;
     return { apps: { ...state.apps, [appId]: { ...state.apps[appId], filters: { ...state.apps[appId].filters, [filter]: enabled } } } };

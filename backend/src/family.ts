@@ -5,7 +5,7 @@ import type { Identity } from './gateway.ts';
 import { addChildSchema, childParamsSchema, claimSchema, deviceSyncSchema, familySetupSchema, savePolicySchema, starterFamilyPolicy } from './familySchemas.ts';
 
 /**
- * Vaqtim Family routes, shared by the Fastify app and the production Edge Function so both
+ * OwnMinute Family routes, shared by the Fastify app and the production Edge Function so both
  * validate and authorize the same way. Parents use their account token. A child's phone has
  * no account: it holds a random device secret (sent as `Authorization: Device <secret>`), and
  * the server keeps only its SHA-256 hash. Every database step is one server-role function.
@@ -32,7 +32,7 @@ export type FamilyRoute = {
   run: (request: FamilyRequest) => Promise<FamilyResult>;
 };
 
-// 2026-11.2: the parent also sees daily minutes in Vaqtim's clean browsers.
+// 2026-11.2: the parent also sees daily minutes in OwnMinute's clean browsers.
 export const FAMILY_CONSENT_VERSION = '2026-11.2';
 const PAIRING_SECONDS = 600;
 /** Pairing approval, phone replacement and removal need a sign-in from the last 10 minutes. */
@@ -41,14 +41,14 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const DEVICE_SECRET = /^vqd1_[A-Za-z0-9_-]{43}$/;
 
 const errors: Record<string, [number, string]> = {
-  FAMILY_REQUIRED: [409, 'Set up Vaqtim Family first.'],
-  FAMILY_SUBSCRIPTION_REQUIRED: [403, 'An active Vaqtim Family subscription is required.'],
+  FAMILY_REQUIRED: [409, 'Set up OwnMinute Family first.'],
+  FAMILY_SUBSCRIPTION_REQUIRED: [403, 'An active OwnMinute Family subscription is required.'],
   FAMILY_CHILD_LIMIT: [409, 'A family can have up to 3 children.'],
   FAMILY_AGE_INVALID: [400, 'Children must be under 18.'],
   FAMILY_CHILD_NOT_FOUND: [404, 'This child is not in your family.'],
   FAMILY_REVISION_CONFLICT: [409, 'These rules changed. Load the latest rules before saving again.'],
   FAMILY_REMOVAL_PENDING: [409, 'Supervision is being removed for this child.'],
-  FAMILY_UNDER_13_BROWSING: [400, 'Children under 13 cannot use social browsers in Vaqtim.'],
+  FAMILY_UNDER_13_BROWSING: [400, 'Children under 13 cannot use social browsers in OwnMinute.'],
   FAMILY_PAIRING_INVALID: [400, 'This code is wrong or has expired. Ask your parent for a new code.'],
   FAMILY_NOT_RELEASED: [409, 'This phone is still supervised.'],
   FAMILY_NOT_ADULT: [403, 'Supervision can be ended here from age 18.'],
@@ -146,12 +146,12 @@ export function familyCountries(config: Config) { return config.FAMILY_COUNTRIES
 
 export function createFamilyApi({ config, rpc, limit, hint = async () => undefined, now = Date.now }: Options) {
   const call = async (name: string, args: Record<string, unknown>) => {
-    if (!rpc || !config.SUPABASE_SECRET_KEY) throw new ApiError(503, 'FAMILY_UNAVAILABLE', 'Vaqtim Family is not available on this server.');
+    if (!rpc || !config.SUPABASE_SECRET_KEY) throw new ApiError(503, 'FAMILY_UNAVAILABLE', 'OwnMinute Family is not available on this server.');
     return rpc(name, args);
   };
   const codeHash = (purpose: string, value: string) => hmac(config.SUPABASE_SECRET_KEY ?? '', `family:${purpose}:${value}`);
   const subject = async (value: string) => (await sha256(`family-limit:${value}`)).slice(0, 40);
-  const requireEnrollment = () => { if (!familyEnrollmentOpen(config)) throw new ApiError(503, 'FAMILY_ENROLLMENT_CLOSED', 'Vaqtim Family is not open yet.'); };
+  const requireEnrollment = () => { if (!familyEnrollmentOpen(config)) throw new ApiError(503, 'FAMILY_ENROLLMENT_CLOSED', 'OwnMinute Family is not open yet.'); };
   const parent = (request: FamilyRequest) => {
     if (!request.user) throw new ApiError(401, 'AUTH_REQUIRED', 'Sign in to continue.');
     return request.user;
@@ -182,7 +182,7 @@ export function createFamilyApi({ config, rpc, limit, hint = async () => undefin
     const user = parent(request);
     const body = familySetupSchema.parse(request.body);
     requireEnrollment();
-    if (!familyCountries(config).includes(body.country)) throw new ApiError(403, 'FAMILY_COUNTRY_UNAVAILABLE', 'Vaqtim Family is not available in this country yet.');
+    if (!familyCountries(config).includes(body.country)) throw new ApiError(403, 'FAMILY_COUNTRY_UNAVAILABLE', 'OwnMinute Family is not available in this country yet.');
     if (body.consentVersion !== FAMILY_CONSENT_VERSION) throw new ApiError(409, 'FAMILY_CONSENT_OUTDATED', 'Read and accept the current terms.');
     return { status: 201, data: await call('family_setup', { p_parent: user.id, p_country: body.country, p_consent_version: body.consentVersion }) };
   }, true);

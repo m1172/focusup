@@ -1,8 +1,8 @@
 <resources>
-  <string name="focusup_protection_label">Vaqtim 보호</string>
-  <string name="focusup_accessibility_description">사용자가 허용하면 Vaqtim은 선택한 앱에 보호 화면을 표시하기 위해 어떤 앱이 열려 있는지 확인해요. Instagram과 YouTube에서는 화면 요소의 ID로 Reels와 Shorts 화면을 찾아, 열리면 이전 화면으로 돌아가고 하단 바의 Reels 또는 Shorts 버튼을 가려요. 앱의 나머지는 그대로 쓸 수 있어요. TikTok에서는 하단 탭 바를 모양으로 찾고, ‘추천’ 탭이 열려 있으면 ‘메시지함’ 탭을 열어요. 메시지, 비밀번호, 입력한 내용, 이미지, 그 밖의 화면 내용은 읽지 않으며 아무것도 휴대폰 밖으로 나가지 않아요. Android 접근성 설정에서 언제든 이 서비스를 끌 수 있어요.</string>
-  <string name="focusup_quick_description">Vaqtim에서 깔끔한 Instagram, YouTube, TikTok을 여세요.</string>
-  <string name="focusup_quick_instagram">Vaqtim에서 Instagram 열기</string>
-  <string name="focusup_quick_youtube">Vaqtim에서 YouTube 열기</string>
-  <string name="focusup_quick_tiktok">Vaqtim에서 TikTok 열기</string>
+  <string name="focusup_protection_label">OwnMinute 보호</string>
+  <string name="focusup_accessibility_description">사용자가 허용하면 OwnMinute은 선택한 앱에 보호 화면을 표시하기 위해 어떤 앱이 열려 있는지 확인해요. Instagram과 YouTube에서는 화면 요소의 ID로 Reels와 Shorts 화면을 찾아, 열리면 이전 화면으로 돌아가고 하단 바의 Reels 또는 Shorts 버튼을 가려요. 앱의 나머지는 그대로 쓸 수 있어요. TikTok에서는 하단 탭 바를 모양으로 찾고, ‘추천’ 탭이 열려 있으면 ‘메시지함’ 탭을 열어요. 메시지, 비밀번호, 입력한 내용, 이미지, 그 밖의 화면 내용은 읽지 않으며 아무것도 휴대폰 밖으로 나가지 않아요. Android 접근성 설정에서 언제든 이 서비스를 끌 수 있어요.</string>
+  <string name="focusup_quick_description">OwnMinute에서 깔끔한 Instagram, YouTube, TikTok을 여세요.</string>
+  <string name="focusup_quick_instagram">OwnMinute에서 Instagram 열기</string>
+  <string name="focusup_quick_youtube">OwnMinute에서 YouTube 열기</string>
+  <string name="focusup_quick_tiktok">OwnMinute에서 TikTok 열기</string>
 </resources>

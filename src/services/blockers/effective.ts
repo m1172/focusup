@@ -13,7 +13,7 @@ import { activeDowntime, familyForcedFilters, isBrowserApp } from '../family/res
 const SHORT_VIDEO: Partial<Record<SocialAppId, string>> = { instagram: 'reels', youtube: 'shorts', tiktok: 'forYou' };
 
 /**
- * `enabled` is clean mode (the app is added to Vaqtim); `blocking` says whether blockers run at all.
+ * `enabled` is clean mode (the app is added to OwnMinute); `blocking` says whether blockers run at all.
  * The short-video feed is blocked even for apps that are not added, and users cannot turn it off.
  */
 /**
@@ -64,7 +64,7 @@ export function getEffectiveAppConfig(appId: SocialAppId, now = new Date()) {
   }
   // The short-video feed stays blocked whatever the saved settings, a restored backup or remote rules say.
   if (short && (!enabled || !canUseFeature(isPro, 'shortVideoControl'))) filters[short] = true;
-  // Vaqtim Family: the parent's filters apply last and are free; a remotely paused blocker cannot lift them here
+  // OwnMinute Family: the parent's filters apply last and are free; a remotely paused blocker cannot lift them here
   // (the browser closes instead, see familyBrowserAccess).
   const rules = currentSupervisionRules();
   if (rules) Object.assign(filters, familyForcedFilters(appId, rules));

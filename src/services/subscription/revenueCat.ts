@@ -46,7 +46,7 @@ export const revenueCatSubscriptionService: SubscriptionService = {
     if (!apiKey) throw new Error(configurationError ?? 'RevenueCat is unavailable on this platform.');
 
     if (__DEV__) await Purchases.setLogLevel(LOG_LEVEL.INFO);
-    if (!userId) throw new Error('A Vaqtim account is required.');
+    if (!userId) throw new Error('An OwnMinute account is required.');
     Purchases.configure({ apiKey, appUserID: userId });
     configured = true;
     if (__DEV__) console.info('[FocusUp Subscription] RevenueCat configured');
@@ -144,7 +144,7 @@ export async function presentSubscriptionCustomerCenter(): Promise<void> {
 }
 
 /**
- * Only use a Vaqtim account ID. Switch accounts with this alone and never call Purchases.logOut(): it creates an
+ * Only use an OwnMinute account ID. Switch accounts with this alone and never call Purchases.logOut(): it creates an
  * anonymous customer that merges with the next new account.
  */
 export async function identifySubscriptionUser(userId: string): Promise<CustomerInfo> {

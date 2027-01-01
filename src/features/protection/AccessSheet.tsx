@@ -9,7 +9,7 @@ import { accessPages, setAccessPromptHost, type PendingAccess } from './accessPr
 import { GuideSteps } from './GuideSteps';
 
 /**
- * Shown before every system permission: what happens, what Vaqtim does not see, and the steps in pictures.
+ * Shown before every system permission: what happens, what OwnMinute does not see, and the steps in pictures.
  * Android gets the pictures on a second page, right before Settings opens (`accessPages`).
  * Mounted once in the root layout; `askAccess()` opens it from anywhere.
  */

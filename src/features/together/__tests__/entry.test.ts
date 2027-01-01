@@ -51,10 +51,10 @@ describe('the invite page on the website', () => {
   });
 
   it('answers without being stored, and sends wrong codes home', async () => {
-    const get = (code: string) => onRequestGet({ request: new Request(`https://vaqtim.pages.dev/g/${code}`), params: { code } });
+    const get = (code: string) => onRequestGet({ request: new Request(`https://ownminute.app/g/${code}`), params: { code } });
     const good = await get('ABCDEFGH');
     expect([good.status, good.headers.get('Cache-Control')]).toEqual([200, 'no-store']);
     const bad = await get('nope');
-    expect([bad.status, bad.headers.get('Location')]).toEqual([302, 'https://vaqtim.pages.dev/']);
+    expect([bad.status, bad.headers.get('Location')]).toEqual([302, 'https://ownminute.app/']);
   });
 });

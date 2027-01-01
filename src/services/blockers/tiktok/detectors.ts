@@ -52,7 +52,7 @@ export function isTikTokAppLink(url: string): boolean {
 
 /**
  * The "Use TikTok app" link of TikTok's sign-in page: it asks the app to confirm the sign-in, with a one-time token.
- * Checked piece by piece, because it is the only app link Vaqtim follows.
+ * Checked piece by piece, because it is the only app link OwnMinute follows.
  */
 export function isTikTokAppSignIn(url: string): boolean {
   try {
@@ -69,7 +69,7 @@ export function isTikTokAppSignIn(url: string): boolean {
   } catch { return false; }
 }
 
-/** The web page of the video a "watch in the app" link points to, so a tapped video opens inside Vaqtim; otherwise null. */
+/** The web page of the video a "watch in the app" link points to, so a tapped video opens inside OwnMinute; otherwise null. */
 export function tiktokAppLinkVideoUrl(url: string): string | null {
   try {
     const link = tiktokAppLinkTarget(new URL(url)) ?? url;

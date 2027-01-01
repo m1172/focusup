@@ -31,14 +31,14 @@ it('never counts below zero days', () => {
 });
 
 it('reads codes from anything people paste', () => {
-  for (const text of ['ABCD-EFGH', ' abcdefgh ', 'abcd efgh', 'https://vaqtim.pages.dev/g/ABCDEFGH', 'vaqtim.pages.dev/g/abcdefgh/', 'focusup://together/join?code=ABCDEFGH', 'focusup:///together/join?code=ABCD-EFGH&x=1', 'Join us: https://vaqtim.pages.dev/g/ABCDEFGH now']) {
+  for (const text of ['ABCD-EFGH', ' abcdefgh ', 'abcd efgh', 'https://ownminute.app/g/ABCDEFGH', 'ownminute.app/g/abcdefgh/', 'https://vaqtim.pages.dev/g/ABCDEFGH', 'focusup://together/join?code=ABCDEFGH', 'focusup:///together/join?code=ABCD-EFGH&x=1', 'Join us: https://ownminute.app/g/ABCDEFGH now']) {
     expect([text, inviteCode(text)]).toEqual([text, 'ABCDEFGH']);
   }
-  for (const text of ['', 'ABCD', 'ABCDEFG0', 'ABCDEFGHJ', 'focusup://auth/callback?code=ABCDEFGH', 'https://example.com/g/ABCDEFGH', 'https://vaqtim.pages.dev/en?code=ABCDEFGH']) {
+  for (const text of ['', 'ABCD', 'ABCDEFG0', 'ABCDEFGHJ', 'focusup://auth/callback?code=ABCDEFGH', 'https://example.com/g/ABCDEFGH', 'https://ownminute.app/en?code=ABCDEFGH']) {
     expect([text, inviteCode(text)]).toEqual([text, null]);
   }
   expect(inviteCode(inviteLink('ABCD2345'))).toBe('ABCD2345');
-  expect(inviteLink('ABCD2345')).toBe('https://vaqtim.pages.dev/g/ABCD2345');
+  expect(inviteLink('ABCD2345')).toBe('https://ownminute.app/g/ABCD2345');
 });
 
 it('builds the start on the local day', () => {

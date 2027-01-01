@@ -2,7 +2,7 @@ import { ApiError } from './errors.ts';
 
 /**
  * Telegram login without Supabase's hosted OAuth page, so Telegram only ever sees our own domain
- * (TELEGRAM_LOGIN_ORIGIN: the Vaqtim website, whose Pages Function forwards the callback here).
+ * (TELEGRAM_LOGIN_ORIGIN: the OwnMinute website, whose Pages Function forwards the callback here).
  *
  * 1. start():    app → oauth.telegram.org, with an encrypted `state` holding the app's PKCE challenge.
  * 2. callback(): Telegram → our domain → here. We exchange the code, verify the ID token and send the

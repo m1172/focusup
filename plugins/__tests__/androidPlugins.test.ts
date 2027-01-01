@@ -4,7 +4,7 @@ type Mod = (input: { modResults: Manifest; modRequest: object }) => Promise<{ mo
 type Plugin = (config: object, options: object) => { mods: { android: { manifest: Mod } } };
 
 const run = async (plugin: Plugin, options: object) => {
-  const config = plugin({ name: 'Vaqtim', slug: 'focusup' }, options);
+  const config = plugin({ name: 'OwnMinute', slug: 'focusup' }, options);
   const manifest: Manifest = { manifest: { $: {}, application: [{}] } };
   return (await config.mods.android.manifest({ modResults: manifest, modRequest: { platform: 'android' } })).modResults.manifest.application[0]!;
 };

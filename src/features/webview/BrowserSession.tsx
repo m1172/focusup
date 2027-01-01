@@ -82,7 +82,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   const [showProtection, setShowProtection] = useState(false);
   const [pageReady, setPageReady] = useState(false);
   const [initialUrl] = useState(() => normalizeSocialBrowserLink(appId, rawInitialUrl ?? '') ?? socialBrowserHome[isCleanPlatform(appId) ? appId : 'instagram']);
-  // The parent's limit (Vaqtim Family) and the personal one both count; the smaller wins.
+  // The parent's limit (OwnMinute Family) and the personal one both count; the smaller wins.
   const canShowPaid = useFamilyStore((state) => state.role === 'none') && PRO_ENABLED;
   const familyLimit = useFamilyStore((state) => familyDailyLimit(appId, state.role === 'child' && state.supervision ? { policy: state.supervision.policy, birthDate: state.supervision.birthDate } : null));
   const limitReached = useDailyLimitReached(appId, familyLimit);

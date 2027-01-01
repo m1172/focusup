@@ -7,9 +7,9 @@ private extension UIColor {
   convenience init(hex: UInt32) { self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1) }
 }
 
-/** Styled like the app's own "Open Instagram in Vaqtim" page, so the shield is that page rather than a step before it. */
+/** Styled like the app's own "Open Instagram in OwnMinute" page, so the shield is that page rather than a step before it. */
 final class FocusUpShield: ShieldConfigurationDataSource {
-  /** The Vaqtim mark (src/components/FocusLogo.tsx), drawn here so the extension needs no image resources. */
+  /** The OwnMinute mark (src/components/FocusLogo.tsx), drawn here so the extension needs no image resources. */
   private static let logo: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 84, height: 84)).image { context in
     let scale: CGFloat = 84 / 64
     let cg = context.cgContext
@@ -20,12 +20,15 @@ final class FocusUpShield: ShieldConfigurationDataSource {
       cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 64, y: 64), options: [])
     }
     cg.restoreGState()
-    let ring = UIBezierPath(arcCenter: CGPoint(x: 32, y: 32), radius: 15, startAngle: -25 * .pi / 180, endAngle: 270 * .pi / 180, clockwise: true)
-    ring.lineWidth = 5; ring.lineCapStyle = .round
-    UIColor.white.setStroke(); ring.stroke()
-    let hands = UIBezierPath(); hands.move(to: CGPoint(x: 32, y: 23.5)); hands.addLine(to: CGPoint(x: 32, y: 32)); hands.addLine(to: CGPoint(x: 38, y: 36))
-    hands.lineWidth = 4; hands.lineCapStyle = .round; hands.lineJoinStyle = .round; hands.stroke()
-    UIColor(hex: 0x6EF0C8).setFill(); UIBezierPath(ovalIn: CGRect(x: 36.66, y: 15.95, width: 6.8, height: 6.8)).fill()
+    // The ring, cut where the hand leaves it: 39.38° open on the outside and 67.77° on the inside, around -45°.
+    let centre = CGPoint(x: 31, y: 33)
+    let ring = UIBezierPath(arcCenter: centre, radius: 18.7, startAngle: -25.31 * .pi / 180, endAngle: 295.31 * .pi / 180, clockwise: true)
+    ring.addArc(withCenter: centre, radius: 11.3, startAngle: 281.12 * .pi / 180, endAngle: -11.12 * .pi / 180, clockwise: false)
+    ring.close()
+    UIColor.white.setFill(); ring.fill()
+    let hand = UIBezierPath(); hand.move(to: centre); hand.addLine(to: CGPoint(x: 47, y: 17))
+    hand.lineWidth = 6.8; hand.lineCapStyle = .round
+    UIColor(hex: 0x6EF0C8).setStroke(); hand.stroke()
   }.withRenderingMode(.alwaysOriginal)
 
   /// Without an explicit style iOS picks a blur matching the system appearance, which turns the purple light grey.
@@ -50,7 +53,7 @@ final class FocusUpShield: ShieldConfigurationDataSource {
       return ShieldConfiguration(backgroundBlurStyle: Self.blur, backgroundColor: background, icon: Self.logo, title: .init(text: title, color: .white), subtitle: .init(text: body, color: UIColor(hex: 0xB5ACBD)), primaryButtonLabel: .init(text: back, color: UIColor(hex: 0x32223F)), primaryButtonBackgroundColor: UIColor(hex: 0xD7C3EA))
     }
     let body = ProtectionText.calm(locale)
-    let open = name.flatMap { $0.isEmpty ? nil : ProtectionText.open(locale, name: $0) } ?? ProtectionText.openVaqtim(locale)
+    let open = name.flatMap { $0.isEmpty ? nil : ProtectionText.open(locale, name: $0) } ?? ProtectionText.openOwnMinute(locale)
     // One action, styled like the primary button on FocusUp's own page.
     return ShieldConfiguration(backgroundBlurStyle: Self.blur, backgroundColor: background, icon: Self.logo, title: .init(text: title, color: .white), subtitle: .init(text: body, color: UIColor(hex: 0xB5ACBD)), primaryButtonLabel: .init(text: open, color: UIColor(hex: 0x32223F)), primaryButtonBackgroundColor: UIColor(hex: 0xD7C3EA))
   }

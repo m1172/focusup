@@ -20,7 +20,7 @@ describe('Android feeds-only blocking', () => {
     expect(feedOnlyApps(['tiktok'], true)).toEqual([]);
     expect(realAppFeedName('tiktok', true)).toBeNull();
   });
-  it('does nothing on iPhone, where the whole app is blocked and opens Vaqtim', () => {
+  it('does nothing on iPhone, where the whole app is blocked and opens OwnMinute', () => {
     expect(feedOnlyApps(['instagram', 'youtube'], false)).toEqual([]);
   });
   it('closes the whole app when a parent blocks it, and keeps the others on feeds only', () => {

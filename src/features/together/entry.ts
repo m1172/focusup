@@ -1,7 +1,7 @@
 import { inviteCode, unreadCount } from '../../services/together/logic';
 import type { TogetherMessage } from '../../services/together/types';
 
-/** Ways into Vaqtim Together: an invite link and the tab. */
+/** Ways into OwnMinute Together: an invite link and the tab. */
 
 /** The invite code in a link that opened the app, or null for every other link. */
 export function linkedInvite(url: string | null): string | null {

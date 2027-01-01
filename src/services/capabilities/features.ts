@@ -1,5 +1,5 @@
 /**
- * What the "Vaqtim features" page lists. Statuses describe the code as it is: 'experimental' means a website
+ * What the "OwnMinute features" page lists. Statuses describe the code as it is: 'experimental' means a website
  * filter that can miss things when the site changes; 'notAvailable' is never shown as working.
  * Update this list whenever a feature ships or is switched off.
  */
@@ -8,7 +8,7 @@ export type FeatureGroup = 'instagram' | 'youtube' | 'tiktok' | 'general' | 'pro
 export type FeatureItem = { key: string; status: FeatureStatus; alwaysOn?: boolean };
 
 /** Paid plans appear only once they can be bought (PRO_ENABLED; Family also needs FAMILY_ENABLED), under their own headings. */
-export function vaqtimFeatures(options: { widget: boolean; android?: boolean; pro?: boolean; family?: boolean; together?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
+export function appFeatures(options: { widget: boolean; android?: boolean; pro?: boolean; family?: boolean; together?: boolean }): { group: FeatureGroup; items: FeatureItem[] }[] {
   const paid: { group: FeatureGroup; items: FeatureItem[] }[] = [];
   if (options.pro) paid.push({ group: 'pro', items: [
     // Website filters: they can miss things when a site changes its page.

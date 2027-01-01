@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }: Context): Promise<Response>
   if (upstream.status === 302 && location) {
     return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
   }
-  return new Response('Sign-in could not be completed. Please return to the Vaqtim app and try again.', {
+  return new Response('Sign-in could not be completed. Please return to the OwnMinute app and try again.', {
     status: upstream.status >= 400 ? upstream.status : 502,
     headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
   });

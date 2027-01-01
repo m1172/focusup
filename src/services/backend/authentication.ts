@@ -66,7 +66,7 @@ export async function signInWithProvider(provider: OAuthProvider) {
   const url = await oauthFlow().begin(provider);
   if (Platform.OS === 'web') { window.location.assign(url); return; }
   try {
-    // A private session skips iOS's "Vaqtim wants to use <backend host> to sign in" alert, which shows the raw
+    // A private session skips iOS's "OwnMinute wants to use <backend host> to sign in" alert, which shows the raw
     // backend domain and looks untrustworthy. The cost: the sign-in page doesn't reuse Safari's logins.
     const result = await WebBrowser.openAuthSessionAsync(url, authRedirectUrl(), { preferEphemeralSession: true });
     if (result.type === 'success') await oauthFlow().complete(result.url);

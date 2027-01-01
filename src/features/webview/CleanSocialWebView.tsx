@@ -254,7 +254,7 @@ export const CleanSocialWebView = forwardRef<CleanSocialWebViewHandle, CleanSoci
           source={source}
           userAgent={browserUserAgent(platform)}
           // Every address goes through shouldStartNavigation. With a narrower list the web view library itself opens
-          // other schemes (snssdk1233://, intent://) in the real app before Vaqtim can refuse them.
+          // other schemes (snssdk1233://, intent://) in the real app before OwnMinute can refuse them.
           originWhitelist={['*']}
           javaScriptEnabled
           domStorageEnabled

@@ -34,11 +34,13 @@ if [ "$bump" = 1 ]; then step "Raising the build number"; node scripts/bump-buil
 step "Checking release settings, lint, types and tests"
 npm run release:check
 step "Regenerating ios/ and android/"
+# Prebuild keeps the name of an existing Xcode project, so a folder from before the rename to OwnMinute is made again.
+if [ "$ios" = 1 ] && [ -d ios ] && [ ! -d ios/OwnMinute.xcworkspace ]; then npx expo prebuild --clean --platform ios; fi
 npx expo prebuild
 
 if [ "$ios" = 1 ]; then
   step "Building iOS"
-  rm -rf build/Vaqtim.xcarchive build/ios
+  rm -rf build/OwnMinute.xcarchive build/ios
   npm run build:ios
   step "Uploading to App Store Connect (TestFlight)"
   npm run upload:ios

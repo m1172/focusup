@@ -11,7 +11,7 @@ import { summarizeUsage } from './usage';
 
 const NAMES = { instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok' } as const;
 
-/** Today and the last 7 days of time in the clean browsers, against the parent's limits. Vaqtim time only. */
+/** Today and the last 7 days of time in the clean browsers, against the parent's limits. OwnMinute time only. */
 export function FamilyUsagePanel({ child }: { child: FamilyChild }) {
   const { t } = useTranslation();
   const c = useAppTheme();

@@ -2,7 +2,7 @@ import type { SocialAppId } from '../../types/app';
 import { ALL_PLATFORMS } from '../protection/engine';
 
 /**
- * Rules a parent set for one child (Vaqtim Family). The server checks the same shape
+ * Rules a parent set for one child (OwnMinute Family). The server checks the same shape
  * (backend/src/familySchemas.ts); the phone checks it again before using it.
  */
 export type FamilyDowntime = { id: string; name: string; start: string; end: string; weekdays: number[]; apps: SocialAppId[] };

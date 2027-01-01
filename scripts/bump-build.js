@@ -13,4 +13,4 @@ if (version) app.expo.version = version;
 app.expo.ios.buildNumber = String(Number(app.expo.ios.buildNumber ?? '0') + 1);
 app.expo.android.versionCode = (app.expo.android.versionCode ?? 0) + 1;
 fs.writeFileSync(file, `${JSON.stringify(app, null, 2)}\n`);
-console.log(`Vaqtim ${app.expo.version}: iOS build ${app.expo.ios.buildNumber}, Android versionCode ${app.expo.android.versionCode}`);
+console.log(`OwnMinute ${app.expo.version}: iOS build ${app.expo.ios.buildNumber}, Android versionCode ${app.expo.android.versionCode}`);

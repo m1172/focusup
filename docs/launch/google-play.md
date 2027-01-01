@@ -1,6 +1,6 @@
 # Google Play: everything to fill in
 
-Package: `com.m1172.focusup`. App name: **Vaqtim**. Paste the text below into Play Console. Check marks in the forms must match how the app really works; if the app changes, update these answers first.
+Package: `com.m1172.focusup`. App name: **OwnMinute**. Paste the text below into Play Console. Check marks in the forms must match how the app really works; if the app changes, update these answers first.
 
 ## 1. Before the first upload
 
@@ -14,16 +14,16 @@ Default language: **English (United States)**. Add **Russian** and, if Play Cons
 
 ### English
 
-**App name** (30): `Vaqtim: Block Reels & Shorts`
+**App name** (30): `OwnMinute: Block Reels, Shorts`
 
 **Short description** (80): `Instagram, YouTube and TikTok without the short-video feeds. Messages stay.`
 
 **Full description:**
 
 ```
-Vaqtim gives you social media without the endless scroll.
+OwnMinute gives you social media without the endless scroll.
 
-Open Instagram, YouTube and TikTok inside Vaqtim and the short-video feeds are gone. Reels, Shorts and the For You feed are always hidden, while everything you actually came for stays: messages, friends, profiles, posts and regular videos.
+Open Instagram, YouTube and TikTok inside OwnMinute and the short-video feeds are gone. Reels, Shorts and the For You feed are always hidden, while everything you actually came for stays: messages, friends, profiles, posts and regular videos.
 
 WHAT DISAPPEARS
 • Instagram Reels
@@ -38,29 +38,29 @@ WHAT STAYS
 • Videos people send you
 
 SEE YOUR TIME
-Vaqtim shows how much time short videos were taking from your day, and how much you get back.
+OwnMinute shows how much time short videos were taking from your day, and how much you get back.
 
 PRIVATE BY DESIGN
 • You sign in on Instagram's, Google's and TikTok's own pages. Your social media passwords never reach our servers.
 • Delete your account and its data in the app at any time.
 
-Vaqtim is free and available in English, Russian and Uzbek.
+OwnMinute is free and available in English, Russian and Uzbek.
 
-Instagram is a trademark of Meta Platforms, Inc., YouTube is a trademark of Google LLC and TikTok is a trademark of ByteDance Ltd. Vaqtim is not affiliated with, endorsed or sponsored by them.
+Instagram is a trademark of Meta Platforms, Inc., YouTube is a trademark of Google LLC and TikTok is a trademark of ByteDance Ltd. OwnMinute is not affiliated with, endorsed or sponsored by them.
 ```
 
 ### Russian
 
-**Название** (30): `Vaqtim: без Reels и Shorts`
+**Название** (30): `OwnMinute: без Reels и Shorts`
 
 **Краткое описание** (80): `Instagram, YouTube и TikTok без лент коротких видео. Сообщения остаются.`
 
 **Полное описание:**
 
 ```
-Vaqtim — соцсети без бесконечной ленты.
+OwnMinute — соцсети без бесконечной ленты.
 
-Откройте Instagram, YouTube и TikTok внутри Vaqtim, и ленты коротких видео исчезнут. Reels, Shorts и лента «Рекомендации» в TikTok всегда скрыты, а всё, ради чего вы заходите, остаётся: сообщения, друзья, профили, посты и обычные видео.
+Откройте Instagram, YouTube и TikTok внутри OwnMinute, и ленты коротких видео исчезнут. Reels, Shorts и лента «Рекомендации» в TikTok всегда скрыты, а всё, ради чего вы заходите, остаётся: сообщения, друзья, профили, посты и обычные видео.
 
 ЧТО ИСЧЕЗАЕТ
 • Instagram Reels
@@ -75,29 +75,29 @@ Vaqtim — соцсети без бесконечной ленты.
 • Видео, которые вам присылают
 
 ВАШЕ ВРЕМЯ
-Vaqtim показывает, сколько времени короткие видео отнимали у вас в день и сколько вы возвращаете.
+OwnMinute показывает, сколько времени короткие видео отнимали у вас в день и сколько вы возвращаете.
 
 КОНФИДЕНЦИАЛЬНОСТЬ
 • Вы входите на страницах самих Instagram, Google и TikTok. Пароли от соцсетей не попадают на наши серверы.
 • Аккаунт и его данные можно удалить в приложении в любой момент.
 
-Vaqtim бесплатный, на русском, английском и узбекском языках.
+OwnMinute бесплатный, на русском, английском и узбекском языках.
 
-Instagram — товарный знак Meta Platforms, Inc., YouTube — товарный знак Google LLC, TikTok — товарный знак ByteDance Ltd. Vaqtim не связан с ними и не одобрен ими.
+Instagram — товарный знак Meta Platforms, Inc., YouTube — товарный знак Google LLC, TikTok — товарный знак ByteDance Ltd. OwnMinute не связан с ними и не одобрен ими.
 ```
 
 ### Uzbek
 
-**Nomi** (30): `Vaqtim: Reels va Shorts’siz`
+**Nomi** (30): `OwnMinute: Reels va Shorts’siz`
 
 **Qisqa tavsif** (80): `Instagram, YouTube va TikTok qisqa video lentalarisiz. Xabarlar qoladi.`
 
 **To‘liq tavsif:**
 
 ```
-Vaqtim — cheksiz lentasiz ijtimoiy tarmoqlar.
+OwnMinute — cheksiz lentasiz ijtimoiy tarmoqlar.
 
-Instagram, YouTube va TikTok’ni Vaqtim ichida oching — qisqa video lentalari yo‘qoladi. Reels, Shorts va TikTok’dagi «Siz uchun» lentasi doim yashirin, siz kirgan narsalar esa qoladi: xabarlar, do‘stlar, profillar, postlar va oddiy videolar.
+Instagram, YouTube va TikTok’ni OwnMinute ichida oching — qisqa video lentalari yo‘qoladi. Reels, Shorts va TikTok’dagi «Siz uchun» lentasi doim yashirin, siz kirgan narsalar esa qoladi: xabarlar, do‘stlar, profillar, postlar va oddiy videolar.
 
 NIMA YO‘QOLADI
 • Instagram Reels
@@ -112,15 +112,15 @@ NIMA QOLADI
 • Sizga yuborilgan videolar
 
 VAQTINGIZ
-Vaqtim qisqa videolar kuningizdan qancha vaqt olganini va qanchasini qaytarib olganingizni ko‘rsatadi.
+OwnMinute qisqa videolar kuningizdan qancha vaqt olganini va qanchasini qaytarib olganingizni ko‘rsatadi.
 
 MAXFIYLIK
 • Siz Instagram, Google va TikTok’ning o‘z sahifalarida kirasiz. Ijtimoiy tarmoq parollaringiz serverlarimizga yetib bormaydi.
 • Hisobingiz va ma’lumotlarini ilovada istalgan vaqtda o‘chirasiz.
 
-Vaqtim bepul, o‘zbek, rus va ingliz tillarida.
+OwnMinute bepul, o‘zbek, rus va ingliz tillarida.
 
-Instagram — Meta Platforms, Inc., YouTube — Google LLC, TikTok — ByteDance Ltd. savdo belgilari. Vaqtim ular bilan bog‘liq emas va ular tomonidan ma’qullanmagan.
+Instagram — Meta Platforms, Inc., YouTube — Google LLC, TikTok — ByteDance Ltd. savdo belgilari. OwnMinute ular bilan bog‘liq emas va ular tomonidan ma’qullanmagan.
 ```
 
 ### Graphics
@@ -131,18 +131,18 @@ Instagram — Meta Platforms, Inc., YouTube — Google LLC, TikTok — ByteDance
 | Feature graphic | 1024 × 500 PNG/JPG | To make (logo + "Instagram, YouTube and TikTok without the short-video feeds") |
 | Phone screenshots | 2–8, 9:16, at least 1080 px wide | See the screenshot plan in [README.md](README.md) |
 
-**Category:** Productivity. **Contact email:** vaqtim.app@gmail.com (switch to support@vaqtim.com once it forwards mail). **Website:** https://vaqtim.pages.dev. **Privacy policy:** https://vaqtim.pages.dev/privacy/ (switch to vaqtim.com once the domain is connected)
+**Category:** Productivity. **Contact email:** vaqtim.app@gmail.com (switch to support@ownminute.app once it forwards mail). **Website:** https://ownminute.app. **Privacy policy:** https://ownminute.app/privacy/
 
 ## 3. App content (Policy → App content)
 
 ### Privacy policy
-`https://vaqtim.pages.dev/privacy/`
+`https://ownminute.app/privacy/`
 
 ### Ads
 **No**, the app does not contain ads.
 
 ### App access
-**All or some functionality is restricted** (sign-in is required). Give reviewers a test account: an email and password for a Vaqtim account you create for review, plus: *"Sign in with email. Instagram content needs an Instagram account; YouTube works without signing in."*
+**All or some functionality is restricted** (sign-in is required). Give reviewers a test account: an email and password for an OwnMinute account you create for review, plus: *"Sign in with email. Instagram content needs an Instagram account; YouTube works without signing in."*
 
 ### Content rating (IARC questionnaire)
 - Category: **All other app types** (Productivity/Utility).
@@ -157,7 +157,7 @@ Instagram — Meta Platforms, Inc., YouTube — Google LLC, TikTok — ByteDance
 
 ### Data safety
 
-Answer **Yes** to "Does your app collect or share any of the required user data types?" and **Yes** to "Is all of the user data collected by your app encrypted in transit?". Users can request deletion: **Yes**, with the URL `https://vaqtim.pages.dev/delete-account/`.
+Answer **Yes** to "Does your app collect or share any of the required user data types?" and **Yes** to "Is all of the user data collected by your app encrypted in transit?". Users can request deletion: **Yes**, with the URL `https://ownminute.app/delete-account/`.
 
 | Data type | Collected | Shared | Optional? | Purposes |
 |---|---|---|---|---|
@@ -173,7 +173,7 @@ Answer **Yes** to "Does your app collect or share any of the required user data 
 
 Not collected: location, financial info, health, photos and videos, audio, files, calendar, contacts, web browsing history. Data sent to service providers that process it for us (Supabase, PostHog, Expo, Telegram support relay) counts as **not shared** under Google's definitions.
 
-When paid plans launch, add the rows in [store-drafts.md §5](store-drafts.md#5-google-play-data-safety-what-changes) (purchase history, and for Vaqtim Family the child's birth date and daily minutes).
+When paid plans launch, add the rows in [store-drafts.md §5](store-drafts.md#5-google-play-data-safety-what-changes) (purchase history, and for OwnMinute Family the child's birth date and daily minutes).
 
 ### Sensitive permissions
 
@@ -181,7 +181,7 @@ When paid plans launch, add the rows in [store-drafts.md §5](store-drafts.md#5-
 
 **Accessibility API declaration** (Play Console asks when the build includes an Accessibility service):
 
-The text to paste and the video script are in [store-drafts.md §6](store-drafts.md#6-google-play-accessibility-declaration-replaces-the-old-text). The declaration that used to be here said the service cannot read screen content (`canRetrieveWindowContent` false). That stopped being true when Vaqtim began closing Reels and Shorts inside the real Instagram and YouTube: the service now looks up the view IDs of those two screens. Do not submit the old wording with a build that has this feature.
+The text to paste and the video script are in [store-drafts.md §6](store-drafts.md#6-google-play-accessibility-declaration-replaces-the-old-text). The declaration that used to be here said the service cannot read screen content (`canRetrieveWindowContent` false). That stopped being true when OwnMinute began closing Reels and Shorts inside the real Instagram and YouTube: the service now looks up the view IDs of those two screens. Do not submit the old wording with a build that has this feature.
 
 **Usage access (`PACKAGE_USAGE_STATS`)**: used during onboarding to show how much time the user spent on Instagram, YouTube and TikTok, after the user grants it in Android settings. If Play Console asks, explain exactly that.
 
@@ -191,7 +191,7 @@ The text to paste and the video script are in [store-drafts.md §6](store-drafts
 
 ### Data deletion
 - In app: Settings → Account → Delete account.
-- Web URL: `https://vaqtim.pages.dev/delete-account/`
+- Web URL: `https://ownminute.app/delete-account/`
 
 ### Government, financial, health, news apps
 Not applicable.
@@ -204,39 +204,39 @@ The code side is in [subscriptions-setup.md](../subscriptions-setup.md). These a
 
 1. **Subscriptions:** `focusup_pro` and `focusup_family`, each with `monthly` and `annual` auto-renewing base plans, names and benefits in English, Russian and Uzbek. Add licence testers (Settings → License testing) so test purchases are free.
 2. **Billing library:** the build uses Play Billing Library 8 (through `react-native-purchases`), which Google requires for updates since 1 November 2026. Check Google's deadline table before each `react-native-purchases` downgrade or long gap between releases.
-3. **Store listing:** replace "Vaqtim is free and available in English, Russian and Uzbek." with the lines below, and add the Family paragraph. Google requires monitoring features to be described in the listing.
+3. **Store listing:** replace "OwnMinute is free and available in English, Russian and Uzbek." with the lines below, and add the Family paragraph. Google requires monitoring features to be described in the listing.
 
 ```
-Vaqtim is free to use. Optional Vaqtim Pro and Vaqtim Family subscriptions add extra tools. Available in English, Russian and Uzbek.
+OwnMinute is free to use. Optional OwnMinute Pro and OwnMinute Family subscriptions add extra tools. Available in English, Russian and Uzbek.
 
-VAQTIM FAMILY
-A parent can link a child's phone with a code that the child enters on their own phone. The parent can then block apps and set daily limits and downtime, and sees the child's daily time in Vaqtim's browsers. The child's phone always shows a notification that it is supervised and a screen listing what the parent can see. Vaqtim Family is for parents and their children only. It does not show messages, location, browsing history or screen content.
-```
-
-```
-Vaqtim можно пользоваться бесплатно. Подписки Vaqtim Pro и Vaqtim Family добавляют дополнительные инструменты. Доступен на русском, английском и узбекском языках.
-
-VAQTIM FAMILY
-Родитель может подключить телефон ребёнка с помощью кода, который ребёнок вводит на своём телефоне. После этого родитель может блокировать приложения, задавать дневные лимиты и время отдыха и видит время ребёнка в браузерах Vaqtim по дням. На телефоне ребёнка всегда показано уведомление о контроле и экран со списком того, что видит родитель. Vaqtim Family предназначен только для родителей и их детей. Он не показывает сообщения, местоположение, историю браузера и содержимое экрана.
+OWNMINUTE FAMILY
+A parent can link a child's phone with a code that the child enters on their own phone. The parent can then block apps and set daily limits and downtime, and sees the child's daily time in OwnMinute's browsers. The child's phone always shows a notification that it is supervised and a screen listing what the parent can see. OwnMinute Family is for parents and their children only. It does not show messages, location, browsing history or screen content.
 ```
 
 ```
-Vaqtim’dan bepul foydalanish mumkin. Vaqtim Pro va Vaqtim Family obunalari qo‘shimcha vositalar beradi. O‘zbek, rus va ingliz tillarida.
+OwnMinute можно пользоваться бесплатно. Подписки OwnMinute Pro и OwnMinute Family добавляют дополнительные инструменты. Доступен на русском, английском и узбекском языках.
 
-VAQTIM FAMILY
-Ota-ona farzandining telefonini farzand o‘z telefonida kiritadigan kod orqali ulashi mumkin. Shundan so‘ng ota-ona ilovalarni bloklaydi, kunlik limit va dam olish vaqtini belgilaydi hamda farzandning Vaqtim brauzerlaridagi kunlik vaqtini ko‘radi. Farzand telefonida nazorat haqidagi bildirishnoma va ota-ona nimalarni ko‘rishi yozilgan ekran doim ko‘rinib turadi. Vaqtim Family faqat ota-onalar va ularning farzandlari uchun. U xabarlar, joylashuv, brauzer tarixi va ekran mazmunini ko‘rsatmaydi.
+OWNMINUTE FAMILY
+Родитель может подключить телефон ребёнка с помощью кода, который ребёнок вводит на своём телефоне. После этого родитель может блокировать приложения, задавать дневные лимиты и время отдыха и видит время ребёнка в браузерах OwnMinute по дням. На телефоне ребёнка всегда показано уведомление о контроле и экран со списком того, что видит родитель. OwnMinute Family предназначен только для родителей и их детей. Он не показывает сообщения, местоположение, историю браузера и содержимое экрана.
+```
+
+```
+OwnMinute’dan bepul foydalanish mumkin. OwnMinute Pro va OwnMinute Family obunalari qo‘shimcha vositalar beradi. O‘zbek, rus va ingliz tillarida.
+
+OWNMINUTE FAMILY
+Ota-ona farzandining telefonini farzand o‘z telefonida kiritadigan kod orqali ulashi mumkin. Shundan so‘ng ota-ona ilovalarni bloklaydi, kunlik limit va dam olish vaqtini belgilaydi hamda farzandning OwnMinute brauzerlaridagi kunlik vaqtini ko‘radi. Farzand telefonida nazorat haqidagi bildirishnoma va ota-ona nimalarni ko‘rishi yozilgan ekran doim ko‘rinib turadi. OwnMinute Family faqat ota-onalar va ularning farzandlari uchun. U xabarlar, joylashuv, brauzer tarixi va ekran mazmunini ko‘rsatmaydi.
 ```
 
 4. **Content rating (IARC):** change "Allows purchases of digital goods" to **Yes**.
 5. **Data safety:** add **Financial info → Purchase history** (collected, not shared, required, app functionality; processed by RevenueCat as a service provider). For Family add the child's **name** (nickname) and **other info** (birth date) under Personal info, and the child's daily minutes under App activity, all "app functionality". Supervised phones send no analytics.
-6. **Target audience:** Family puts Vaqtim on children's phones, so add the age groups you will support (13–15, and under 13 if you allow those children; under-13 phones get blocking only). Adding any group under 18 brings in the Families policy: answer its questions truthfully (no ads; no advertising ID, location or device identifiers collected from children; PostHog is off on supervised phones). Do this in the same release that turns Family on, not before.
-7. **Monitoring declaration:** the Family build sets `android.app.isMonitoringTool = child_monitoring` (`withMonitoringTool` `{ "enabled": true }`; `npm run release:check` fails if it and `FAMILY_ENABLED` disagree). Keep the persistent "Vaqtim Family is on" notification and the app's own icon; never hide the app on a child's phone.
+6. **Target audience:** Family puts OwnMinute on children's phones, so add the age groups you will support (13–15, and under 13 if you allow those children; under-13 phones get blocking only). Adding any group under 18 brings in the Families policy: answer its questions truthfully (no ads; no advertising ID, location or device identifiers collected from children; PostHog is off on supervised phones). Do this in the same release that turns Family on, not before.
+7. **Monitoring declaration:** the Family build sets `android.app.isMonitoringTool = child_monitoring` (`withMonitoringTool` `{ "enabled": true }`; `npm run release:check` fails if it and `FAMILY_ENABLED` disagree). Keep the persistent "OwnMinute Family is on" notification and the app's own icon; never hide the app on a child's phone.
 8. **Accessibility declaration and video:** update both to show the family use (a parent's rule blocking an app on the child's phone) next to the personal use.
 9. **App access:** give reviewers the parent account, the steps to pair a child phone, and a note that test purchases work with the reviewer's licence. Keep `REVENUECAT_SANDBOX_PURCHASES=allow` on the server while the release is in review.
 
-### When Vaqtim Together launches
+### When OwnMinute Together launches
 
-The groups are switched on in the app since 1 January 2027 (`TOGETHER_ENABLED = true`). With the next store build, update Data safety and the content rating: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Google's user-generated content policy asks for accepted rules, reporting and blocking; all are in the app. The website is live and the server is open ([backend-setup.md](../backend-setup.md#vaqtim-together-groups-with-friends)).
+The groups are switched on in the app since 1 January 2027 (`TOGETHER_ENABLED = true`). With the next store build, update Data safety and the content rating: [store-drafts.md §7](store-drafts.md#7-ownminute-together-groups-with-friends-what-changes-when-it-launches). Google's user-generated content policy asks for accepted rules, reporting and blocking; all are in the app. The website is live and the server is open ([backend-setup.md](../backend-setup.md#ownminute-together-groups-with-friends)).
 
 ## 5. Testing and release
 

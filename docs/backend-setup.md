@@ -181,21 +181,21 @@ Needs no new secrets, but remote push only works in a development or store build
 
 ### Android notifications (Firebase)
 
-Android needs a Firebase project, or the phone gets no push token. Support replies and Vaqtim Together both use it. iPhone uses an Apple push key (APNs) in Expo instead: **Vaqtim Push**, key ID `6BCBH6NPB7` (team `GH6PP8FUU8`), created and assigned to `com.m1172.focusup` on 1 January 2027. It is limited to Production and to this one app, so it works for TestFlight and App Store builds, but not for development builds on an iPhone. Apple allows one download only; the file is kept in `keys/` (git-ignored). A test notification sent through Expo that day arrived on a real iPhone with Vaqtim closed. The other key in the Expo account, `84ZD65LSA9`, belongs to another app and is refused for Vaqtim with `TopicDisallowed`. Changing the key needs no new build.
+Android needs a Firebase project, or the phone gets no push token. Support replies and OwnMinute Together both use it. iPhone uses an Apple push key (APNs) in Expo instead: **OwnMinute Push**, key ID `6BCBH6NPB7` (team `GH6PP8FUU8`), created and assigned to `com.m1172.focusup` on 1 January 2027. It is limited to Production and to this one app, so it works for TestFlight and App Store builds, but not for development builds on an iPhone. Apple allows one download only; the file is kept in `keys/` (git-ignored). A test notification sent through Expo that day arrived on a real iPhone with OwnMinute closed. The other key in the Expo account, `84ZD65LSA9`, belongs to another app and is refused for OwnMinute with `TopicDisallowed`. Changing the key needs no new build.
 
-Done on 1 January 2027: steps 1 to 4 (Firebase project `vaqtim-e4d28`, owned by the Google account that has Play Console). A group message reached an emulator with Vaqtim closed, in a local test build. Step 5, a store build and a real phone, is still open.
+Done on 1 January 2027: steps 1 to 4 (Firebase project `vaqtim-e4d28`, owned by the Google account that has Play Console). A group message reached an emulator with OwnMinute closed, in a local test build. Step 5, a store build and a real phone, is still open.
 
 1. Firebase console: create a project with Google Analytics **off**, and add an Android app with the package `com.m1172.focusup`.
 2. Save its `google-services.json` in the project root and set `"googleServicesFile": "./google-services.json"` under `android` in `app.json`. The file holds public identifiers and may be committed. GitHub may still warn about the Google API key in it.
 3. Firebase console → Settings → Service accounts → **Generate new private key**. This file is a secret: keep it in `keys/` (git-ignored) and never commit it.
 4. expo.dev → project `focusup` → Credentials → Android → `com.m1172.focusup` → **FCM V1 service account key** → upload that file. The owner does this.
-5. Make a new Android build (an update over the air is not enough), then test on a phone with Vaqtim closed.
+5. Make a new Android build (an update over the air is not enough), then test on a phone with OwnMinute closed.
 
 The small icon is `assets/notification-icon.png` (white on transparent, 96x96), set in the `expo-notifications` plugin in `app.json`. Without it Android shows a plain circle.
 
 `npm run release:check` warns while step 2 is missing, and fails when the file is missing or belongs to another app.
 
-## Vaqtim Together (groups with friends)
+## OwnMinute Together (groups with friends)
 
 Groups, their chat, breaks and reports live in `backend/src/together.ts` and `supabase/migrations/202612300001_together.sql`. All tables are private; only the API calls the database functions. Routes start with `/v1/together` and are listed in the design (`docs/superpowers/specs/2026-12-30-vaqtim-together-design.md`).
 

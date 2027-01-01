@@ -1,4 +1,4 @@
-# Vaqtim Pro and Family billing
+# OwnMinute Pro and Family billing
 
 The app uses Apple In-App Purchase and Google Play Billing through RevenueCat. Pro is sold on its own, after store sandbox checks and owner approval.
 
@@ -39,8 +39,8 @@ New subscribers pay $0.99 for the first month of Pro monthly, then $1.99 every m
 - **Reviewers buy in the sandbox.** App Store review, TestFlight, Google Play review and Play licence testers all make test purchases from the production build. The production API therefore counts store-sandbox purchases as well as real ones (`REVENUECAT_SANDBOX_PURCHASES=allow`, the default). Without this a reviewer's purchase never unlocks anything and the app is rejected. Only people on your own tester lists and the stores' reviewers can make such purchases. To narrow it further, use RevenueCat → Project settings → General → "Allow testing entitlements and in-app currency for" (Anybody, allowed App User IDs, or Nobody); keep it on **Anybody** while a build is in review. `REVENUECAT_SANDBOX_PURCHASES=deny` turns them off on the server. Staging (`REVENUECAT_ENVIRONMENT=SANDBOX`) counts test purchases only.
 - Send both Production and Sandbox events from the production RevenueCat project to the production webhook.
 - The app never calls RevenueCat's `logOut()`. It creates an anonymous customer that merges with the next new account, and the merged customer keeps the anonymous ID as its original ID. Signing in to another account calls `logIn()` directly. The server still accepts an anonymous original ID, for customers created by older builds, and refuses an original ID that belongs to another account.
-- Deleting a Vaqtim account also deletes its RevenueCat customer, so a store subscription that is still running can be restored to a new account.
-- RevenueCat receives the opaque Vaqtim account ID, purchase data and SDK diagnostics needed for billing. It receives no child profile, social account or browsing data from this integration. The API keeps verified tier, store, product, expiry and webhook IDs. Family usage stays in Vaqtim's existing service.
+- Deleting an OwnMinute account also deletes its RevenueCat customer, so a store subscription that is still running can be restored to a new account.
+- RevenueCat receives the opaque OwnMinute account ID, purchase data and SDK diagnostics needed for billing. It receives no child profile, social account or browsing data from this integration. The API keeps verified tier, store, product, expiry and webhook IDs. Family usage stays in OwnMinute's existing service.
 
 ## What the paywall must keep showing
 
@@ -48,24 +48,24 @@ New subscribers pay $0.99 for the first month of Pro monthly, then $1.99 every m
 
 | On the screen | Why |
 | --- | --- |
-| Plan name (Vaqtim Pro / Vaqtim Family) and the "What you get" list (`paywall.benefits` in `src/translations/paywall.ts`, chosen in `src/features/subscription/paywall.ts`) | Both stores: say what the price buys before asking to subscribe. Change the lists together with the features. |
+| Plan name (OwnMinute Pro / OwnMinute Family) and the "What you get" list (`paywall.benefits` in `src/translations/paywall.ts`, chosen in `src/features/subscription/paywall.ts`) | Both stores: say what the price buys before asking to subscribe. Change the lists together with the features. |
 | The store's own price string with the full period ("$11.99 / yr"), never a per-month figure for the annual plan | Apple: full renewal price, clear and prominent. Google: annual plans must not mainly show a monthly equivalent. |
 | For the first-month offer: its price, that it lasts one month, and the full price after it, together in the plan row, on the button and in the small print (`paywall.firstMonth`, `paywall.thenPerMonth`, `paywall.cta.firstMonth`, `billing.billedFirstMonth`). Only for people who can get it | Apple: list the introductory price, its duration and the standard price after it. Google: say how long the introductory price lasts and what follows. |
-| "You don't need a subscription to use Vaqtim…" (`billing.freeNote`) and the close button | Google: say whether a subscription is needed to use the app. |
+| "You don't need a subscription to use OwnMinute…" (`billing.freeNote`) and the close button | Google: say whether a subscription is needed to use the app. |
 | Name, price and period of the chosen plan, then renewal and how to cancel (`billing.billedAnnual` / `billedMonthly`, `billing.renewIos` / `renewAndroid`) | Both stores: renewal terms and how to cancel. |
 | Each platform names only its own store | Apple guideline 2.3.10: no other platform or store names in the app. A subscription bought on the other platform shows `billing.otherStore` and no link (`manageSubscriptionUrl`). |
 | Restore purchases | Apple: a way for current subscribers to restore. |
 | Terms of Use and Privacy Policy links (the Subscribe button stays off until both URLs are set) | Apple: the app and the listing must both link to them. |
-| "Manage subscription" for subscribers, reached from Settings → Vaqtim Pro | Google: an easy online way to cancel, in account settings or an equivalent page. |
+| "Manage subscription" for subscribers, reached from Settings → OwnMinute Pro | Google: an easy online way to cancel, in account settings or an equivalent page. |
 
 Also keep: no paywall on a supervised child's phone (`familyRole === 'none'` route guard), no upsell text that promises something that is free or not built, and the "deleting your account does not cancel the subscription" note on the Account screen.
 
 ## Review and release
 
-Provide a parent review account, test child setup steps, examples of each tier, and the paths to purchase, restore and manage. Explain that payment covers Vaqtim's premium tools and remote family management. The OS authorization flow and core app blocking remain free. Review the localized terms and privacy copy before publishing it. Update App Store privacy and Google Play Data safety answers to reflect the actual SDK configuration and data collected.
+Provide a parent review account, test child setup steps, examples of each tier, and the paths to purchase, restore and manage. Explain that payment covers OwnMinute's premium tools and remote family management. The OS authorization flow and core app blocking remain free. Review the localized terms and privacy copy before publishing it. Update App Store privacy and Google Play Data safety answers to reflect the actual SDK configuration and data collected.
 
 Test all four products, renewal, cancellation, pending payment, grace, refund, expiry and restore on both stores. Test incorrect-account restore, reinstall, same-account use on the other platform and changes between both tiers and billing periods. Confirm that one account with a current store purchase cannot buy again through the other store. On physical iPhone and Android devices, test that a fourth child is rejected and expiry preserves existing rules, hides the paid dashboard, and still allows the parent to clear blocks or unlink.
 
-Before the switches go on, confirm on real phones that each line under "Vaqtim Pro" and "Vaqtim Family" on the in-app "Vaqtim features" page is true (`src/services/capabilities/features.ts`; the Pro group appears when `PRO_ENABLED` is on, the Family group when `FAMILY_ENABLED` is on too), and change a status there if a feature is not ready. Update the website and both store listings where they say Vaqtim is free: the app stays free to use, with optional subscriptions.
+Before the switches go on, confirm on real phones that each line under "OwnMinute Pro" and "OwnMinute Family" on the in-app "OwnMinute features" page is true (`src/services/capabilities/features.ts`; the Pro group appears when `PRO_ENABLED` is on, the Family group when `FAMILY_ENABLED` is on too), and change a status there if a feature is not ready. Update the website and both store listings where they say OwnMinute is free: the app stays free to use, with optional subscriptions.
 
 When testing and owner approval are complete, apply the approved production migration and API deploy, verify notifications and the offering of each plan on sale, and enable its switch. Run the release preflight before the approved build. Monitor activation failures, webhook delivery and restore reports during rollout. Preserve the API, receipt reconciliation and supervised-device sync if new enrollment needs to be closed.

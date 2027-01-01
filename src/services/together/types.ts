@@ -1,6 +1,6 @@
 import type { ServerLocale } from '../../types/app';
 
-/** What the server sends about Vaqtim Together (supabase/migrations/202612300001_together.sql, `together_view`). */
+/** What the server sends about OwnMinute Together (supabase/migrations/202612300001_together.sql, `together_view`). */
 export type TogetherState = 'gathering' | 'active' | 'finished' | 'closed';
 export type TogetherKind = 'text' | 'break' | 'joined' | 'left' | 'started' | 'moved' | 'back' | 'finished' | 'closed';
 /** Only `text` and `break` have a body; the phone writes the other lines itself. `startsAt` is the new start of a `moved` line. */

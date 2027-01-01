@@ -2,6 +2,6 @@
   "ios": {
     "NSCameraUsageDescription": "Izinkan situs sosial memakai kameramu saat kamu memilih mengambil atau mengunggah media.",
     "NSMicrophoneUsageDescription": "Izinkan situs sosial merekam audio saat kamu memilih fitur video atau suara.",
-    "NSPhotoLibraryUsageDescription": "Pilih foto atau video untuk diunggah langsung ke situs sosial. Vaqtim tidak mengunggahnya ke servernya sendiri."
+    "NSPhotoLibraryUsageDescription": "Pilih foto atau video untuk diunggah langsung ke situs sosial. OwnMinute tidak mengunggahnya ke servernya sendiri."
   }
 }

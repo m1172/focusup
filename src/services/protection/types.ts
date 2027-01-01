@@ -11,7 +11,7 @@ export type SleepPlan = {
   allowedApps: SocialAppId[];
   notify: boolean;
 };
-/** A break (Pro), Post mode (free, a few short ones a day for posting in the real app) or a one-day group break (free, Vaqtim Together). */
+/** A break (Pro), Post mode (free, a few short ones a day for posting in the real app) or a one-day group break (free, OwnMinute Together). */
 export type TemporaryAccess = { id: string; platform: SocialAppId; startedAt: number; endsAt: number; kind?: 'break' | 'post' | 'group' };
 export type NativeProtectionPlan = {
   schemaVersion: 1;
@@ -24,7 +24,7 @@ export type NativeProtectionPlan = {
   websites: Partial<Record<SocialAppId, string[]>>;
   /** iOS: Apple's adult-website filter. */
   adultFilter: boolean;
-  /** iOS: Vaqtim cannot be deleted while this is on. */
+  /** iOS: OwnMinute cannot be deleted while this is on. */
   uninstallProtection: boolean;
   /** Minutes a day per app before the original app is blocked until midnight. */
   dailyLimits: Partial<Record<SocialAppId, number>>;
@@ -37,12 +37,12 @@ export type NativeProtectionPlan = {
   feedScreens?: Partial<Record<SocialAppId, string[]>>;
   /** Android: the Reels/Shorts button of each app's bottom bar, which the service covers (see androidFeeds.ts). */
   feedButtons?: Partial<Record<SocialAppId, { id: string; child?: number; light?: string; dark?: string }[]>>;
-  /** Android: the short message shown when Vaqtim leaves a Reels/Shorts screen. */
+  /** Android: the short message shown when OwnMinute leaves a Reels/Shorts screen. */
   feedNotice?: string;
 };
 export type ProtectionReason = 'unprotected' | 'protected' | 'routine' | 'sleep' | 'strict' | 'temporary';
 export type NativeProtectionStatus = { supported: boolean; authorized: boolean; selectedCount: number; active: boolean; protectedPlatforms?: SocialAppId[]; /** iOS: apps picked in Apple's list, protected or not. */ selectedPlatforms?: SocialAppId[];
-  /** iOS: which Screen Time authorization Vaqtim last received. Missing on builds before Vaqtim Family. */
+  /** iOS: which Screen Time authorization OwnMinute last received. Missing on builds before OwnMinute Family. */
   member?: 'child' | 'individual' | null };
 /** iOS: the result of asking for Screen Time as a supervised child (a parent approves with their Apple ID). */
 export type ChildAuthorizationResult = 'approved' | 'denied' | 'notChildAccount' | 'restricted' | 'networkError' | 'unavailable';
@@ -50,7 +50,7 @@ export type NativeProtectionBridge = {
   consumePendingLaunch?: () => Promise<string | null>;
   getStatus(): Promise<NativeProtectionStatus>;
   requestAuthorization(): Promise<boolean>;
-  /** iOS: Screen Time for a child in Family Sharing. Builds before Vaqtim Family do not have it. */
+  /** iOS: Screen Time for a child in Family Sharing. Builds before OwnMinute Family do not have it. */
   requestChildAuthorization?: () => Promise<string>;
   selectApps(platform: string): Promise<number>;
   applyPlan(json: string): Promise<void>;

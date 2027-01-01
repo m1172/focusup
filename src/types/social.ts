@@ -27,7 +27,7 @@ export type InstagramBlockerConfig = {
   aiPosts: boolean;
 };
 
-/** Instagram pages Vaqtim can refuse to open. */
+/** Instagram pages OwnMinute can refuse to open. */
 export type InstagramBlockedPage = 'reels' | 'stories' | 'explore' | 'homeFeed' | 'comments' | 'savedPosts';
 
 export type InstagramFilterFeature = keyof InstagramBlockerConfig;
@@ -47,7 +47,7 @@ export type YouTubeBlockerConfig = {
   feedAutoplay: boolean;
 };
 
-/** YouTube pages Vaqtim can refuse to open. */
+/** YouTube pages OwnMinute can refuse to open. */
 export type YouTubeBlockedPage = 'shorts' | 'explore' | 'searchOnly';
 
 export type YouTubeFilterFeature = keyof YouTubeBlockerConfig;
@@ -65,7 +65,7 @@ export type TikTokBlockerConfig = {
   comments: boolean;
 };
 
-/** TikTok pages Vaqtim can refuse to open. */
+/** TikTok pages OwnMinute can refuse to open. */
 export type TikTokBlockedPage = 'forYou' | 'following' | 'friends' | 'explore' | 'search';
 
 export type TikTokFilterFeature = keyof TikTokBlockerConfig;
@@ -89,7 +89,7 @@ export type InstagramWebViewEvent =
   | { type: 'ACCOUNT'; platform: 'instagram'; username: string; avatar: string }
   /** Whether Instagram shows its own bottom tab bar on this page. */
   | { type: 'NAV_BAR'; platform: 'instagram'; visible: boolean }
-  /** The username menu was tapped: Vaqtim shows its own account switcher instead of Instagram's. */
+  /** The username menu was tapped: OwnMinute shows its own account switcher instead of Instagram's. */
   | { type: 'OPEN_ACCOUNTS'; platform: 'instagram' }
   | { type: 'ERROR'; platform: 'instagram'; scope: string };
 

@@ -5,7 +5,7 @@ export const FEED_ONLY_APPS = ['instagram', 'youtube'] as const;
 export type FeedOnlyApp = (typeof FEED_ONLY_APPS)[number];
 export type AndroidFeedScreens = Partial<Record<FeedOnlyApp, string[]>>;
 /**
- * The Reels or Shorts button in the real app's bottom bar, which Vaqtim covers with a plain patch.
+ * The Reels or Shorts button in the real app's bottom bar, which OwnMinute covers with a plain patch.
  * `id` is the button's own view ID. When the button has no ID, `id` is the bar's ID and `child` is the button's
  * place among the bar's tappable items, counted from 0. `light` and `dark` are the bar's colours (#RRGGBB).
  */
@@ -18,7 +18,7 @@ export const FEED_APP_PACKAGES: Record<FeedOnlyApp, string> = {
 };
 
 /**
- * Android: instead of blocking the whole real app, Vaqtim can leave only its short-video screen
+ * Android: instead of blocking the whole real app, OwnMinute can leave only its short-video screen
  * (Instagram Reels, YouTube Shorts) and keep the rest of the app working, like posting and messages.
  * The Accessibility service looks for these view IDs on screen; when one is visible it goes back.
  * TikTok has no such screen: see setTabFeedSupport below.
@@ -94,7 +94,7 @@ export function realAppFeedName(app: SocialAppId, android: boolean): string | nu
 
 /**
  * Apps whose real app keeps working on Android, with only the short-video screen blocked.
- * `wholeApps` are the apps a parent blocks all day (Vaqtim Family): those stay closed completely.
+ * `wholeApps` are the apps a parent blocks all day (OwnMinute Family): those stay closed completely.
  */
 export function feedOnlyApps(baseline: SocialAppId[], android: boolean, wholeApps: SocialAppId[] = []): SocialAppId[] {
   if (!android) return [];

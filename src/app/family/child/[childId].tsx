@@ -19,7 +19,7 @@ import { useAppTheme } from '../../../theme';
 import type { SocialAppId } from '../../../types/app';
 
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-/** Downtime closes the short-video apps and their Vaqtim versions; all-day blocks cover the rest. */
+/** Downtime closes the short-video apps and their OwnMinute versions; all-day blocks cover the rest. */
 const DOWNTIME_APPS: SocialAppId[] = ['instagram', 'youtube', 'tiktok'];
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const LIMIT_OPTIONS = [null, 15, 30, 45, 60, 90, 120] as const;

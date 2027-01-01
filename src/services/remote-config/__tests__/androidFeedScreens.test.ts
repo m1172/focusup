@@ -50,8 +50,8 @@ describe('remote Android feed screens', () => {
     expect(buttons([])).toBeNull();
   });
   it('reads the file next to the blocker rules, over https only', () => {
-    expect(androidFeedScreensUrl('https://vaqtim.com/blocker-config.json')).toBe('https://vaqtim.com/android-feed-screens.json');
-    expect(androidFeedScreensUrl('http://vaqtim.com/blocker-config.json')).toBeNull();
+    expect(androidFeedScreensUrl('https://ownminute.app/blocker-config.json')).toBe('https://ownminute.app/android-feed-screens.json');
+    expect(androidFeedScreensUrl('http://ownminute.app/blocker-config.json')).toBeNull();
     expect(androidFeedScreensUrl('')).toBeNull();
     expect(androidFeedScreensUrl(undefined)).toBeNull();
   });

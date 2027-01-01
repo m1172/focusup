@@ -2,7 +2,7 @@ import { getLocales } from 'expo-localization';
 import type { Locale } from '../types/app';
 import { LANGUAGES } from './languages';
 
-/** The language a new user starts in: the phone's own language when Vaqtim has it, English otherwise. */
+/** The language a new user starts in: the phone's own language when OwnMinute has it, English otherwise. */
 export function phoneLanguage(): Locale {
   try {
     const code = getLocales()[0]?.languageCode;

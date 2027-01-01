@@ -8,14 +8,14 @@ import { getUnsavedActiveMs } from '../../services/analytics/sessionTracker';
 import { startOfLocalDay } from '../../utils/date';
 import type { SocialAppId } from '../../types/app';
 
-/** Today's foreground time in Vaqtim's clean browser for one app, including the session that is still open. */
+/** Today's foreground time in OwnMinute's clean browser for one app, including the session that is still open. */
 export async function msUsedToday(appId: SocialAppId, now = new Date()): Promise<number> {
   const storage = await getLocalAnalytics();
   const entry = getDailyStatistics(storage.daily, now).platforms.find((item) => item.platform === appId);
   return (entry?.durationMs ?? 0) + getUnsavedActiveMs(appId, startOfLocalDay(now).getTime(), now.getTime());
 }
 
-/** Today's measured minutes in Vaqtim's clean browser for one app. */
+/** Today's measured minutes in OwnMinute's clean browser for one app. */
 export async function minutesUsedToday(appId: SocialAppId, now = new Date()): Promise<number> {
   return Math.floor(await msUsedToday(appId, now) / 60_000);
 }

@@ -4,7 +4,8 @@ import { serverLanguage } from '../../utils/languages';
 
 export const PRO_ENTITLEMENT_ID = 'pro';
 export const DEFAULT_OFFERING_ID = 'default';
-const VAQTIM_HOSTS = ['vaqtim.pages.dev', 'vaqtim.com', 'www.vaqtim.com'];
+// vaqtim.pages.dev is the site's address from before the rename. It stays online for installed builds.
+const SITE_HOSTS = ['ownminute.app', 'www.ownminute.app', 'vaqtim.pages.dev'];
 export const SUBSCRIPTION_TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? '';
 export const SUBSCRIPTION_PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL ?? '';
 
@@ -27,7 +28,7 @@ export function hasRevenueCatPublicKey(platform: string = Platform.OS): boolean 
 }
 
 /**
- * The configured Terms or Privacy address, or null when it is missing or not https. Vaqtim's site has these pages
+ * The configured Terms or Privacy address, or null when it is missing or not https. OwnMinute's site has these pages
  * in Uzbek, Russian and English, but its short links (/terms/, /privacy/) always open Uzbek, so the language is added
  * here; every other app language opens the English page.
  */
@@ -36,6 +37,6 @@ export function getConfiguredLegalUrl(value: string, language: Locale): string |
     const url = new URL(value);
     if (url.protocol !== 'https:') return null;
     const page = /^\/(terms|privacy)\/?$/.exec(url.pathname)?.[1];
-    return page && VAQTIM_HOSTS.includes(url.hostname) ? `${url.origin}/${serverLanguage(language)}/${page}/` : url.toString();
+    return page && SITE_HOSTS.includes(url.hostname) ? `${url.origin}/${serverLanguage(language)}/${page}/` : url.toString();
   } catch { return null; }
 }

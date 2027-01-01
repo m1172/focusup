@@ -13,7 +13,7 @@ struct ProtectionPicker: View {
   let finish: (FamilyActivitySelection?) -> Void
   let locale: String
   var body: some View {
-    NavigationStack { FamilyActivityPicker(selection: $selection).navigationTitle("Vaqtim").toolbar {
+    NavigationStack { FamilyActivityPicker(selection: $selection).navigationTitle("OwnMinute").toolbar {
       ToolbarItem(placement: .cancellationAction) { Button(ProtectionText.cancel(locale)) { finish(nil) } }
       ToolbarItem(placement: .confirmationAction) { Button(ProtectionText.save(locale)) { finish(selection) } }
     } }
@@ -45,7 +45,7 @@ public class FocusUpProtectionModule: Module {
       let protectedPlatforms = AuthorizationCenter.shared.authorizationStatus == .approved ? ProtectionShared.platforms().filter { platform in let selected = ProtectionShared.selection(platform); return !selected.applicationTokens.subtracting(allowed).isEmpty || !selected.categoryTokens.isEmpty || !selected.webDomainTokens.isEmpty } : []
       // Platforms the user has picked in Apple's list, whether or not the plan protects them right now.
       let selectedPlatforms = ["instagram", "youtube", "tiktok", "snapchat", "x", "facebook", "linkedin", "reddit"].filter { platform in let selected = ProtectionShared.selection(platform); return !selected.applicationTokens.isEmpty || !selected.categoryTokens.isEmpty || !selected.webDomainTokens.isEmpty }
-      // Which authorization Vaqtim received: "child" (Family Sharing, approved by a parent) or "individual".
+      // Which authorization OwnMinute received: "child" (Family Sharing, approved by a parent) or "individual".
       let approved = AuthorizationCenter.shared.authorizationStatus == .approved
       let member: Any = approved ? (ProtectionShared.defaults?.string(forKey: "authorizationMember") ?? NSNull()) : NSNull()
       return ["supported": supported, "authorized": approved, "selectedCount": count, "active": !protectedPlatforms.isEmpty, "protectedPlatforms": Array(protectedPlatforms), "selectedPlatforms": selectedPlatforms, "member": member]
@@ -58,7 +58,7 @@ public class FocusUpProtectionModule: Module {
         return approved
       } catch { return false }
     }
-    // Vaqtim Family: Screen Time for a child in Family Sharing. A parent or guardian approves it with their
+    // OwnMinute Family: Screen Time for a child in Family Sharing. A parent or guardian approves it with their
     // Apple ID on this phone, and only they can later turn it off. Never falls back to the individual kind.
     AsyncFunction("requestChildAuthorization") { () async -> String in
       #if targetEnvironment(simulator)
@@ -190,6 +190,6 @@ public class FocusUpProtectionModule: Module {
     guard let endsAt = strict?.endsAt ?? temporary?.endsAt, endsAt > Date().timeIntervalSince1970 * 1000 else { return }
     let title = strict != nil ? ProtectionText.strict(plan.locale) : ProtectionText.temporary(plan.locale)
     let date = Date(timeIntervalSince1970: endsAt / 1000)
-    _ = try? Activity.request(attributes: FocusUpActivityAttributes(brand: "Vaqtim"), content: ActivityContent(state: .init(title: title, endsAt: date), staleDate: date), pushType: nil)
+    _ = try? Activity.request(attributes: FocusUpActivityAttributes(brand: "OwnMinute"), content: ActivityContent(state: .init(title: title, endsAt: date), staleDate: date), pushType: nil)
   }
 }

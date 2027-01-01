@@ -36,7 +36,7 @@ describe('iOS with the Screen Time entitlement', () => {
 });
 
 describe('website blocking (Screen Time web filter)', () => {
-  it('is off, so Vaqtim never blocks the sites its own browser opens', () => {
+  it('is off, so OwnMinute never blocks the sites its own browser opens', () => {
     const { WEBSITE_BLOCKING } = jest.requireActual('../../../config/release');
     const { canUseFeature, isFeatureAvailable } = jest.requireActual('../../subscription/subscriptionService');
     const { buildNativePlan } = jest.requireActual('../engine');

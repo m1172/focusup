@@ -1,8 +1,8 @@
 <resources>
-  <string name="focusup_protection_label">Vaqtim सुरक्षा</string>
-  <string name="focusup_accessibility_description">आपकी अनुमति से Vaqtim देखता है कि कौन-सा ऐप खुला है, ताकि आपके चुने हुए ऐप पर सुरक्षा स्क्रीन दिखाई जा सके। Instagram और YouTube में यह Reels और Shorts की स्क्रीन को उनके स्क्रीन एलिमेंट की आईडी से पहचानता है, उनके खुलने पर वापस ले जाता है और नीचे की पट्टी में Reels या Shorts का बटन ढक देता है, ताकि बाकी ऐप चलता रहे। TikTok में यह नीचे की टैब पट्टी को उसके आकार से पहचानता है और ‘आपके लिए’ टैब खुला होने पर इनबॉक्स टैब खोलता है। यह संदेश, पासवर्ड, टाइप किया गया टेक्स्ट, तस्वीरें या स्क्रीन की दूसरी चीज़ें नहीं पढ़ता और कुछ भी आपके फ़ोन से बाहर नहीं जाता। इस सेवा को आप Android की सुलभता सेटिंग में कभी भी बंद कर सकते हैं।</string>
-  <string name="focusup_quick_description">Vaqtim में साफ़ Instagram, YouTube और TikTok खोलें।</string>
-  <string name="focusup_quick_instagram">Vaqtim में Instagram खोलें</string>
-  <string name="focusup_quick_youtube">Vaqtim में YouTube खोलें</string>
-  <string name="focusup_quick_tiktok">Vaqtim में TikTok खोलें</string>
+  <string name="focusup_protection_label">OwnMinute सुरक्षा</string>
+  <string name="focusup_accessibility_description">आपकी अनुमति से OwnMinute देखता है कि कौन-सा ऐप खुला है, ताकि आपके चुने हुए ऐप पर सुरक्षा स्क्रीन दिखाई जा सके। Instagram और YouTube में यह Reels और Shorts की स्क्रीन को उनके स्क्रीन एलिमेंट की आईडी से पहचानता है, उनके खुलने पर वापस ले जाता है और नीचे की पट्टी में Reels या Shorts का बटन ढक देता है, ताकि बाकी ऐप चलता रहे। TikTok में यह नीचे की टैब पट्टी को उसके आकार से पहचानता है और ‘आपके लिए’ टैब खुला होने पर इनबॉक्स टैब खोलता है। यह संदेश, पासवर्ड, टाइप किया गया टेक्स्ट, तस्वीरें या स्क्रीन की दूसरी चीज़ें नहीं पढ़ता और कुछ भी आपके फ़ोन से बाहर नहीं जाता। इस सेवा को आप Android की सुलभता सेटिंग में कभी भी बंद कर सकते हैं।</string>
+  <string name="focusup_quick_description">OwnMinute में साफ़ Instagram, YouTube और TikTok खोलें।</string>
+  <string name="focusup_quick_instagram">OwnMinute में Instagram खोलें</string>
+  <string name="focusup_quick_youtube">OwnMinute में YouTube खोलें</string>
+  <string name="focusup_quick_tiktok">OwnMinute में TikTok खोलें</string>
 </resources>

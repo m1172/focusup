@@ -1,4 +1,4 @@
-/** Vaqtim Together: groups of friends, their chat and the one-day break. */
+/** OwnMinute Together: groups of friends, their chat and the one-day break. */
 export const togetherTranslations = {
   uz: {
     breakRunning: 'Guruhingiz bilan kelishilgan tanaffus ketyapti. Avval uni tugating.',
@@ -9,7 +9,7 @@ export const togetherTranslations = {
     joinedOf: 'Qo‘shildi: {{people}} kishi (kamida {{min}} kerak)',
     protectFirst: 'Avval bitta ilovani himoyalang. Guruhda har kimning telefoni kamida bitta ilovani bloklab turadi.',
     protectAction: 'Ilovani himoyalash',
-    cannotBlock: 'Bu telefon ilovalarni bloklay olmaydi, shuning uchun guruhga qo‘shilib bo‘lmaydi. Vaqtim’ning qolgan qismi ishlayveradi.',
+    cannotBlock: 'Bu telefon ilovalarni bloklay olmaydi, shuning uchun guruhga qo‘shilib bo‘lmaydi. OwnMinute’ning qolgan qismi ishlayveradi.',
     create: {
       title: 'Yangi guruh',
       body: 'Do‘stlaringiz bilan 14 kun Reels’siz. Kunni tanlang va havolani yuboring.',
@@ -42,7 +42,7 @@ export const togetherTranslations = {
         'Bir-biringizga hurmat bilan yozing.',
         'Nafrat, tahdid, jinsiy mazmundagi gaplar va spam taqiqlanadi.',
         'Xabarni bosib, shikoyat qilish yoki odamni bloklash mumkin.',
-        'Shikoyat qilingan xabarni Vaqtim jamoasi o‘qiydi. Xabar o‘chirilishi, odam esa guruhlardan chetlatilishi mumkin.',
+        'Shikoyat qilingan xabarni OwnMinute jamoasi o‘qiydi. Xabar o‘chirilishi, odam esa guruhlardan chetlatilishi mumkin.',
         'Yosh chegarasi Foydalanish shartlaridagi bilan bir xil.',
       ],
     },
@@ -84,7 +84,7 @@ export const togetherTranslations = {
       closed: 'Odam yig‘ilmadi, guruh yopildi',
     },
     status: { in: 'Guruhda', break: 'Tanaffus, {{hours}} soat qoldi', unprotected: 'Himoyalanmagan', unseen: 'Ko‘rinmayapti' },
-    title: 'Vaqtim Together',
+    title: 'OwnMinute Together',
     offline: 'Internet yo‘q. Yangi xabarlar ulanish tiklanganda ko‘rinadi.',
     empty: {
       title: 'Do‘stlar bilan 14 kun Reels’siz',
@@ -121,7 +121,7 @@ export const togetherTranslations = {
       failed: 'Yuborilmadi. Qayta urinish',
       copy: 'Nusxalash',
       report: 'Shikoyat qilish',
-      reportNote: 'Xabarni Vaqtim jamoasi ko‘rib chiqadi',
+      reportNote: 'Xabarni OwnMinute jamoasi ko‘rib chiqadi',
       reported: 'Shikoyat yuborildi',
       block: '{{name}}ni bloklash',
       blockTitle: '{{name}} bloklansinmi?',
@@ -144,7 +144,7 @@ export const togetherTranslations = {
     unread: 'Yangi xabarlar: {{count}}',
     choice: {
       title: 'Qanday boshlaysiz?',
-      body: 'Vaqtim ikkalasida ham bir xil ishlaydi. Buni keyin ham o‘zgartira olasiz.',
+      body: 'OwnMinute ikkalasida ham bir xil ishlaydi. Buni keyin ham o‘zgartira olasiz.',
       solo: 'O‘zim',
       soloBody: 'Hoziroq boshlang, hech kimni kutmaysiz',
       friends: 'Do‘stlar bilan',
@@ -177,7 +177,7 @@ export const togetherTranslations = {
     joinedOf: 'Участников: {{people}} (нужно минимум {{min}})',
     protectFirst: 'Сначала защитите одно приложение. В группе у каждого заблокировано хотя бы одно приложение.',
     protectAction: 'Защитить приложение',
-    cannotBlock: 'Этот телефон не может блокировать приложения, поэтому вступить в группу нельзя. Всё остальное в Vaqtim работает.',
+    cannotBlock: 'Этот телефон не может блокировать приложения, поэтому вступить в группу нельзя. Всё остальное в OwnMinute работает.',
     create: {
       title: 'Новая группа',
       body: '14 дней без Reels вместе с друзьями. Выберите день и отправьте ссылку.',
@@ -210,7 +210,7 @@ export const togetherTranslations = {
         'Пишите друг другу с уважением.',
         'Запрещены ненависть, угрозы, сексуальный контент и спам.',
         'Нажмите на сообщение, чтобы пожаловаться или заблокировать человека.',
-        'Сообщения с жалобой читает команда Vaqtim. Она может удалить сообщение и закрыть человеку доступ к группам.',
+        'Сообщения с жалобой читает команда OwnMinute. Она может удалить сообщение и закрыть человеку доступ к группам.',
         'Возрастные ограничения те же, что в Условиях использования.',
       ],
     },
@@ -252,7 +252,7 @@ export const togetherTranslations = {
       closed: 'Люди не собрались, группа закрыта',
     },
     status: { in: 'В группе', break: 'Перерыв, ещё {{hours}} ч', unprotected: 'Без защиты', unseen: 'Нет вестей' },
-    title: 'Vaqtim Together',
+    title: 'OwnMinute Together',
     offline: 'Нет интернета. Новые сообщения появятся, когда связь вернётся.',
     empty: {
       title: '14 дней без Reels с друзьями',
@@ -289,7 +289,7 @@ export const togetherTranslations = {
       failed: 'Не отправлено. Попробовать снова',
       copy: 'Скопировать',
       report: 'Пожаловаться',
-      reportNote: 'Сообщение проверит команда Vaqtim',
+      reportNote: 'Сообщение проверит команда OwnMinute',
       reported: 'Жалоба отправлена',
       block: 'Заблокировать: {{name}}',
       blockTitle: 'Заблокировать {{name}}?',
@@ -312,7 +312,7 @@ export const togetherTranslations = {
     unread: 'Новые сообщения: {{count}}',
     choice: {
       title: 'Как начнёте?',
-      body: 'Vaqtim работает одинаково в обоих случаях. Это можно изменить позже.',
+      body: 'OwnMinute работает одинаково в обоих случаях. Это можно изменить позже.',
       solo: 'Самостоятельно',
       soloBody: 'Начните сейчас, никого не нужно ждать',
       friends: 'С друзьями',
@@ -345,7 +345,7 @@ export const togetherTranslations = {
     joinedOf: 'Joined: {{people}} (at least {{min}} needed)',
     protectFirst: 'Protect one app first. In a group, everyone’s phone blocks at least one app.',
     protectAction: 'Protect an app',
-    cannotBlock: 'This phone can’t block apps, so it can’t join a group. The rest of Vaqtim keeps working.',
+    cannotBlock: 'This phone can’t block apps, so it can’t join a group. The rest of OwnMinute keeps working.',
     create: {
       title: 'New group',
       body: '14 days without Reels, together with your friends. Pick a day and send the link.',
@@ -378,7 +378,7 @@ export const togetherTranslations = {
         'Be kind to each other.',
         'No hate, threats, sexual content or spam.',
         'Press a message to report it or to block the person.',
-        'The Vaqtim team reads reported messages. It may delete them and remove people from groups.',
+        'The OwnMinute team reads reported messages. It may delete them and remove people from groups.',
         'The age limits are the same as in the Terms of Use.',
       ],
     },
@@ -420,7 +420,7 @@ export const togetherTranslations = {
       closed: 'Too few people joined, so the group closed',
     },
     status: { in: 'In', break: 'Break, {{hours}} h left', unprotected: 'Not protected', unseen: 'Not seen' },
-    title: 'Vaqtim Together',
+    title: 'OwnMinute Together',
     offline: 'No connection. New messages will show when you’re back online.',
     empty: {
       title: '14 days without Reels, with friends',
@@ -457,7 +457,7 @@ export const togetherTranslations = {
       failed: 'Not sent. Try again',
       copy: 'Copy',
       report: 'Report',
-      reportNote: 'The Vaqtim team will review this message',
+      reportNote: 'The OwnMinute team will review this message',
       reported: 'Report sent',
       block: 'Block {{name}}',
       blockTitle: 'Block {{name}}?',
@@ -480,7 +480,7 @@ export const togetherTranslations = {
     unread: 'New messages: {{count}}',
     choice: {
       title: 'How do you want to start?',
-      body: 'Vaqtim works the same either way. You can change this later.',
+      body: 'OwnMinute works the same either way. You can change this later.',
       solo: 'On my own',
       soloBody: 'Start right now, no one to wait for',
       friends: 'With friends',

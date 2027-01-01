@@ -38,7 +38,7 @@ describe('signing in to TikTok with its own app', () => {
     }
   });
 
-  it('still opens the app when Vaqtim does not block anything on this phone', async () => {
+  it('still opens the app when OwnMinute does not block anything on this phone', async () => {
     const use = deps({ unblock: failing('nativeUnavailable') });
     expect(await signInWithTikTokApp('link', use)).toBe('opened');
   });

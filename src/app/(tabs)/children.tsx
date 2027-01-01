@@ -69,7 +69,7 @@ function ChildCard({ child }: { child: FamilyChild }) {
   </Pressable>;
 }
 
-/** The parent's Children tab (Vaqtim Family): every child's time and protection at a glance. */
+/** The parent's Children tab (OwnMinute Family): every child's time and protection at a glance. */
 export default function ChildrenScreen() {
   const { t } = useTranslation();
   const c = useAppTheme();

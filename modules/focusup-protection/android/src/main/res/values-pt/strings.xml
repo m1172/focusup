@@ -1,8 +1,8 @@
 <resources>
-  <string name="focusup_protection_label">Proteção do Vaqtim</string>
-  <string name="focusup_accessibility_description">Com a sua permissão, o Vaqtim verifica qual app está aberto para mostrar uma tela de proteção nos apps que você escolher. No Instagram e no YouTube, ele também procura as telas do Reels e do Shorts pelos identificadores dos elementos da tela, volta quando uma delas é aberta e cobre o botão do Reels ou do Shorts na barra inferior, para que o resto do app continue funcionando. No TikTok, ele encontra a barra inferior de abas pelo formato e abre a Caixa de entrada quando a aba Para você está aberta. Ele não lê mensagens, senhas, texto digitado, imagens nem outros conteúdos da tela, e nada sai do seu celular. Você pode desativar este serviço a qualquer momento nas configurações de acessibilidade do Android.</string>
-  <string name="focusup_quick_description">Abra Instagram, YouTube e TikTok limpos no Vaqtim.</string>
-  <string name="focusup_quick_instagram">Abrir Instagram no Vaqtim</string>
-  <string name="focusup_quick_youtube">Abrir YouTube no Vaqtim</string>
-  <string name="focusup_quick_tiktok">Abrir TikTok no Vaqtim</string>
+  <string name="focusup_protection_label">Proteção do OwnMinute</string>
+  <string name="focusup_accessibility_description">Com a sua permissão, o OwnMinute verifica qual app está aberto para mostrar uma tela de proteção nos apps que você escolher. No Instagram e no YouTube, ele também procura as telas do Reels e do Shorts pelos identificadores dos elementos da tela, volta quando uma delas é aberta e cobre o botão do Reels ou do Shorts na barra inferior, para que o resto do app continue funcionando. No TikTok, ele encontra a barra inferior de abas pelo formato e abre a Caixa de entrada quando a aba Para você está aberta. Ele não lê mensagens, senhas, texto digitado, imagens nem outros conteúdos da tela, e nada sai do seu celular. Você pode desativar este serviço a qualquer momento nas configurações de acessibilidade do Android.</string>
+  <string name="focusup_quick_description">Abra Instagram, YouTube e TikTok limpos no OwnMinute.</string>
+  <string name="focusup_quick_instagram">Abrir Instagram no OwnMinute</string>
+  <string name="focusup_quick_youtube">Abrir YouTube no OwnMinute</string>
+  <string name="focusup_quick_tiktok">Abrir TikTok no OwnMinute</string>
 </resources>

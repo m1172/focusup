@@ -64,10 +64,10 @@ export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, ga
   const auth = { auth: true, body: true };
   const privateRoute = { private: true };
   const privateBody = { private: true, body: true };
-  // Vaqtim Family (family.ts): the same routes and checks as the Fastify app.
+  // OwnMinute Family (family.ts): the same routes and checks as the Fastify app.
   const familyApi = createFamilyApi({ config, rpc: familyRpc, limit: consumeLimit, hint: familyHint });
   const billing = createBilling(config, familyRpc);
-  // Vaqtim Together (together.ts): routes of the same shape.
+  // OwnMinute Together (together.ts): routes of the same shape.
   const togetherApi = createTogetherApi({ config, rpc: togetherRpc, limit: consumeLimit, push, forgetTokens: (tokens) => gateway.forgetSupportPushTokens(tokens), relay });
   const familyRoutes = [...familyApi.routes, ...togetherApi.routes].map((definition) => ({ definition, route: {
     private: definition.auth === 'parent', body: definition.body,
@@ -184,7 +184,7 @@ export function createEdgeHandler(config: Config, consumeLimit: ConsumeLimit, ga
   const notifyReply = async (userId: string, body: string) => {
     try {
       const tokens = await gateway.listSupportPushTokens(userId);
-      const gone = await push(tokens, { title: 'Vaqtim', body: supportReplyPreview(body), data: { kind: 'support-reply', url: '/support' } });
+      const gone = await push(tokens, { title: 'OwnMinute', body: supportReplyPreview(body), data: { kind: 'support-reply', url: '/support' } });
       await gateway.forgetSupportPushTokens(gone);
     } catch { /* Ignored. */ }
   };

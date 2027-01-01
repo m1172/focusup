@@ -11,7 +11,7 @@ describe('the access page before a system permission', () => {
   it('shows on Android what each Settings screen looks like, up to the full-control warning and the way back', async () => {
     await i18n.changeLanguage('en');
     const steps = accessSteps('needsPermission', 'instagram', false);
-    expect(texts(steps)).toEqual(['Tap Vaqtim protection. It is under “Downloaded apps” or “Installed apps”', 'Turn on the switch', 'Android warns about full control. Tap Allow', 'Come back to Vaqtim']);
+    expect(texts(steps)).toEqual(['Tap OwnMinute protection. It is under “Downloaded apps” or “Installed apps”', 'Turn on the switch', 'Android warns about full control. Tap Allow', 'Come back to OwnMinute']);
     expect(pictures(steps)).toEqual(['row', 'switch', 'buttons', null]);
     expect(steps[2]!.note).toContain('same warning');
   });
