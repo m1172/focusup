@@ -60,6 +60,8 @@ supabase/.branches/
 
 # Store upload keys (Google Play service account etc.). Never commit.
 /keys/
+# Firebase service account key (a secret, unlike google-services.json)
+*firebase-adminsdk*.json
 
 # EAS credentials download (signing keys)
 credentials.json

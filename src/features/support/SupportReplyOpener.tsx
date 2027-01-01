@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { router, usePathname, useRootNavigationState } from 'expo-router';
 import { isSupportReply } from '../../services/notifications/supportPush';
+import { useLaunchDone } from '../auth/useLaunchDone';
 
 /**
  * Opens the support chat when the user taps a reply notification, including the tap
@@ -11,7 +12,8 @@ export function SupportReplyOpener({ enabled }: { enabled: boolean }) {
   const navigation = useRootNavigationState();
   const pathname = usePathname();
   const response = Notifications.useLastNotificationResponse();
-  const ready = enabled && Boolean(navigation?.key);
+  const launched = useLaunchDone();
+  const ready = enabled && launched && Boolean(navigation?.key);
   useEffect(() => {
     if (!ready || !response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER || !isSupportReply(response.notification)) return;
     // Clearing first keeps the same tap from opening the chat again after a remount.

@@ -179,12 +179,29 @@ When a reply is saved, the webhook also sends a push notification ("FocusUp" plu
 
 Needs no new secrets, but remote push only works in a development or store build (not Expo Go on Android) with push credentials set up in EAS: run `npx eas-cli@latest credentials` for an APNs key on iOS and an FCM V1 service account key on Android. If you turn on enhanced push security in the EAS dashboard, the backend will also need an Expo access token, which it doesn't send yet.
 
+### Android notifications (Firebase)
+
+Android needs a Firebase project, or the phone gets no push token. Support replies and Vaqtim Together both use it. iPhone uses an Apple push key (APNs) in Expo instead: **Vaqtim Push**, key ID `6BCBH6NPB7` (team `GH6PP8FUU8`), created and assigned to `com.m1172.focusup` on 1 January 2027. It is limited to Production and to this one app, so it works for TestFlight and App Store builds, but not for development builds on an iPhone. Apple allows one download only; the file is kept in `keys/` (git-ignored). A test notification sent through Expo that day arrived on a real iPhone with Vaqtim closed. The other key in the Expo account, `84ZD65LSA9`, belongs to another app and is refused for Vaqtim with `TopicDisallowed`. Changing the key needs no new build.
+
+Done on 1 January 2027: steps 1 to 4 (Firebase project `vaqtim-e4d28`, owned by the Google account that has Play Console). A group message reached an emulator with Vaqtim closed, in a local test build. Step 5, a store build and a real phone, is still open.
+
+1. Firebase console: create a project with Google Analytics **off**, and add an Android app with the package `com.m1172.focusup`.
+2. Save its `google-services.json` in the project root and set `"googleServicesFile": "./google-services.json"` under `android` in `app.json`. The file holds public identifiers and may be committed. GitHub may still warn about the Google API key in it.
+3. Firebase console → Settings → Service accounts → **Generate new private key**. This file is a secret: keep it in `keys/` (git-ignored) and never commit it.
+4. expo.dev → project `focusup` → Credentials → Android → `com.m1172.focusup` → **FCM V1 service account key** → upload that file. The owner does this.
+5. Make a new Android build (an update over the air is not enough), then test on a phone with Vaqtim closed.
+
+The small icon is `assets/notification-icon.png` (white on transparent, 96x96), set in the `expo-notifications` plugin in `app.json`. Without it Android shows a plain circle.
+
+`npm run release:check` warns while step 2 is missing, and fails when the file is missing or belongs to another app.
+
 ## Vaqtim Together (groups with friends)
 
 Groups, their chat, breaks and reports live in `backend/src/together.ts` and `supabase/migrations/202612300001_together.sql`. All tables are private; only the API calls the database functions. Routes start with `/v1/together` and are listed in the design (`docs/superpowers/specs/2026-12-30-vaqtim-together-design.md`).
 
 - Secret `TOGETHER_ENABLED` (default `false`): while it is off nobody can create or join a group. People already in a group can still read, write, take a break and leave.
-- Order: apply the migration, deploy `focusup-api`, then set the secret. Each step needs the owner's OK. The app has its own switch in `src/config/release.ts`.
+- Order: apply the migration, deploy `focusup-api`, then set the secret. Each step needs the owner's OK. The app has its own switch in `src/config/release.ts`, on since 1 January 2027, so the server must stay open: without it the Friends tab shows, but nobody can create or join a group.
+- Done in production on 1 January 2027: the migration is applied and the secret is `true`. The API was already deployed with the group routes. Creating a group there with a real account is not tested yet.
 - **Reports** use the support chat's Telegram bot and group, so set that up first. A report arrives as a post that starts with 🚩. Reply `/delete` to remove the message, or `/ban` to also remove the person and close groups to them. Someone should read reports within a day. Without Telegram the report is saved, but the app says "try again".
 - Pushes go through the same Expo service as support replies.
 - Old data is removed during later requests: groups 30 days after they end, reports after 90 days. Any request about a group does it, also reading one, and a group older than that is never shown. There is no scheduled job, so with no use at all the rows stay until the next request; the Privacy Policy says so.

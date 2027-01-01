@@ -66,6 +66,27 @@ The same emulator (English, Russian and Uzbek, light mode, also at 360 points wi
 - Seen with a keyboard: the normal one on the iPhone simulator, a floating and a physical one on the emulator. At first the bar covered the message field with those two. **Fixed.**
 - Not seen: the normal docked keyboard on Android, and the tab opened from a notification.
 
+### With the switch on in the code, 1 January 2027
+
+Branch `feat/together-launch`, emulator `Vaqtim_Redesign` (Uzbek, light mode), an older debug build (12) running this branch's JavaScript, and a throwaway server on this computer with every migration. The second person was the API, not a phone.
+
+- Seen: the Friends tab on Home's bar, the page without a group, an invite link, the request to protect an app first, joining with the rules box, chat in both directions, the start (moved in the test database) and the report and block sheet.
+- Not seen: an iPhone, a break, the group menu, and the "alone or with friends" page after onboarding.
+
+Notifications, the same day, on the same emulator with new local builds (debug and release type) that contain the Firebase setup. The release-type build was changed only to accept the test server over http, with updates switched off.
+
+| Check | Android emulator |
+|---|---|
+| A group message arrives with Vaqtim closed (process ended, not force-stopped) | Works: about 4 seconds after sending |
+| Tapping it while Vaqtim runs in the background | Works: opens the group |
+| Tapping it with Vaqtim fully closed | **Fixed:** it opened Home, because the launch screen replaced the group a moment later. Seen in both builds; after the fix the release-type build opens the group |
+| The same for a support reply | Same cause and same fix, covered by an automatic test only |
+| Mute | Works for messages: no push was sent while muted |
+| The notification's icon | **Fixed:** it was a plain circle, now Vaqtim's logo |
+| The question that asks to allow notifications | Not done: permission was given with adb |
+
+iPhone, the same day: one test notification sent straight through Expo arrived on a real iPhone (TestFlight build) with Vaqtim closed, after Vaqtim got its own Apple push key. A real support reply, a group message, tapping the notification and mute are not tested there.
+
 ### Still to check on real phones
 
 The test build was installed and started on an iPhone 15 Pro and reached the test server. Nothing else was checked there, and no Android phone was used.

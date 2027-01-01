@@ -53,4 +53,17 @@ function readSiteSupportEmail(siteSource) {
   return siteSource.match(/export const SUPPORT_EMAIL\s*=\s*['"]([^'"]*)['"]/)?.[1] ?? null;
 }
 
-module.exports = { readSwitches, pluginOptions, switchProblems, supportEmailProblems, readSiteSupportEmail };
+/**
+ * Android notifications need Firebase's google-services.json, named in app.json. `services` is the file's parsed
+ * content, or null when it is missing. Without the setting the build works but Android gets no notifications.
+ */
+function firebaseProblems(app, services) {
+  const file = app.android?.googleServicesFile;
+  if (!file) return { problems: [], warnings: ['Android gets no notifications: android.googleServicesFile is not set in app.json (docs/backend-setup.md, "Android notifications").'] };
+  if (!services) return { problems: [`${file} is named in app.json but is missing or not valid JSON.`], warnings: [] };
+  const packages = (services.client ?? []).map((client) => client.client_info?.android_client_info?.package_name);
+  if (!packages.includes(app.android.package)) return { problems: [`${file} is for another app: it has no client for ${app.android.package}.`], warnings: [] };
+  return { problems: [], warnings: [] };
+}
+
+module.exports = { firebaseProblems, readSwitches, pluginOptions, switchProblems, supportEmailProblems, readSiteSupportEmail };

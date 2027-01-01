@@ -236,7 +236,7 @@ Ota-ona farzandining telefonini farzand o‘z telefonida kiritadigan kod orqali 
 
 ### When Vaqtim Together launches
 
-The groups are in the code but switched off (`TOGETHER_ENABLED = false`). With the build that turns them on, update Data safety and the content rating: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Google's user-generated content policy asks for accepted rules, reporting and blocking; all are in the app. Deploy the website first.
+The groups are switched on in the app since 1 January 2027 (`TOGETHER_ENABLED = true`). With the next store build, update Data safety and the content rating: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Google's user-generated content policy asks for accepted rules, reporting and blocking; all are in the app. The website is live and the server is open ([backend-setup.md](../backend-setup.md#vaqtim-together-groups-with-friends)).
 
 ## 5. Testing and release
 
