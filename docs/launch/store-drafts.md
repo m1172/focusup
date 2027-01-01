@@ -167,7 +167,7 @@ Before the user is sent to Android settings, Vaqtim shows an in-app disclosure t
 
 ## 7. Vaqtim Together (groups with friends): what changes when it launches
 
-Use this section only with the first build that has `TOGETHER_ENABLED = true`. It adds a chat between users, so it goes out in a store build with these answers changed in the same submission.
+The app switch is on since 1 January 2027, so the next store build needs this section. It adds a chat between users, so it goes out in a store build with these answers changed in the same submission.
 
 **App Store privacy label.** Both types are already in the table of [app-store.md §4](app-store.md#4-app-privacy-the-privacy-nutrition-label); they get a second reason:
 
@@ -197,12 +197,12 @@ What a person sends to their own group is sent because they chose to, and Telegr
 
 ```
 GROUPS WITH FRIENDS (free, optional)
-Home → "Leave Reels with friends". Up to 8 people who have the same invite code leave Reels together for 14 days and can write to each other. There is no public list of groups or people. The app works fully without a group.
+Friends tab (third in the bottom bar) → "Create a group" or "I have an invite code". Up to 8 people who have the same invite code leave Reels together for 14 days and can write to each other. There is no public list of groups or people. The app works fully without a group. Creating or joining one needs at least one blocked app on the Protect tab.
 The demo account is already in a group with sample messages.
 - Rules: shown before a person creates or joins a group, and part of the Terms of Use.
 - Filter: messages with offensive words or links are refused.
 - Report or block: tap a message from someone else. Reports reach our team, who delete the message or close groups to the person.
-- Leave or mute: the menu at the top right of the group.
+- Leave, mute or see blocked people: the menu at the top right of the group.
 - Contact: Settings → "Chat with the team", or the support email in the listing.
 ```
 

@@ -115,11 +115,11 @@ To test Family you need two devices; a short video of the pairing flow is at <li
 
 ## 9. When Vaqtim Together launches
 
-The groups are in the code but switched off (`TOGETHER_ENABLED = false`). The build that turns them on has a chat between users, so change the privacy label, the age-rating answers and the review notes in the same submission: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). Deploy the website first, because the Privacy Policy, the Terms and the invite page `/g/CODE` are part of it.
+The groups are switched on in the app since 1 January 2027 (`TOGETHER_ENABLED = true`), so the next store build has a chat between users. Change the privacy label, the age-rating answers and the review notes in the same submission: [store-drafts.md §7](store-drafts.md#7-vaqtim-together-groups-with-friends-what-changes-when-it-launches). The website is ready: on 1 January 2027 the invite page `/g/CODE` and the group parts of the Privacy Policy and Terms were live. The server is open since the same day ([backend-setup.md](../backend-setup.md#vaqtim-together-groups-with-friends)).
 
 ## Review risks to know
 
-- **Guideline 1.2 (user-generated content), only once Vaqtim Together is on:** Apple wants a filter, a way to report, a way to block and published contact details, and quick action on reports. All four are in the app; the owner's side has to read the reports.
+- **Guideline 1.2 (user-generated content), from the first build with Vaqtim Together:** Apple wants a filter, a way to report, a way to block and published contact details, and quick action on reports. All four are in the app; the owner's side has to read the reports.
 
 - **Guideline 5.2.2 (third-party content):** Apple can ask whether you have permission to show Instagram and YouTube. The notes above explain that users load the services' public websites with their own accounts, as similar apps on the App Store do. If Apple asks, answer in Resolution Center with the same explanation.
 - **Guideline 4.3 (similar apps):** build 6 was rejected on 7 November 2026 because its feature set matched many other apps. For build 8 the onboarding was cut from 10 steps to 4 (the age, "why", life-in-weeks, "instead", goals and hold-to-commit screens were removed) and the listing was renamed from "Block Reels & Shorts" to "Calm Social Media". The app's features did not change. A bigger alternative, task-focused sessions, is kept in the git stash "build 7: task-focused sessions".

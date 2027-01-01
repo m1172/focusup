@@ -50,4 +50,4 @@ export const WIDGETS_ENABLED: boolean = true;
  * (backend/src/config.ts), and both must be on for people to create or join a group. Turning it on changes the
  * privacy and age-rating answers in both stores (docs/launch/store-drafts.md), so it ships in a store build.
  */
-export const TOGETHER_ENABLED: boolean = false;
+export const TOGETHER_ENABLED: boolean = true;
