@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { pluginOptions, readSiteSupportEmail, readSwitches, supportEmailProblems, switchProblems } from '../release-checks';
+import { firebaseProblems, pluginOptions, readSiteSupportEmail, readSwitches, supportEmailProblems, switchProblems } from '../release-checks';
 
 const root = path.join(__dirname, '..', '..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -47,6 +47,15 @@ describe('release checks', () => {
     expect(switchProblems({ ...switches(), PRO_ENABLED: true, FAMILY_ENABLED: false }, family(false))).toEqual([]);
     expect(switchProblems({ ...switches(), PRO_ENABLED: true, FAMILY_ENABLED: true }, family(true))).toEqual([]);
     expect(switchProblems({ ...switches(), PRO_ENABLED: false, FAMILY_ENABLED: true }, family(true))).toEqual([expect.stringContaining('Family includes Pro')]);
+  });
+
+  it('wants a Firebase file for this app before Android can get notifications', () => {
+    const android = { package: 'com.m1172.focusup', googleServicesFile: './google-services.json' };
+    const services = (name: string) => ({ client: [{ client_info: { android_client_info: { package_name: name } } }] });
+    expect(firebaseProblems({ android }, services('com.m1172.focusup'))).toEqual({ problems: [], warnings: [] });
+    expect(firebaseProblems({ android }, services('com.other.app')).problems).toEqual([expect.stringContaining('another app')]);
+    expect(firebaseProblems({ android }, null).problems).toEqual([expect.stringContaining('missing')]);
+    expect(firebaseProblems({ android: { package: 'com.m1172.focusup' } }, null)).toEqual({ problems: [], warnings: [expect.stringContaining('no notifications')] });
   });
 
   it('uses one support address in the website and the build settings', () => {

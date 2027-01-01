@@ -1,7 +1,7 @@
 // Stops a store build that would ship with development settings. Run by `npm run release:check`.
 const fs = require('fs');
 const path = require('path');
-const { readSwitches, switchProblems, supportEmailProblems, readSiteSupportEmail } = require('./release-checks');
+const { firebaseProblems, readSwitches, switchProblems, supportEmailProblems, readSiteSupportEmail } = require('./release-checks');
 
 const root = path.join(__dirname, '..');
 const problems = [];
@@ -40,6 +40,11 @@ for (const [name, prefix] of [['EXPO_PUBLIC_REVENUECAT_IOS_API_KEY', 'appl_'], [
 const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).expo;
 // A switch and its partner in app.json must agree (AGENTS.md, section 3).
 problems.push(...switchProblems(switches, app));
+let services = null;
+try { services = JSON.parse(fs.readFileSync(path.join(root, app.android.googleServicesFile), 'utf8')); } catch { /* firebaseProblems says what is missing. */ }
+const firebase = firebaseProblems(app, services);
+problems.push(...firebase.problems);
+warnings.push(...firebase.warnings);
 const eas = JSON.parse(fs.readFileSync(path.join(root, 'eas.json'), 'utf8'));
 problems.push(...supportEmailProblems({
   site: readSiteSupportEmail(fs.readFileSync(path.join(root, 'website/src/content/site.ts'), 'utf8')),

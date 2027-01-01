@@ -33,6 +33,7 @@
     },
     "android": {
       "package": "com.m1172.focusup",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 15,
       "runtimeVersion": "1.1.0-pro-family",
       "adaptiveIcon": {
@@ -53,7 +54,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#5B4FE9"
+        }
+      ],
       "expo-status-bar",
       [
         "./plugins/withFocusUpProtection",

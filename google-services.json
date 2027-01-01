@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "410008296802",
+    "project_id": "vaqtim-e4d28",
+    "storage_bucket": "vaqtim-e4d28.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:410008296802:android:351ae637345066ebcb603b",
+        "android_client_info": {
+          "package_name": "com.m1172.focusup"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxLnN56Z4YEyFOtJM0fD6dtRY2p7x3Zb4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
