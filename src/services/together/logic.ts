@@ -61,7 +61,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const two = (value: number) => String(value).padStart(2, '0');
 /** "Jan 5" in English, "05.01" in Uzbek and Russian, as in the server's push (backend/src/together.ts). */
 export function dateLabel(date: Date, locale: string): string {
-  return locale === 'en' ? `${MONTHS[date.getMonth()]} ${date.getDate()}` : `${two(date.getDate())}.${two(date.getMonth() + 1)}`;
+  const day = date.getDate(), month = date.getMonth() + 1;
+  if (locale === 'en') return `${MONTHS[month - 1]} ${day}`;
+  if (locale === 'zh' || locale === 'ja') return `${month}月${day}日`;
+  if (locale === 'ko') return `${month}월 ${day}일`;
+  return `${two(day)}${['uz', 'ru', 'de', 'tr'].includes(locale) ? '.' : '/'}${two(month)}`;
 }
 export function startLabel(startsAt: string, locale: string): string {
   const date = new Date(startsAt);

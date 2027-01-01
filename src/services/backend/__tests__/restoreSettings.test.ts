@@ -85,3 +85,22 @@ test('rolls back local preferences if applying native protection fails', async (
   expect(captureSettingsBackup()).toEqual(original);
   expect(reconcileProtection).toHaveBeenCalledTimes(2);
 });
+
+test('an app language the server does not know is saved as English and kept on restore', async () => {
+  useAppStore.setState({ selectedLanguage: 'de' });
+  const snapshot = captureSettingsBackup();
+  expect(snapshot.preferences.selectedLanguage).toBe('en');
+  expect(isCloudSettings(snapshot)).toBe(true);
+  await restoreCloudSettings(snapshot);
+  expect(useAppStore.getState().selectedLanguage).toBe('de');
+  await restoreCloudSettings({ ...snapshot, preferences: { ...snapshot.preferences, selectedLanguage: 'ru' } });
+  expect(useAppStore.getState().selectedLanguage).toBe('ru');
+});
+
+test('a failed restore gives back the exact language, also one that backups cannot name', async () => {
+  useAppStore.setState({ selectedLanguage: 'ja' });
+  const snapshot = captureSettingsBackup();
+  jest.mocked(reconcileProtection).mockRejectedValueOnce(new Error('native'));
+  await expect(restoreCloudSettings({ ...snapshot, preferences: { ...snapshot.preferences, selectedLanguage: 'uz' } })).rejects.toThrow();
+  expect(useAppStore.getState().selectedLanguage).toBe('ja');
+});

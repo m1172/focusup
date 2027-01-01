@@ -1,4 +1,5 @@
 import i18n from '../../../i18n';
+import { LANGUAGES } from '../../../utils/languages';
 import { accessPages, accessPrivacy, accessSteps, askAccess, batterySteps, usageSteps, type GuideStep, setAccessPromptHost, type PendingAccess } from '../accessPrompt';
 
 describe('the access page before a system permission', () => {
@@ -23,14 +24,14 @@ describe('the access page before a system permission', () => {
   });
   it('has every guide in every language', async () => {
     const seen = new Set<string>();
-    for (const language of ['uz', 'ru', 'en']) {
+    for (const { id: language } of LANGUAGES) {
       await i18n.changeLanguage(language);
       const guides = [accessSteps('needsPermission', 'tiktok', false), accessSteps('needsPermission', 'tiktok', true), accessSteps('needsSelection', 'tiktok', true), batterySteps(), usageSteps()];
       const words = guides.flat().flatMap((step) => [step.text, step.note ?? '', ...Object.values(step.picture ?? {})]);
       expect(words.filter((word) => String(word).includes('simple.access'))).toEqual([]);
       seen.add(texts(guides[0]!).join());
     }
-    expect(seen.size).toBe(3);
+    expect(seen.size).toBe(LANGUAGES.length);
   });
   it('gives the Android guide its own page after the privacy text; iPhone keeps one page', () => {
     const steps = accessSteps('needsPermission', 'instagram', false);
@@ -40,7 +41,7 @@ describe('the access page before a system permission', () => {
     expect(accessPages({ steps, privacy: 'x' }, true)).toEqual(['all']);
   });
   it('says on Android that the Reels and Shorts screens are checked, and never that the screen is not read', async () => {
-    for (const language of ['uz', 'ru', 'en']) {
+    for (const { id: language } of LANGUAGES) {
       await i18n.changeLanguage(language);
       const text = accessPrivacy('needsPermission', false)!;
       expect(text).toContain('Reels');

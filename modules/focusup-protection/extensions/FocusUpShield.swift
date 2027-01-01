@@ -42,19 +42,15 @@ final class FocusUpShield: ShieldConfigurationDataSource {
   private func configuration(_ name: String? = nil) -> ShieldConfiguration {
     let locale = ProtectionShared.plan()?.locale ?? "en"
     let background = UIColor(hex: 0x302538)
-    let title: String
-    if let name = name, !name.isEmpty { title = locale == "uz" ? "\(name)’ni Vaqtim’da oching" : locale == "ru" ? "Откройте \(name) в Vaqtim" : "Open \(name) in Vaqtim" }
-    else { title = locale == "uz" ? "Vaqtim’da davom eting" : locale == "ru" ? "Продолжите в Vaqtim" : "Continue in Vaqtim" }
+    let title = name.flatMap { $0.isEmpty ? nil : ProtectionText.openIn(locale, name: $0) } ?? ProtectionText.continueIn(locale)
     guard #available(iOS 26.5, *) else {
       // Older iOS cannot open FocusUp from a shield; the user opens it from the Home Screen instead.
-      let body = locale == "uz" ? "Bu ilova bloklangan. Tozalangan versiya uchun bosh ekrandan Vaqtim’ni oching." : locale == "ru" ? "Это приложение заблокировано. Откройте Vaqtim с главного экрана для чистой версии." : "This app is blocked. Open Vaqtim from your Home Screen for the cleaner version."
-      let back = locale == "uz" ? "Orqaga" : locale == "ru" ? "Назад" : "Go back"
+      let body = ProtectionText.blocked(locale)
+      let back = ProtectionText.back(locale)
       return ShieldConfiguration(backgroundBlurStyle: Self.blur, backgroundColor: background, icon: Self.logo, title: .init(text: title, color: .white), subtitle: .init(text: body, color: UIColor(hex: 0xB5ACBD)), primaryButtonLabel: .init(text: back, color: UIColor(hex: 0x32223F)), primaryButtonBackgroundColor: UIColor(hex: 0xD7C3EA))
     }
-    let body = locale == "uz" ? "Ijtimoiy tarmoqdan ongliroq foydalaning." : locale == "ru" ? "Пользуйтесь соцсетями осознаннее." : "Your social app. A little more intentional."
-    let open: String
-    if let name = name, !name.isEmpty { open = locale == "uz" ? "\(name)’ni ochish" : locale == "ru" ? "Открыть \(name)" : "Open \(name)" }
-    else { open = locale == "uz" ? "Vaqtim’ni ochish" : locale == "ru" ? "Открыть Vaqtim" : "Open Vaqtim" }
+    let body = ProtectionText.calm(locale)
+    let open = name.flatMap { $0.isEmpty ? nil : ProtectionText.open(locale, name: $0) } ?? ProtectionText.openVaqtim(locale)
     // One action, styled like the primary button on FocusUp's own page.
     return ShieldConfiguration(backgroundBlurStyle: Self.blur, backgroundColor: background, icon: Self.logo, title: .init(text: title, color: .white), subtitle: .init(text: body, color: UIColor(hex: 0xB5ACBD)), primaryButtonLabel: .init(text: open, color: UIColor(hex: 0x32223F)), primaryButtonBackgroundColor: UIColor(hex: 0xD7C3EA))
   }

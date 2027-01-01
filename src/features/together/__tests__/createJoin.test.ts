@@ -1,3 +1,4 @@
+import { LANGUAGES } from '../../../utils/languages';
 import { resources } from '../../../translations';
 import { TOGETHER_RULES_VERSION } from '../../../services/together/types';
 import type { TogetherGroup } from '../../../services/together/types';
@@ -8,6 +9,7 @@ const now = new Date(2026, 11, 31, 20, 15);
 it('creates with the shown defaults', () => {
   const form = defaultCreateForm(' No Reels ', 'Ali');
   expect(form).toEqual({ groupName: ' No Reels ', myName: 'Ali', dayOffset: 1, time: '09:00', minPeople: 3 });
+  expect(createBody(form, 'de', now).locale).toBe('en');
   expect(createBody(form, 'uz', now)).toEqual({
     name: 'No Reels', displayName: 'Ali', startsAt: new Date(2027, 0, 1, 9, 0).toISOString(), minPeople: 3,
     locale: 'uz', utcOffset: -now.getTimezoneOffset(), rulesVersion: TOGETHER_RULES_VERSION,
@@ -69,7 +71,7 @@ it('has a text for every server error, in every language', () => {
     'TOGETHER_BREAK_RUNNING', 'TOGETHER_NOT_CREATOR', 'TOGETHER_MESSAGE_NOT_FOUND', 'TOGETHER_TEXT_REFUSED', 'TOGETHER_CLOSED', 'RATE_LIMITED', 'NETWORK_ERROR', 'SOMETHING_NEW'];
   const keys = codes.map((code) => { const next = afterError(code); return 'textKey' in next ? next.textKey : ''; });
   expect(new Set(keys).size).toBe(codes.length);
-  for (const language of ['uz', 'ru', 'en'] as const) for (const key of keys) {
+  for (const { id: language } of LANGUAGES) for (const key of keys) {
     const text = key.split('.').reduce<unknown>((tree, part) => (tree as Record<string, unknown> | undefined)?.[part], resources[language].translation);
     expect([language, key, typeof text]).toEqual([language, key, 'string']);
   }

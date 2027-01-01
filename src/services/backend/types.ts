@@ -1,4 +1,4 @@
-import type { FocusSchedule, Locale, SocialAppId, SocialAppSettings, ThemeMode } from '../../types/app';
+import type { FocusSchedule, ServerLocale, SocialAppId, SocialAppSettings, ThemeMode } from '../../types/app';
 import type { SleepPlan } from '../protection/types';
 
 /** Only explicit user preferences enter cloud backups. Device permissions,
@@ -6,7 +6,8 @@ import type { SleepPlan } from '../protection/types';
 export type CloudSettings = {
   schemaVersion: 1;
   preferences: {
-    selectedLanguage: Locale;
+    /** Builds from before 2027 and the server refuse any other language, so the rest are saved as English. */
+    selectedLanguage: ServerLocale;
     themeMode: ThemeMode;
     apps: Record<SocialAppId, SocialAppSettings>;
     schedules: FocusSchedule[];

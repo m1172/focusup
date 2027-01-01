@@ -1,0 +1,8 @@
+<resources>
+  <string name="focusup_protection_label">Vaqtim保護</string>
+  <string name="focusup_accessibility_description">お客様の許可のもと、Vaqtimは選んだアプリに保護画面を表示するため、どのアプリが開いているかを確認します。InstagramとYouTubeでは、画面要素のIDからReelsとShortsの画面を見つけ、開いたときに前の画面へ戻し、下部バーのReelsまたはShortsボタンを覆います。アプリのほかの部分はそのまま使えます。TikTokでは、下部のタブバーを形から見つけ、「おすすめ」タブが開いているときに「メッセージ」タブを開きます。メッセージ、パスワード、入力した文字、画像、そのほかの画面の内容は読み取らず、スマートフォンの外には何も送信されません。このサービスは、Androidのユーザー補助の設定でいつでもオフにできます。</string>
+  <string name="focusup_quick_description">すっきりしたInstagram、YouTube、TikTokをVaqtimで開きます。</string>
+  <string name="focusup_quick_instagram">VaqtimでInstagramを開く</string>
+  <string name="focusup_quick_youtube">VaqtimでYouTubeを開く</string>
+  <string name="focusup_quick_tiktok">VaqtimでTikTokを開く</string>
+</resources>

@@ -2,7 +2,8 @@ import type { Locale } from '../types/app';
 
 /**
  * Picks a word form for a count without relying on Intl.PluralRules (not guaranteed on Hermes).
- * `forms` is [one, few, many]: Russian uses all three; English uses one/many; Uzbek has a single form.
+ * `forms` is [one, few, many]: Russian uses all three, the other languages one/many (the same word twice where a
+ * language has a single form). French and Portuguese also use the first form for zero.
  */
 export function pluralForm(locale: Locale | string, count: number, forms: readonly string[]): string {
   const n = Math.abs(Math.floor(count));
@@ -12,6 +13,7 @@ export function pluralForm(locale: Locale | string, count: number, forms: readon
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
     return forms[2];
   }
+  if (locale === 'fr' || locale === 'pt') return n < 2 ? forms[0] : forms[2];
   return n === 1 ? forms[0] : forms[2];
 }
 

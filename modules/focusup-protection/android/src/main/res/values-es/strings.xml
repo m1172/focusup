@@ -1,0 +1,8 @@
+<resources>
+  <string name="focusup_protection_label">Protección de Vaqtim</string>
+  <string name="focusup_accessibility_description">Con tu permiso, Vaqtim comprueba qué app está abierta para mostrar una pantalla de protección en las apps que elijas. En Instagram y YouTube también busca las pantallas de Reels y Shorts por los identificadores de sus elementos, vuelve atrás cuando se abre una y cubre el botón de Reels o Shorts de la barra inferior, para que el resto de la app siga funcionando. En TikTok encuentra la barra inferior de pestañas por su forma y abre la bandeja de entrada cuando está abierta la pestaña Para ti. No lee mensajes, contraseñas, texto escrito, imágenes ni otro contenido de la pantalla, y nada sale de tu teléfono. Puedes desactivar este servicio en cualquier momento en los ajustes de accesibilidad de Android.</string>
+  <string name="focusup_quick_description">Abre Instagram, YouTube y TikTok limpios en Vaqtim.</string>
+  <string name="focusup_quick_instagram">Abrir Instagram en Vaqtim</string>
+  <string name="focusup_quick_youtube">Abrir YouTube en Vaqtim</string>
+  <string name="focusup_quick_tiktok">Abrir TikTok en Vaqtim</string>
+</resources>

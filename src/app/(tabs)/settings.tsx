@@ -23,6 +23,7 @@ import { useAppTheme } from '../../theme';
 import { useSubscription } from '../../hooks/useSubscription';
 import { cancelStrictModeCompletion, scheduleStrictModeCompletion } from '../../services/notifications/notificationService';
 import { requestWellbeingReminders } from '../../services/notifications/reminderPreference';
+import { languageName } from '../../utils/languages';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -47,13 +48,6 @@ export default function SettingsScreen() {
       } else Alert.alert(t('strictNotificationUnavailable'), t('strictNotificationUnavailableDescription'), [{ text: t('cancel'), style: 'cancel' }, { text: t('openSettings'), onPress: () => { void Linking.openSettings(); } }]);
     });
   };
-  const languageNames: Record<string, string> = {
-    uz: 'O‘zbekcha',
-    ru: 'Русский',
-    en: 'English',
-  };
-  const currentLanguageName = languageNames[language] ?? language.toUpperCase();
-
   // The profile name is saved on the device; the server is asked only when no fresh copy exists.
   const profileName = useProfileStore((state) => accountUser && state.profile?.userId === accountUser.id ? state.profile.displayName.trim() : '');
   useFocusEffect(useCallback(() => {
@@ -75,7 +69,7 @@ export default function SettingsScreen() {
     </ListCard>
 
     <ListCard>
-      <SettingRow icon={<IconTile name="globe" tone="blue" />} title={t('language')} value={currentLanguageName} onPress={() => router.push('/language')} />
+      <SettingRow icon={<IconTile name="globe" tone="blue" />} title={t('language')} value={languageName(language)} onPress={() => router.push('/language')} />
       <SettingRow icon={<IconTile name="contrast" />} title={t('theme')} value={t(`ui.themeValue.${theme}`)} onPress={() => router.push('/theme')} />
       {personal ? <SettingRow icon={<IconTile name="target" tone="mint" />} title={t('reason.row')} chevron onPress={() => router.push('/my-reason')}
         right={<PostHogMaskView style={{ maxWidth: '35%' }}>

@@ -64,6 +64,7 @@ it('counts only what other people wrote as unread', () => {
 it('writes the start on this phone\'s clock', () => {
   const at = new Date(2027, 0, 5, 9, 5);
   expect([dateLabel(at, 'en'), dateLabel(at, 'uz'), dateLabel(at, 'ru')]).toEqual(['Jan 5', '05.01', '05.01']);
+  expect(['de', 'es', 'ja', 'ko'].map((language) => dateLabel(at, language))).toEqual(['05.01', '05/01', '1月5日', '1월 5일']);
   expect(startLabel(at.toISOString(), 'en')).toBe('Jan 5, 09:05');
   expect(startLabel(at.toISOString(), 'ru')).toBe('05.01, 09:05');
 });

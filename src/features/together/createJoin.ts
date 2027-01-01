@@ -1,10 +1,11 @@
 import { dateLabel, phaseAt, startDate } from '../../services/together/logic';
 import { TOGETHER_RULES_VERSION, type CreateTogetherBody, type TogetherGroup } from '../../services/together/types';
+import type { Locale } from '../../types/app';
+import { serverLanguage } from '../../utils/languages';
 
 /** What the create and join screens decide, without React. */
 export const NAME_LENGTH = 40;
 export const PEOPLE = { min: 2, max: 8 };
-type GroupLocale = CreateTogetherBody['locale'];
 export type CreateForm = { groupName: string; myName: string; dayOffset: number; time: string; minPeople: number };
 
 export function defaultCreateForm(groupName: string, myName: string): CreateForm {
@@ -14,10 +15,10 @@ export function isValidForm(form: CreateForm): boolean {
   return Boolean(form.groupName.trim() && form.myName.trim());
 }
 /** Who this phone says it is; the same part goes with creating and joining. */
-export function personBody(myName: string, locale: GroupLocale, now: Date) {
-  return { displayName: myName.trim(), locale, utcOffset: -now.getTimezoneOffset(), rulesVersion: TOGETHER_RULES_VERSION };
+export function personBody(myName: string, locale: Locale, now: Date) {
+  return { displayName: myName.trim(), locale: serverLanguage(locale), utcOffset: -now.getTimezoneOffset(), rulesVersion: TOGETHER_RULES_VERSION };
 }
-export function createBody(form: CreateForm, locale: GroupLocale, now: Date): CreateTogetherBody {
+export function createBody(form: CreateForm, locale: Locale, now: Date): CreateTogetherBody {
   return { ...personBody(form.myName, locale, now), name: form.groupName.trim(), startsAt: startDate(form.dayOffset, form.time, now).toISOString(), minPeople: form.minPeople };
 }
 /** The 14 days a group may start on. `weekdays` begins with Monday. */

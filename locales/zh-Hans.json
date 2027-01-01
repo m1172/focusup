@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "当你选择拍摄或上传媒体时，允许社交网站使用你的相机。",
+    "NSMicrophoneUsageDescription": "当你选择视频或语音功能时，允许社交网站录制音频。",
+    "NSPhotoLibraryUsageDescription": "选择要直接上传到社交网站的照片或视频。Vaqtim 不会将它们上传到自己的服务器。"
+  }
+}

@@ -1,4 +1,4 @@
-import type { FocusSchedule, SocialAppId } from '../../types/app';
+import type { FocusSchedule, Locale, SocialAppId } from '../../types/app';
 
 export type SleepPlan = {
   enabled: boolean;
@@ -15,7 +15,8 @@ export type SleepPlan = {
 export type TemporaryAccess = { id: string; platform: SocialAppId; startedAt: number; endsAt: number; kind?: 'break' | 'post' | 'group' };
 export type NativeProtectionPlan = {
   schemaVersion: 1;
-  locale: 'uz' | 'ru' | 'en';
+  /** Native builds from before a language was added show their texts in English for it. */
+  locale: Locale;
   liveActivity: boolean;
   utcOffsetMinutes: number;
   baseline: SocialAppId[];
