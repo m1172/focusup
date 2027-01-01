@@ -87,13 +87,21 @@ jest.mock('../../../features/family/FamilyNotice', () => ({ FamilyNotice: () => 
 jest.mock('../../../features/protection/AccessSheet', () => ({ AccessSheet: () => null }));
 jest.mock('../../../features/webview/BrowserLayer', () => ({ BrowserLayer: () => null }));
 jest.mock('../../../features/webview/browserUserAgent', () => ({ loadBrowserUserAgent: async () => undefined }));
-jest.mock('../../../features/support/SupportReplyOpener', () => ({ SupportReplyOpener: () => null }));
-jest.mock('../../../features/together/TogetherPushOpener', () => ({ TogetherPushOpener: () => null }));
 jest.mock('../../../features/support/push', () => ({ syncSupportPush: async () => undefined }));
 jest.mock('react-native-gesture-handler', () => ({}));
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => true }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null], isLoaded: () => true, loadAsync: async () => undefined }));
-jest.mock('expo-notifications', () => ({ addPushTokenListener: () => ({ remove: () => undefined }), addNotificationResponseReceivedListener: () => ({ remove: () => undefined }) }));
+jest.mock('expo-notifications', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Jest mock factories cannot capture module imports.
+  const { create } = require('zustand') as typeof import('zustand');
+  // The notification that was tapped last, as the phone keeps it.
+  const mockTapped = create<{ response: object | null }>(() => ({ response: null }));
+  const listener = () => ({ remove: () => undefined });
+  return {
+    mockTapped, DEFAULT_ACTION_IDENTIFIER: 'default', addPushTokenListener: listener, addNotificationReceivedListener: listener, addNotificationResponseReceivedListener: listener,
+    useLastNotificationResponse: () => mockTapped((state) => state.response), clearLastNotificationResponse: () => mockTapped.setState({ response: null }),
+  };
+});
 
 const { mockPhone: phone } = jest.requireMock<{ mockPhone: PhoneStore }>('../../../store/accountStore');
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'user@example.com' };
@@ -262,6 +270,34 @@ test('a refreshed session leaves the open screen alone while the launch screen i
   expect(stack()).toEqual(['index', '(tabs)', 'account']);
   await act(async () => { phone.setState({ account: { ...signedIn, user: { ...user } } }); });
   expect(stack()).toEqual(['index', '(tabs)', 'account']);
+});
+
+describe('a tapped notification', () => {
+  const { mockTapped: tapped } = jest.requireMock<{ mockTapped: { getState(): { response: object | null }; setState(state: { response: object | null }): void } }>('expo-notifications');
+  const tap = (kind: string) => tapped.setState({ response: { actionIdentifier: 'default', notification: { request: { content: { data: { kind } } } } } });
+  afterEach(async () => { mockLaunchDestination = 'home'; await act(async () => { tapped.setState({ response: null }); }); });
+
+  // The launch screen opens Home a moment after the app starts, and must not cover what the tap opened.
+  test.each(['home', 'youtube'])('opens the group when it started the app, also when the app starts on %s', async (destination) => {
+    mockLaunchDestination = destination;
+    tap('together');
+    await open(people.signedIn, '/', true);
+    expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+    expect(tapped.getState().response).toBeNull();
+  });
+
+  test('opens the support chat on top of Home when it started the app', async () => {
+    tap('support-reply');
+    await open(people.signedIn, '/', true);
+    expect(stack()).toEqual(['(tabs)', 'support']);
+  });
+
+  test('opens the group while the app is already open', async () => {
+    await open(people.signedIn, '/', true);
+    await act(async () => { router.push('/settings'); });
+    await act(async () => { tap('together'); });
+    expect([stack(), path()]).toEqual([['(tabs)'], '/together']);
+  });
 });
 
 describe('after onboarding', () => {
