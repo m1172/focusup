@@ -19,7 +19,7 @@ const defaults = {
 
 /**
  * TikTok's own "Use TikTok app" sign-in: the app, where the person is already signed in, asks them to confirm, and the
- * page inside Vaqtim then signs itself in. Nobody types a name or a password, and Vaqtim sees neither.
+ * page inside OwnMinute then signs itself in. Nobody types a name or a password, and OwnMinute sees neither.
  * Where the real app is blocked, it opens the same way as in Post mode: for a few minutes, with the same daily count and
  * the same limits (never in Hard Mode, a strict routine or on a supervised phone).
  * `url` must have passed isTikTokAppSignIn().
@@ -30,7 +30,7 @@ export async function signInWithTikTokApp(url: string, use = defaults): Promise<
   catch (error) {
     const code = (error as Error).message;
     if (code === 'noPostsLeft' || code === 'strictActive' || code === 'supervised') return code;
-    // nativeUnavailable: Vaqtim blocks nothing on this phone, so there is nothing to open first.
+    // nativeUnavailable: OwnMinute blocks nothing on this phone, so there is nothing to open first.
     if (code !== 'nativeUnavailable') return 'failed';
   }
   try { await use.open(url); return 'opened'; } catch { return 'failed'; }

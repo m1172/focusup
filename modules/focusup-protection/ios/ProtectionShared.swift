@@ -23,7 +23,7 @@ struct ProtectionPlan: Codable {
   /// Website domains per platform; absent in plans written by older app versions.
   let websites: [String: [String]]?
   let adultFilter: Bool?
-  /// Vaqtim cannot be deleted while this is on.
+  /// OwnMinute cannot be deleted while this is on.
   let uninstallProtection: Bool?
   /// Minutes a day per platform; reaching one blocks that app until midnight.
   let dailyLimits: [String: Int]?

@@ -25,7 +25,7 @@ import { CelebrationBurst, TurnOffSheet } from '../../features/protection/Fricti
 import { turnOffTarget } from '../../features/protection/turnOffFriction';
 import { inActiveChallenge, protectedApps } from '../../services/together/sync';
 import { useOnboardingStore } from '../../store/onboardingStore';
-import { openInsideVaqtim } from '../../features/apps/openSocialApp';
+import { openInsideOwnMinute } from '../../features/apps/openSocialApp';
 import { useRealAppFeedName } from '../../features/protection/useRealAppFeedName';
 import { ProFiltersCard } from '../../features/apps/ProFiltersCard';
 import { appDailySavings, SHORT_VIDEO_FILTER, usualMinutes, type SavingsAppId } from '../../features/savings/savings';
@@ -55,7 +55,7 @@ export default function AppSettingsScreen() {
   const saved = useAppStore((state) => state.apps[appId]);
   const setAppEnabled = useAppStore((state) => state.setAppEnabled);
   const setFilter = useAppStore((state) => state.setFilter);
-  // Vaqtim Family: on a supervised phone the parent's rules for this app cannot be weakened here.
+  // OwnMinute Family: on a supervised phone the parent's rules for this app cannot be weakened here.
   const familyParent = useFamilyStore((state) => state.role === 'child' && state.supervision ? state.supervision.parentName : null);
   const setBlocking = useAppStore((state) => state.setBlocking);
   const nativeBlockOn = useAppStore((state) => shortVideoBlockedApps({ [appId]: state.apps[appId] }).includes(appId));
@@ -151,7 +151,7 @@ export default function AppSettingsScreen() {
     const turnOn = () => { setFilter(appId, filter, true); burst(filter); };
     if (enabled && filter === shortVideo) blockFirst(turnOn); else turnOn();
   };
-  // During a group challenge, opening the real app is a break the group sees (Vaqtim Together).
+  // During a group challenge, opening the real app is a break the group sees (OwnMinute Together).
   const requestTurnOff = (change: { filter: string | null; blocking?: BlockingSwitch }) => {
     const opensRealApp = change.blocking ? change.blocking === 'blockNativeApp' : change.filter === null;
     const inGroup = opensRealApp && inActiveChallenge() && protectedApps().includes(appId);
@@ -192,7 +192,7 @@ export default function AppSettingsScreen() {
       celebrate('master');
     });
   };
-  // Free users cannot turn the short-video block off: it is always on, even for apps not added to Vaqtim.
+  // Free users cannot turn the short-video block off: it is always on, even for apps not added to OwnMinute.
   const feedFixed = Boolean(shortVideo) && !canUseFeature(isPro, 'shortVideoControl');
   const feedAccess = shortVideo ? { feature: 'shortVideoControl' as const, source: filterFeatures[shortVideo]?.source ?? 'instagram_clean_browsing' } : undefined;
   const showFeedPro = () => { if (feedAccess) setLockedFeature({ title: t('ui.blockFeed', { feature: shortVideoName }), source: feedAccess.source }); };
@@ -223,8 +223,8 @@ export default function AppSettingsScreen() {
         {savingsApp ? <BlockingSwitches appId={appId} name={app.name} feature={shortVideoName} locked={locked} onLockedPress={explainLock} onRequestTurnOff={(blocking) => requestTurnOff({ filter: null, blocking })} /> : null}
       </ListCard>
       {savingsApp ? <NativeAppProtectionCard appId={appId} name={app.name} feature={shortVideoName} filterOn={nativeBlockOn} /> : null}
-      {/* Android: Home opens the real app, so the version inside Vaqtim and what its filters cover are named here. */}
-      {realAppFeed ? <ListCard><SettingRow last icon={<IconTile name="globe" />} title={t('simple.feedOnly.inside', { name: app.name })} subtitle={t('simple.feedOnly.insideHint')} onPress={() => openInsideVaqtim(appId)} /></ListCard> : null}
+      {/* Android: Home opens the real app, so the version inside OwnMinute and what its filters cover are named here. */}
+      {realAppFeed ? <ListCard><SettingRow last icon={<IconTile name="globe" />} title={t('simple.feedOnly.inside', { name: app.name })} subtitle={t('simple.feedOnly.insideHint')} onPress={() => openInsideOwnMinute(appId)} /></ListCard> : null}
 
       {singleFilter ? null : <>
         {/* While Pro is off the short-video block can't be turned off; it is shown above as "Always on", not again here with a Pro badge. */}

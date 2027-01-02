@@ -21,13 +21,13 @@ export const IOS_APP_BLOCKING: boolean = true;
 
 /**
  * "Block the website" uses Screen Time's web filter, which iOS applies to every web view on the phone, including
- * Vaqtim's own browser. Blocking instagram.com there also showed "Website Not Allowed" inside Vaqtim. While this is
+ * OwnMinute's own browser. Blocking instagram.com there also showed "Website Not Allowed" inside OwnMinute. While this is
  * false the switch is hidden and the app sends iOS an empty website list (which also clears an old block).
  */
 export const WEBSITE_BLOCKING: boolean = false;
 
 /**
- * Vaqtim Family (parent and child phones). While false the Settings row and the "Connect to my parent" button are
+ * OwnMinute Family (parent and child phones). While false the Settings row and the "Connect to my parent" button are
  * hidden, so nobody can start using it. A phone that is already supervised keeps syncing either way, so its rules,
  * removal and release still work. The server has its own switch, `FAMILY_ENROLLMENT_ENABLED` (backend/src/config.ts),
  * and both must be on before families can enroll. Hidden since 30 December 2026 because the owner is not working on
@@ -45,7 +45,7 @@ export const FAMILY_ENABLED: boolean = false;
 export const WIDGETS_ENABLED: boolean = true;
 
 /**
- * Vaqtim Together: groups of friends, their chat and the one-day break. While false nothing of it shows: no tab,
+ * OwnMinute Together: groups of friends, their chat and the one-day break. While false nothing of it shows: no tab,
  * no onboarding page, no routes and no requests. The server has its own switch, `TOGETHER_ENABLED`
  * (backend/src/config.ts), and both must be on for people to create or join a group. Turning it on changes the
  * privacy and age-rating answers in both stores (docs/launch/store-drafts.md), so it ships in a store build.

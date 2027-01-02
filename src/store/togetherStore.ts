@@ -42,7 +42,7 @@ const empty: TogetherStore = {
 };
 
 export const useTogetherStore = create<TogetherStore>()(persist(() => empty, {
-  // Under "focusup-", so "Clear Vaqtim data" and account deletion remove it.
+  // Under "focusup-", so "Clear OwnMinute data" and account deletion remove it.
   name: 'focusup-together-v1',
   version: 1,
   storage: createJSONStorage(() => AsyncStorage),

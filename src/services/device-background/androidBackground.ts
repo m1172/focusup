@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-/** Android only: whether battery saving may stop Vaqtim's blocking, and the Settings screens that fix it. */
+/** Android only: whether battery saving may stop OwnMinute's blocking, and the Settings screens that fix it. */
 export type BackgroundStatus = { batteryRestricted: boolean; hasAutoStart: boolean; maker: string };
 type BackgroundModule = {
   getBackgroundStatus?: () => Promise<BackgroundStatus>;

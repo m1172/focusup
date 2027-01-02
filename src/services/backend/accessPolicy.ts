@@ -1,7 +1,7 @@
 import type { SessionState } from './sessionManager';
 import type { FamilyRole } from '../../store/familyStore';
 
-/** A supervised child's phone (Vaqtim Family) enters without a personal account and skips onboarding. */
+/** A supervised child's phone (OwnMinute Family) enters without a personal account and skips onboarding. */
 export function canEnterApp(account: SessionState, onboardingCompleted: boolean, hydrated: boolean, backendConfigured: boolean, familyRole: FamilyRole = 'none'): boolean {
   if (hydrated && account.ready && familyRole === 'child') return true;
   return hydrated && backendConfigured && account.ready && Boolean(account.user) && !account.recoveryRequired && onboardingCompleted && familyRole === 'none';

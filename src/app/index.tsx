@@ -74,7 +74,7 @@ export default function SplashScreen() {
           <PulseRing logo={logo} size={logo * 2.7} delay={2400} restingOpacity={0.28} />
           <FocusLogo size={logo} />
         </View>
-        <Text accessibilityRole="header" style={{ marginTop: small ? 14 : 22, color: c.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.84, textAlign: 'center' }}>Vaqt<Text style={{ color: c.accent, fontWeight: '700' }}>im</Text></Text>
+        <Text accessibilityRole="header" style={{ marginTop: small ? 14 : 22, color: c.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.84, textAlign: 'center' }}>Own<Text style={{ color: c.accent, fontWeight: '700' }}>Minute</Text></Text>
         <Text style={{ marginTop: 6, maxWidth: 300, color: c.text2, fontSize: 16, lineHeight: 22, fontWeight: '500', textAlign: 'center' }}>{t('tagline')}</Text>
       </View>
 
@@ -84,7 +84,7 @@ export default function SplashScreen() {
           arrow
           onPress={() => { useFamilyStore.getState().choosePersonal(); const target = entryDestination(account, completed, destination, familyRole); router.push(target ?? '/onboarding'); }}
         />
-        {/* Vaqtim Family: a child's phone connects with the code from the parent's phone, without an account. */}
+        {/* OwnMinute Family: a child's phone connects with the code from the parent's phone, without an account. */}
         {FAMILY_ENABLED && !completed && !account.user && isBackendConfigured() ? <ActionButton variant="outline" title={t('family.child.connectButton')} onPress={() => router.push('/family/connect')} /> : null}
         {/* Someone who already has an account signs in here and skips onboarding (see leaveAuth). */}
         {!completed && !account.user && isBackendConfigured() ? <Pressable accessibilityRole="button" onPress={() => { useFamilyStore.getState().choosePersonal(); router.push('/auth/sign-in'); }} hitSlop={8}

@@ -7,8 +7,8 @@ export const locales = ['uz', 'ru', 'en'] as const;
 export type Locale = (typeof locales)[number];
 export const isLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
-// vaqtim.com is not bought yet. Once it is, change this and the canonical link in public/index.html.
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vaqtim.pages.dev';
+// The canonical link in public/index.html uses the same address.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ownminute.app';
 export const SUPPORT_EMAIL = 'vaqtim.app@gmail.com';
 // Store links (src/content/stores.ts). Set a NEXT_PUBLIC_* variable to an empty string at build time to show
 // "coming soon" instead.
@@ -23,10 +23,10 @@ export const UPDATED: Record<Locale, string> = { uz: '2026-yil 31-dekabr', ru: '
 export const content = {
   uz: {
     htmlLang: 'uz', name: 'O‘zbekcha',
-    meta: { title: 'Vaqtim — Instagram va YouTube, Reels va Shorts’siz', description: 'Vaqtim Instagram va YouTube’dan Reels va Shorts’ni olib tashlaydi. Xabarlar, do‘stlar va oddiy videolar joyida qoladi. Bepul.' },
+    meta: { title: 'OwnMinute — Instagram va YouTube, Reels va Shorts’siz', description: 'OwnMinute Instagram va YouTube’dan Reels va Shorts’ni olib tashlaydi. Xabarlar, do‘stlar va oddiy videolar joyida qoladi. Bepul.' },
     nav: { how: 'Qanday ishlaydi', apps: 'Ilovalar', pricing: 'Narxlar', faq: 'Savollar', support: 'Yordam' },
     store: { soon: 'Tez orada', ios: 'App Store', android: 'Google Play' },
-    hero: { eyebrow: 'Instagram va YouTube — Reels va Shorts’siz', title: 'Vaqtingiz yana o‘zingizniki.', accent: [2], lead: 'Vaqtim qisqa videolarni olib tashlaydi. Xabarlar, do‘stlar, profillar va oddiy videolar joyida qoladi.', note: 'Bepul. iPhone va Android uchun.' },
+    hero: { eyebrow: 'Instagram va YouTube — Reels va Shorts’siz', title: 'Vaqtingiz yana o‘zingizniki.', accent: [2], lead: 'OwnMinute qisqa videolarni olib tashlaydi. Xabarlar, do‘stlar, profillar va oddiy videolar joyida qoladi.', note: 'Bepul. iPhone va Android uchun.' },
     phone: { app: 'Instagram', clean: 'Toza', gone: 'Reels yashirildi', who: 'do‘stingiz' },
     split: {
       title: 'Faqat chalg‘itadigan qismi yo‘qoladi',
@@ -37,9 +37,9 @@ export const content = {
     how: {
       title: 'Qanday ishlaydi',
       steps: [
-        ['Hisobingizga kiring', 'Instagram yoki YouTube’ni Vaqtim ichida oching va odatdagidek kiring. Parolingiz faqat ijtimoiy tarmoqqa yuboriladi.'],
+        ['Hisobingizga kiring', 'Instagram yoki YouTube’ni OwnMinute ichida oching va odatdagidek kiring. Parolingiz faqat ijtimoiy tarmoqqa yuboriladi.'],
         ['Reels va Shorts yo‘qoladi', 'Qisqa video bo‘limlari yashiriladi. Qolgan hammasi avvalgidek ishlaydi.'],
-        ['Asl ilova Vaqtim’ga yo‘naltiradi', 'Xohlasangiz, asl Instagram yoki YouTube ochilganda uning o‘rniga Vaqtim ochiladi.'],
+        ['Asl ilova OwnMinute’ga yo‘naltiradi', 'Xohlasangiz, asl Instagram yoki YouTube ochilganda uning o‘rniga OwnMinute ochiladi.'],
       ],
     },
     numbers: {
@@ -59,11 +59,11 @@ export const content = {
     faq: {
       title: 'Ko‘p beriladigan savollar',
       items: [
-        ['Vaqtim bepulmi?', 'Ha. Instagram, YouTube va TikTok’ni Reels, Shorts va For You’siz ishlatish bepul. Pro — qo‘shimcha imkoniyatlarga ega ixtiyoriy pullik tarif.'],
-        ['O‘z hisobimdan foydalana olamanmi?', 'Ha. Vaqtim ichida o‘z Instagram yoki YouTube hisobingizga kirasiz. Xabarlar, obunalar va postlaringiz o‘zgarmaydi.'],
+        ['OwnMinute bepulmi?', 'Ha. Instagram, YouTube va TikTok’ni Reels, Shorts va For You’siz ishlatish bepul. Pro — qo‘shimcha imkoniyatlarga ega ixtiyoriy pullik tarif.'],
+        ['O‘z hisobimdan foydalana olamanmi?', 'Ha. OwnMinute ichida o‘z Instagram yoki YouTube hisobingizga kirasiz. Xabarlar, obunalar va postlaringiz o‘zgarmaydi.'],
         ['Kirish xavfsizmi?', 'Siz Instagram va Google’ning o‘z sahifalarida kirasiz. Parolingiz bizning serverimizga hech qachon yuborilmaydi.'],
-        ['Asl ilovani bloklaydimi?', 'Ixtiyoriy. iPhone’da asl ilovani ochsangiz, o‘rniga Vaqtim ochiladi. Android’da asl Instagram va YouTube’da faqat Reels va Shorts yopiladi, TikTok esa to‘liq bloklanadi. Istalgan vaqtda o‘chirasiz.'],
-        ['Post joylay olamanmi?', 'Ha. Vaqtim ichida xabar yozasiz va postlarni ko‘rasiz. Post yoki video joylash uchun Post rejimi asl ilovani bir necha daqiqaga ochadi (kuniga 3 marta). Android’da asl ilova ochiq qoladi, faqat Reels va Shorts yopiladi.'],
+        ['Asl ilovani bloklaydimi?', 'Ixtiyoriy. iPhone’da asl ilovani ochsangiz, o‘rniga OwnMinute ochiladi. Android’da asl Instagram va YouTube’da faqat Reels va Shorts yopiladi, TikTok esa to‘liq bloklanadi. Istalgan vaqtda o‘chirasiz.'],
+        ['Post joylay olamanmi?', 'Ha. OwnMinute ichida xabar yozasiz va postlarni ko‘rasiz. Post yoki video joylash uchun Post rejimi asl ilovani bir necha daqiqaga ochadi (kuniga 3 marta). Android’da asl ilova ochiq qoladi, faqat Reels va Shorts yopiladi.'],
         ['Qaysi telefonlarda ishlaydi?', 'iPhone va Android’da. Asl ilovani bloklash uchun iPhone’da Screen Time, Android’da esa Maxsus imkoniyatlar ruxsati kerak.'],
         ['Hisobimni qanday o‘chiraman?', 'Ilovada: Sozlamalar → Hisob → Hisobni o‘chirish. Yoki “Hisobni o‘chirish” sahifasidagi ko‘rsatmaga amal qiling.'],
       ],
@@ -87,13 +87,13 @@ export const content = {
     },
     platforms: {
       title: 'iPhone va Android’da qanday ishlaydi',
-      ios: { name: 'iPhone', items: ['Instagram, YouTube va TikTok Vaqtim ichida Reels, Shorts va For You’siz ochiladi.', 'Asl ilovani ochsangiz, Screen Time sizni Vaqtim’ga olib keladi.', 'Post joylash kerakmi? Post rejimi asl ilovani bir necha daqiqaga ochadi, kuniga 3 marta.'] },
-      android: { name: 'Android', items: ['Asl Instagram va YouTube’da Reels va Shorts yopiladi, qolgani ishlayveradi: xabarlar, postlar, videolar.', 'TikTok to‘liq bloklanadi, chunki uning asosiy ekrani For You.', 'Xohlasangiz, ilovalarning toza versiyalari Vaqtim ichida ham bor.'] },
+      ios: { name: 'iPhone', items: ['Instagram, YouTube va TikTok OwnMinute ichida Reels, Shorts va For You’siz ochiladi.', 'Asl ilovani ochsangiz, Screen Time sizni OwnMinute’ga olib keladi.', 'Post joylash kerakmi? Post rejimi asl ilovani bir necha daqiqaga ochadi, kuniga 3 marta.'] },
+      android: { name: 'Android', items: ['Asl Instagram va YouTube’da Reels va Shorts yopiladi, qolgani ishlayveradi: xabarlar, postlar, videolar.', 'TikTok to‘liq bloklanadi, chunki uning asosiy ekrani For You.', 'Xohlasangiz, ilovalarning toza versiyalari OwnMinute ichida ham bor.'] },
       note: 'Jadvallar, uyqu rejimi va kunlik limitlar ikkala telefonda ham butun ilovani yopadi.',
     },
     compare: {
       title: 'Oddiy bloklovchilardan farqi',
-      other: 'Boshqa ekran vaqti vositalari', ours: 'Vaqtim',
+      other: 'Boshqa ekran vaqti vositalari', ours: 'OwnMinute',
       rows: [['Butun ilovani cheklaydi yoki bloklaydi', 'Ilova ichidagi cheksiz lentalarni olib tashlaydi'], ['Ilova bloklansa, xabarlar ham yopiladi', 'Xabarlar va do‘stlar doim ochiq qoladi'], ['Iroda kuchiga tayanadi: limitni “yana 15 daqiqa”ga uzaytirish oson', 'Lentaning o‘zi yo‘q, shuning uchun uzaytiradigan narsa ham yo‘q']],
       fine: 'Umumiy taqqoslash. Imkoniyatlar mahsulot, tarif va telefonga qarab farq qiladi.',
     },
@@ -106,29 +106,29 @@ export const content = {
       pro: { name: 'Pro', tagline: 'Qat’iy bo‘lishni istaganlar uchun', items: ['Bepul tarifdagi hamma narsa', 'Qattiq rejim: tugaguncha o‘chirib bo‘lmaydi', 'Tanaffuslar: ilovani bir necha daqiqaga ochish', 'Boshqa ilovalarni ham bloklash', 'Batafsil statistika', 'YouTube izohlarini yashirish', 'iPhone: kattalar saytlari filtri va o‘chirishdan himoya'] },
       fine: 'Narxlar AQSh dollarida. App Store va Google Play o‘z valyutangizdagi narxni ko‘rsatadi. Obuna avtomatik yangilanadi, do‘kon sozlamalarida istalgan vaqtda bekor qilasiz.',
     },
-    final: { title: 'Kamroq lenta. Ko‘proq hayot.', lead: 'Vaqtimni yuklab oling va vaqtingizni qaytarib oling.' },
-    footer: { product: 'Mahsulot', support: 'Yordam', privacy: 'Maxfiylik siyosati', terms: 'Foydalanish shartlari', del: 'Hisobni o‘chirish', rights: 'Barcha huquqlar himoyalangan.', disclaimer: 'Instagram — Meta Platforms, Inc., YouTube — Google LLC savdo belgilari. Vaqtim ular bilan bog‘liq emas.' },
+    final: { title: 'Kamroq lenta. Ko‘proq hayot.', lead: 'OwnMinute’ni yuklab oling va vaqtingizni qaytarib oling.' },
+    footer: { product: 'Mahsulot', support: 'Yordam', privacy: 'Maxfiylik siyosati', terms: 'Foydalanish shartlari', del: 'Hisobni o‘chirish', rights: 'Barcha huquqlar himoyalangan.', disclaimer: 'Instagram — Meta Platforms, Inc., YouTube — Google LLC savdo belgilari. OwnMinute ular bilan bog‘liq emas.' },
     support: {
       title: 'Yordam', lead: 'Savol, muammo yoki taklif bormi? Yozing — odatda bir ish kuni ichida javob beramiz.',
-      appTitle: 'Ilova ichida yozish', app: 'Vaqtim → Sozlamalar → Yordam. Bu eng tez yo‘l: javob ilovaga keladi.',
+      appTitle: 'Ilova ichida yozish', app: 'OwnMinute → Sozlamalar → Yordam. Bu eng tez yo‘l: javob ilovaga keladi.',
       mailTitle: 'Elektron pochta', mailCta: 'Xat yozish',
     },
     del: {
       title: 'Hisobni o‘chirish',
-      lead: 'Vaqtim hisobingizni va u bilan bog‘liq ma’lumotlarni istalgan vaqtda o‘chirishingiz mumkin.',
-      appTitle: 'Ilova ichida (eng tez)', appSteps: ['Vaqtim ilovasini oching.', 'Sozlamalar → Hisob’ga o‘ting.', '“Hisobni o‘chirish”ni bosing va tasdiqlang.'],
+      lead: 'OwnMinute hisobingizni va u bilan bog‘liq ma’lumotlarni istalgan vaqtda o‘chirishingiz mumkin.',
+      appTitle: 'Ilova ichida (eng tez)', appSteps: ['OwnMinute ilovasini oching.', 'Sozlamalar → Hisob’ga o‘ting.', '“Hisobni o‘chirish”ni bosing va tasdiqlang.'],
       mailTitle: 'Ilovaga kira olmasangiz', mail: 'Hisobingiz elektron pochtasidan bizga “Hisobni o‘chirish” mavzusida xat yozing. 30 kun ichida o‘chiramiz.',
-      whatTitle: 'Nima o‘chiriladi', what: ['Hisob (elektron pochta, ism, kirish usullari)', 'Sozlamalar zaxirasi', 'Yordam chatidagi xabarlar', 'Guruhdagi a’zolik va xabarlar', 'Bildirishnoma tokenlari', 'Telefondagi barcha Vaqtim ma’lumotlari'],
+      whatTitle: 'Nima o‘chiriladi', what: ['Hisob (elektron pochta, ism, kirish usullari)', 'Sozlamalar zaxirasi', 'Yordam chatidagi xabarlar', 'Guruhdagi a’zolik va xabarlar', 'Bildirishnoma tokenlari', 'Telefondagi barcha OwnMinute ma’lumotlari'],
       keepTitle: 'Nima qoladi', keep: 'App Store yoki Google Play obunasi do‘kon hisobingizda qoladi — uni do‘kon sozlamalarida bekor qiling. Analitika yozuvlarini o‘chirishni xat orqali so‘rashingiz mumkin.',
     },
   },
 
   ru: {
     htmlLang: 'ru', name: 'Русский',
-    meta: { title: 'Vaqtim — Instagram и YouTube без Reels и Shorts', description: 'Vaqtim убирает Reels и Shorts из Instagram и YouTube. Сообщения, друзья и обычные видео остаются. Бесплатно.' },
+    meta: { title: 'OwnMinute — Instagram и YouTube без Reels и Shorts', description: 'OwnMinute убирает Reels и Shorts из Instagram и YouTube. Сообщения, друзья и обычные видео остаются. Бесплатно.' },
     nav: { how: 'Как работает', apps: 'Приложения', pricing: 'Цены', faq: 'Вопросы', support: 'Поддержка' },
     store: { soon: 'Скоро', ios: 'App Store', android: 'Google Play' },
-    hero: { eyebrow: 'Instagram и YouTube — без Reels и Shorts', title: 'Ваше время снова ваше.', accent: [3], lead: 'Vaqtim убирает короткие видео. Сообщения, друзья, профили и обычные видео остаются.', note: 'Бесплатно. Для iPhone и Android.' },
+    hero: { eyebrow: 'Instagram и YouTube — без Reels и Shorts', title: 'Ваше время снова ваше.', accent: [3], lead: 'OwnMinute убирает короткие видео. Сообщения, друзья, профили и обычные видео остаются.', note: 'Бесплатно. Для iPhone и Android.' },
     phone: { app: 'Instagram', clean: 'Чисто', gone: 'Reels скрыты', who: 'ваш друг' },
     split: {
       title: 'Исчезает только то, что отвлекает',
@@ -139,9 +139,9 @@ export const content = {
     how: {
       title: 'Как это работает',
       steps: [
-        ['Войдите в свой аккаунт', 'Откройте Instagram или YouTube внутри Vaqtim и войдите как обычно. Пароль уходит только в соцсеть.'],
+        ['Войдите в свой аккаунт', 'Откройте Instagram или YouTube внутри OwnMinute и войдите как обычно. Пароль уходит только в соцсеть.'],
         ['Reels и Shorts исчезают', 'Разделы с короткими видео скрыты. Всё остальное работает как раньше.'],
-        ['Оригинальное приложение ведёт в Vaqtim', 'По желанию: когда вы открываете настоящий Instagram или YouTube, вместо него открывается Vaqtim.'],
+        ['Оригинальное приложение ведёт в OwnMinute', 'По желанию: когда вы открываете настоящий Instagram или YouTube, вместо него открывается OwnMinute.'],
       ],
     },
     numbers: {
@@ -161,11 +161,11 @@ export const content = {
     faq: {
       title: 'Частые вопросы',
       items: [
-        ['Vaqtim бесплатный?', 'Да. Пользоваться Instagram, YouTube и TikTok без Reels, Shorts и For You — бесплатно. Pro — необязательный платный тариф с дополнительными возможностями.'],
-        ['Можно использовать свой аккаунт?', 'Да. Внутри Vaqtim вы входите в свой Instagram или YouTube. Сообщения, подписки и посты не меняются.'],
+        ['OwnMinute бесплатный?', 'Да. Пользоваться Instagram, YouTube и TikTok без Reels, Shorts и For You — бесплатно. Pro — необязательный платный тариф с дополнительными возможностями.'],
+        ['Можно использовать свой аккаунт?', 'Да. Внутри OwnMinute вы входите в свой Instagram или YouTube. Сообщения, подписки и посты не меняются.'],
         ['Безопасно ли входить?', 'Вы входите на страницах самого Instagram и Google. Ваш пароль никогда не отправляется на наш сервер.'],
-        ['Блокирует ли он оригинальное приложение?', 'По желанию. На iPhone при открытии настоящего приложения вместо него открывается Vaqtim. На Android в настоящих Instagram и YouTube закрываются только Reels и Shorts, а TikTok блокируется целиком. Выключить можно в любой момент.'],
-        ['Можно ли публиковать посты?', 'Да. В Vaqtim можно писать сообщения и смотреть публикации. Чтобы опубликовать пост или видео, режим публикации открывает настоящее приложение на несколько минут (3 раза в день). На Android настоящее приложение остаётся доступным, закрываются только Reels и Shorts.'],
+        ['Блокирует ли он оригинальное приложение?', 'По желанию. На iPhone при открытии настоящего приложения вместо него открывается OwnMinute. На Android в настоящих Instagram и YouTube закрываются только Reels и Shorts, а TikTok блокируется целиком. Выключить можно в любой момент.'],
+        ['Можно ли публиковать посты?', 'Да. В OwnMinute можно писать сообщения и смотреть публикации. Чтобы опубликовать пост или видео, режим публикации открывает настоящее приложение на несколько минут (3 раза в день). На Android настоящее приложение остаётся доступным, закрываются только Reels и Shorts.'],
         ['На каких телефонах работает?', 'На iPhone и Android. Для блокировки оригинального приложения нужно разрешение Screen Time на iPhone или Спец. возможностей на Android.'],
         ['Как удалить аккаунт?', 'В приложении: Настройки → Аккаунт → Удалить аккаунт. Или следуйте инструкции на странице «Удаление аккаунта».'],
       ],
@@ -189,13 +189,13 @@ export const content = {
     },
     platforms: {
       title: 'Как это работает на iPhone и Android',
-      ios: { name: 'iPhone', items: ['Instagram, YouTube и TikTok открываются внутри Vaqtim без Reels, Shorts и For You.', 'Если открыть настоящее приложение, Экранное время вернёт вас в Vaqtim.', 'Нужно опубликовать пост? Режим публикации открывает настоящее приложение на несколько минут, 3 раза в день.'] },
-      android: { name: 'Android', items: ['В настоящих Instagram и YouTube закрываются Reels и Shorts, остальное работает: сообщения, публикации, видео.', 'TikTok блокируется целиком, потому что его главный экран — For You.', 'Чистые версии приложений есть и внутри Vaqtim.'] },
+      ios: { name: 'iPhone', items: ['Instagram, YouTube и TikTok открываются внутри OwnMinute без Reels, Shorts и For You.', 'Если открыть настоящее приложение, Экранное время вернёт вас в OwnMinute.', 'Нужно опубликовать пост? Режим публикации открывает настоящее приложение на несколько минут, 3 раза в день.'] },
+      android: { name: 'Android', items: ['В настоящих Instagram и YouTube закрываются Reels и Shorts, остальное работает: сообщения, публикации, видео.', 'TikTok блокируется целиком, потому что его главный экран — For You.', 'Чистые версии приложений есть и внутри OwnMinute.'] },
       note: 'Расписания, режим сна и дневные лимиты на обоих телефонах закрывают приложение целиком.',
     },
     compare: {
-      title: 'Чем Vaqtim отличается от обычных блокировщиков',
-      other: 'Другие инструменты экранного времени', ours: 'Vaqtim',
+      title: 'Чем OwnMinute отличается от обычных блокировщиков',
+      other: 'Другие инструменты экранного времени', ours: 'OwnMinute',
       rows: [['Ограничивают или блокируют приложение целиком', 'Убирают бесконечные ленты внутри приложения'], ['Если приложение заблокировано, сообщения тоже недоступны', 'Сообщения и друзья всегда доступны'], ['Держатся на силе воли: лимит легко продлить «ещё на 15 минут»', 'Ленты просто нет, поэтому и продлевать нечего']],
       fine: 'Общее сравнение. Возможности зависят от продукта, тарифа и телефона.',
     },
@@ -208,29 +208,29 @@ export const content = {
       pro: { name: 'Pro', tagline: 'Для тех, кто хочет строже', items: ['Всё из бесплатного', 'Строгий режим: не выключить до конца', 'Перерывы: открыть приложение на несколько минут', 'Блокировка других приложений', 'Подробная статистика', 'Скрытие комментариев YouTube', 'iPhone: фильтр сайтов для взрослых и защита от удаления'] },
       fine: 'Цены в долларах США. App Store и Google Play покажут цену в вашей валюте. Подписка продлевается автоматически, отменить можно в любой момент в настройках магазина.',
     },
-    final: { title: 'Меньше ленты. Больше жизни.', lead: 'Скачайте Vaqtim и верните своё время.' },
-    footer: { product: 'Продукт', support: 'Поддержка', privacy: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', rights: 'Все права защищены.', disclaimer: 'Instagram — товарный знак Meta Platforms, Inc., YouTube — Google LLC. Vaqtim с ними не связан.' },
+    final: { title: 'Меньше ленты. Больше жизни.', lead: 'Скачайте OwnMinute и верните своё время.' },
+    footer: { product: 'Продукт', support: 'Поддержка', privacy: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', rights: 'Все права защищены.', disclaimer: 'Instagram — товарный знак Meta Platforms, Inc., YouTube — Google LLC. OwnMinute с ними не связан.' },
     support: {
       title: 'Поддержка', lead: 'Есть вопрос, проблема или идея? Напишите — обычно отвечаем в течение рабочего дня.',
-      appTitle: 'Написать в приложении', app: 'Vaqtim → Настройки → Поддержка. Самый быстрый способ: ответ придёт в приложение.',
+      appTitle: 'Написать в приложении', app: 'OwnMinute → Настройки → Поддержка. Самый быстрый способ: ответ придёт в приложение.',
       mailTitle: 'Электронная почта', mailCta: 'Написать письмо',
     },
     del: {
       title: 'Удаление аккаунта',
-      lead: 'Вы можете удалить аккаунт Vaqtim и связанные с ним данные в любой момент.',
-      appTitle: 'В приложении (быстрее всего)', appSteps: ['Откройте Vaqtim.', 'Перейдите в Настройки → Аккаунт.', 'Нажмите «Удалить аккаунт» и подтвердите.'],
+      lead: 'Вы можете удалить аккаунт OwnMinute и связанные с ним данные в любой момент.',
+      appTitle: 'В приложении (быстрее всего)', appSteps: ['Откройте OwnMinute.', 'Перейдите в Настройки → Аккаунт.', 'Нажмите «Удалить аккаунт» и подтвердите.'],
       mailTitle: 'Если не можете войти', mail: 'Напишите нам с почты аккаунта письмо с темой «Удалить аккаунт». Мы удалим его в течение 30 дней.',
-      whatTitle: 'Что удаляется', what: ['Аккаунт (почта, имя, способы входа)', 'Резервная копия настроек', 'Сообщения в чате поддержки', 'Участие в группе и сообщения в ней', 'Токены уведомлений', 'Все данные Vaqtim на телефоне'],
+      whatTitle: 'Что удаляется', what: ['Аккаунт (почта, имя, способы входа)', 'Резервная копия настроек', 'Сообщения в чате поддержки', 'Участие в группе и сообщения в ней', 'Токены уведомлений', 'Все данные OwnMinute на телефоне'],
       keepTitle: 'Что остаётся', keep: 'Подписка App Store или Google Play остаётся в вашем аккаунте магазина — отмените её в настройках магазина. Удаление аналитических записей можно запросить письмом.',
     },
   },
 
   en: {
     htmlLang: 'en', name: 'English',
-    meta: { title: 'Vaqtim — Instagram and YouTube without Reels and Shorts', description: 'Vaqtim removes Reels and Shorts from Instagram and YouTube. Messages, friends and regular videos stay. Free.' },
+    meta: { title: 'OwnMinute — Instagram and YouTube without Reels and Shorts', description: 'OwnMinute removes Reels and Shorts from Instagram and YouTube. Messages, friends and regular videos stay. Free.' },
     nav: { how: 'How it works', apps: 'Apps', pricing: 'Pricing', faq: 'FAQ', support: 'Support' },
     store: { soon: 'Coming soon', ios: 'App Store', android: 'Google Play' },
-    hero: { eyebrow: 'Instagram and YouTube — without Reels and Shorts', title: 'Your time is yours again.', accent: [3], lead: 'Vaqtim removes short videos. Messages, friends, profiles and regular videos stay.', note: 'Free. For iPhone and Android.' },
+    hero: { eyebrow: 'Instagram and YouTube — without Reels and Shorts', title: 'Your time is yours again.', accent: [3], lead: 'OwnMinute removes short videos. Messages, friends, profiles and regular videos stay.', note: 'Free. For iPhone and Android.' },
     phone: { app: 'Instagram', clean: 'Clean', gone: 'Reels hidden', who: 'your friend' },
     split: {
       title: 'Only the distracting part disappears',
@@ -241,9 +241,9 @@ export const content = {
     how: {
       title: 'How it works',
       steps: [
-        ['Sign in to your account', 'Open Instagram or YouTube inside Vaqtim and sign in as usual. Your password only goes to the social network.'],
+        ['Sign in to your account', 'Open Instagram or YouTube inside OwnMinute and sign in as usual. Your password only goes to the social network.'],
         ['Reels and Shorts disappear', 'Short-video sections are hidden. Everything else works as before.'],
-        ['The real app sends you to Vaqtim', 'If you want: when you open the real Instagram or YouTube, Vaqtim opens instead.'],
+        ['The real app sends you to OwnMinute', 'If you want: when you open the real Instagram or YouTube, OwnMinute opens instead.'],
       ],
     },
     numbers: {
@@ -263,11 +263,11 @@ export const content = {
     faq: {
       title: 'Frequently asked questions',
       items: [
-        ['Is Vaqtim free?', 'Yes. Using Instagram, YouTube and TikTok without Reels, Shorts and For You is free. Pro is an optional paid plan with extra tools.'],
-        ['Can I use my own account?', 'Yes. You sign in to your own Instagram or YouTube inside Vaqtim. Your messages, subscriptions and posts don’t change.'],
+        ['Is OwnMinute free?', 'Yes. Using Instagram, YouTube and TikTok without Reels, Shorts and For You is free. Pro is an optional paid plan with extra tools.'],
+        ['Can I use my own account?', 'Yes. You sign in to your own Instagram or YouTube inside OwnMinute. Your messages, subscriptions and posts don’t change.'],
         ['Is signing in safe?', 'You sign in on Instagram’s and Google’s own pages. Your password is never sent to our server.'],
-        ['Does it block the real app?', 'If you want. On iPhone, opening the real app opens Vaqtim instead. On Android, only Reels and Shorts close inside the real Instagram and YouTube, and TikTok is blocked whole. You can turn it off any time.'],
-        ['Can I still post?', 'Yes. Inside Vaqtim you message and see posts as usual. To post a photo or video, Post mode opens the real app for a few minutes (3 times a day). On Android the real app stays open; only Reels and Shorts close.'],
+        ['Does it block the real app?', 'If you want. On iPhone, opening the real app opens OwnMinute instead. On Android, only Reels and Shorts close inside the real Instagram and YouTube, and TikTok is blocked whole. You can turn it off any time.'],
+        ['Can I still post?', 'Yes. Inside OwnMinute you message and see posts as usual. To post a photo or video, Post mode opens the real app for a few minutes (3 times a day). On Android the real app stays open; only Reels and Shorts close.'],
         ['Which phones does it work on?', 'iPhone and Android. Blocking the real app needs Screen Time permission on iPhone or Accessibility permission on Android.'],
         ['How do I delete my account?', 'In the app: Settings → Account → Delete account. Or follow the steps on the “Delete account” page.'],
       ],
@@ -291,13 +291,13 @@ export const content = {
     },
     platforms: {
       title: 'How it works on iPhone and Android',
-      ios: { name: 'iPhone', items: ['Instagram, YouTube and TikTok open inside Vaqtim without Reels, Shorts and For You.', 'Open the real app and Screen Time brings you back to Vaqtim.', 'Need to post? Post mode opens the real app for a few minutes, 3 times a day.'] },
-      android: { name: 'Android', items: ['In the real Instagram and YouTube, Reels and Shorts close and everything else works: messages, posts, videos.', 'TikTok is blocked whole, because its main screen is For You.', 'Clean versions of the apps are inside Vaqtim too.'] },
+      ios: { name: 'iPhone', items: ['Instagram, YouTube and TikTok open inside OwnMinute without Reels, Shorts and For You.', 'Open the real app and Screen Time brings you back to OwnMinute.', 'Need to post? Post mode opens the real app for a few minutes, 3 times a day.'] },
+      android: { name: 'Android', items: ['In the real Instagram and YouTube, Reels and Shorts close and everything else works: messages, posts, videos.', 'TikTok is blocked whole, because its main screen is For You.', 'Clean versions of the apps are inside OwnMinute too.'] },
       note: 'On both phones, schedules, Sleep Mode and daily limits close the whole app.',
     },
     compare: {
       title: 'Not just another app blocker',
-      other: 'Other screen-time tools', ours: 'Vaqtim',
+      other: 'Other screen-time tools', ours: 'OwnMinute',
       rows: [['Limit or block the whole app', 'Remove the endless feeds inside it'], ['When an app is blocked, messages are blocked too', 'Messages and friends stay available'], ['Rely on willpower: “15 more minutes” is one tap away', 'The feed is gone, so there is nothing to extend']],
       fine: 'A general comparison. Features vary by product, plan and phone.',
     },
@@ -310,19 +310,19 @@ export const content = {
       pro: { name: 'Pro', tagline: 'For when you want it stricter', items: ['Everything in Free', 'Hard Mode: can’t be turned off until it ends', 'Breaks: open an app for a few minutes', 'Block other apps too', 'Detailed statistics', 'Hide YouTube comments', 'iPhone: adult-site filter and delete protection'] },
       fine: 'Prices in US dollars. The App Store and Google Play show the price in your currency. Subscriptions renew automatically; cancel any time in your store settings.',
     },
-    final: { title: 'Less scrolling. More life.', lead: 'Download Vaqtim and take your time back.' },
-    footer: { product: 'Product', support: 'Support', privacy: 'Privacy Policy', terms: 'Terms of Use', del: 'Delete account', rights: 'All rights reserved.', disclaimer: 'Instagram is a trademark of Meta Platforms, Inc. and YouTube of Google LLC. Vaqtim is not affiliated with them.' },
+    final: { title: 'Less scrolling. More life.', lead: 'Download OwnMinute and take your time back.' },
+    footer: { product: 'Product', support: 'Support', privacy: 'Privacy Policy', terms: 'Terms of Use', del: 'Delete account', rights: 'All rights reserved.', disclaimer: 'Instagram is a trademark of Meta Platforms, Inc. and YouTube of Google LLC. OwnMinute is not affiliated with them.' },
     support: {
       title: 'Support', lead: 'A question, a problem or an idea? Write to us — we usually reply within one working day.',
-      appTitle: 'Write in the app', app: 'Vaqtim → Settings → Support. The fastest way: the reply arrives in the app.',
+      appTitle: 'Write in the app', app: 'OwnMinute → Settings → Support. The fastest way: the reply arrives in the app.',
       mailTitle: 'Email', mailCta: 'Send an email',
     },
     del: {
       title: 'Delete your account',
-      lead: 'You can delete your Vaqtim account and the data linked to it at any time.',
-      appTitle: 'In the app (fastest)', appSteps: ['Open Vaqtim.', 'Go to Settings → Account.', 'Tap “Delete account” and confirm.'],
+      lead: 'You can delete your OwnMinute account and the data linked to it at any time.',
+      appTitle: 'In the app (fastest)', appSteps: ['Open OwnMinute.', 'Go to Settings → Account.', 'Tap “Delete account” and confirm.'],
       mailTitle: 'If you can’t sign in', mail: 'Email us from your account’s email address with the subject “Delete account”. We’ll delete it within 30 days.',
-      whatTitle: 'What is deleted', what: ['Your account (email, name, sign-in methods)', 'Your settings backup', 'Support chat messages', 'Your group membership and messages', 'Notification tokens', 'All Vaqtim data on your phone'],
+      whatTitle: 'What is deleted', what: ['Your account (email, name, sign-in methods)', 'Your settings backup', 'Support chat messages', 'Your group membership and messages', 'Notification tokens', 'All OwnMinute data on your phone'],
       keepTitle: 'What stays', keep: 'An App Store or Google Play subscription stays with your store account — cancel it in the store’s settings. You can ask us by email to delete analytics records.',
     },
   },

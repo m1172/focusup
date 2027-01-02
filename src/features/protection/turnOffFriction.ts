@@ -37,7 +37,7 @@ export function acceptTyping(previous: string, next: string): string | null {
   return next.length - previous.length > PASTE_JUMP ? null : next;
 }
 
-/** What turning a protected app off opens. During a group challenge (Vaqtim Together) it is a break the group sees. */
+/** What turning a protected app off opens. During a group challenge (OwnMinute Together) it is a break the group sees. */
 export function turnOffTarget({ hardMode, activeChallenge }: { hardMode: boolean; activeChallenge: boolean }): 'locked' | 'break' | 'sheet' {
   if (hardMode) return 'locked';
   return activeChallenge ? 'break' : 'sheet';

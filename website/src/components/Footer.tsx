@@ -11,7 +11,7 @@ export function Footer({ lang }: { lang: Locale }) {
         <div className="foot">
           <div>
             <Link className="brand" href={b}><Wordmark size={30} /></Link>
-            <p className="copy">© {new Date().getFullYear()} Vaqtim. {t.rights}</p>
+            <p className="copy">© {new Date().getFullYear()} OwnMinute. {t.rights}</p>
           </div>
           <nav aria-label="Footer">
             <Link href={`${b}support/`}>{t.support}</Link>

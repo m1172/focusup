@@ -5,7 +5,7 @@ const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const uniqueApps = (max: number) => z.array(appId).max(max).refine((values) => new Set(values).size === values.length, 'Duplicate apps');
 const weekdays = z.array(z.number().int().min(0).max(6)).min(1).max(7).refine((values) => new Set(values).size === values.length, 'Duplicate weekdays');
 
-/** Bedtime or other downtime: the listed original apps and their Vaqtim browsers are blocked. */
+/** Bedtime or other downtime: the listed original apps and their OwnMinute browsers are blocked. */
 const downtime = z.strictObject({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
   name: z.string().trim().min(1).max(40),
@@ -65,7 +65,7 @@ const report = z.strictObject({
   utcOffsetMinutes: z.number().int().min(-900).max(900),
 });
 /**
- * Foreground time in Vaqtim's clean browsers, per local day and app, for at most the last 8 days.
+ * Foreground time in OwnMinute's clean browsers, per local day and app, for at most the last 8 days.
  * Totals, not additions: sending the same report twice changes nothing, and the sequence number
  * lets the server ignore an older report that arrives late. Never URLs, searches or accounts.
  */

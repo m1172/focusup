@@ -5,7 +5,7 @@ import { openSocialApp } from '../../features/apps/openSocialApp';
 import { useAppTheme } from '../../theme';
 import { isCleanPlatform } from '../../types/social';
 
-/** The Android Home Screen widget's link: the same choice as a tap on Vaqtim's Home, with Home left underneath. */
+/** The Android Home Screen widget's link: the same choice as a tap on OwnMinute's Home, with Home left underneath. */
 export default function OpenAppScreen() {
   const { appId } = useLocalSearchParams<{ appId: string }>();
   const c = useAppTheme();

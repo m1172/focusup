@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
   const t = content[lang].meta;
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: t.title, template: '%s — Vaqtim' },
+    title: { default: t.title, template: '%s — OwnMinute' },
     description: t.description,
     icons: { icon: '/favicon.png', apple: '/icon.png' },
-    openGraph: { title: t.title, description: t.description, images: ['/icon.png'], type: 'website', siteName: 'Vaqtim', locale: lang },
+    openGraph: { title: t.title, description: t.description, images: ['/icon.png'], type: 'website', siteName: 'OwnMinute', locale: lang },
   };
 }
 

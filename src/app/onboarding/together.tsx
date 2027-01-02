@@ -20,7 +20,7 @@ function Choice({ icon, title, body, onPress }: { icon: IconName; title: string;
   </Pressable>;
 }
 
-/** The last page of onboarding: alone or with friends. Vaqtim works the same alone, and Back means alone. */
+/** The last page of onboarding: alone or with friends. OwnMinute works the same alone, and Back means alone. */
 export default function OnboardingTogetherScreen() {
   const { t } = useTranslation();
   const solo = () => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)'); };

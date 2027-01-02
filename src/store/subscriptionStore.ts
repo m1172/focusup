@@ -128,7 +128,7 @@ export const useSubscriptionStore = create<SubscriptionState>((set, get) => {
           cacheLoaded = true;
           set({ isInitialized: true });
         }
-        // Vaqtim's server decides the plan, so a RevenueCat failure must never hide a paid one.
+        // OwnMinute's server decides the plan, so a RevenueCat failure must never hide a paid one.
         if (!get().status) {
           const known = await accountApi().getSubscription().catch(() => null);
           if (!current(id, epoch)) return;

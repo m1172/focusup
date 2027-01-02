@@ -4,17 +4,17 @@ import { Text } from '../components/Typography';
 import { AppIcon } from '../components/AppIcon';
 import { GroupLabel, ListCard, Screen, TopBar } from '../components/ui';
 import { FAMILY_ENABLED, PRO_ENABLED, TOGETHER_ENABLED, WIDGETS_ENABLED } from '../config/release';
-import { vaqtimFeatures, type FeatureStatus } from '../services/capabilities/features';
+import { appFeatures, type FeatureStatus } from '../services/capabilities/features';
 import { useAppTheme } from '../theme';
 
-/** "Vaqtim features": what works now, what is experimental and what isn't available yet. */
+/** "OwnMinute features": what works now, what is experimental and what isn't available yet. */
 export default function CapabilitiesScreen() {
   const { t } = useTranslation(); const c = useAppTheme();
   const tone: Record<FeatureStatus, string> = { available: c.mintInk, experimental: c.text2, notAvailable: c.text3 };
   return <Screen>
     <TopBar title={t('features.title')} />
     <Text style={{ paddingHorizontal: 4, color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{t('features.subtitle')}</Text>
-    {vaqtimFeatures({ widget: WIDGETS_ENABLED, android: Platform.OS === 'android', pro: PRO_ENABLED, family: PRO_ENABLED && FAMILY_ENABLED, together: TOGETHER_ENABLED }).map(({ group, items }) => <View key={group} style={{ gap: 6 }}>
+    {appFeatures({ widget: WIDGETS_ENABLED, android: Platform.OS === 'android', pro: PRO_ENABLED, family: PRO_ENABLED && FAMILY_ENABLED, together: TOGETHER_ENABLED }).map(({ group, items }) => <View key={group} style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {group === 'instagram' || group === 'youtube' || group === 'tiktok' ? <AppIcon appId={group} size={20} /> : null}
         <GroupLabel title={group === 'general' ? t('features.general') : group === 'pro' ? t('billing.pro') : group === 'family' ? t('billing.family') : group === 'instagram' ? 'Instagram' : group === 'youtube' ? 'YouTube' : 'TikTok'} />

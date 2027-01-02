@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 
 /**
  * Home Screen quick launch: opens Instagram, YouTube or TikTok without their feeds through a focusup:// link
- * (`/open/<app>` picks the real app or the version inside Vaqtim),
+ * (`/open/<app>` picks the real app or the version inside OwnMinute),
  * so every tap goes through the app's normal checks (sign-in, age, family rules, downtime, limits).
  * It shows no names, usage or other personal data. Added to the manifest by plugins/withQuickLaunchWidget.js.
  */

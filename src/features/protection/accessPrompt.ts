@@ -5,16 +5,16 @@ import { appCatalog } from '../apps/catalog';
 /** A small drawing of what the phone shows at a step. The words come from the phone's own screens. */
 export type GuidePicture =
   /** A line to tap in a Settings list, with the list's heading. */
-  | { kind: 'row'; title: string; heading?: string; note?: string; /** Not Vaqtim's own line, so no logo. */ plain?: true }
+  | { kind: 'row'; title: string; heading?: string; note?: string; /** Not OwnMinute's own line, so no logo. */ plain?: true }
   | { kind: 'switch'; title: string }
   | { kind: 'choice'; title: string }
   | { kind: 'buttons'; yes: string; no: string }
-  /** Apple's app list, which Vaqtim opens itself. */
+  /** Apple's app list, which OwnMinute opens itself. */
   | { kind: 'appleList'; group: string; appId: SocialAppId }
   | { kind: 'appleSave'; save: string };
 export type GuideStep = { text: string; picture?: GuidePicture; note?: string };
 
-/** What the access page shows before a system permission: what happens, the steps, and what Vaqtim does not see. */
+/** What the access page shows before a system permission: what happens, the steps, and what OwnMinute does not see. */
 export type AccessRequest = {
   title: string; body?: string; steps: GuideStep[]; privacy?: string; action: string;
   /** The page leads to a system permission request and cannot be skipped (`permissionMessageMustContinue`, App Review 5.1.1(iv)). */
@@ -59,11 +59,11 @@ export function accessSteps(state: 'needsPermission' | 'needsSelection', appId: 
   ]).map((step, index) => (index === 2 ? { ...step, note: word('androidWarning') } : step));
 }
 
-/** Android: letting Vaqtim run in the background. */
-export const batterySteps = () => guide(words('battery'), [{ kind: 'row', title: 'Vaqtim' }, { kind: 'row', title: word('pic.background'), plain: true }, { kind: 'choice', title: word('pic.unrestricted') }]);
+/** Android: letting OwnMinute run in the background. */
+export const batterySteps = () => guide(words('battery'), [{ kind: 'row', title: 'OwnMinute' }, { kind: 'row', title: word('pic.background'), plain: true }, { kind: 'choice', title: word('pic.unrestricted') }]);
 
 /** Android: usage access, for the real minutes in onboarding. */
-export const usageSteps = () => guide(words('usage'), [{ kind: 'row', title: 'Vaqtim' }, { kind: 'switch', title: word('pic.usage') }]);
+export const usageSteps = () => guide(words('usage'), [{ kind: 'row', title: 'OwnMinute' }, { kind: 'switch', title: word('pic.usage') }]);
 
 /** Shows how to change an Android setting, then says whether to open Settings. Without a mounted page it goes straight there. */
 export const showGuide = (steps: GuideStep[]): Promise<boolean> =>
@@ -78,7 +78,7 @@ export function accessPages({ steps, privacy }: Pick<AccessRequest, 'steps' | 'p
   return [...(privacy || !steps.length ? ['why' as const] : []), ...(steps.length ? ['how' as const] : [])];
 }
 
-/** One plain sentence about what the permission lets Vaqtim see. Android has no extra step for choosing the app. */
+/** One plain sentence about what the permission lets OwnMinute see. Android has no extra step for choosing the app. */
 export function accessPrivacy(state: 'needsPermission' | 'needsSelection', ios: boolean): string | undefined {
   if (state === 'needsSelection') return undefined;
   return i18n.t(ios ? 'wellbeing.disclosureIOS' : 'wellbeing.disclosureAndroid');

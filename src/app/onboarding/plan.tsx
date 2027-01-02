@@ -28,7 +28,7 @@ function GainFact({ icon, label, value }: { icon: IconName; label: string; value
   </View>;
 }
 
-/** Step 3: what the time adds up to and three steps that get the most out of Vaqtim. Sets the daily goal. */
+/** Step 3: what the time adds up to and three steps that get the most out of OwnMinute. Sets the daily goal. */
 export default function PlanScreen() {
   const { t } = useTranslation();
   const c = useAppTheme();

@@ -9,7 +9,7 @@ Android emulator `Vaqtim_Redesign`, an older debug build running this branch's J
 ### Seen
 
 - The first page: the language button opens the list of 14, and choosing French there changed the page at once.
-- At 360 x 640 points and at normal size, different languages on different screens: Home, Protect, Friends, Statistics, Settings, Sleep, Daily limits, Hard Mode, Permissions, Vaqtim features, the Pro page, creating a group, sign-up and three onboarding pages. Hindi, Bengali and Chinese also in dark mode. Nothing was cut off after the tab labels were allowed to shrink (German "Einstellungen").
+- At 360 x 640 points and at normal size, different languages on different screens: Home, Protect, Friends, Statistics, Settings, Sleep, Daily limits, Hard Mode, Permissions, OwnMinute features, the Pro page, creating a group, sign-up and three onboarding pages. Hindi, Bengali and Chinese also in dark mode. Nothing was cut off after the tab labels were allowed to shrink (German "Einstellungen").
 - Hindi, Bengali, Chinese, Japanese and Korean use the phone's own font, with real bold letters.
 - The sentence to type, half typed, in Hindi, Bengali and Korean: no letter is split between two colours.
 
@@ -21,7 +21,7 @@ Android emulator `Vaqtim_Redesign`, an older debug build running this branch's J
 
 ## 31 December 2026 · My reason
 
-Tested on the existing Android emulator `Vaqtim_Redesign` with Vaqtim 1.1.0 (12), the development build, at 320 dp wide. A local test launcher opened this branch’s screens with in-memory settings, a sample reason and no account or analytics. The Android Accessibility service was already enabled. The native status reported Instagram, YouTube and TikTok protected.
+Tested on the existing Android emulator `Vaqtim_Redesign` with OwnMinute 1.1.0 (12), the development build, at 320 dp wide. A local test launcher opened this branch’s screens with in-memory settings, a sample reason and no account or analytics. The Android Accessibility service was already enabled. The native status reported Instagram, YouTube and TikTok protected.
 
 ### Seen
 
@@ -36,7 +36,7 @@ Tested on the existing Android emulator `Vaqtim_Redesign` with Vaqtim 1.1.0 (12)
 - **Owner, real PostHog session replay** — verify the entire form, the Settings value and the card inside the wait modal are masked. Automated tests cover the mask wrappers on the form and card.
 - Full sign-up, a docked keyboard, a physical Android phone, cold-start persistence on hardware, live analytics delivery and changing every filter, extra protection and Hard Mode on a device. Jest covers storage, backups, data clearing, navigation guards and duplicate wait decisions.
 
-## 30 December 2026: branch `feat/together` (Vaqtim Together)
+## 30 December 2026: branch `feat/together` (OwnMinute Together)
 
 iPhone 13 mini simulator, Uzbek, light and dark mode, a debug build with the switch turned on by hand, and a throwaway server on this computer. A simulator can't block apps, so "protected" was faked.
 
@@ -51,15 +51,15 @@ An Android emulator (`Vaqtim_Redesign`, Android 16, English) and an iPhone 17 si
 
 | Check | iPhone simulator | Android emulator |
 |---|---|---|
-| Invite link opens the group page, with Vaqtim installed | Works (the app link that the website's button uses, opened directly) | Not done |
-| The same without Vaqtim installed | Not done | Not done |
+| Invite link opens the group page, with OwnMinute installed | Works (the app link that the website's button uses, opened directly) | Not done |
+| The same without OwnMinute installed | Not done | Not done |
 | Notifications are asked for once, right after creating or joining a group | Not done (no question appeared; whether they were already allowed was not checked) | Not done (they were already allowed) |
 | Create, join, start and chat | Works: joined, chatted, saw the start | Works: created, chatted, saw the start. The start time was moved in the test database |
-| Notifications arrive with Vaqtim closed | Not done | **Failed:** the app has no Firebase setup (`google-services.json`), so the phone gets no push token |
+| Notifications arrive with OwnMinute closed | Not done | **Failed:** the app has no Firebase setup (`google-services.json`), so the phone gets no push token |
 | Mute stops notifications | Not done | Not done |
 | During a break the app is open, and the group sees the text | The text and the return showed in the chat | Works: the Shorts button came back |
 | Coming back early blocks the app again at once | Not done | Works: the Shorts button was covered again |
-| A one-day break ends by itself, Vaqtim not opened, after a restart during the break | Not done | Works: still open after the restart, covered again once the clock was moved a day ahead. Tried once, always with the restart |
+| A one-day break ends by itself, OwnMinute not opened, after a restart during the break | Not done | Works: still open after the restart, covered again once the clock was moved a day ahead. Tried once, always with the restart |
 | A break taken in airplane mode starts at once and reaches the group later | Not done | Works: starts at once, with the right start time on the server. At first it was not sent while the break page stayed open. **Fixed** the same day and tested again: sent 12 seconds after going online, with the page untouched |
 | Server doesn't answer: launch, Home, Protect | Not done; the open chat said there is no internet and recovered by itself | Works: Home after 9 seconds (debug build) |
 | Server doesn't answer: leaving the group | Not done | Works: left at once, and the server knew a second after it was back |
@@ -71,7 +71,7 @@ Also on the test server, through the API: two people joining for the last place 
 
 **Failed:** Android gets no notifications until Firebase is set up. This also affects support replies.
 
-**Fixed:** a break taken offline was not sent while the break page stayed open. Whatever waits to be sent (a break, a return, leaving) is now tried again every 15 seconds while Vaqtim is open.
+**Fixed:** a break taken offline was not sent while the break page stayed open. Whatever waits to be sent (a break, a return, leaving) is now tried again every 15 seconds while OwnMinute is open.
 
 ### The Friends tab, 30 December 2026
 
@@ -94,23 +94,23 @@ Notifications, the same day, on the same emulator with new local builds (debug a
 
 | Check | Android emulator |
 |---|---|
-| A group message arrives with Vaqtim closed (process ended, not force-stopped) | Works: about 4 seconds after sending |
-| Tapping it while Vaqtim runs in the background | Works: opens the group |
-| Tapping it with Vaqtim fully closed | **Fixed:** it opened Home, because the launch screen replaced the group a moment later. Seen in both builds; after the fix the release-type build opens the group |
+| A group message arrives with OwnMinute closed (process ended, not force-stopped) | Works: about 4 seconds after sending |
+| Tapping it while OwnMinute runs in the background | Works: opens the group |
+| Tapping it with OwnMinute fully closed | **Fixed:** it opened Home, because the launch screen replaced the group a moment later. Seen in both builds; after the fix the release-type build opens the group |
 | The same for a support reply | Same cause and same fix, covered by an automatic test only |
 | Mute | Works for messages: no push was sent while muted |
-| The notification's icon | **Fixed:** it was a plain circle, now Vaqtim's logo |
+| The notification's icon | **Fixed:** it was a plain circle, now OwnMinute's logo |
 | The question that asks to allow notifications | Not done: permission was given with adb |
 
-iPhone, the same day: one test notification sent straight through Expo arrived on a real iPhone (TestFlight build) with Vaqtim closed, after Vaqtim got its own Apple push key. A real support reply, a group message, tapping the notification and mute are not tested there.
+iPhone, the same day: one test notification sent straight through Expo arrived on a real iPhone (TestFlight build) with OwnMinute closed, after OwnMinute got its own Apple push key. A real support reply, a group message, tapping the notification and mute are not tested there.
 
 ### Still to check on real phones
 
 The test build was installed and started on an iPhone 15 Pro and reached the test server. Nothing else was checked there, and no Android phone was used.
 
-- iPhone: everything about blocking (Screen Time): a break opens the app, it ends by itself with Vaqtim closed and after a restart, and coming back early blocks at once.
-- Both: the question about notifications, notifications with Vaqtim closed, and mute.
-- Both: an invite from the website, with Vaqtim installed and without it.
+- iPhone: everything about blocking (Screen Time): a break opens the app, it ends by itself with OwnMinute closed and after a restart, and coming back early blocks at once.
+- Both: the question about notifications, notifications with OwnMinute closed, and mute.
+- Both: an invite from the website, with OwnMinute installed and without it.
 - Both: the browser while the server doesn't answer.
 - Android: writing in the chat with the normal keyboard; the message field must stay above it.
 - Android: a break on a phone whose maker closes apps in the background.
@@ -136,11 +136,11 @@ Later on 29 December both apps were built again from `main` (debug builds, React
 | New native build starts, Home | Works | Works; the other main pages were opened too |
 | Requests for the push token | Fixed: a signed-in phone that allows notifications asked for its token again and again without end (about 186 requests a second, 259% processor). Now it asks once | The library does not repeat the event here |
 | Widget: add it from the picker | Works (medium and small). In the small one the icons ran to the edge; fixed and seen on the Home Screen | Fixed: the picker showed only the app icon and the widget took two rows; now a preview and 3 × 1 |
-| Widget: tap while Vaqtim runs | YouTube opens | YouTube and Instagram open |
-| Widget: tap while Vaqtim is closed | Instagram opens | TikTok opens |
+| Widget: tap while OwnMinute runs | YouTube opens | YouTube and Instagram open |
+| Widget: tap while OwnMinute is closed | Instagram opens | TikTok opens |
 | Time in an app that is not added on the Protect tab | Fixed: it was never counted, so Home and Statistics stayed at 0 and a daily limit for that app could not run out. Now 42 seconds in Instagram showed on both pages, and a 15-minute limit closed Instagram by itself (the first 14.5 minutes were written into the app's data) | Not looked at; same code |
 | Home open and untouched for 40 seconds | About 3% processor, no requests | Not measured |
-| Phone restart with a schedule on | Not possible in the simulator (no Screen Time) | Works: YouTube is sent to Vaqtim before Vaqtim was opened |
+| Phone restart with a schedule on | Not possible in the simulator (no Screen Time) | Works: YouTube is sent to OwnMinute before OwnMinute was opened |
 
 In a debug build the developer menu comes first after a cold start; the widget's link is opened after a server is chosen.
 
@@ -149,7 +149,7 @@ In a debug build the developer menu comes first after a cold start; the widget's
 | Check | Notes |
 | --- | --- |
 | Sign-in and sign-out | |
-| Instagram, YouTube and TikTok inside Vaqtim, "Open a link" | Not signed in to any of them |
+| Instagram, YouTube and TikTok inside OwnMinute, "Open a link" | Not signed in to any of them |
 | Sleep Mode: switch on, save | The switch moved from the header into the first row; in the header it was easy to miss |
 | The app's pages opened one by one and looked at after the redesign | |
 
@@ -170,23 +170,23 @@ In a debug build the developer menu comes first after a cold start; the widget's
 | New user: welcome, time, age, benefit, email sign-up, Home | Works | Checked again on 29 December with "Allow usage access": Android's page opens, the measured minutes show, and the paywall opens once after sign-up |
 | Protect switch, notice, Accessibility service on, app added | Works | |
 | Shorts button covered in the real YouTube | Works | This YouTube is too old to load videos, so closing an open Shorts feed was not seen this time |
-| A schedule blocks the real YouTube and opens Vaqtim's page | Works | |
+| A schedule blocks the real YouTube and opens OwnMinute's page | Works | |
 | Post mode opens the real YouTube | Fixed | It opened Chrome; `realApp.ts` now uses `vnd.youtube://` |
 | Filter off (typed sentence and one minute) and on again | Works | |
-| Schedule: add, edit, delete. Daily limit: set | Works | On 29 December a 15-minute YouTube limit ran out while YouTube was open in Vaqtim, and the page closed by itself. The first 14 minutes were written into the app's data |
+| Schedule: add, edit, delete. Daily limit: set | Works | On 29 December a 15-minute YouTube limit ran out while YouTube was open in OwnMinute, and the page closed by itself. The first 14 minutes were written into the app's data |
 | Break: start, countdown | Works | |
 | Hard Mode: start, settings locked, turn off after one minute | Works | |
 | Free account | Works | Pro badges only on Break, Hard Mode and Status; they open the paywall |
 | Delete account | Works | The account is gone from the server and the app starts over |
-| Statistics | Fixed | Time spent inside Vaqtim was labelled "Saved today"; it now says "In Vaqtim today" |
+| Statistics | Fixed | Time spent inside OwnMinute was labelled "Saved today"; it now says "In OwnMinute today" |
 
-### Vaqtim Family, iPhone as the parent and Android as the child
+### OwnMinute Family, iPhone as the parent and Android as the child
 
 | Check | Result |
 | --- | --- |
 | Consent, add a child, code, child enters the code and a name | Works; the parent's page changed by itself |
-| Child's phone: the real YouTube and YouTube inside Vaqtim are closed | Works |
-| Parent allows YouTube inside Vaqtim | Works; it was open on the child's phone within seconds |
+| Child's phone: the real YouTube and YouTube inside OwnMinute are closed | Works |
+| Parent allows YouTube inside OwnMinute | Works; it was open on the child's phone within seconds |
 | Parent removes supervision | Works; the child's phone says so and the rules are gone |
 
 ### Not checked
@@ -198,7 +198,7 @@ In a debug build the developer menu comes first after a cold start; the widget's
 
 ## 29 December 2026: branch `feat/pro-app-filters` (Pro filters, session limit, sleep timer)
 
-Development build with a local test server and a made-up Vaqtim account. The owner signed in to Instagram on the Android emulator; nobody was signed in to YouTube or TikTok.
+Development build with a local test server and a made-up OwnMinute account. The owner signed in to Instagram on the Android emulator; nobody was signed in to YouTube or TikTok.
 
 | Device | Check | Result | Notes |
 |---|---|---|---|
@@ -226,12 +226,12 @@ Not checked: YouTube and TikTok signed in (Subscriptions, TikTok inbox only); In
 
 | Device | Check | Result | Notes |
 | --- | --- | --- | --- |
-| iPhone | TikTok's bottom bar inside Vaqtim | Seen, works after a fix | It lay under the home indicator |
-| Both | A tapped TikTok video plays inside Vaqtim; no "You may like" list or "Open app" banners | Seen, works after a fix | It used to open Safari on iPhone and a blank page on Android |
-| iPhone | A For You link inside Vaqtim | Seen, works | Shows that the part is hidden |
-| Android | A Shorts link inside Vaqtim | Seen, works | Same |
+| iPhone | TikTok's bottom bar inside OwnMinute | Seen, works after a fix | It lay under the home indicator |
+| Both | A tapped TikTok video plays inside OwnMinute; no "You may like" list or "Open app" banners | Seen, works after a fix | It used to open Safari on iPhone and a blank page on Android |
+| iPhone | A For You link inside OwnMinute | Seen, works | Shows that the part is hidden |
+| Android | A Shorts link inside OwnMinute | Seen, works | Same |
 | Android | Real YouTube: Shorts button covered, a tap on that spot closed, a Short opened from search closed, a normal video plays | Seen, works | Light mode |
-| Android | Real TikTok is blocked whole | Seen, works | Vaqtim's TikTok screen opens instead |
+| Android | Real TikTok is blocked whole | Seen, works | OwnMinute's TikTok screen opens instead |
 | Android | Post mode, 5 minutes, opens the real TikTok and closes it when the time is up | Seen, works | |
 | Android | Sleep Mode and a schedule covering the current time close the real apps whole | Seen, works | Sleep Mode: YouTube and Instagram. Schedule: YouTube |
 | Android | Break: opens the real TikTok; "End break" closes it again | Seen, works | Pro was switched on for the test |
@@ -244,7 +244,7 @@ Not checked: YouTube and TikTok signed in (Subscriptions, TikTok inbox only); In
 
 Devices:
 
-- **iPhone SE (3rd generation) simulator**, iOS 17.0, 375 × 667 points (the smallest screen Vaqtim supports).
+- **iPhone SE (3rd generation) simulator**, iOS 17.0, 375 × 667 points (the smallest screen OwnMinute supports).
 - **iPhone 18 Pro simulator**, iOS 27.0.
 - **Android emulator** `Vaqtim_Test`, Android 16 (API 36), Pixel image, with the real YouTube app 21.32.4 from Google Play.
 
@@ -262,16 +262,16 @@ All three ran the branch's JavaScript from a local Metro server against a local 
 | SE | English: Protect, Sleep, Schedule, Instagram's page | Seen, works | |
 | SE | `focusup://family` while Family is switched off | Seen, works | Goes to Home |
 | 18 Pro | Home, Protect, Sleep, Instagram's page in Uzbek, light mode | Seen, works | |
-| Both | Screen Time prompt, Apple's app list, the shield, "Open in Vaqtim" | **Not checked** | Simulators have no Screen Time |
+| Both | Screen Time prompt, Apple's app list, the shield, "Open in OwnMinute" | **Not checked** | Simulators have no Screen Time |
 
 ### Android emulator
 
 | Build | Check | Result | Notes |
 | --- | --- | --- | --- |
 | Local debug build of this branch (versionCode 8) | The Android project compiles (`:app:assembleDebug`), including the changed shield text and the new notice | Passed | Android Studio's own Java is needed on this Mac; the other installed JDKs are for Intel |
-| Same | Real YouTube opens normally with Vaqtim protecting it | Seen, works | With the older build from 3 November the whole app was blocked, which is what that build should do |
+| Same | Real YouTube opens normally with OwnMinute protecting it | Seen, works | With the older build from 3 November the whole app was blocked, which is what that build should do |
 | Same | Tapping **Shorts** in the real YouTube | Seen, works | Goes back to Home, twice in a row, with the built-in IDs |
-| Same | The notice after Shorts is closed | Seen, works after a fix | Android silently dropped the notice (a Toast) because notifications are off for Vaqtim. The service now draws the notice itself; it shows without the notification permission |
+| Same | The notice after Shorts is closed | Seen, works after a fix | Android silently dropped the notice (a Toast) because notifications are off for OwnMinute. The service now draws the notice itself; it shows without the notification permission |
 | Same | Search in the real YouTube | Seen, works | |
 | Same, with the cover | The **Shorts** button of the real YouTube 21.32.4 is covered on Home (light mode) | Seen, works | The bar shows Home, an empty place, Subscriptions, You. The bar's top line stays whole |
 | Same, with the cover | A tap on the covered place | Seen, works | The tap goes through to YouTube, Shorts opens and is closed with the notice; the cover is back at once |
@@ -281,22 +281,22 @@ All three ran the branch's JavaScript from a local Metro server against a local 
 | Same | `reel_time_bar` | Confirmed | It is on Home and on a normal video in 21.32.4, so it must stay out of the list |
 | Same | The Accessibility service after installing a new build over the old one | Seen, works | It stayed on |
 | Branch JavaScript | YouTube's and Instagram's pages say only Shorts or only Reels is closed in the real app | Seen, works | Earlier Instagram's row named both feeds; fixed (`realAppFeedName`) |
-| Branch JavaScript | "Vaqtim features" page: ten Instagram accounts, Post mode 5/10/15/30, the Android-only "Reels and Shorts inside the real apps" row marked experimental | Seen, works | |
-| Branch JavaScript | Home card that asks to let Vaqtim run in the background | Seen, works | |
+| Branch JavaScript | "OwnMinute features" page: ten Instagram accounts, Post mode 5/10/15/30, the Android-only "Reels and Shorts inside the real apps" row marked experimental | Seen, works | |
+| Branch JavaScript | Home card that asks to let OwnMinute run in the background | Seen, works | |
 
 ### Not checked on Android
 
 - **Instagram Reels inside the real Instagram.** Instagram is not installed on the emulator and needs the owner's sign-in. Its three IDs were never compared with the real app.
-- **TikTok.** Not installed. It should open Vaqtim's screen, like any whole-app block.
-- **Vaqtim's blocking screen on Android** (schedule, Sleep Mode, used-up limit). Its changed text compiles but was not opened on screen.
-- **The "Keep Vaqtim running" step** right after the service is turned on. The service was already on, and the test did not switch system settings off and on. The battery and auto-start screens of Samsung, Xiaomi and OnePlus phones cannot be seen on a Pixel emulator at all.
+- **TikTok.** Not installed. It should open OwnMinute's screen, like any whole-app block.
+- **OwnMinute's blocking screen on Android** (schedule, Sleep Mode, used-up limit). Its changed text compiles but was not opened on screen.
+- **The "Keep OwnMinute running" step** right after the service is turned on. The service was already on, and the test did not switch system settings off and on. The battery and auto-start screens of Samsung, Xiaomi and OnePlus phones cannot be seen on a Pixel emulator at all.
 - Post mode, Sleep Mode overnight, a restart, a night in the background.
 
 ### Not checked anywhere
 
 - Purchases, restore and the paid screens with real store products.
-- Vaqtim Family with two phones, including the "one Instagram account only" rule and the moved "delete family data" link (Family is switched off).
-- Signing in to Instagram, YouTube or TikTok inside Vaqtim (needs real accounts).
+- OwnMinute Family with two phones, including the "one Instagram account only" rule and the moved "delete family data" link (Family is switched off).
+- Signing in to Instagram, YouTube or TikTok inside OwnMinute (needs real accounts).
 
 ### Automated checks on 11 November
 
@@ -369,7 +369,7 @@ Android validation was intentionally deferred to honor the iOS-only instruction.
 
 Android emulator (Android 16, this branch's JavaScript, test server off). The step was opened on its own by link, not at the end of a new sign-up:
 
-- With no app added: all three apps ticked, "Turn on protection", the access dialog, Android's Accessibility settings, and back in Vaqtim all three apps were on. The battery step showed, then the notifications page, Android's own question, and Home.
+- With no app added: all three apps ticked, "Turn on protection", the access dialog, Android's Accessibility settings, and back in OwnMinute all three apps were on. The battery step showed, then the notifications page, Android's own question, and Home.
 - English at normal size, Russian and Uzbek at 360 x 640: the first page, the access dialog and the notifications page fit.
 - The picture guides for Accessibility, battery and usage access, in English and Russian (small screen, scrolls). The usage guide was opened from this step for the test, not from its own page in onboarding. The iPhone drawings were seen on this emulator only.
 - Accessibility was switched on with `adb`, not by hand.
@@ -381,14 +381,14 @@ Replaced on 2026-12-31 by the step above.
 
 Android emulator (Android debug build 1.1.0, this branch's JavaScript, a local stand-in for the server):
 
-- New user in Uzbek, light mode: time, age, plan, account, then step 5 of 5 with Instagram chosen in advance. The access dialog opened Android's Accessibility settings; back in Vaqtim, Instagram was added and the battery step showed. Continue opened the paywall, and closing it showed Home with Instagram protected.
+- New user in Uzbek, light mode: time, age, plan, account, then step 5 of 5 with Instagram chosen in advance. The access dialog opened Android's Accessibility settings; back in OwnMinute, Instagram was added and the battery step showed. Continue opened the paywall, and closing it showed Home with Instagram protected.
 - New user in Russian, dark mode, small screen (360 x 640): everything fits. The phone's Back button closed the step, the paywall followed, and no app was added.
 - The Protect tab still shows the same access dialog when an app is switched on.
 - Access was switched on with `adb`, not by hand in Settings. Not checked: any iPhone (simulators have no Screen Time, so the step is skipped there), a real Android phone, English on a device.
 
 ### Starting in the phone's language — 2026-12-29
 
-Android emulator, first launch, with the language set for Vaqtim through `adb` (`cmd locale`): German opened in English, Russian in Russian, Uzbek in Uzbek. Uzbek picked on the German phone stayed after a restart. Not checked on an iPhone.
+Android emulator, first launch, with the language set for OwnMinute through `adb` (`cmd locale`): German opened in English, Russian in Russian, Uzbek in Uzbek. Uzbek picked on the German phone stayed after a restart. Not checked on an iPhone.
 
 ## Cloud account checks
 
@@ -415,7 +415,7 @@ Use a fresh development build with configured Supabase/provider credentials and 
 | Android | Real YouTube: Shorts button covered; a tap on it and on a Short in the feed closes at once | Seen, works | |
 | Android | Real TikTok: For You closed, the rest usable (`FeedTab.kt`) | Seen, works (31 December) | See the next section |
 | Android | Builds without that code keep TikTok blocked whole | Seen, works | |
-| Android | TikTok's "Use TikTok app" inside Vaqtim opens TikTok's "Log in on tiktok.com with this account?" page | Seen, works | The last "Log in" tap is the owner's and was not made |
+| Android | TikTok's "Use TikTok app" inside OwnMinute opens TikTok's "Log in on tiktok.com with this account?" page | Seen, works | The last "Log in" tap is the owner's and was not made |
 | iPhone | The same button asks first; the one-line sign-in hint shows | Seen, works | The simulator has no TikTok, so the hand-off needs a real iPhone |
 | iPhone | "Passwords" above the keyboard on Instagram's and TikTok's sign-in pages | Seen, works | |
 
@@ -423,14 +423,14 @@ Use a fresh development build with configured Supabase/provider credentials and 
 
 - **Android emulator** `Vaqtim_Redesign`: a new debug build with the native code, TikTok 48.3.3, Instagram and YouTube signed in by the owner.
 - **iPhone simulator**: the installed development build with this branch's JavaScript.
-- Both used a local test server and a made-up Vaqtim account.
+- Both used a local test server and a made-up OwnMinute account.
 
 | Device | Check | Result | Notes |
 | --- | --- | --- | --- |
-| Android | Real TikTok opens from Vaqtim and moves from For You to Inbox | Seen, works | For You shows for a moment while TikTok starts |
-| Android | A tap on TikTok's Home tab goes back to Inbox, with Vaqtim's note; Profile stays open | Seen, works | Friends and posting were not tried |
+| Android | Real TikTok opens from OwnMinute and moves from For You to Inbox | Seen, works | For You shows for a moment while TikTok starts |
+| Android | A tap on TikTok's Home tab goes back to Inbox, with OwnMinute's note; Profile stays open | Seen, works | Friends and posting were not tried |
 | Android | A work schedule blocks the real TikTok whole | Seen, works | |
-| Android | Real Instagram and YouTube open from Vaqtim; YouTube's Shorts button is covered | Seen, works | |
+| Android | Real Instagram and YouTube open from OwnMinute; YouTube's Shorts button is covered | Seen, works | |
 | iPhone | Pro filter cards for the three apps; saved choices come back after signing in | Seen, works | English only |
 | iPhone | YouTube: Search only, comments and recommendations hidden, session clock, sleep timer choices | Seen, works | Neither timer was left to run out |
 

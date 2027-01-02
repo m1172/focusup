@@ -58,7 +58,7 @@ describe('Instagram Clean Mode entitlement', () => {
     expect(useAppStore.getState().apps.instagram).toEqual({ enabled: true, filters: { reels: true, explore: true, sponsoredPosts: true } });
   });
 
-  it('blocks the short-video feed for apps not added to Vaqtim, and only that', () => {
+  it('blocks the short-video feed for apps not added to OwnMinute, and only that', () => {
     setPro(true);
     useAppStore.getState().setAppEnabled('instagram', false);
     expect(getEffectiveAppConfig('instagram')).toEqual({ enabled: false, blocking: true, filters: { reels: true } });

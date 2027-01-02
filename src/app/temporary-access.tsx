@@ -25,7 +25,7 @@ export default function TemporaryAccessScreen() {
   const isPro = useSubscriptionStore((s) => s.isPro);
   const [openedAt] = useState(() => Date.now());
   const hardModeApps = strict && strict.endsAt > openedAt ? (strict.protectedPlatforms ?? strict.appIds) : [];
-  // Any app Vaqtim blocks can take a break: the short-video apps, extra protected apps and Hard Mode's apps.
+  // Any app OwnMinute blocks can take a break: the short-video apps, extra protected apps and Hard Mode's apps.
   const choices = [...new Set<SocialAppId>([...shortVideoBlockedApps(apps), ...nativeApps, ...hardModeApps])];
   const [appId, setAppId] = useState<SocialAppId>(() => raw && choices.includes(raw as SocialAppId) ? raw as SocialAppId : choices[0] ?? 'instagram');
   const [minutes, setMinutes] = useState<number>(BREAK_MINUTES[0]);

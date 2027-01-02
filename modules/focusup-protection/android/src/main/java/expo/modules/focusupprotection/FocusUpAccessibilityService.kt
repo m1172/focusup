@@ -64,7 +64,7 @@ class FocusUpAccessibilityService : AccessibilityService() {
     if (platform == foregroundPlatform) checkFeed(force = false)
   }
   /**
-   * The notification shade or Vaqtim's own notice can take the "open app" away without the app saying it is back.
+   * The notification shade or OwnMinute's own notice can take the "open app" away without the app saying it is back.
    * If a protected app is the active window again, carry on with it.
    */
   private fun recoverForeground(expected: String?): Boolean {
@@ -120,7 +120,7 @@ class FocusUpAccessibilityService : AccessibilityService() {
   private fun forgetTabs() { tabBar = null; onMainScreen = false; barMissingSince = 0L; barUnreadable = false }
   /**
    * TikTok: while the Home tab (For You) is open, open the Inbox tab instead, so messages, posting, search, Friends and
-   * the profile stay usable. This one tap on a tab is the only thing Vaqtim ever taps in another app.
+   * the profile stay usable. This one tap on a tab is the only thing OwnMinute ever taps in another app.
    */
   private fun checkFeedTab(platform: String, now: Long) {
     val root = rootInActiveWindow ?: return
@@ -246,7 +246,7 @@ class FocusUpAccessibilityService : AccessibilityService() {
   }
   /**
    * The "Reels are closed" notice, drawn by the service itself for a few seconds.
-   * A Toast is not enough: Android drops it while notifications are off for Vaqtim.
+   * A Toast is not enough: Android drops it while notifications are off for OwnMinute.
    * It takes no touches and no focus, so the app underneath keeps working.
    */
   private fun showNotice(text: String) {

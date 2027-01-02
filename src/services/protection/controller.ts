@@ -31,13 +31,13 @@ export function reconcileProtection(requireNative = false): Promise<boolean> {
       void track({ type: 'PROTECTION_EVENT', event: 'temporary_access_completed', platform: ended.platform, durationMs: ended.endsAt - ended.startedAt, timestamp: ended.endsAt, eventId: ended.id + ':completed' });
     }
     const latest = useWellbeingStore.getState();
-    // Family rules (Vaqtim Family) are added on top of the personal plan; they never weaken it.
+    // Family rules (OwnMinute Family) are added on top of the personal plan; they never weaken it.
     const plan = applyFamilyToPlan(buildNativePlan({ baseline: latest.nativeApps, filterBlocked: shortVideoBlockedApps(app.apps), websites: blockedWebsites(app.apps), adultFilter: latest.adultFilter, uninstallProtection: latest.uninstallProtection, dailyLimits: latest.dailyLimits, routines: app.schedules, sleep: latest.sleep, strict: app.strictSession, temporary: latest.temporary, isPro: useSubscriptionStore.getState().isPro }), currentSupervisionRules());
     plan.locale = app.selectedLanguage;
     plan.liveActivity = PRO_ENABLED && latest.liveActivity;
     plan.utcOffsetMinutes = new Date().getTimezoneOffset();
     // Android works like the real app with Reels/Shorts taken out; schedules, sleep, limits, Hard Mode
-    // and the apps a parent blocks (Vaqtim Family) still close the whole app.
+    // and the apps a parent blocks (OwnMinute Family) still close the whole app.
     plan.feedsOnly = feedOnlyApps(plan.baseline, Platform.OS === 'android', familyBlockedApps(currentSupervisionRules()));
     plan.feedScreens = Platform.OS === 'android' ? androidFeedScreens() : {};
     plan.feedButtons = Platform.OS === 'android' ? androidFeedButtons() : {};
@@ -120,7 +120,7 @@ export async function startPostMode(platform: SocialAppId, requested?: number): 
   if (previous) recordCompletion(previous);
 }
 /**
- * Vaqtim Together (free): opens one blocked app for a day. The phone blocks it again by itself, also when Vaqtim is
+ * OwnMinute Together (free): opens one blocked app for a day. The phone blocks it again by itself, also when OwnMinute is
  * closed. The group hears about it from services/together/sync.ts, only after this worked.
  */
 export async function startGroupBreak(platform: SocialAppId): Promise<TemporaryAccess> {

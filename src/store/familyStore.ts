@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { isBirthDate, isFamilyPolicy, type FamilyPolicy, type SupervisionRules } from '../services/family/policy';
 
 /**
- * This phone's place in Vaqtim Family. `pending`: the child entered a code and the first check-in has not finished yet.
+ * This phone's place in OwnMinute Family. `pending`: the child entered a code and the first check-in has not finished yet.
  * `child`: supervised. The device secret itself is in SecureStore (services/family/deviceSync.ts), never here.
  */
 export type FamilyRole = 'none' | 'pending' | 'child';

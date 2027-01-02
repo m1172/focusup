@@ -5,14 +5,14 @@ import { currentSupervisionRules } from '../../store/familyStore';
 import { familySingleAccount } from '../family/resolver';
 
 /**
- * Vaqtim's Instagram account switcher. Instagram's website keeps one sign-in at a time, so each account's
+ * OwnMinute's Instagram account switcher. Instagram's website keeps one sign-in at a time, so each account's
  * sign-in cookies are saved in the secure store and swapped back in when the user switches.
  */
 export const MAX_INSTAGRAM_ACCOUNTS = 10;
 export const INSTAGRAM_HOME = 'https://www.instagram.com/';
 export const INSTAGRAM_LOGIN = 'https://www.instagram.com/accounts/login/';
 const DOMAIN = 'instagram.com';
-/** Vaqtim Family: the parent allowed one account, so nothing here adds or switches to another. */
+/** OwnMinute Family: the parent allowed one account, so nothing here adds or switches to another. */
 export const instagramAccountsLocked = () => familySingleAccount(currentSupervisionRules());
 /** Some iOS versions refuse keychain values above about 2 KB, so a saved sign-in is split into pieces. */
 const CHUNK = 1800;

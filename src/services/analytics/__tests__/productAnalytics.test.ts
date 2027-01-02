@@ -164,7 +164,7 @@ test('replay pauses while a social page fills the screen and resumes after, with
   expect(mockClient.startSessionRecording).not.toHaveBeenCalled();
 });
 
-test('Vaqtim Family: a supervised or not-yet-known phone never starts PostHog, and pairing stops a running one', async () => {
+test('OwnMinute Family: a supervised or not-yet-known phone never starts PostHog, and pairing stops a running one', async () => {
   let role: 'personal' | 'supervised' | 'unknown' = 'unknown';
   analytics.setAnalyticsRoleGate(() => role);
   await analytics.initializeProductAnalytics();

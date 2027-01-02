@@ -29,7 +29,7 @@ function activeFromPath(path: string): TabKey {
 }
 
 /** Floating 58px tab bar from the design (each tab fills an equal share of the bar, so a tap anywhere near an icon counts): 22px radius, 16px side inset. The surface is solid, so page text never shows through the labels. */
-/** The friends' tab (Vaqtim Together) and the parent's Children tab (Vaqtim Family) show only on phones that can use them, the same on every screen that draws the bar. */
+/** The friends' tab (OwnMinute Together) and the parent's Children tab (OwnMinute Family) show only on phones that can use them, the same on every screen that draws the bar. */
 export function BottomNavigation({ active, onSelect }: { active?: TabKey; onSelect?: (key: TabKey) => void }) {
   const c = useAppTheme(); const insets = useSafeAreaInsets(); const { t } = useTranslation();
   const pathname = usePathname();

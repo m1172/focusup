@@ -1,6 +1,6 @@
-# Vaqtim website
+# OwnMinute website
 
-React website for Vaqtim (https://vaqtim.pages.dev), built with Next.js 16 (App Router, static export), Motion for animation and Lenis for smooth scrolling. It is a separate project from the mobile app, with its own `package.json`.
+React website for OwnMinute (https://ownminute.app), built with Next.js 16 (App Router, static export), Motion for animation and Lenis for smooth scrolling. It is a separate project from the mobile app, with its own `package.json`.
 
 | Path | Page |
 | --- | --- |
@@ -15,7 +15,7 @@ Short links `/privacy/`, `/terms/`, `/support/` and `/delete-account/` redirect 
 
 **`/app`** is the link to share: iPhone and iPad open the App Store app, Android opens the Google Play app, and computers land on the home page's download section (`#download`). If a store app can't open (some in-app browsers block it), the page falls back to the store's web page and shows an "Open in …" button. It is a Cloudflare Pages Function (`functions/app/index.ts`), so it only works on Cloudflare (or `npx wrangler pages dev out`), not with `npm run preview`.
 
-**`/g/CODE`** is an invite to a group in Vaqtim Together. It shows the code with "Open Vaqtim" (`focusup://together/join?code=…`) and the store link, and opens nothing by itself, because iPhone shows an error when the app is missing. A wrong code goes to the home page. The function is `functions/g/[code].ts`, the page is `src/content/invite.ts`, and its tests are in the app (`src/features/together/__tests__/entry.test.ts`). To see it locally: `npm run build && npx wrangler pages dev out`.
+**`/g/CODE`** is an invite to a group in OwnMinute Together. It shows the code with "Open OwnMinute" (`focusup://together/join?code=…`) and the store link, and opens nothing by itself, because iPhone shows an error when the app is missing. A wrong code goes to the home page. The function is `functions/g/[code].ts`, the page is `src/content/invite.ts`, and its tests are in the app (`src/features/together/__tests__/entry.test.ts`). To see it locally: `npm run build && npx wrangler pages dev out`.
 
 ## Where things are
 
@@ -45,20 +45,20 @@ Then replace the button icons with Apple's and Google's official store badges, a
 
 ## Go live
 
-1. **Buy the domain:** `vaqtim.com` (and `vaqtim.app`) at Cloudflare Registrar or Namecheap. `vaqtim.uz` is already taken.
-2. **Host on Cloudflare Pages (free):** connect the repository, set root directory `website`, build command `npm run build` and output directory `out`. Add `vaqtim.com` and `www.vaqtim.com` as custom domains, then change `SITE_URL` in `src/content/site.ts` and the canonical link in `public/index.html`, which use `vaqtim.pages.dev` until then.
-3. **Email:** the site's support address is `vaqtim.app@gmail.com` (`SUPPORT_EMAIL` in `src/content/site.ts`). To use `support@vaqtim.com` later, turn on Cloudflare Email Routing to forward it, then change `SUPPORT_EMAIL`.
+1. **Domain:** `ownminute.app` is bought at Porkbun; its nameservers point to Cloudflare.
+2. **Host on Cloudflare Pages (free):** connect the repository, set root directory `website`, build command `npm run build` and output directory `out`. Add `ownminute.app` and `www.ownminute.app` as custom domains. `SITE_URL` in `src/content/site.ts` and the canonical link in `public/index.html` already use it. Keep `vaqtim.pages.dev` online: installed builds still use it.
+3. **Email:** the site's support address is `vaqtim.app@gmail.com` (`SUPPORT_EMAIL` in `src/content/site.ts`). To use `support@ownminute.app` later, turn on Cloudflare Email Routing to forward it, then change `SUPPORT_EMAIL`.
 4. **Point the app at the site** in `.env` and the EAS production environment:
-   - `EXPO_PUBLIC_PRIVACY_POLICY_URL=https://vaqtim.pages.dev/privacy/`
-   - `EXPO_PUBLIC_TERMS_URL=https://vaqtim.pages.dev/terms/`
+   - `EXPO_PUBLIC_PRIVACY_POLICY_URL=https://ownminute.app/privacy/`
+   - `EXPO_PUBLIC_TERMS_URL=https://ownminute.app/terms/`
    - `EXPO_PUBLIC_SUPPORT_EMAIL=vaqtim.app@gmail.com`
-5. **Store listings:** the same Privacy Policy URL in App Store Connect and Google Play, and `https://vaqtim.pages.dev/delete-account/` as Google Play's account deletion URL.
-6. **Sign-in prompt:** iOS shows "wants to use vrmfrhvzvjrktiosptdp.supabase.co to Sign In". A Supabase custom domain such as `auth.vaqtim.com` (paid Supabase add-on) shows your own domain instead.
+5. **Store listings:** the same Privacy Policy URL in App Store Connect and Google Play, and `https://ownminute.app/delete-account/` as Google Play's account deletion URL.
+6. **Sign-in prompt:** iOS shows "wants to use vrmfrhvzvjrktiosptdp.supabase.co to Sign In". A Supabase custom domain such as `auth.ownminute.app` (paid Supabase add-on) shows your own domain instead.
 
 ## Before publishing the legal pages
 
 `src/content/legal.ts` was drafted from how the app works in October 2026, not by a lawyer:
 
-- Add the legal name and address of the company or person running Vaqtim.
+- Add the legal name and address of the company or person running OwnMinute.
 - Have a lawyer check it, especially Uzbekistan's personal data law (local storage of citizens' data), and children's privacy rules if you ever target users under 16.
 - Keep it in sync with the app: update it before adding a new data flow or provider.

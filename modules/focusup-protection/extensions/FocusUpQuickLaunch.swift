@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-// Home Screen quick launch: opens Vaqtim's clean Instagram, YouTube or TikTok. Taps go through the app's
+// Home Screen quick launch: opens OwnMinute's clean Instagram, YouTube or TikTok. Taps go through the app's
 // normal checks (sign-in, age, family rules, downtime, limits), so the widget can't open anything the app wouldn't.
 // It shows no names, usage or other personal data.
 
@@ -137,7 +137,7 @@ struct QuickLaunchView: View {
         if family == .systemSmall { tile } else { Link(destination: URL(string: "focusup://browser/\(app.id)")!) { tile } }
       }
     }
-    // A small widget has one tap target, so it opens Vaqtim itself.
+    // A small widget has one tap target, so it opens OwnMinute itself.
     if #available(iOSApplicationExtension 17.0, *) {
       // The system adds the outer margins from iOS 17.
       content.padding(family == .systemSmall ? 0 : 14).containerBackground(.fill.tertiary, for: .widget).widgetURL(family == .systemSmall ? URL(string: "focusup://") : nil)
@@ -150,7 +150,7 @@ struct QuickLaunchView: View {
 @main struct FocusUpQuickLaunch: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "FocusUpQuickLaunch", provider: QuickLaunchProvider()) { _ in QuickLaunchView() }
-      .configurationDisplayName("Vaqtim")
+      .configurationDisplayName("OwnMinute")
       .description(Text("quickLaunchDescription", tableName: nil, bundle: .main, comment: "Widget picker description"))
       .supportedFamilies([.systemSmall, .systemMedium])
   }

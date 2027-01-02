@@ -122,7 +122,7 @@ describe('Instagram Messages route', () => {
   });
 });
 
-describe('supervised navigation (Vaqtim Family)', () => {
+describe('supervised navigation (OwnMinute Family)', () => {
   const supervised = (platform: 'instagram' | 'youtube' | 'tiktok', url: string, top = true) => classifySocialBrowserNavigation(platform, url, top, true);
   it('never hands outside links to another browser or app', () => {
     expect(supervised('instagram', 'https://example.com/')).toBe('reject');

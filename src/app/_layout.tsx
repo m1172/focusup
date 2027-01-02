@@ -94,7 +94,7 @@ export default function RootLayout() {
   });
   useEffect(() => {
     if (!hydrated) return;
-    // Before anything can start analytics: a supervised phone (Vaqtim Family) never sends any.
+    // Before anything can start analytics: a supervised phone (OwnMinute Family) never sends any.
     const stopAnalyticsGate = startFamilyAnalyticsGate();
     void loadBrowserUserAgent();
     void initializeLocalAnalytics().then(() => restoreInterruptedSession());
@@ -168,7 +168,7 @@ export default function RootLayout() {
       <Stack.Screen name="auth/sign-in" /><Stack.Screen name="auth/sign-up" />
     </Stack.Protected>
     <Stack.Screen name="auth/callback" />
-    {/* Vaqtim Family, child's phone: entering the parent's code needs no account. */}
+    {/* OwnMinute Family, child's phone: entering the parent's code needs no account. */}
     <Stack.Protected guard={familyRole === 'pending' || (FAMILY_ENABLED && familyRole === 'none' && !account.user)} redirectTo={familyRole === 'child' ? 'family/supervised' : 'start'}>
       <Stack.Screen name="family/connect" />
     </Stack.Protected>
@@ -179,7 +179,7 @@ export default function RootLayout() {
     </Stack.Protected>
     <Stack.Protected guard={appAllowed} redirectTo="start">
       <Stack.Screen name="(tabs)" />
-      {/* The last onboarding step. It opens on Home once the account exists, so a blocked app never leaves someone without Vaqtim. */}
+      {/* The last onboarding step. It opens on Home once the account exists, so a blocked app never leaves someone without OwnMinute. */}
       <Stack.Screen name="onboarding/protect" options={{ gestureEnabled: false }} />
       <Stack.Screen name="app-settings/[appId]" />
       {/* The page is drawn by BrowserLayer above the stack, so this route must not be a native modal, which would cover it. */}
@@ -197,11 +197,11 @@ export default function RootLayout() {
       <Stack.Protected guard={familyRole === 'child'} redirectTo="(tabs)">
         <Stack.Screen name="family/supervised" />
       </Stack.Protected>
-      {/* Vaqtim Family, parent's phone. */}
+      {/* OwnMinute Family, parent's phone. */}
       <Stack.Protected guard={FAMILY_ENABLED && Boolean(account.user) && familyRole === 'none'} redirectTo="(tabs)">
         <Stack.Screen name="family/index" /><Stack.Screen name="family/add-child" /><Stack.Screen name="family/child/[childId]" /><Stack.Screen name="family/pair/[childId]" />
       </Stack.Protected>
-      {/* Vaqtim Together: groups of friends. A phone a parent supervises has none. */}
+      {/* OwnMinute Together: groups of friends. A phone a parent supervises has none. */}
       <Stack.Protected guard={TOGETHER_ENABLED && Boolean(account.user) && isBackendConfigured() && familyRole === 'none'} redirectTo="(tabs)">
         <Stack.Screen name="onboarding/together" /><Stack.Screen name="together/break" /><Stack.Screen name="together/create" /><Stack.Screen name="together/join" /><Stack.Screen name="together/rules" />
       </Stack.Protected>

@@ -53,7 +53,7 @@ export function createBackendClient(options: Options) {
       return decoded as T;
     } catch (error) {
       if (error instanceof BackendError) throw error;
-      throw new BackendError(0, 'NETWORK_ERROR', 'Unable to reach Vaqtim. Please try again.');
+      throw new BackendError(0, 'NETWORK_ERROR', 'Unable to reach OwnMinute. Please try again.');
     } finally { clearTimeout(timer); }
   }
 
@@ -84,7 +84,7 @@ export function createBackendClient(options: Options) {
     removeSupportPushToken: (token: string) => request<void>('/v1/support/push-token', 'DELETE', { token }),
     getSubscription: () => request<SubscriptionStatus>('/v1/me/subscription'),
     refreshSubscription: () => request<SubscriptionStatus>('/v1/me/subscription/refresh', 'POST'),
-    // Vaqtim Family, parent side. Making a pairing code, removal and deletion need a recent sign-in (REAUTH_REQUIRED).
+    // OwnMinute Family, parent side. Making a pairing code, removal and deletion need a recent sign-in (REAUTH_REQUIRED).
     getFamily: () => request<FamilyOverview>('/v1/family'),
     setUpFamily: (country: string, consentVersion: string) => request<FamilyOverview>('/v1/family', 'POST', { country, consentVersion }),
     deleteFamily: () => request<{ deleted: boolean }>('/v1/family', 'DELETE'),
@@ -93,12 +93,12 @@ export function createBackendClient(options: Options) {
     removeFamilyChild: (childId: string) => request<{ state: 'pending' | 'removed' }>(`/v1/family/children/${encodeURIComponent(childId)}`, 'DELETE'),
     startFamilyPairing: (childId: string) => request<{ code: string; expiresAt: string }>(`/v1/family/children/${encodeURIComponent(childId)}/pairing`, 'POST'),
     cancelFamilyPairing: (childId: string) => request<{ ok: boolean }>(`/v1/family/children/${encodeURIComponent(childId)}/pairing`, 'DELETE'),
-    // Vaqtim Family, child phone. Claiming needs no account; the others send `Device <secret>` (getAuthorization).
+    // OwnMinute Family, child phone. Claiming needs no account; the others send `Device <secret>` (getAuthorization).
     claimFamilyPairing: (code: string, platform: 'ios' | 'android', name: string) => request<FamilyClaim>('/v1/family/device/claim', 'POST', { code, platform, name }, false),
     syncFamilyDevice: (body: FamilyDeviceSyncRequest) => request<FamilyDeviceSync>('/v1/family/device/sync', 'POST', body),
     releaseFamilyDevice: () => request<{ ok: boolean }>('/v1/family/device/release', 'POST'),
     endFamilySupervision: () => request<{ state: 'released' }>('/v1/family/device/end-supervision', 'POST'),
-    // Vaqtim Together (backend/src/together.ts).
+    // OwnMinute Together (backend/src/together.ts).
     getTogether: (after = 0) => request<TogetherView>(`/v1/together?after=${Math.max(0, Math.floor(after))}`),
     getOlderTogether: (before: number) => request<{ messages: TogetherMessage[]; more: boolean }>(`/v1/together/messages?before=${Math.max(0, Math.floor(before))}`),
     createTogether: (body: CreateTogetherBody) => request<TogetherView>('/v1/together', 'POST', body),

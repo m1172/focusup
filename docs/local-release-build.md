@@ -49,7 +49,7 @@ If `pod install` fails with `Encoding::CompatibilityError`, add `export LANG=en_
 
 1. Google Cloud Console: create a service account in any project, then **Keys › Add key › JSON** and download it.
 2. Play Console › **Users and permissions › Invite new users**: invite the service account's email with
-   **Release apps to testing tracks** (and **Release to production** if you want that later) for Vaqtim.
+   **Release apps to testing tracks** (and **Release to production** if you want that later) for OwnMinute.
 3. Save the JSON as `keys/google-play-service-account.json` in this repository folder. `/keys/` is
    git-ignored; never commit it. `eas.json` (`submit.production.android.serviceAccountKeyPath`) points there.
 
@@ -63,7 +63,7 @@ It is git-ignored; copy `.env.production.example` on a new machine. Only public 
 | --- | --- |
 | `EXPO_PUBLIC_APP_ENV` | `production` |
 | `EXPO_PUBLIC_API_URL` | the Supabase `focusup-api` function |
-| `EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_POLICY_URL` | `https://vaqtim.pages.dev/terms/` and `/privacy/` (switch to vaqtim.com once the domain is connected) |
+| `EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_POLICY_URL` | `https://ownminute.app/terms/` and `/privacy/` (check that the domain opens before building) |
 | `EXPO_PUBLIC_REVENUECAT_*` | only needed when `PRO_ENABLED` is true |
 
 ## iOS (App Store / TestFlight)
@@ -72,7 +72,7 @@ Team `GH6PP8FUU8` is set in `app.json` (`ios.appleTeamId`); Xcode manages certif
 Sign in to that Apple account once in **Xcode › Settings › Accounts**.
 
 ```sh
-npm run build:ios     # archives to build/Vaqtim.xcarchive
+npm run build:ios     # archives to build/OwnMinute.xcarchive
 npm run upload:ios    # signs for the App Store and uploads to App Store Connect
 ```
 
@@ -96,7 +96,7 @@ Xcode creates the distribution profiles with `-allowProvisioningUpdates`.
    export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
    export ANDROID_HOME="$HOME/Library/Android/sdk"
    ```
-2. Get the upload key. Play already knows Vaqtim's upload key: the one EAS created for the first cloud build
+2. Get the upload key. Play already knows OwnMinute's upload key: the one EAS created for the first cloud build
    (SHA1 `16:F4:B9:77:54:C1:F2:CA:30:39:62:62:46:FA:A0:37:45:3E:CE:6D`). A key made with `keytool` is
    rejected. Download it with `npx eas-cli@latest credentials -p android` → **credentials.json:
    Upload/Download** → **Download credentials from EAS to credentials.json**. That writes `credentials.json`
@@ -137,7 +137,7 @@ and Usage access explanation: answers are in [launch/google-play.md](launch/goog
 Most Instagram, YouTube and TikTok fixes don't need a new App Store or Google Play build.
 
 **1. Remote rules (minutes, no app change).** The app downloads [`website/public/blocker-config.json`](../website/public/blocker-config.json)
-(served at `https://vaqtim.pages.dev/blocker-config.json`, re-checked at most every 15 minutes). A rule can switch a
+(served at `https://ownminute.app/blocker-config.json`, re-checked at most every 15 minutes). A rule can switch a
 filter off, add CSS selectors of things to hide, and add feed pages to block, for `instagram`, `youtube` and `tiktok`.
 The app rejects anything else ([remoteBlockerConfig.ts](../src/services/remote-config/remoteBlockerConfig.ts)). Edit the
 file, raise that platform's `version`, then `cd website && npm run deploy`. Example:

@@ -31,7 +31,7 @@ export function appLink(store: Store): { app: string; web: string } {
 }
 
 const page = (script: string, links: string) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vaqtim</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.png">
+<title>OwnMinute</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.png">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#F7F7FC;color:#55536B;text-align:center}a{display:inline-block;color:#fff;background:#5B4FE9;border-radius:14px;padding:14px 22px;margin:6px;font-weight:700;text-decoration:none}</style>
 </head><body><p>${links}</p><script>${script}</script></body></html>`;
 

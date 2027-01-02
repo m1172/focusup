@@ -21,7 +21,7 @@ import type { CreateTogetherBody, JoinTogetherBody, TogetherView } from './types
 
 /**
  * Keeps this phone and the group in step. The phone always acts first and tells the group afterwards, so nothing here
- * can keep someone from using Vaqtim: requests that fail wait in the outbox, and a refresh that fails keeps the last answer.
+ * can keep someone from using OwnMinute: requests that fail wait in the outbox, and a refresh that fails keeps the last answer.
  */
 const HOUR = 3_600_000;
 const FOREGROUND_AGE = 15_000;

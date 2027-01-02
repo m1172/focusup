@@ -1,9 +1,9 @@
 import type { TogetherGroup, TogetherMessage, TogetherView } from './types';
 
-/** Pure rules of Vaqtim Together. `now` is always the server's clock: phone time plus `clockOffset` in togetherStore. */
+/** Pure rules of OwnMinute Together. `now` is always the server's clock: phone time plus `clockOffset` in togetherStore. */
 export const CHALLENGE_DAYS = 14;
 const DAY = 86_400_000;
-const SITE = 'vaqtim.pages.dev';
+const SITE = 'ownminute.app';
 
 export type TogetherPhase = 'gathering' | 'starting' | 'active' | 'finished' | 'closed';
 /** `starting`: the start time passed, but only the server knows whether enough people joined. */
@@ -31,9 +31,9 @@ export function startDate(dayOffset: number, time: string, now: Date): Date {
 /** Codes have no look-alikes (no I, L, O, 0, 1), the same as backend/src/family.ts. */
 const CODE = /^[A-HJKMNP-Z2-9]{8}$/;
 const clean = (value: string) => { const code = value.toUpperCase().replace(/[\s-]/g, ''); return CODE.test(code) ? code : null; };
-/** The invite code in what someone typed, pasted or opened: the code itself, our invite page or the app link. */
+/** The invite code in what someone typed, pasted or opened: the code itself, our invite page (also at its old address) or the app link. */
 export function inviteCode(text: string): string | null {
-  const page = /(?:^|[\s/])vaqtim\.pages\.dev\/g\/([A-Za-z0-9-]+)/i.exec(text);
+  const page = /(?:^|[\s/])(?:(?:www\.)?ownminute\.app|vaqtim\.pages\.dev)\/g\/([A-Za-z0-9-]+)/i.exec(text);
   if (page) return clean(page[1]!);
   const link = /focusup:\/\/\/?together\/join\?(?:[^\s#]*&)?code=([A-Za-z0-9-]+)/i.exec(text);
   return clean(link ? link[1]! : text);

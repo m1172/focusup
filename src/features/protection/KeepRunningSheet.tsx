@@ -11,7 +11,7 @@ import { GuideSteps } from './GuideSteps';
 let shown = false;
 
 /**
- * Android setup: right after an app is added, one step that keeps the phone from closing Vaqtim to save battery.
+ * Android setup: right after an app is added, one step that keeps the phone from closing OwnMinute to save battery.
  * Call `offer()` after a successful add and render `sheet` once.
  */
 export function useKeepRunningStep() {

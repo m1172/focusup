@@ -15,7 +15,7 @@ type WellbeingState = {
   liveActivity: boolean;
   /** iOS: Apple's adult-website filter (Pro). */
   adultFilter: boolean;
-  /** iOS: Vaqtim cannot be deleted while this is on (Pro). */
+  /** iOS: OwnMinute cannot be deleted while this is on (Pro). */
   uninstallProtection: boolean;
   /** Shows the clean browser in black and white (Pro). */
   grayscale: boolean;

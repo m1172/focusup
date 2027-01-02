@@ -2,6 +2,6 @@
   "ios": {
     "NSCameraUsageDescription": "Erlaube der Social-Media-Website, deine Kamera zu verwenden, wenn du etwas aufnehmen oder hochladen möchtest.",
     "NSMicrophoneUsageDescription": "Erlaube der Social-Media-Website, Ton aufzunehmen, wenn du eine Video- oder Sprachfunktion verwendest.",
-    "NSPhotoLibraryUsageDescription": "Wähle Fotos oder Videos aus, die direkt auf die Social-Media-Website hochgeladen werden. Vaqtim lädt sie nicht auf einen eigenen Server."
+    "NSPhotoLibraryUsageDescription": "Wähle Fotos oder Videos aus, die direkt auf die Social-Media-Website hochgeladen werden. OwnMinute lädt sie nicht auf einen eigenen Server."
   }
 }

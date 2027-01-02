@@ -51,7 +51,7 @@ describe('Instagram page script', () => {
     expect(messages()).toContainEqual({ type: 'NAV_BAR', platform: 'instagram', visible: true });
   });
 
-  it('opens Vaqtim’s switcher from the username menu instead of Instagram’s', () => {
+  it('opens OwnMinute’s switcher from the username menu instead of Instagram’s', () => {
     const header = '<div role="button" id="menu"><span>me.person</span><svg aria-label="Down chevron icon"><title>Down chevron icon</title></svg></div>';
     open(header + tabBar(), 'https://www.instagram.com/me.person/');
     const instagramMenu = jest.fn();

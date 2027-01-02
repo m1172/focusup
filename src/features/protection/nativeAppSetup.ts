@@ -145,7 +145,7 @@ export function needsAccessFirst<T extends SocialAppId>(status: NativeProtection
 
 /**
  * Adds several apps after one explanation. Android's one permission covers them all, so they are added together.
- * iOS asks for Screen Time once and then opens Apple's list for each app: Vaqtim cannot see which app was ticked,
+ * iOS asks for Screen Time once and then opens Apple's list for each app: OwnMinute cannot see which app was ticked,
  * only which question it answered. An app left out of the list does not stop the others.
  * `pause` lets Apple's list close first; nothing can open over a closing one.
  */

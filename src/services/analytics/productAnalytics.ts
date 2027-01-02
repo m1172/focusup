@@ -22,7 +22,7 @@ let consentRevision = 0;
 const listeners = new Set<() => void>();
 
 /**
- * Vaqtim Family: no analytics or session replay on a child's phone, nor before this phone's role is known.
+ * OwnMinute Family: no analytics or session replay on a child's phone, nor before this phone's role is known.
  * The gate is set at launch (services/family/analyticsGate.ts); until then everything is allowed, as in tests.
  */
 export type AnalyticsRole = 'personal' | 'supervised' | 'unknown';

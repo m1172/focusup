@@ -1,8 +1,8 @@
 <resources>
-  <string name="focusup_protection_label">Vaqtim koruması</string>
-  <string name="focusup_accessibility_description">İzninle Vaqtim, seçtiğin uygulamalarda koruma ekranı göstermek için hangi uygulamanın açık olduğunu kontrol eder. Instagram ve YouTube’da Reels ve Shorts ekranlarını ekran öğelerinin kimliklerinden bulur, biri açıldığında geri döner ve alt çubuktaki Reels veya Shorts düğmesini kapatır; uygulamanın geri kalanı çalışmaya devam eder. TikTok’ta alttaki sekme çubuğunu şeklinden bulur ve Sizin İçin sekmesi açıkken Gelen Kutusu sekmesini açar. Mesajları, şifreleri, yazılan metni, görselleri veya ekrandaki diğer içerikleri okumaz ve hiçbir şey telefonundan çıkmaz. Bu hizmeti istediğin zaman Android erişilebilirlik ayarlarından kapatabilirsin.</string>
-  <string name="focusup_quick_description">Sade Instagram, YouTube ve TikTok’u Vaqtim’de aç.</string>
-  <string name="focusup_quick_instagram">Instagram uygulamasını Vaqtim’de aç</string>
-  <string name="focusup_quick_youtube">YouTube uygulamasını Vaqtim’de aç</string>
-  <string name="focusup_quick_tiktok">TikTok uygulamasını Vaqtim’de aç</string>
+  <string name="focusup_protection_label">OwnMinute koruması</string>
+  <string name="focusup_accessibility_description">İzninle OwnMinute, seçtiğin uygulamalarda koruma ekranı göstermek için hangi uygulamanın açık olduğunu kontrol eder. Instagram ve YouTube’da Reels ve Shorts ekranlarını ekran öğelerinin kimliklerinden bulur, biri açıldığında geri döner ve alt çubuktaki Reels veya Shorts düğmesini kapatır; uygulamanın geri kalanı çalışmaya devam eder. TikTok’ta alttaki sekme çubuğunu şeklinden bulur ve Sizin İçin sekmesi açıkken Gelen Kutusu sekmesini açar. Mesajları, şifreleri, yazılan metni, görselleri veya ekrandaki diğer içerikleri okumaz ve hiçbir şey telefonundan çıkmaz. Bu hizmeti istediğin zaman Android erişilebilirlik ayarlarından kapatabilirsin.</string>
+  <string name="focusup_quick_description">Sade Instagram, YouTube ve TikTok’u OwnMinute’te aç.</string>
+  <string name="focusup_quick_instagram">Instagram uygulamasını OwnMinute’te aç</string>
+  <string name="focusup_quick_youtube">YouTube uygulamasını OwnMinute’te aç</string>
+  <string name="focusup_quick_tiktok">TikTok uygulamasını OwnMinute’te aç</string>
 </resources>

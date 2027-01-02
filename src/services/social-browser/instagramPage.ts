@@ -3,7 +3,7 @@
  * - ACCOUNT: the signed-in username and profile picture, read from the profile tab, for the account switcher.
  * - NAV_BAR: whether Instagram shows its own bottom tab bar (it hides it on the Messages list).
  * - POSTS_SEEN: home-feed posts that were at least half on screen, each counted once, for the session strip.
- * - OPEN_ACCOUNTS: a tap on the username menu, when Vaqtim's own switcher should open instead of Instagram's.
+ * - OPEN_ACCOUNTS: a tap on the username menu, when OwnMinute's own switcher should open instead of Instagram's.
  */
 export function createInstagramPageScript(accountSwitcher: boolean): string {
   return String.raw`(function() {
@@ -89,7 +89,7 @@ export function createInstagramPageScript(accountSwitcher: boolean): string {
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
 
     // The username at the top of the profile and Messages pages opens Instagram's switcher, which only offers
-    // a new sign-in. Vaqtim keeps each account's own sign-in, so its switcher opens instead.
+    // a new sign-in. OwnMinute keeps each account's own sign-in, so its switcher opens instead.
     document.addEventListener('click', function(event) {
       var account = state.account;
       if (!state.switcher || !account) return;

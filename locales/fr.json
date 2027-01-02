@@ -2,6 +2,6 @@
   "ios": {
     "NSCameraUsageDescription": "Autorisez le site social à utiliser votre appareil photo lorsque vous choisissez de prendre ou d’envoyer un média.",
     "NSMicrophoneUsageDescription": "Autorisez le site social à enregistrer le son lorsque vous choisissez une fonction vidéo ou vocale.",
-    "NSPhotoLibraryUsageDescription": "Choisissez des photos ou des vidéos à envoyer directement au site social. Vaqtim ne les envoie pas sur son propre serveur."
+    "NSPhotoLibraryUsageDescription": "Choisissez des photos ou des vidéos à envoyer directement au site social. OwnMinute ne les envoie pas sur son propre serveur."
   }
 }

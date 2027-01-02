@@ -2,7 +2,7 @@ import { useAccountStore } from '../../../store/accountStore';
 import { useSubscriptionStore } from '../../../store/subscriptionStore';
 import type { SubscriptionStatus } from '../types';
 
-/** RevenueCat's SDK can fail (no network, no Google Play billing, a bad key). Vaqtim's server still knows the plan. */
+/** RevenueCat's SDK can fail (no network, no Google Play billing, a bad key). OwnMinute's server still knows the plan. */
 const mockPro: SubscriptionStatus = { tier: 'pro', store: 'android', productId: 'focusup_pro_monthly', expiresAt: new Date(Date.now() + 86_400_000).toISOString(), familyChildAllowance: 0 };
 const mockDown = { logIn: false, offerings: false, read: false };
 const mockFail = (code: string) => { throw Object.assign(new Error('RevenueCat is down.'), { code }); };

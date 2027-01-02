@@ -9,7 +9,7 @@ import { useInstagramAccountsStore } from '../../store/instagramAccountsStore';
 import { useFamilyStore } from '../../store/familyStore';
 import { canSwitchInstagramAccounts, instagramAccountsLocked, MAX_INSTAGRAM_ACCOUNTS, removeInstagramAccount } from '../../services/social-browser/instagramAccounts';
 
-/** Vaqtim's Instagram account switcher: each account keeps its own sign-in on this phone. */
+/** OwnMinute's Instagram account switcher: each account keeps its own sign-in on this phone. */
 export function InstagramAccountsSheet({ visible, onClose, onSwitch, onAdd, onManage }: {
   visible: boolean; onClose: () => void; onSwitch: (id: string) => void; onAdd: () => void; onManage: () => void;
 }) {
@@ -17,7 +17,7 @@ export function InstagramAccountsSheet({ visible, onClose, onSwitch, onAdd, onMa
   const c = useAppTheme();
   const allSlots = useInstagramAccountsStore((state) => state.slots);
   const activeId = useInstagramAccountsStore((state) => state.activeId);
-  // Vaqtim Family: with one account allowed, only the account in use shows and nothing can be added.
+  // OwnMinute Family: with one account allowed, only the account in use shows and nothing can be added.
   const oneOnly = useFamilyStore(() => instagramAccountsLocked());
   const slots = oneOnly ? allSlots.filter((slot) => slot.id === activeId) : allSlots;
   const [editing, setEditing] = useState(false);

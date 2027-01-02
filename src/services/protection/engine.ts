@@ -50,7 +50,7 @@ export function validateSleepPlan(value: unknown): value is SleepPlan {
   return total >= 15 && total < 1440 && sleep.weekdays.length > 0 && sleep.weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6) && sleep.apps.length > 0;
 }
 
-/** Vaqtim Together: a break the group sees opens one app for a day. */
+/** OwnMinute Together: a break the group sees opens one app for a day. */
 export const GROUP_BREAK_MINUTES = 1440;
 /** The longest each kind may run; saved breaks are checked against it too. */
 export function longestAccessMinutes(kind: TemporaryAccess['kind']): number {
@@ -63,7 +63,7 @@ export function createTemporaryAccess(platform: SocialAppId, minutes: number, mi
 }
 
 /**
- * Post mode: posting, sending videos and other things Vaqtim's browser can't do happen in the real app. It opens the
+ * Post mode: posting, sending videos and other things OwnMinute's browser can't do happen in the real app. It opens the
  * real app for a few minutes, a few times a day, for everyone (free). Strict routines still win.
  */
 export const POST_MODE_MINUTES = 10;

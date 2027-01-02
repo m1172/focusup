@@ -1,4 +1,4 @@
-/* Vaqtim website. Colours match the app (src/theme in the app). Animations only move transform/opacity. */
+/* OwnMinute website. Colours match the app (src/theme in the app). Animations only move transform/opacity. */
 :root {
   --bg: #F7F7FC; --bg2: #EFEEFB; --card: #FFFFFF; --soft: #EEECFF; --text: #0F0E17; --text2: #55536B; --text3: #8B89A1;
   --accent: #5B4FE9; --accent2: #7A6DFF; --accent-ink: #4338CA; --mint: #6EF0C8; --mint-ink: #0F7A5A; --mint-soft: #E1FAF1;
@@ -215,7 +215,7 @@ h1, h2, h3 { margin: 0; font-weight: 800; color: var(--text); }
 .compare-row.head > span { border-top: 0; font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); }
 .compare-row.head > span + span { color: var(--mint-ink); }
 .compare .dot { margin-top: -2px; }
-/* Phones: each row shows the other tool, then Vaqtim, one under the other. */
+/* Phones: each row shows the other tool, then OwnMinute, one under the other. */
 @media (max-width: 640px) {
   .compare-row { grid-template-columns: 1fr; }
   .compare-row.head { display: none; }

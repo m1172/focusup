@@ -2,7 +2,7 @@ const { withAndroidManifest, createRunOncePlugin } = require('@expo/config-plugi
 
 // Google Play asks apps that let parents supervise a child's phone to declare
 // <meta-data android:name="android.app.isMonitoringTool" android:value="child_monitoring" />
-// in every release of the app (Play policy, "isMonitoringTool"). Vaqtim Family is that feature.
+// in every release of the app (Play policy, "isMonitoringTool"). OwnMinute Family is that feature.
 // Keep { "enabled": false } while Family is hidden (docs/family.md): declaring it changes how Play
 // reviews the app. Turn it on together with FAMILY_ENABLED in src/config/release.ts.
 const NAME = 'android.app.isMonitoringTool';

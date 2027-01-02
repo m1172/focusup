@@ -2,6 +2,6 @@
   "ios": {
     "NSCameraUsageDescription": "Medya çekmeyi veya yüklemeyi seçtiğinde sosyal sitenin kameranı kullanmasına izin ver.",
     "NSMicrophoneUsageDescription": "Bir video veya ses özelliği seçtiğinde sosyal sitenin ses kaydetmesine izin ver.",
-    "NSPhotoLibraryUsageDescription": "Doğrudan sosyal siteye yüklemek için fotoğraf veya video seç. Vaqtim bunları kendi sunucusuna yüklemez."
+    "NSPhotoLibraryUsageDescription": "Doğrudan sosyal siteye yüklemek için fotoğraf veya video seç. OwnMinute bunları kendi sunucusuna yüklemez."
   }
 }

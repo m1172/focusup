@@ -15,7 +15,7 @@ const brandIcons: Record<SocialAppId, string> = {
   linkedin: 'linkedin-in',
 };
 
-/** The apps Vaqtim offers wear their real app-icon colours, so people recognise them at a glance. */
+/** The apps OwnMinute offers wear their real app-icon colours, so people recognise them at a glance. */
 const ORIGINAL: Partial<Record<SocialAppId, { bg?: string; image?: string; ink: string }>> = {
   instagram: { image: 'radial-gradient(circle at 30% 107%, #FDF497 0%, #FDF497 5%, #FD5949 45%, #D6249F 60%, #285AEB 90%)', ink: '#FFFFFF' },
   youtube: { bg: '#FFFFFF', ink: '#FF0033' },

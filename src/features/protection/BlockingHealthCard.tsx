@@ -37,7 +37,7 @@ export function BlockingHealthCard() {
     return () => sub.remove();
   }, [refresh]);
 
-  // Only apps whose real app Vaqtim really blocked at some point (the switch is set after a successful block).
+  // Only apps whose real app OwnMinute really blocked at some point (the switch is set after a successful block).
   const wantedApps = (Object.keys(apps) as SocialAppId[]).filter((id) => apps[id]?.enabled && apps[id]?.blockNativeApp === true);
   const issue = blockingIssue({ android: Platform.OS === 'android', wantedApps, supported: status.supported, authorized: status.authorized, background });
   if (!issue) return null;

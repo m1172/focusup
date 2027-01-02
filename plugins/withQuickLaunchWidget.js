@@ -11,7 +11,7 @@ function withQuickLaunchWidget(config, { enabled = false } = {}) {
     if (!app) return mod;
     app.receiver = (app.receiver ?? []).filter((item) => item.$?.['android:name'] !== RECEIVER);
     if (enabled) app.receiver.push({
-      $: { 'android:name': RECEIVER, 'android:exported': 'true', 'android:label': 'Vaqtim' },
+      $: { 'android:name': RECEIVER, 'android:exported': 'true', 'android:label': 'OwnMinute' },
       'intent-filter': [{ action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }] }],
       'meta-data': [{ $: { 'android:name': 'android.appwidget.provider', 'android:resource': '@xml/focusup_quick_launch_info' } }],
     });

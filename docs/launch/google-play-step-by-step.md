@@ -2,16 +2,16 @@
 
 Follow this in order. Every field you will see is listed with exactly what to enter. Long texts (descriptions, declarations) are in [google-play.md](google-play.md); images are in [`store/google-play/`](../../store/google-play/).
 
-Until vaqtim.com is bought, use these links everywhere below:
+Use these links everywhere below. Check that https://ownminute.app opens first:
 
 | Link | Value |
 |---|---|
-| Website | `https://vaqtim.pages.dev` |
-| Privacy policy | `https://vaqtim.pages.dev/privacy/` |
-| Delete account | `https://vaqtim.pages.dev/delete-account/` |
-| Support email | your own Gmail for now (later `support@vaqtim.com`) |
+| Website | `https://ownminute.app` |
+| Privacy policy | `https://ownminute.app/privacy/` |
+| Delete account | `https://ownminute.app/delete-account/` |
+| Support email | your own Gmail for now (later `support@ownminute.app`) |
 
-When vaqtim.com is live, replace `vaqtim.pages.dev` with `vaqtim.com` in Store settings, Privacy policy and Data safety.
+The listing made before the rename used `vaqtim.pages.dev`. Change it to `ownminute.app` in Store settings, Privacy policy and Data safety.
 
 ---
 
@@ -21,7 +21,7 @@ When vaqtim.com is live, replace `vaqtim.pages.dev` with `vaqtim.com` in Store s
 
 | Field | Enter |
 |---|---|
-| App name | `Vaqtim: Block Reels & Shorts` |
+| App name | `OwnMinute: Block Reels, Shorts` |
 | Package name | `com.m1172.focusup` (must match the build; can never be changed) |
 | Default language | English (United States) – en-US |
 | App or game | App |
@@ -38,12 +38,12 @@ The Dashboard shows a list of tasks. Do them in this order. Each one opens a for
 
 ### 2.1 Set privacy policy
 **Policy → App content → Privacy policy**
-- Privacy policy URL: `https://vaqtim.pages.dev/privacy/`
+- Privacy policy URL: `https://ownminute.app/privacy/`
 
 ### 2.2 App access
 - Choose: **All or some functionality in my app is restricted**
 - Click **Add instructions**:
-  - Name: `Vaqtim demo account`
+  - Name: `OwnMinute demo account`
   - Username / email: the demo account email you create for reviewers
   - Password: its password
   - Any other information:
@@ -98,7 +98,7 @@ Click **Start**.
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** |
 | Which account creation methods does your app support? | **Username and password**, and **OAuth** (Apple, Google, Telegram) |
-| Delete account URL | `https://vaqtim.pages.dev/delete-account/` |
+| Delete account URL | `https://ownminute.app/delete-account/` |
 | Do you provide a way for users to request deletion of some data without deleting their account? | **Yes** (by email, as the privacy policy says) |
 
 **Step 3 – Data types.** Tick exactly these:
@@ -124,7 +124,7 @@ Leave everything else unticked (location, financial info, health, photos, audio,
 | Diagnostics | Collected, not shared | No | Optional | Analytics |
 | Device or other IDs | Collected, not shared | No | Required | App functionality, Analytics |
 
-"Shared" means sent to another company for its own use. Supabase, PostHog, Expo and Telegram only process data for Vaqtim, so it is **not shared**.
+"Shared" means sent to another company for its own use. Supabase, PostHog, Expo and Telegram only process data for OwnMinute, so it is **not shared**.
 
 **Step 5 – Preview:** check and **Submit**.
 
@@ -149,7 +149,7 @@ Leave everything else unticked (location, financial info, health, photos, audio,
 | Tags | Productivity; also any offered tag about digital wellbeing or focus (up to 5) |
 | Email address | your support email |
 | Phone number | optional, leave empty |
-| Website | `https://vaqtim.pages.dev` |
+| Website | `https://ownminute.app` |
 | External marketing | leave ticked |
 
 ### 2.13 Set up your store listing
@@ -157,7 +157,7 @@ Leave everything else unticked (location, financial info, health, photos, audio,
 
 | Field | Enter |
 |---|---|
-| App name | `Vaqtim: Block Reels & Shorts` |
+| App name | `OwnMinute: Block Reels, Shorts` |
 | Short description | `Instagram and YouTube without Reels and Shorts. Messages and friends stay.` |
 | Full description | copy the English block from [google-play.md](google-play.md#english) |
 | App icon (512 × 512) | `store/google-play/icon-512.png` |
@@ -183,11 +183,11 @@ Save.
 6. Release notes (en-US):
    ```
    <en-US>
-   First test build of Vaqtim.
+   First test build of OwnMinute.
    </en-US>
    ```
 7. **Next → Save → Go to overview → Send for review** (internal tests are usually available within minutes to a few hours).
-8. **Testers** tab → copy the **Join on the web** link, open it on your Android phone with the same Gmail, accept, then install Vaqtim from Google Play.
+8. **Testers** tab → copy the **Join on the web** link, open it on your Android phone with the same Gmail, accept, then install OwnMinute from Google Play.
 
 ### Accessibility declaration (appears after the upload)
 **Policy → App content → Sensitive app permissions → Accessibility API** (Play Console shows a task once it sees the Accessibility service in the bundle):
