@@ -26,7 +26,7 @@ const envSchema = z.object({
   // Telegram login on our own domain. All four are needed; without them Telegram uses Supabase's hosted OAuth.
   TELEGRAM_LOGIN_CLIENT_ID: z.string().regex(/^\d{1,20}$/).optional(),
   TELEGRAM_LOGIN_CLIENT_SECRET: z.string().min(16).max(512).optional(),
-  // Public site whose /telegram/callback forwards here (website/functions/telegram/callback.ts), e.g. https://vaqtim.pages.dev
+  // Public site whose /telegram/callback forwards here (website/functions/telegram/callback.ts), e.g. https://ownminute.app
   TELEGRAM_LOGIN_ORIGIN: z.url().optional(),
   // At least 32 random characters; encrypts the login state and the one-time code.
   TELEGRAM_LOGIN_KEY: z.string().min(32).max(512).optional(),

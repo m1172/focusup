@@ -11,7 +11,7 @@ Use these links everywhere below. Check that https://ownminute.app opens first:
 | Delete account | `https://ownminute.app/delete-account/` |
 | Support email | your own Gmail for now (later `support@ownminute.app`) |
 
-The listing made before the rename used `vaqtim.pages.dev`. Change it to `ownminute.app` in Store settings, Privacy policy and Data safety.
+The listing made before the rename used `vaqtim.pages.dev`. On 2 January 2027 the OwnMinute name, texts, pictures and privacy policy address were saved as a draft, not sent for review. Still to change to `ownminute.app`: the website and email in Store settings (that form publishes at once) and the links in Data safety.
 
 ---
 
