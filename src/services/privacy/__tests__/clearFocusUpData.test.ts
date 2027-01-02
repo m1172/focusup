@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
+import { clearInstagramAccounts } from '../../social-browser/instagramAccounts';
 import { clearFocusUpData } from '../clearFocusUpData';
 import { protectionBridge } from '../../protection/nativeBridge';
 import { forgetAccountSession } from '../../backend/accountSession';
 import { USAGE_HISTORY_KEY } from '../../device-usage/usageSnapshots';
 
+jest.mock('../../social-browser/instagramAccounts', () => ({ clearInstagramAccounts: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../backend/accountSession', () => ({ forgetAccountSession: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('expo-notifications', () => ({ getAllScheduledNotificationsAsync: jest.fn().mockResolvedValue([{ identifier: 'focusup-wellbeing:access', content: { data: {} } }, { identifier: 'store-other', content: { data: { kind: 'unrelated' } } }]), cancelScheduledNotificationAsync: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../protection/nativeBridge', () => ({ protectionBridge: { reset: jest.fn().mockResolvedValue(undefined), clearBrowserData: jest.fn().mockResolvedValue(true) } }));
@@ -22,6 +24,7 @@ it('clears FocusUp-owned storage and reminders while preserving unrelated data a
   const result = await clearFocusUpData();
   expect(result.browserDataCleared).toBe(true);
   expect(forgetAccountSession).toHaveBeenCalled();
+  expect(clearInstagramAccounts).toHaveBeenCalled();
   expect(protectionBridge.reset).toHaveBeenCalled();
   expect(await AsyncStorage.getItem('@focusup/local-analytics/events')).toBeNull();
   expect(await AsyncStorage.getItem(USAGE_HISTORY_KEY)).toBeNull();

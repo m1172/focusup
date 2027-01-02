@@ -318,17 +318,19 @@ export function Segmented<T extends string>({ options, value, onChange, height =
 /** Bottom sheet: 24px top radius, grabber, title, body and actions. */
 export function Sheet({ visible, onClose, title, message, children }: PropsWithChildren<{ visible: boolean; onClose: () => void; title: string; message?: string }>) {
   const c = useAppTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    {/* Some sheets hold a text field: lift the sheet above the keyboard. The two wrappers are not accessible, or a screen reader sees one block instead of the rows. */}
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><Pressable accessible={false} onPress={onClose} onAccessibilityEscape={onClose} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.4)' }}>
-      <Pressable accessible={false} onPress={(event) => event.stopPropagation()} style={{ backgroundColor: c.card, paddingTop: 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: c.sheetSh }}>
+    {/* Some sheets hold a text field: lift the sheet above the keyboard. */}
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(14,16,32,0.4)' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('ui.close')} onPress={onClose} style={{ flex: 1 }} />
+      <View onAccessibilityEscape={onClose} style={{ backgroundColor: c.card, paddingTop: 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: c.sheetSh }}>
         <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: c.off, alignSelf: 'center' }} />
         <Text accessibilityRole="header" style={{ marginTop: 14, color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '700' }}>{title}</Text>
         {message ? <Text style={{ marginTop: 4, color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{message}</Text> : null}
         <View style={{ marginTop: 16, gap: 10 }}>{children}</View>
-      </Pressable>
-    </Pressable></KeyboardAvoidingView>
+      </View>
+    </View></KeyboardAvoidingView>
   </Modal>;
 }
 

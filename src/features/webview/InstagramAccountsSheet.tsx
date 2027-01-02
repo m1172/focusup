@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../../components/Typography';
@@ -7,11 +7,13 @@ import { Sheet } from '../../components/ui';
 import { useAppTheme } from '../../theme';
 import { useInstagramAccountsStore } from '../../store/instagramAccountsStore';
 import { useFamilyStore } from '../../store/familyStore';
-import { canSwitchInstagramAccounts, instagramAccountsLocked, MAX_INSTAGRAM_ACCOUNTS, removeInstagramAccount } from '../../services/social-browser/instagramAccounts';
+import {
+  canSwitchInstagramAccounts, instagramAccountsLocked, isPendingInstagramAccount, MAX_INSTAGRAM_ACCOUNTS,
+  refreshInstagramAccount, removeInstagramAccount,
+} from '../../services/social-browser/instagramAccounts';
 
-/** OwnMinute's Instagram account switcher: each account keeps its own sign-in on this phone. */
-export function InstagramAccountsSheet({ visible, onClose, onSwitch, onAdd, onManage }: {
-  visible: boolean; onClose: () => void; onSwitch: (id: string) => void; onAdd: () => void; onManage: () => void;
+export function InstagramAccountsSheet({ onClose, onChange, onManage }: {
+  onClose: () => void; onChange: (id?: string, retryId?: string) => Promise<boolean>; onManage: () => void;
 }) {
   const { t } = useTranslation();
   const c = useAppTheme();
@@ -19,50 +21,100 @@ export function InstagramAccountsSheet({ visible, onClose, onSwitch, onAdd, onMa
   const activeId = useInstagramAccountsStore((state) => state.activeId);
   // OwnMinute Family: with one account allowed, only the account in use shows and nothing can be added.
   const oneOnly = useFamilyStore(() => instagramAccountsLocked());
-  const slots = oneOnly ? allSlots.filter((slot) => slot.id === activeId) : allSlots;
-  const [editing, setEditing] = useState(false);
-  const { height } = useWindowDimensions();
   const available = canSwitchInstagramAccounts();
-  const removable = !oneOnly && slots.some((slot) => slot.id !== activeId);
-  const close = () => { setEditing(false); onClose(); };
+  const slots = allSlots.filter(slot => !isPendingInstagramAccount(slot) && (!oneOnly || slot.id === activeId));
+  const recent = [...slots].sort((a, b) => Number(b.id === activeId) - Number(a.id === activeId) || b.savedAt - a.savedAt);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState<string | null>('refresh');
+  const [failed, setFailed] = useState(false);
+  const running = useRef(false);
+  const { height } = useWindowDimensions();
+  const removable = !oneOnly && slots.some(slot => slot.id !== activeId);
+
+  useEffect(() => {
+    void refreshInstagramAccount().catch(() => setFailed(true)).finally(() => setBusy(null));
+  }, []);
+
+  const run = async (key: string, operation: () => Promise<boolean>, reconnect?: string) => {
+    if (running.current || instagramAccountsLocked()) return;
+    running.current = true;
+    setBusy(key);
+    setFailed(false);
+    try {
+      if (await operation()) return;
+      if (!reconnect || instagramAccountsLocked()) { setFailed(true); return; }
+      Alert.alert(t('browser.signInAgain', { name: reconnect }), t('browser.signInAgainBody'), [
+        { text: t('cancel'), style: 'cancel' },
+        { text: t('cloudAuth.signIn'), onPress: () => void run(key, () => onChange(undefined, key)) },
+      ]);
+    } catch { setFailed(true); }
+    finally { running.current = false; setBusy(null); }
+  };
+
   const remove = (id: string, name: string) => Alert.alert(t('browser.removeAccount', { name }), t('browser.removeAccountBody'), [
     { text: t('cancel'), style: 'cancel' },
-    { text: t('browser.remove'), style: 'destructive', onPress: () => { void removeInstagramAccount(id).then(() => { if (useInstagramAccountsStore.getState().slots.length < 2) setEditing(false); }); } },
+    { text: t('browser.remove'), style: 'destructive', onPress: () => void run(id, async () => {
+      const removed = await removeInstagramAccount(id);
+      if (removed) setEditing(false);
+      return removed;
+    }) },
   ]);
 
-  if (!available) return <Sheet visible={visible} onClose={close} title={t('browser.switchAccount')} message={t('billing.secureCookiesUnavailable')}>
-    <Pressable accessibilityRole="button" onPress={() => { close(); onManage(); }} style={({ pressed }) => ({ minHeight: 48, borderRadius: 16, backgroundColor: c.card2, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-      <Text style={{ color: c.text, fontSize: 15, fontWeight: '600' }}>{t('browser.manageAccount')}</Text>
+  if (!available && !oneOnly) return <Sheet visible onClose={onClose} title={t('browser.switchAccount')}
+    message={t(Platform.OS === 'android' ? 'billing.secureCookiesUnavailable' : 'browser.accountsUnavailable')}>
+    <Pressable accessibilityRole="button" onPress={() => { onClose(); onManage(); }} style={[styles.add, { backgroundColor: c.soft }]}>
+      <Text style={{ color: c.ink, fontSize: 15, fontWeight: '600' }}>{t('browser.manageAccount')}</Text>
     </Pressable>
   </Sheet>;
 
-  return <Sheet visible={visible} onClose={close} title={t('browser.switchAccount')}>
-    {removable ? <Pressable accessibilityRole="button" onPress={() => setEditing((value) => !value)} hitSlop={10} style={{ position: 'absolute', top: -44, right: 0, paddingVertical: 6, paddingHorizontal: 4 }}>
-      <Text style={{ color: c.accent, fontSize: 15, fontWeight: '600' }}>{t(editing ? 'browser.doneEditing' : 'browser.editAccounts')}</Text>
-    </Pressable> : null}
-    {/* Ten accounts don't fit a small phone, so the list scrolls. */}
-    <ScrollView style={{ maxHeight: Math.max(200, height * 0.5), borderRadius: 16, backgroundColor: c.card2 }}>
-      {slots.map((slot, index) => {
+  const addLabel = allSlots.some(isPendingInstagramAccount) ? t('browser.continueLogin')
+    : slots.length ? t('browser.addAccount') : t('cloudAuth.signIn');
+  return <Sheet visible onClose={() => { if (!running.current) onClose(); }} title={t('browser.switchAccount')}>
+    {recent.length ? <ScrollView style={{ maxHeight: Math.max(70, Math.min(height * 0.5, height - 280)), borderRadius: 16, backgroundColor: c.card2 }}>
+      {recent.map((slot, index) => {
         const active = slot.id === activeId;
-        const name = slot.username ? `@${slot.username}` : t('browser.newAccount');
-        return <Pressable key={slot.id} accessibilityRole="button" accessibilityLabel={name} accessibilityState={{ selected: active }}
-          onPress={() => { if (editing) { if (!active) remove(slot.id, name); return; } if (active) close(); else onSwitch(slot.id); }}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 54, paddingHorizontal: 14, borderTopWidth: index ? 1 : 0, borderTopColor: c.border, backgroundColor: pressed ? c.soft : 'transparent' })}>
-          {slot.avatar ? <Image source={{ uri: slot.avatar }} style={{ width: 36, height: 36, borderRadius: 18 }} accessibilityIgnoresInvertColors />
-            : <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="person" size={18} color={c.ink} /></View>}
-          <Text numberOfLines={1} style={{ flex: 1, color: c.text, fontSize: 15, fontWeight: '600' }}>{name}</Text>
-          {editing ? (active ? null : <Ionicons name="remove-circle" size={22} color="#FF3B30" />)
-            : active ? <Ionicons name="checkmark-circle" size={22} color="#34C759" /> : null}
+        const name = slot.username ? `@${slot.username}` : t('browser.unnamedAccount', { number: slots.indexOf(slot) + 1 });
+        return <Pressable key={slot.id} accessibilityRole="button"
+          accessibilityLabel={editing && !active ? t('browser.removeAccount', { name }) : name}
+          accessibilityState={{ selected: active, busy: busy === slot.id }}
+          disabled={!!busy || (editing && active)}
+          onPress={() => {
+            if (active) onClose();
+            else if (editing) remove(slot.id, name);
+            else void run(slot.id, () => onChange(slot.id), name);
+          }}
+          style={({ pressed }) => [styles.row, { borderTopWidth: index ? StyleSheet.hairlineWidth : 0, borderTopColor: c.border, backgroundColor: active || pressed ? c.soft : 'transparent' }]}>
+          <View style={[styles.avatar, { backgroundColor: c.card }]}>
+            <Text style={{ color: c.ink, fontWeight: '700', fontSize: 17 }}>{slot.username[0]?.toUpperCase() ?? slots.indexOf(slot) + 1}</Text>
+            {slot.avatar ? <Image source={{ uri: slot.avatar }} style={[StyleSheet.absoluteFill, styles.avatar]} accessibilityIgnoresInvertColors /> : null}
+          </View>
+          <Text numberOfLines={1} style={{ flex: 1, color: active ? c.ink : c.text, fontSize: 15, fontWeight: '600' }}>{name}</Text>
+          {busy === slot.id ? <ActivityIndicator color={c.ink} />
+            : active ? <Ionicons name="checkmark-circle" size={23} color={c.accent} />
+            : editing ? <Ionicons name="remove-circle" size={23} color={c.red} /> : null}
         </Pressable>;
       })}
-      {slots.length < MAX_INSTAGRAM_ACCOUNTS && !editing && !oneOnly ? <Pressable accessibilityRole="button" onPress={onAdd}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 54, paddingHorizontal: 14, borderTopWidth: slots.length ? 1 : 0, borderTopColor: c.border, backgroundColor: pressed ? c.soft : 'transparent' })}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.text3, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="add" size={20} color={c.text} /></View>
-        <Text style={{ flex: 1, color: c.text, fontSize: 15, fontWeight: '500' }}>{t('browser.addAccount')}</Text>
+    </ScrollView> : null}
+    {!oneOnly && !editing && slots.length < MAX_INSTAGRAM_ACCOUNTS ? <Pressable accessibilityRole="button" accessibilityLabel={addLabel} disabled={!!busy}
+      onPress={() => void run('add', () => onChange())} style={({ pressed }) => [styles.add, { backgroundColor: c.soft, opacity: pressed ? 0.65 : 1 }]}>
+      {busy === 'add' ? <ActivityIndicator color={c.ink} /> : <Ionicons name="add" size={21} color={c.ink} />}
+      <Text style={{ flexShrink: 1, color: c.ink, fontSize: 15, fontWeight: '700' }}>{addLabel}</Text>
+    </Pressable> : null}
+    <View style={styles.footer}>
+      <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: failed ? c.red : c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>
+        {oneOnly ? t('browser.accountsLocked') : failed ? t('browser.switchFailed') : t('browser.accountsNote', { max: MAX_INSTAGRAM_ACCOUNTS })}
+      </Text>
+      {removable ? <Pressable accessibilityRole="button" disabled={!!busy} onPress={() => setEditing(!editing)} style={styles.edit}>
+        <Text style={{ color: c.ink, fontSize: 15, fontWeight: '600' }}>{t(editing ? 'browser.doneEditing' : 'browser.editAccounts')}</Text>
       </Pressable> : null}
-    </ScrollView>
-    <View style={{ paddingHorizontal: 4 }}>
-      <Text style={{ color: c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{oneOnly ? t('browser.accountsLocked') : t('browser.accountsNote', { max: MAX_INSTAGRAM_ACCOUNTS })}</Text>
     </View>
   </Sheet>;
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14, paddingVertical: 8 },
+  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  add: { flexDirection: 'row', gap: 7, minHeight: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  footer: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingHorizontal: 4 },
+  edit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
+});
