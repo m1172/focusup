@@ -47,7 +47,7 @@ Then replace the button icons with Apple's and Google's official store badges, a
 
 1. **Domain:** `ownminute.app` is bought at Porkbun; its nameservers point to Cloudflare.
 2. **Host on Cloudflare Pages (free):** connect the repository, set root directory `website`, build command `npm run build` and output directory `out`. Add `ownminute.app` and `www.ownminute.app` as custom domains. `SITE_URL` in `src/content/site.ts` and the canonical link in `public/index.html` already use it. Keep `vaqtim.pages.dev` online: installed builds still use it.
-3. **Email:** the site's support address is `support@ownminute.app` (`SUPPORT_EMAIL` in `src/content/site.ts`). Cloudflare Email Routing forwards it to the `vaqtim.app@gmail.com` mailbox. Forwarding only receives: a reply from that mailbox shows its own address.
+3. **Email:** the site's support address is `support@ownminute.app` (`SUPPORT_EMAIL` in `src/content/site.ts`). Cloudflare Email Routing forwards it to our support Gmail. Forwarding only receives: a reply from that mailbox shows its own address.
 4. **Point the app at the site** in `.env` and the EAS production environment:
    - `EXPO_PUBLIC_PRIVACY_POLICY_URL=https://ownminute.app/privacy/`
    - `EXPO_PUBLIC_TERMS_URL=https://ownminute.app/terms/`
