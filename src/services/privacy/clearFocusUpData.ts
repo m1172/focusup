@@ -17,6 +17,7 @@ import { useProfileStore } from '../../store/profileStore';
 import { useTogetherStore } from '../../store/togetherStore';
 import { resetRemoteBlockerConfig } from '../remote-config/remoteBlockerConfig';
 import { setAnalyticsConsent } from '../analytics/productAnalytics';
+import { clearInstagramAccounts } from '../social-browser/instagramAccounts';
 import { releaseAllBrowsers } from '../../store/browserHostStore';
 import { isFamilyDevice } from '../../store/familyStore';
 
@@ -41,6 +42,7 @@ export async function clearFocusUpData(): Promise<{ browserDataCleared: boolean 
   await getAnalyticsStorage();
   await protectionBridge.reset();
   const browserDataCleared = await protectionBridge.clearBrowserData();
+  await clearInstagramAccounts();
   const notifications = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(notifications.filter((item) => item.identifier.startsWith('focusup-') || item.content.data?.kind === 'strict-mode-end').map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier)));
   resetSessionTracker(); resetAnalyticsCache(); resetBlockedAttemptDedup(); resetProtectionController();

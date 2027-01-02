@@ -11,6 +11,13 @@ describe('OwnMinute features page', () => {
     expect(all.filter((item) => item.alwaysOn).map((item) => item.key)).toEqual(['reels', 'shorts', 'forYou']);
   });
 
+  it('only advertises switching accounts with native cookie support', () => {
+    const status = (instagramAccounts: boolean) => appFeatures({ widget: false, instagramAccounts })
+      .flatMap(group => group.items).find(item => item.key === 'accounts')?.status;
+    expect(status(true)).toBe('available');
+    expect(status(false)).toBe('notAvailable');
+  });
+
   it('lists paid plans only when they can be bought', () => {
     const groups = (options: Parameters<typeof appFeatures>[0]) => appFeatures(options).map((entry) => entry.group);
     expect(groups({ widget: false })).toEqual(['instagram', 'youtube', 'tiktok', 'general']);

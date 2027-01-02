@@ -23,142 +23,234 @@ const RESAVE_MS = 60_000;
 const secureOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 let operations: Promise<unknown> = Promise.resolve();
 let generation = 0;
+// Only a user-selected legacy entry can be reused after a new login. Never restore its old cookies.
+let legacyRetryId: string | undefined;
 function serial<T>(operation: () => Promise<T>): Promise<T> { const next = operations.then(operation); operations = next.catch(() => undefined); return next; }
-const accountIdentity = (json: string): string | null => { try { const cookies = JSON.parse(json) as Cookie[]; const id = cookies.find(c => c.name === 'ds_user_id')?.value; return id && /^\d+$/.test(id) ? id : null; } catch { return null; } };
 const key = (id: string, part: string | number) => `vaqtim.instagram.${id}.${part}`;
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 const store = () => useInstagramAccountsStore.getState();
 
-type Cookie = { name: string; value: string; domain: string };
-const signedIn = (json: string) => {
-  try { return (JSON.parse(json) as Cookie[]).some((cookie) => cookie.name === 'sessionid' && cookie.value.length > 0); } catch { return false; }
-};
+type Cookie = { name: string; value: string; expires?: number; raw?: string };
 
-async function writeSession(id: string, json: string) {
-  json = JSON.stringify({ version: 2, cookies: json });
+function sessionIdentity(json: string): string | null {
+  const cookies = JSON.parse(json) as Cookie[];
+  const session = cookies.find(cookie => cookie.name === 'sessionid' && cookie.value);
+  if (!session) return null;
+  const id = cookies.find(cookie => cookie.name === 'ds_user_id')?.value;
+  if (!id || !/^\d+$/.test(id)) throw new Error('unknownInstagramAccount');
+  return id;
+}
+
+function restorable(json: string, accountId?: string) {
+  try {
+    if (!accountId || sessionIdentity(json) !== accountId) return false;
+    return (JSON.parse(json) as Cookie[]).every(cookie => {
+      if (cookie.name !== 'sessionid' && cookie.name !== 'ds_user_id') return true;
+      const expires = cookie.expires ?? Date.parse(cookie.raw?.match(/;\s*expires=([^;]+)/i)?.[1] ?? '');
+      return Number.isNaN(expires) || expires > Date.now();
+    });
+  } catch { return false; }
+}
+
+async function partCount(id: string) {
+  const count = Number(await SecureStore.getItemAsync(key(id, 'n')));
+  return Number.isInteger(count) && count > 0 && count <= MAX_CHUNKS ? count : 0;
+}
+
+async function writeParts(id: string, json: string, previous: number) {
   const parts = Math.ceil(json.length / CHUNK);
   if (parts > MAX_CHUNKS) throw new Error('sessionTooLarge');
-  for (let index = 0; index < parts; index++) await SecureStore.setItemAsync(key(id, index), json.slice(index * CHUNK, (index + 1) * CHUNK), secureOptions);
-  const previous = Number(await SecureStore.getItemAsync(key(id, 'n'))) || 0;
+  for (let index = 0; index < parts; index++) {
+    await SecureStore.setItemAsync(key(id, index), json.slice(index * CHUNK, (index + 1) * CHUNK), secureOptions);
+  }
   await SecureStore.setItemAsync(key(id, 'n'), String(parts), secureOptions);
   for (let index = parts; index < previous; index++) await SecureStore.deleteItemAsync(key(id, index));
+  return parts;
 }
-async function readSession(id: string): Promise<string | null> {
-  const parts = Number(await SecureStore.getItemAsync(key(id, 'n'))) || 0;
-  if (!parts || parts > MAX_CHUNKS) return null;
+
+async function readParts(id: string, parts: number): Promise<string | null> {
+  if (!parts) return null;
   let json = '';
   for (let index = 0; index < parts; index++) {
     const piece = await SecureStore.getItemAsync(key(id, index));
     if (piece === null) return null;
     json += piece;
   }
-  try { const saved = JSON.parse(json); return saved.version === 2 && typeof saved.cookies === 'string' ? saved.cookies : null; } catch { return null; }
+  try {
+    const saved = JSON.parse(json);
+    return saved.version === 2 && typeof saved.cookies === 'string' ? saved.cookies : null;
+  } catch { return null; }
 }
-async function deleteSession(id: string) {
-  const parts = Number(await SecureStore.getItemAsync(key(id, 'n'))) || 0;
-  for (let index = 0; index < Math.min(parts, MAX_CHUNKS); index++) await SecureStore.deleteItemAsync(key(id, index));
+
+async function deleteParts(id: string, count: number) {
+  if (!count) return;
+  // Keep the count until the last deletion so a failed removal can be retried.
+  for (let index = 0; index < count; index++) await SecureStore.deleteItemAsync(key(id, index));
   await SecureStore.deleteItemAsync(key(id, 'n'));
 }
 
-function update(id: string, change: Partial<InstagramAccountSlot>) {
-  const { slots, activeId } = store();
-  store().setSlots(slots.map((slot) => slot.id === id ? { ...slot, ...change } : slot), activeId);
+// Keep the last complete sign-in readable if the OS interrupts a multi-part update.
+// The backup count is written last and removed only after the new copy is complete.
+async function writeSession(id: string, cookies: string) {
+  const backup = `${id}.backup`;
+  let protectedParts = await partCount(backup);
+  const previous = await partCount(id);
+  if (protectedParts && !await readParts(backup, protectedParts)) {
+    // Cleanup itself was interrupted after a successful update.
+    await deleteParts(backup, protectedParts);
+    protectedParts = 0;
+  }
+  if (!protectedParts && previous) {
+    const old = await readParts(id, previous);
+    if (old === cookies) return;
+    if (old) {
+      protectedParts = await writeParts(backup, JSON.stringify({ version: 2, cookies: old }), 0);
+    }
+  }
+  await writeParts(id, JSON.stringify({ version: 2, cookies }), previous);
+  await deleteParts(backup, protectedParts);
+}
+
+async function readSession(id: string): Promise<string | null> {
+  const backup = `${id}.backup`;
+  const count = await partCount(backup);
+  const previous = await readParts(backup, count);
+  return previous ?? readParts(id, await partCount(id));
+}
+
+async function deleteSession(id: string) {
+  for (const copy of [id, `${id}.backup`]) await deleteParts(copy, await partCount(copy));
 }
 
 export const canSwitchInstagramAccounts = () => protectionBridge.canSwitchAccounts();
+export const isPendingInstagramAccount = (slot: InstagramAccountSlot) => !slot.username && !slot.accountId;
 
-/** Saves the browser's current Instagram sign-in into the active account. Returns false when nobody is signed in. */
-async function saveActiveInstagramSessionInternal(): Promise<boolean> {
-  const { activeId } = store();
-  if (!activeId || !canSwitchInstagramAccounts()) return false;
-  const json = await protectionBridge.getSiteCookies(DOMAIN);
-  if (!signedIn(json) || !accountIdentity(json) || store().slots.find(slot => slot.id === activeId)?.accountId !== accountIdentity(json)) return false;
-  await writeSession(activeId, json);
-  update(activeId, { savedAt: Date.now() });
-  return true;
+type Profile = Pick<InstagramAccountSlot, 'username' | 'avatar'>;
+
+/** The inbox can lack a profile tab. Save by native identity even if the page hasn't supplied a name. */
+async function rememberSession(json: string, profile?: Profile, now = Date.now(), force = false) {
+  const accountId = sessionIdentity(json);
+  const { slots, activeId, setSlots } = store();
+  const pending = slots.find(isPendingInstagramAccount);
+  if (!accountId) {
+    if (!profile && activeId && activeId !== pending?.id) setSlots(slots, null);
+    return null;
+  }
+  const existing = slots.find(slot => slot.accountId === accountId);
+  const legacy = slots.find(slot => slot.id === legacyRetryId && !slot.accountId);
+  const selected = existing ?? pending ?? legacy;
+  if (!selected && slots.length >= MAX_INSTAGRAM_ACCOUNTS) throw new Error('instagramAccountLimit');
+  // A late message from the old page must not relabel the account we just restored.
+  const duplicate = profile && slots.some(slot => slot.accountId && slot.accountId !== accountId
+    && slot.username.toLowerCase() === profile.username.toLowerCase());
+  const slot = { ...(selected ?? { id: newId(), savedAt: 0, username: '', avatar: '' }), accountId };
+  if (legacy && selected === legacy) {
+    slot.username = '';
+    slot.avatar = '';
+  }
+  if (profile && !duplicate) {
+    slot.username = profile.username;
+    slot.avatar = profile.avatar || slot.avatar;
+  }
+  // A fresh login may replace an expired or incomplete snapshot within the refresh interval.
+  if (force || slot.id !== activeId || !slot.savedAt || now - slot.savedAt >= RESAVE_MS) {
+    await writeSession(slot.id, json);
+    slot.savedAt = now;
+  }
+  legacyRetryId = undefined;
+  if (selected && activeId === slot.id && !pending && slot.username === selected.username
+    && slot.avatar === selected.avatar && slot.savedAt === selected.savedAt) return slot.id;
+  const next = selected ? slots.map(item => item.id === slot.id ? slot : item) : [...slots, slot];
+  setSlots(existing && pending ? next.filter(item => item.id !== pending.id) : next, slot.id);
+  return slot.id;
 }
 
-/** The page reported who is signed in: keep the account list in step and refresh the saved sign-in. */
-export function saveActiveInstagramSession() { return serial(saveActiveInstagramSessionInternal); }
-export function instagramAccountDetected(username: string, avatar: string, now = Date.now()) {
+function syncAccount(profile?: Profile, now?: number) {
   const expected = generation;
   return serial(async () => {
-    if (expected !== generation || !canSwitchInstagramAccounts()) return;
+    if (expected !== generation || !canSwitchInstagramAccounts() || instagramAccountsLocked()) return;
     const json = await protectionBridge.getSiteCookies(DOMAIN);
-    const accountId = accountIdentity(json);
-    if (!accountId || !signedIn(json)) return;
-    const { slots, activeId } = store();
-    const existing = slots.find(slot => slot.accountId === accountId);
-    const pending = slots.find(slot => slot.id === activeId && !slot.username && !slot.accountId);
-    const selected = existing ?? pending;
-    if (!selected && slots.length >= MAX_INSTAGRAM_ACCOUNTS) return;
-    const slot = { ...(selected ?? { id: newId(), savedAt: 0 }), accountId, username, avatar };
-    const next = selected ? slots.map(item => item.id === selected.id ? slot : item) : [...slots, slot];
-    store().setSlots(existing && pending && pending.id !== existing.id ? next.filter(item => item.id !== pending.id) : next, slot.id);
-    if (now - slot.savedAt >= RESAVE_MS) await saveActiveInstagramSessionInternal();
+    if (expected === generation) await rememberSession(json, profile, now);
   });
 }
 
-/**
- * Saves the browser's sign-in before it is cleared, also when the page has not reported the account yet.
- * Returns it, or null when nobody is signed in. Throws when it cannot be saved, so a sign-in is never thrown away.
- */
-async function keepBrowserSignIn(): Promise<string | null> {
-  const json = await protectionBridge.getSiteCookies(DOMAIN);
-  if (!signedIn(json)) return null;
-  if (await saveActiveInstagramSessionInternal()) return json;
-  const accountId = accountIdentity(json);
-  const { slots, activeId } = store();
-  const known = slots.find((slot) => slot.accountId === accountId) ?? slots.find((slot) => slot.id === activeId && !slot.username && !slot.accountId);
-  if (!accountId || (!known && slots.length >= MAX_INSTAGRAM_ACCOUNTS)) throw new Error('signInNotSaved');
-  const slot = { ...(known ?? { id: newId(), username: '', avatar: '' }), accountId, savedAt: Date.now() };
-  await writeSession(slot.id, json);
-  store().setSlots(known ? slots.map((item) => item.id === slot.id ? slot : item) : [...slots, slot], slot.id);
-  return json;
+export function refreshInstagramAccount() { return syncAccount(); }
+export function instagramAccountDetected(username: string, avatar: string, now = Date.now()) {
+  return syncAccount({ username, avatar }, now);
 }
 
-/** Signs the browser in to another saved account. The caller reloads Instagram afterwards. */
-async function switchInstagramAccountInternal(id: string): Promise<boolean> {
-  const { slots, activeId: leavingId } = store();
-  if (id === leavingId || !slots.some((slot) => slot.id === id) || !canSwitchInstagramAccounts() || instagramAccountsLocked()) return false;
-  const kept = await keepBrowserSignIn();
-  // Read after saving: the browser may already be signed in to this account, with newer cookies than the saved ones.
-  const saved = await readSession(id);
-  if (!saved || accountIdentity(saved) !== store().slots.find(slot => slot.id === id)?.accountId) return false;
-  await protectionBridge.clearSiteData(DOMAIN);
-  if (!await protectionBridge.setSiteCookies(DOMAIN, saved)) {
-    await protectionBridge.clearSiteData(DOMAIN);
-    if (kept) await protectionBridge.setSiteCookies(DOMAIN, kept);
-    throw new Error('cookieRestoreFailed');
+async function restore(json: string) {
+  if (!await protectionBridge.setSiteCookies(DOMAIN, json)) return false;
+  const actual = await protectionBridge.getSiteCookies(DOMAIN);
+  const sessionValue = (snapshot: string) => (JSON.parse(snapshot) as Cookie[]).find(cookie => cookie.name === 'sessionid')?.value;
+  return sessionIdentity(actual) === sessionIdentity(json) && sessionValue(actual) === sessionValue(json);
+}
+
+/** Save before clearing, and put the original cookies back if the new sign-in doesn't take. */
+async function changeAccount(target?: InstagramAccountSlot, retryId?: string, beforeClear?: () => void): Promise<boolean> {
+  if (!canSwitchInstagramAccounts() || instagramAccountsLocked()) return false;
+  const saved = target ? await readSession(target.id) : null;
+  const original = await protectionBridge.getSiteCookies(DOMAIN);
+  // The browser may already have signed in to the target with fresher cookies.
+  if (target && (!saved || !restorable(saved, target.accountId)) && (!target.accountId || sessionIdentity(original) !== target.accountId)) return false;
+  const currentId = await rememberSession(original, undefined, Date.now(), true);
+  const { slots, setSlots } = store();
+  const accounts = slots.filter(slot => !isPendingInstagramAccount(slot));
+  if (retryId && !accounts.some(slot => slot.id === retryId && slot.id !== currentId)) return false;
+  if (!target && accounts.length >= MAX_INSTAGRAM_ACCOUNTS && !retryId) return false;
+  if (instagramAccountsLocked()) return false;
+  if (target && currentId === target.id) return true;
+  beforeClear?.();
+  if (!await protectionBridge.clearSiteData(DOMAIN)) throw new Error('cookieClearFailed');
+  legacyRetryId = accounts.find(slot => slot.id === retryId && !slot.accountId)?.id;
+  if (target && saved) {
+    try {
+      if (instagramAccountsLocked() || !await restore(saved)) throw new Error('cookieRestoreFailed');
+    } catch (error) {
+      // A partial restore can leave the destination's cookies mixed with the original ones.
+      setSlots(accounts, null);
+      if (await protectionBridge.clearSiteData(DOMAIN) && currentId && await restore(original)) setSlots(accounts, currentId);
+      throw error;
+    }
+    setSlots(accounts, target.id);
+  } else if (retryId) {
+    // Signing back in to a saved account does not need an eleventh slot.
+    setSlots(accounts, null);
+  } else {
+    const pending = { id: newId(), username: '', avatar: '', savedAt: 0 };
+    setSlots([...accounts, pending], pending.id);
   }
-  // An account that was being added but never finished signing in is dropped.
-  store().setSlots(store().slots.filter((slot) => slot.id !== leavingId || slot.username || slot.accountId), id);
-  return true;
-}
-
-/** Keeps the current sign-in, signs the browser out and adds a new account. The caller opens the login page. */
-async function addInstagramAccountInternal(): Promise<boolean> {
-  if (store().slots.length >= MAX_INSTAGRAM_ACCOUNTS || !canSwitchInstagramAccounts() || instagramAccountsLocked()) return false;
-  // Signed in, but the page has not reported the username yet: that account is not waiting for a sign-in.
-  const kept = await keepBrowserSignIn();
-  if (store().slots.length >= MAX_INSTAGRAM_ACCOUNTS) return false;
-  const pending = store().slots.find((slot) => !slot.username && !slot.accountId);
-  if (!kept && pending && pending.id === store().activeId) return true;
-  await protectionBridge.clearSiteData(DOMAIN);
-  const slot = pending ?? { id: newId(), username: '', avatar: '', savedAt: 0 };
-  store().setSlots(pending ? store().slots : [...store().slots, slot], slot.id);
   return true;
 }
 
 /** Forgets an account that is not in use: its saved sign-in is deleted from this phone. */
 async function removeInstagramAccountInternal(id: string): Promise<boolean> {
   const { slots, activeId } = store();
-  if (id === activeId || !slots.some((slot) => slot.id === id)) return false;
+  if (instagramAccountsLocked() || id === activeId || !slots.some((slot) => slot.id === id)) return false;
   await deleteSession(id);
   store().setSlots(store().slots.filter((slot) => slot.id !== id), store().activeId);
   return true;
 }
 
-export function switchInstagramAccount(id: string) { generation++; return serial(() => switchInstagramAccountInternal(id)); }
-export function addInstagramAccount() { generation++; return serial(addInstagramAccountInternal); }
+export function switchInstagramAccount(id: string, beforeClear?: () => void) {
+  generation++;
+  return serial(async () => {
+    const target = store().slots.find(slot => slot.id === id);
+    return target && id !== store().activeId ? changeAccount(target, undefined, beforeClear) : false;
+  });
+}
+export function addInstagramAccount(retryId?: string, beforeClear?: () => void) {
+  generation++;
+  return serial(() => changeAccount(undefined, retryId, beforeClear));
+}
 export function removeInstagramAccount(id: string) { generation++; return serial(() => removeInstagramAccountInternal(id)); }
+
+/** Called after the user confirms clearing OwnMinute data, once the browser is closed. */
+export function clearInstagramAccounts() {
+  generation++;
+  return serial(async () => {
+    legacyRetryId = undefined;
+    for (const slot of store().slots) await deleteSession(slot.id);
+    store().setSlots([], null);
+  });
+}

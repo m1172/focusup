@@ -14,6 +14,7 @@ import type { WebViewNavigation } from 'react-native-webview';
 import { useTranslation } from 'react-i18next';
 import { appCatalog } from '../apps/catalog';
 import { CleanSocialWebView, type CleanSocialWebViewHandle } from './CleanSocialWebView';
+import { instagramStartUrl, isInstagramAuthenticationUrl } from '../../services/blockers/instagram';
 import { getEffectiveAppConfig } from '../../services/blockers/effective';
 import { isPlatformLocked, reconcileStrictModeState } from '../../services/strict-mode/strictModeController';
 import { useRemoteBlockerConfigStore } from '../../store/remoteBlockerConfigStore';
@@ -42,7 +43,7 @@ import { BrowserTopStrip, isDarkColor } from './BrowserTopStrip';
 import { InstagramTabBar } from './InstagramTabBar';
 import { InstagramAccountsSheet } from './InstagramAccountsSheet';
 import { useInstagramAccountsStore } from '../../store/instagramAccountsStore';
-import { addInstagramAccount, INSTAGRAM_HOME, INSTAGRAM_LOGIN, instagramAccountDetected, switchInstagramAccount } from '../../services/social-browser/instagramAccounts';
+import { addInstagramAccount, canSwitchInstagramAccounts, INSTAGRAM_HOME, INSTAGRAM_LOGIN, instagramAccountDetected, instagramAccountsLocked, refreshInstagramAccount, switchInstagramAccount } from '../../services/social-browser/instagramAccounts';
 
 function safePath(platform: SocialAppId, url?: string) {
   if (!url) return '';
@@ -81,7 +82,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   const [navigation, setNavigation] = useState<WebViewNavigation | null>(null);
   const [showProtection, setShowProtection] = useState(false);
   const [pageReady, setPageReady] = useState(false);
-  const [initialUrl] = useState(() => normalizeSocialBrowserLink(appId, rawInitialUrl ?? '') ?? socialBrowserHome[isCleanPlatform(appId) ? appId : 'instagram']);
+  const [initialUrl, setInitialUrl] = useState(() => normalizeSocialBrowserLink(appId, rawInitialUrl ?? '') ?? socialBrowserHome[isCleanPlatform(appId) ? appId : 'instagram']);
   // The parent's limit (OwnMinute Family) and the personal one both count; the smaller wins.
   const canShowPaid = useFamilyStore((state) => state.role === 'none') && PRO_ENABLED;
   const familyLimit = useFamilyStore((state) => familyDailyLimit(appId, state.role === 'child' && state.supervision ? { policy: state.supervision.policy, birthDate: state.supervision.birthDate } : null));
@@ -101,6 +102,10 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   /** Instagram shows its own bottom tab bar on this page. */
   const [instagramNav, setInstagramNav] = useState(true);
   const [accountsOpen, setAccountsOpen] = useState(false);
+  const accountLocked = useFamilyStore(() => instagramAccountsLocked());
+  const [changingAccount, setChangingAccount] = useState(false);
+  const [pageVersion, setPageVersion] = useState(0);
+  const changing = useRef(false);
   const lastVideo = useRef('');
   const avatar = useInstagramAccountsStore((state) => state.slots.find((slot) => slot.id === state.activeId)?.avatar ?? '');
   const username = useInstagramAccountsStore((state) => state.slots.find((slot) => slot.id === state.activeId)?.username ?? '');
@@ -215,17 +220,37 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   };
 
   const manageAccountUrl = appId === 'instagram' ? 'https://www.instagram.com/accounts/edit/' : appId === 'tiktok' ? 'https://www.tiktok.com/setting' : 'https://m.youtube.com/account';
-  const switchAccount = (id: string) => {
-    setAccountsOpen(false);
-    void switchInstagramAccount(id).then((switched) => {
-      if (switched) webRef.current?.navigate(INSTAGRAM_HOME);
-      else Alert.alert(t('browser.switchAccount'), t('browser.switchFailed'));
-    }).catch(() => Alert.alert(t('browser.switchAccount'), t('browser.switchFailed')));
-  };
-  const addAccount = () => {
-    setAccountsOpen(false);
-    void addInstagramAccount().then((added) => { if (added) webRef.current?.navigate(INSTAGRAM_LOGIN); })
-      .catch(() => Alert.alert(t('browser.switchAccount'), t('browser.switchFailed')));
+  const changeAccount = async (id?: string, retryId?: string) => {
+    if (changing.current || instagramAccountsLocked()) return false;
+    if (!id && !retryId && !username && isInstagramAuthenticationUrl(navigation?.url ?? '')) {
+      setAccountsOpen(false);
+      return true;
+    }
+    changing.current = true;
+    const home = instagramStartUrl(activeFilters);
+    // Keep the current page intact while checking whether the selected sign-in is usable.
+    const beforeClear = () => {
+      setChangingAccount(true);
+      setPageReady(false);
+      setNavigation(null);
+      setInstagramNav(true);
+      setAppearance({ backgroundColor: c.background, isStory: false });
+      setInitialUrl(home);
+      setPageVersion(version => version + 1);
+    };
+    try {
+      const changed = await (id ? switchInstagramAccount(id, beforeClear) : addInstagramAccount(retryId, beforeClear));
+      if (changed) {
+        setInitialUrl(id ? home : INSTAGRAM_LOGIN);
+        setCurrentRoute(getSocialBrowserRoute(appId, id ? home : INSTAGRAM_LOGIN));
+        setContentCounts({ ads: 0, suggested: 0 });
+        setAccountsOpen(false);
+      }
+      return changed;
+    } finally {
+      changing.current = false;
+      setChangingAccount(false);
+    }
   };
   const openAccount = () => {
     setMenuExpanded(false);
@@ -237,10 +262,11 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   };
 
   const handleEvent = (event: SocialWebViewEvent) => {
+    if (changing.current) return;
     if (event.type === 'POSTS_SEEN') { setSeen((count) => count + event.count); return; }
-    if (event.type === 'ACCOUNT') { void instagramAccountDetected(event.username, event.avatar); return; }
+    if (event.type === 'ACCOUNT') { void instagramAccountDetected(event.username, event.avatar).catch(() => undefined); return; }
     if (event.type === 'NAV_BAR') { setInstagramNav(event.visible); return; }
-    if (event.type === 'OPEN_ACCOUNTS') { setMenuExpanded(false); setAccountsOpen(true); return; }
+    if (event.type === 'OPEN_ACCOUNTS') { if (active) openAccount(); return; }
     if (event.type === 'CONTENT_DETECTED') {
       setContentCounts((counts) => ({ ...counts, [event.feature === 'sponsoredPosts' ? 'ads' : 'suggested']: counts[event.feature === 'sponsoredPosts' ? 'ads' : 'suggested'] + event.count }));
       return;
@@ -275,11 +301,15 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   };
 
   const handleNavigation = (value: WebViewNavigation) => {
+    if (changing.current) return;
     setNavigation(value);
     const route = getSocialBrowserRoute(appId, value.url);
     if (confirmingInApp.current && appId === 'tiktok' && !isSocialSignInPage(appId, value.url)) {
       confirmingInApp.current = false;
       void endTemporaryAccess().catch(() => undefined);
+    }
+    if (appId === 'instagram' && !value.loading && (route === 'inbox' || route === 'feed' || route === 'profile')) {
+      void refreshInstagramAccount().catch(() => undefined);
     }
     // Each different video page counts once; the URL is compared here and never stored.
     const video = route === 'watch' && appId !== 'instagram' ? openedVideoKey(appId, value.url) : '';
@@ -307,6 +337,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
       style={{ flex: 1, backgroundColor: c.background }}>
       <View style={{ flex: 1 }}>
         {!fullScreen && !appearance.isStory ? <BrowserTopStrip key={`strip-${openCount}`} active={counting}
+          account={appId === 'instagram' && !accountLocked && canSwitchInstagramAccounts() ? { username, open: openAccount } : undefined}
           background={appearance.backgroundColor} count={seen} unit={appId === 'instagram' ? 'posts' : 'videos'} /> : null}
         <BrowserSessionBar visible={canShowPaid && !fullScreen && appId === 'instagram' && pageReady && currentRoute === 'feed'
           && !(cleanModeEnabled && activeFilters.sponsoredPosts && (activeFilters.suggestedPosts || !pro))}
@@ -318,7 +349,8 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
         {showSignInHint ? <View style={{ paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.surface }}>
           <Text style={{ color: c.text, fontSize: 12, lineHeight: 17 }}>{t(appId === 'tiktok' ? 'simple.appSignIn.hintTikTok' : 'simple.appSignIn.hintPasswords')}</Text>
         </View> : null}
-        <CleanSocialWebView ref={webRef} platform={appId} initialUrl={initialUrl}
+        {/* Drop the old document and its Back history before changing Instagram cookies. */}
+        {changingAccount ? <View style={{ flex: 1 }} /> : <CleanSocialWebView key={pageVersion} ref={webRef} platform={appId} initialUrl={initialUrl}
           fullScreen coverTop={fullScreen || appearance.isStory} onAppearanceChange={setAppearance} active={active}
           // TikTok's own bottom bar leaves no room for the iPhone home indicator.
           padBottom={!showInstagramTabBar && (Platform.OS === 'android' || appId === 'tiktok')}
@@ -326,7 +358,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
           onNavigationChange={handleNavigation} onEvent={handleEvent}
           onSettings={openSettings} onPageReadyChange={setPageReady}
           onAppSignIn={signInWithApp}
-          onContentProcessGone={active ? undefined : () => onTerminated(appId)} />
+          onContentProcessGone={active ? undefined : () => onTerminated(appId)} />}
         {showInstagramTabBar ? <InstagramTabBar background={appearance.backgroundColor} avatar={avatar}
           onHome={() => openWebsite(INSTAGRAM_HOME)} onSearch={() => openWebsite('https://www.instagram.com/explore/')}
           onProfile={() => openWebsite(username ? `https://www.instagram.com/${username}/` : 'https://www.instagram.com/accounts/edit/')} /> : null}
@@ -346,8 +378,8 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
           }} />
       </View>
     </SafeAreaView>
-    {appId === 'instagram' ? <InstagramAccountsSheet visible={accountsOpen} onClose={() => setAccountsOpen(false)}
-      onSwitch={switchAccount} onAdd={addAccount} onManage={() => openWebsite(manageAccountUrl)} /> : null}
+    {appId === 'instagram' && accountsOpen ? <InstagramAccountsSheet onClose={() => setAccountsOpen(false)}
+      onChange={changeAccount} onManage={() => openWebsite(manageAccountUrl)} /> : null}
     <MinutesSheet visible={sleepSheetOpen} title={t('proFilters.sleep.title')} message={t('proFilters.sleep.hint')} off={t('proFilters.sleep.off')} options={SLEEP_TIMER_OPTIONS} value={sleepTimer?.minutes ?? null}
       onClose={() => setSleepSheetOpen(false)} onPick={(minutes) => { setSleepSheetOpen(false); setSleepTimer(minutes === null ? null : { minutes, endsAt: Date.now() + minutes * 60_000 }); }} />
     <BrowserLinkSheet appId={appId} name={app.name} visible={linkSheetVisible}
