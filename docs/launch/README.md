@@ -51,14 +51,16 @@ The first deploy creates the project and gives a free address, `vaqtim.pages.dev
 | Google Play (phone) | 1080 × 1920 or larger, 9:16 | 4–8 per language |
 | Google Play feature graphic | 1024 × 500 | 1 |
 
-Suggested screens, each with a short caption above the phone:
-1. Instagram feed in OwnMinute with the Reels tab gone: "Instagram, without Reels"
-2. YouTube home without Shorts: "YouTube, without Shorts"
-3. The purple "Open Instagram in OwnMinute" shield: "The real app sends you back"
-4. Statistics: "See the time you get back"
-5. Onboarding result (the 19% / day ring): "Know what short videos cost you"
+The English sets in `store/app-store/screenshots-en/` and `store/google-play/screenshots-en/` were retaken on 2 January 2027 from the real OwnMinute screens (iPhone 18 Pro simulator and Android emulator) with sample data. The people and messages in the group are made up. The iPhone pictures show blocking as on, which a simulator cannot do itself.
 
-Take raw screenshots on your iPhone and an Android phone, signed in with a test account, in each language. I can then put them in branded frames at the exact store sizes.
+1. Home: "Instagram, YouTube and TikTok, no endless scroll"
+2. Protect: "Lock the original apps, use the calm version" (Android: "Reels, Shorts and For You, gone for good")
+3. Friends: "14 days without Reels, with friends"
+4. Sleep Mode: "Apps close themselves at bedtime"
+5. Onboarding, short-video time: "See how much time short videos take" (Android shows measured time: "See where your time goes")
+6. Onboarding, the plan: "Get your hours back for what matters"
+
+Retake them when one of these screens changes: Apple wants screenshots of the app as it is. There are no Russian or Uzbek sets yet; the stores show the English ones there.
 
 ## Commands reference
 

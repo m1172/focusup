@@ -159,7 +159,7 @@ Store builds are made **locally** (Xcode and Gradle), not with EAS Build. The fu
 
 - `npm run release` bumps the build number, runs `release:check`, regenerates the native folders, builds, and uploads to TestFlight and Play internal testing. Pass `--ios` or `--android` for one platform, or `--no-bump` to rebuild the same number.
 - Build numbers: `ios.buildNumber` and `android.versionCode` in `app.json`. Every upload needs a higher number.
-- **Over-the-air updates** (`npm run update:publish "<message>"`, channel `production`) only reach builds with the same runtime version. Both platforms use `1.1.0-pro-family` since 1.1.0 (before that iOS used `1.0.0-screentime` and Android `1.0.0-accessibility`), so older builds never get updates meant for a build with billing, Family and widgets. JavaScript-only fixes can ship this way. Native changes need a new store build.
+- **Over-the-air updates** (`npm run update:publish "<message>"`, channel `production`) only reach builds with the same runtime version. Both platforms use `1.2.0-ownminute` since 1.2.0 (the OwnMinute name, Firebase push and eleven more languages are native changes). 1.1.0 (builds 10 to 15, still named Vaqtim) uses `1.1.0-pro-family`, and 1.0.0 used `1.0.0-screentime` on iOS and `1.0.0-accessibility` on Android. An update for 1.1.0 has to be made from its own commit (`278a5ee`) with its own runtime, never from `main`. JavaScript-only fixes can ship this way. Native changes need a new store build.
 - Known local build problems:
   - `pod install` needs `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
   - Gradle can run out of memory. Use `-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"`.
