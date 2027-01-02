@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { appCatalog } from '../apps/catalog';
 import { TurnOffSheet } from './FrictionControls';
 import { useKeepRunningStep } from './KeepRunningSheet';
+import { useDistractedApps } from './useDistractionBlock';
 import { enableAfterNativeBlock, enableAppsAfterNativeBlock, isRealAppBlocked } from './nativeAppSetup';
 import { appDailySavings, SHORT_VIDEO_FILTER, usualMinutes, type SavingsAppId } from '../savings/savings';
 import { useAppStore } from '../../store/appStore';
@@ -41,10 +42,12 @@ export function useAppConnection() {
   const keepRunning = useKeepRunningStep();
 
   const locked = (appId: SocialAppId) => isPlatformLocked(appId, strict);
+  const distracted = useDistractedApps();
   const blockSwitches = shortVideoBlockedApps(apps);
   // Added = shown in OwnMinute AND the real app is blocked right now. Without the block (no Screen Time access,
   // app not picked in Apple's list, permission taken back) the app is not added.
-  const isConnected = (appId: SocialAppId) => locked(appId) || (Boolean(apps[appId]?.enabled)
+  // Focus Mode and App Jail block an app that is off here too, so it shows as on until they end.
+  const isConnected = (appId: SocialAppId) => locked(appId) || (Boolean(distracted(appId)) && isRealAppBlocked(appId, true, status, checked)) || (Boolean(apps[appId]?.enabled)
     && (!isSavingsApp(appId) || isRealAppBlocked(appId, blockSwitches.includes(appId), status, checked)));
 
   const turnOn = (appId: SocialAppId) => {
@@ -88,6 +91,8 @@ export function useAppConnection() {
   const disconnect = (appId: SocialAppId) => {
     const target = turnOffTarget({ hardMode: locked(appId), activeChallenge: inActiveChallenge() });
     if (target === 'locked') { Alert.alert(t('ui.hardMode'), t('strictCannotChange')); return; }
+    // This switch can't end Focus Mode or App Jail, so open the page that can.
+    if (distracted(appId)) { router.push('/distracting-apps'); return; }
     if (target === 'break') { router.push({ pathname: '/together/break', params: { app: appId } }); return; }
     setTurnOff(appId);
   };

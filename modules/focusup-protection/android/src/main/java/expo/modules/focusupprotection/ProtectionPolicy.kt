@@ -28,14 +28,44 @@ object ProtectionPolicy {
     return if (start < end) daySet.contains(day) && currentMinute >= start && currentMinute < end else (daySet.contains(day) && currentMinute >= start) || (daySet.contains((day + 6) % 7) && currentMinute < end)
   }
   private fun day(now: Long): String { val c = Calendar.getInstance().apply { timeInMillis = now }; return "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)) }
+  private val resetApps = setOf("instagram", "youtube", "tiktok")
+
+  private fun usageWindow(plan: JSONObject, platform: String, now: Long): String {
+    if (platform !in resetApps) return day(now)
+    val reset = plan.optJSONObject("reset") ?: return day(now)
+    val switchAt = reset.optLong("switchAt")
+    val minute = reset.optInt(if (now < switchAt) "previous" else "minute").coerceIn(0, 1439)
+    val local = Calendar.getInstance().apply { timeInMillis = now }
+    fun boundary(offset: Int): Long {
+      val date = (local.clone() as Calendar).apply { add(Calendar.DATE, offset) }
+      val time = Calendar.getInstance().apply {
+        clear()
+        set(date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DAY_OF_MONTH), minute / 60, minute % 60)
+      }.timeInMillis
+      // Use the first occurrence of a repeated local time, like the in-app clock.
+      val zone = local.timeZone
+      val offset = zone.getOffset(time)
+      val earlierOffset = zone.getOffset(time - 86_400_000)
+      val earlier = time - (earlierOffset - offset)
+      return if (earlier < time && zone.getOffset(earlier) == earlierOffset) earlier else time
+    }
+    val start = if (boundary(0) <= now) boundary(0) else boundary(-1)
+    val effectiveStart = maxOf(start, if (now < switchAt) reset.optLong("startAt") else switchAt)
+    if (minute == 0 && effectiveStart == start) return day(now)
+    return effectiveStart.toString()
+  }
+
   /** Foreground seconds in an original app today; counted only for apps that have a daily limit. */
-  fun usedSeconds(context: Context, platform: String, now: Long = System.currentTimeMillis()): Long = preferences(context).getLong("usage.${day(now)}.$platform", 0L)
+  fun usedSeconds(context: Context, platform: String, now: Long = System.currentTimeMillis()): Long = preferences(context).getLong("usage.${usageWindow(plan(context), platform, now)}.$platform", 0L)
   fun addUsage(context: Context, platform: String, seconds: Long, now: Long = System.currentTimeMillis()) {
-    if (plan(context).optJSONObject("dailyLimits")?.has(platform) != true) return
-    val prefs = preferences(context); val key = "usage.${day(now)}.$platform"
+    val plan = plan(context)
+    if (plan.optJSONObject("dailyLimits")?.has(platform) != true) return
+    val window = usageWindow(plan, platform, now)
+    val prefs = preferences(context)
+    val key = "usage.$window.$platform"
     val editor = prefs.edit().putLong(key, prefs.getLong(key, 0L) + seconds)
     // Keep only today's counters.
-    prefs.all.keys.filter { it.startsWith("usage.") && !it.startsWith("usage.${day(now)}.") }.forEach { editor.remove(it) }
+    prefs.all.keys.filter { it.startsWith("usage.") && it.endsWith(".$platform") && it != key }.forEach { editor.remove(it) }
     editor.apply()
   }
   fun limitReached(context: Context, platform: String, now: Long = System.currentTimeMillis()): Boolean {
@@ -49,10 +79,15 @@ object ProtectionPolicy {
       val routine = routines.optJSONObject(index) ?: continue
       if (routine.optBoolean("strict") && routineActive(routine, platform, now)) return true
     }
-    // A break lifts Hard Mode for its one app; strict routines above still win.
-    if (temporaryActive(plan, platform, now)) return false
     val strict = plan.optJSONObject("strict")
-    if (strict != null && strict.optDouble("endsAt") > now && strings(strict.optJSONArray("platforms")).contains(platform)) return true
+    val hard = strict != null && strict.optDouble("endsAt") > now && strings(strict.optJSONArray("platforms")).contains(platform)
+    val focus = plan.optJSONObject("focus")
+    val distracted = strings(plan.optJSONArray("jailed")).contains(platform) ||
+      (focus != null && focus.optDouble("endsAt") > now && strings(focus.optJSONArray("platforms")).contains(platform))
+    val post = plan.optJSONObject("temporary")?.optString("kind") == "post"
+    if (distracted && !(post && !hard && temporaryActive(plan, platform, now))) return true
+    if (temporaryActive(plan, platform, now)) return post && hard
+    if (hard) return true
     // Feeds-only apps stay usable; only their short-video screen is left (see blocksFeed).
     if (strings(plan.optJSONArray("baseline")).contains(platform) && !strings(plan.optJSONArray("feedsOnly")).contains(platform)) return true
     if (limitReached(context, platform, now)) return true

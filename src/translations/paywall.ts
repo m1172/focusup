@@ -6,6 +6,7 @@ export const paywallTranslations = {
     headline: {
       filters: 'Ilovalarda faqat keragi qolsin',
       pro: 'O‘zingizga bergan so‘zda turing',
+      distractingApps: 'Chalg‘ituvchi ilovalardan tanaffus qiling',
       hardMode: 'Qattiq rejim bilan so‘zingizda turing',
       breaks: 'Tanaffus oling, keyin yana yopiladi',
       statistics: 'Hafta, oy va yil bo‘yicha natijangiz',
@@ -20,6 +21,7 @@ export const paywallTranslations = {
     personal: 'Maqsadingiz: yiliga taxminan {{hours}} qaytarish.',
     benefitsTitle: { pro: 'Pro nima beradi', family: 'Family nima beradi' },
     benefits: {
+      distractingApps: { title: 'Diqqat rejimi va ilovalar qulfi', body: 'Instagram, YouTube va TikTokni taymer tugaguncha yoki o‘zingiz ochguncha bloklang.' },
       filters: { title: 'Instagram, YouTube va TikTok uchun ko‘proq filtr', body: 'Izohlar, qidiruvdagi postlar va videolarni yashiring yoki faqat xabarlarni qoldiring.' },
       session: { title: 'Bir martalik vaqt limiti', body: 'Ilova siz tanlagan 5–30 daqiqadan keyin yopiladi.' },
       hardMode: { title: 'Qattiq rejim', body: 'Blokni bir tegish bilan o‘chirib bo‘lmaydi.' },
@@ -63,6 +65,7 @@ export const paywallTranslations = {
     headline: {
       filters: 'Оставьте в приложениях только нужное',
       pro: 'Держите слово, которое дали себе',
+      distractingApps: 'Отложите отвлекающие приложения',
       hardMode: 'Строгий режим помогает держать слово',
       breaks: 'Сделайте перерыв, потом снова закроется',
       statistics: 'Ваш результат за неделю, месяц и год',
@@ -77,6 +80,7 @@ export const paywallTranslations = {
     personal: 'Ваша цель: вернуть около {{hours}} в год.',
     benefitsTitle: { pro: 'Что даёт Pro', family: 'Что даёт Family' },
     benefits: {
+      distractingApps: { title: 'Режим фокуса и ручная блокировка', body: 'Блокируйте Instagram, YouTube и TikTok до конца таймера или до ручной разблокировки.' },
       filters: { title: 'Больше фильтров для Instagram, YouTube и TikTok', body: 'Скрывайте комментарии, публикации в поиске и видео или оставьте только сообщения.' },
       session: { title: 'Лимит на один заход', body: 'Приложение закроется через 5–30 минут, как вы выберете.' },
       hardMode: { title: 'Строгий режим', body: 'Блокировку нельзя снять одним касанием.' },
@@ -120,6 +124,7 @@ export const paywallTranslations = {
     headline: {
       filters: 'Keep only what you need in each app',
       pro: 'Keep the promise you made to yourself',
+      distractingApps: 'Take a break from distracting apps',
       hardMode: 'Keep your word with Hard Mode',
       breaks: 'Take a break, then it closes again',
       statistics: 'Your results by week, month and year',
@@ -134,6 +139,7 @@ export const paywallTranslations = {
     personal: 'Your goal: about {{hours}} back every year.',
     benefitsTitle: { pro: 'What Pro gives you', family: 'What Family gives you' },
     benefits: {
+      distractingApps: { title: 'Focus Mode and App Jail', body: 'Block Instagram, YouTube, and TikTok until the timer ends or you release them.' },
       filters: { title: 'More filters for Instagram, YouTube and TikTok', body: 'Hide comments, search posts and videos, or keep only messages.' },
       session: { title: 'Time limit per session', body: 'The app closes after the 5–30 minutes you pick.' },
       hardMode: { title: 'Hard Mode', body: 'The block cannot be turned off with one tap.' },

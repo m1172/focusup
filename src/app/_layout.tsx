@@ -207,7 +207,7 @@ export default function RootLayout() {
       </Stack.Protected>
       <Stack.Protected guard={PRO_ENABLED && familyRole === 'none' && Boolean(account.user)} redirectTo="(tabs)">
         <Stack.Screen name="temporary-access" options={{ presentation: 'formSheet', sheetAllowedDetents: [breakSheet, 1], sheetGrabberVisible: false, sheetCornerRadius: 24 }} />
-        <Stack.Screen name="strict-mode" /><Stack.Screen name="protection" /><Stack.Screen name="pro" />
+        <Stack.Screen name="distracting-apps" /><Stack.Screen name="strict-mode" /><Stack.Screen name="protection" /><Stack.Screen name="pro" />
       </Stack.Protected>
     </Stack.Protected>
   </Stack>{appAllowed ? <BrowserLayer /> : null}</View></SafeAreaProvider>;

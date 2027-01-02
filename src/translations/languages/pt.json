@@ -421,7 +421,8 @@
       "statistics": "Seus resultados por semana, mês e ano",
       "apps": "Bloqueie outros apps também",
       "comments": "Assista ao YouTube sem comentários",
-      "family": "Ordem também no celular do seu filho"
+      "family": "Ordem também no celular do seu filho",
+      "distractingApps": "Dê um tempo dos apps que distraem"
     },
     "body": {
       "pro": "Ocultar Reels continua grátis. O Pro ajuda você a seguir a regra que definiu.",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "Seu filho não pode mudar",
         "body": "Só você muda as regras."
+      },
+      "distractingApps": {
+        "title": "Modo Foco e Prisão de apps",
+        "body": "Bloqueie Instagram, YouTube e TikTok até o timer acabar ou até você liberar."
       }
     },
     "annual": "Anual",
@@ -972,7 +977,7 @@
     "breakActive": "Pausa: restam {{time}}",
     "endBreak": "Encerrar pausa",
     "dailyLimits": "Limites diários",
-    "dailyLimitsBody": "Quando um app atinge o limite, ele fica bloqueado até a meia-noite.",
+    "dailyLimitsBody": "Quando um app atinge o limite, ele fica bloqueado até a próxima renovação.",
     "noLimit": "Sem limite",
     "limitReached": "O limite de hoje acabou",
     "dailyLimitsNote": "Para limitar também o app original, adicione-o na aba Proteger.",
@@ -1591,7 +1596,7 @@
       "sleep": "Modo Sono",
       "dailyLimits": "Limite diário para cada app",
       "together": "14 dias sem Reels com amigos: um grupo e seu chat",
-      "postMode": "Modo Postar: o app original abre pelo tempo que você escolher: 5, 10, 15 ou 30 minutos (3 vezes por dia)",
+      "postMode": "Modo Postar: o app original abre pelo tempo que você escolher: 5, 10, 15 ou 30 minutos (de 1 a 10 vezes por dia)",
       "myReason": "Seu próprio motivo, mostrado antes de desativar a proteção",
       "grayscale": "Tons de cinza (dentro do OwnMinute)",
       "layout": "Tela cheia ou layout normal",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "Timer de sono para o YouTube (dentro do OwnMinute)",
       "advancedStats": "Estatísticas por semana, mês e ano",
       "familyRules": "Bloqueios, limites e tempo de descanso no celular de um filho",
-      "familyUsage": "Tempo diário do filho no OwnMinute (7 dias)"
+      "familyUsage": "Tempo diário do filho no OwnMinute (7 dias)",
+      "distractingApps": "Modo Foco e Prisão de apps"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "Tentar de novo",
     "privacy": "As estatísticas de uso ficam neste aparelho. Para melhorar o app, o OwnMinute recebe eventos de uso, relatórios de erros e gravações de sessão mascaradas. O conteúdo das redes sociais e os campos de login são sempre mascarados.",
     "accountNote": "Seu histórico completo de atividade e os dados de navegação nas redes ficam neste aparelho. Dados de uso e relatórios de erros ajudam a melhorar o OwnMinute."
+  },
+  "limits": {
+    "distracting": "Apps que distraem",
+    "focus": "Modo Foco",
+    "jail": "Prisão de apps",
+    "info": "Sobre o bloqueio de apps",
+    "infoBody": "O Modo Foco bloqueia os apps escolhidos até o timer acabar. A Prisão de apps mantém os apps bloqueados até você liberar. Os dois valem no OwnMinute e no seu celular. O Modo Postar pode abrir o app original por pouco tempo.",
+    "capDescription": "Limite o tempo diário no Instagram, YouTube e TikTok.",
+    "used": "{{time}} de uso no OwnMinute",
+    "add": "Adicionar",
+    "addFor": "Adicionar um limite para {{name}}",
+    "less": "Diminuir {{name}}",
+    "more": "Aumentar {{name}}",
+    "remove": "Remover o limite de {{name}}",
+    "postLimit": "Limite diário do Modo Postar",
+    "postRemaining": "Hoje restam {{left}} de {{total}} usos para os três apps. Renova à meia-noite.",
+    "postActive": "Modo Postar: restam {{time}}",
+    "postEnded": "Modo Postar encerrado",
+    "endPost": "Encerrar o Modo Postar",
+    "reset": "Horário de renovação",
+    "nextReset": "Próxima renovação às {{time}}",
+    "resetDescription": "A mudança vale depois que o período atual terminar. Este ajuste se aplica aos limites de uso dos apps.",
+    "save": "Salvar",
+    "done": "Concluído",
+    "startFocus": "Começar a focar",
+    "endFocus": "Encerrar o foco",
+    "release": "Liberar",
+    "block": "Bloquear",
+    "select": "Escolher {{name}} para o foco",
+    "deselect": "Tirar {{name}} do foco",
+    "jailApp": "Colocar {{name}} na Prisão de apps",
+    "releaseApp": "Liberar {{name}} da Prisão de apps",
+    "confirmRelease": "Só este bloqueio vai acabar. Suas outras regras de proteção continuam valendo.",
+    "nativeError": "O bloqueio no celular não está disponível. Confira as permissões e os apps escolhidos e tente de novo.",
+    "repair": "Restaurar o bloqueio no celular",
+    "jailBlocked": "{{name}} está na Prisão de apps",
+    "focusBlocked": "{{name}} está bloqueado durante o Modo Foco"
   }
 }

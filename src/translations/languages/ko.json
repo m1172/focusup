@@ -421,7 +421,8 @@
       "statistics": "주, 월, 연도별 결과",
       "apps": "다른 앱도 차단하기",
       "comments": "댓글 없이 YouTube 보기",
-      "family": "아이 휴대폰도 깔끔하게"
+      "family": "아이 휴대폰도 깔끔하게",
+      "distractingApps": "방해되는 앱에서 잠시 벗어나세요"
     },
     "body": {
       "pro": "Reels 숨기기는 계속 무료예요. Pro는 내가 정한 규칙을 지키도록 도와줘요.",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "아이는 바꿀 수 없어요",
         "body": "규칙은 나만 바꿔요."
+      },
+      "distractingApps": {
+        "title": "집중 모드와 앱 감옥",
+        "body": "타이머가 끝나거나 직접 풀어줄 때까지 Instagram, YouTube, TikTok을 차단하세요."
       }
     },
     "annual": "연간",
@@ -972,7 +977,7 @@
     "breakActive": "휴식: {{time}} 남음",
     "endBreak": "휴식 끝내기",
     "dailyLimits": "일일 제한",
-    "dailyLimitsBody": "앱이 제한에 도달하면 자정까지 차단돼요.",
+    "dailyLimitsBody": "앱이 제한에 도달하면 다음 초기화까지 차단돼요.",
     "noLimit": "제한 없음",
     "limitReached": "오늘의 제한을 다 썼어요",
     "dailyLimitsNote": "원래 앱도 제한하려면 보호 탭에서 추가하세요.",
@@ -1591,7 +1596,7 @@
       "sleep": "수면 모드",
       "dailyLimits": "앱별 일일 제한",
       "together": "친구와 함께 Reels 없는 14일: 채팅이 있는 그룹",
-      "postMode": "게시 모드: 고른 시간 동안 원래 앱이 열려요: 5분, 10분, 15분 또는 30분(하루 3번)",
+      "postMode": "게시 모드: 고른 시간 동안 원래 앱이 열려요: 5분, 10분, 15분 또는 30분(하루 1~10번)",
       "myReason": "보호를 끄기 전에 표시되는 나만의 이유",
       "grayscale": "흑백 모드(OwnMinute 안)",
       "layout": "전체 화면 또는 기본 레이아웃",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "YouTube 취침 타이머(OwnMinute 안)",
       "advancedStats": "주, 월, 연도별 통계",
       "familyRules": "아이 휴대폰의 차단, 제한, 다운타임",
-      "familyUsage": "아이의 하루 OwnMinute 사용 시간(7일)"
+      "familyUsage": "아이의 하루 OwnMinute 사용 시간(7일)",
+      "distractingApps": "집중 모드와 앱 감옥"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "다시 시도",
     "privacy": "사용 통계는 이 기기에 남아요. 앱을 개선하기 위해 OwnMinute은 사용 이벤트, 오류 보고서, 가려진 세션 기록을 받아요. 소셜 콘텐츠와 로그인 입력란은 항상 가려져요.",
     "accountNote": "전체 활동 기록과 소셜 미디어 이용 데이터는 이 기기에만 남아요. 사용 분석과 오류 보고서는 OwnMinute을 개선하는 데 쓰여요."
+  },
+  "limits": {
+    "distracting": "방해되는 앱",
+    "focus": "집중 모드",
+    "jail": "앱 감옥",
+    "info": "앱 차단 안내",
+    "infoBody": "집중 모드는 타이머가 끝날 때까지 고른 앱을 차단해요. 앱 감옥은 직접 풀어줄 때까지 앱을 계속 차단해요. 둘 다 OwnMinute와 휴대폰에서 적용돼요. 게시 모드로 원래 앱을 잠깐 열 수 있어요.",
+    "capDescription": "Instagram, YouTube, TikTok의 하루 사용 시간을 제한하세요.",
+    "used": "OwnMinute에서 {{time}} 사용",
+    "add": "추가",
+    "addFor": "{{name}} 제한 추가",
+    "less": "{{name}} 줄이기",
+    "more": "{{name}} 늘리기",
+    "remove": "{{name}} 제한 삭제",
+    "postLimit": "게시 모드 일일 제한",
+    "postRemaining": "오늘 세 앱을 합쳐 {{total}}번 중 {{left}}번 남았어요. 자정에 초기화돼요.",
+    "postActive": "게시 모드: {{time}} 남음",
+    "postEnded": "게시 모드가 끝났어요",
+    "endPost": "게시 모드 끝내기",
+    "reset": "초기화 시간",
+    "nextReset": "다음 초기화: {{time}}",
+    "resetDescription": "변경 사항은 현재 기간이 끝난 뒤 적용돼요. 이 설정은 앱 사용 제한에 적용돼요.",
+    "save": "저장",
+    "done": "완료",
+    "startFocus": "집중 시작",
+    "endFocus": "집중 끝내기",
+    "release": "풀어주기",
+    "block": "차단",
+    "select": "집중할 때 차단할 앱으로 {{name}} 선택",
+    "deselect": "집중 모드에서 {{name}} 빼기",
+    "jailApp": "{{name}} 앱 감옥에 넣기",
+    "releaseApp": "{{name}} 앱 감옥에서 풀어주기",
+    "confirmRelease": "이 차단만 끝나요. 다른 보호 규칙은 계속 적용돼요.",
+    "nativeError": "휴대폰 차단을 사용할 수 없어요. 권한과 선택한 앱을 확인한 뒤 다시 시도해 주세요.",
+    "repair": "휴대폰 차단 복원",
+    "jailBlocked": "{{name}}: 앱 감옥에 있어요",
+    "focusBlocked": "{{name}}: 집중 모드 중에는 차단돼요"
   }
 }

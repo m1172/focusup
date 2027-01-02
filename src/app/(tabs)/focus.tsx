@@ -12,6 +12,7 @@ import { useAppTheme } from '../../theme';
 import { AVAILABLE_APPS, appCatalog } from '../../features/apps/catalog';
 import { ExtraProtectionSettings } from '../../features/protection/ExtraProtectionSettings';
 import { useAddApp } from '../../features/protection/useAddApp';
+import { useDistractionBlock } from '../../features/protection/useDistractionBlock';
 import { limitsState, schedulesState, sleepState, type RoutineState } from '../../features/protection/routineState';
 import { useAppStore } from '../../store/appStore';
 import { useWellbeingStore } from '../../store/wellbeingStore';
@@ -42,7 +43,9 @@ function ProtectRow({ appId, on, last, onToggle }: { appId: SocialAppId; on: boo
   const c = useAppTheme();
   const name = appCatalog[appId].name;
   // Android keeps the apps working with only Reels, Shorts or For You closed, so the line says that.
-  const feed = useRealAppFeedName(appId);
+  const feedName = useRealAppFeedName(appId);
+  // Focus Mode and App Jail close the whole app.
+  const feed = useDistractionBlock(appId) ? null : feedName;
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('ui.appSettings', { name })} onPress={() => router.push({ pathname: '/app-settings/[appId]', params: { appId } })}
       style={({ pressed }) => ({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
@@ -118,10 +121,10 @@ export default function ProtectScreen() {
 
     {onBreak && temporary ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.amberSoft }}>
       <AppIcon appId={temporary.platform} size={28} />
-      <Text accessibilityRole="timer" style={{ flex: 1, color: c.text, fontSize: 14, fontWeight: '600' }}>{t('ui.breakActive', { time: clock(breakSeconds) })}</Text>
-      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => { void (temporary.kind === 'group' ? comeBack() : endTemporaryAccess()).catch(() => Alert.alert(t('ui.endBreak'), t('wellbeing.failed'))); }}
+      <Text accessibilityRole="timer" style={{ flex: 1, color: c.text, fontSize: 14, fontWeight: '600' }}>{t(temporary.kind === 'post' ? 'limits.postActive' : 'ui.breakActive', { time: clock(breakSeconds) })}</Text>
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => { void (temporary.kind === 'group' ? comeBack() : endTemporaryAccess()).catch(() => Alert.alert(t(temporary.kind === 'post' ? 'limits.endPost' : 'ui.endBreak'), t('wellbeing.failed'))); }}
         style={({ pressed }) => ({ minHeight: 32, paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.card, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-        <Text style={{ color: c.text, fontSize: 12, fontWeight: '600' }}>{t('ui.endBreak')}</Text>
+        <Text style={{ color: c.text, fontSize: 12, fontWeight: '600' }}>{t(temporary.kind === 'post' ? 'limits.endPost' : 'ui.endBreak')}</Text>
       </Pressable>
     </View> : null}
 

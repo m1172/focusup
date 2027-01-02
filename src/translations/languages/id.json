@@ -421,7 +421,8 @@
       "statistics": "Hasilmu per minggu, bulan, dan tahun",
       "apps": "Blokir aplikasi lain juga",
       "comments": "Tonton YouTube tanpa komentar",
-      "family": "Teratur juga di ponsel anakmu"
+      "family": "Teratur juga di ponsel anakmu",
+      "distractingApps": "Istirahat dari aplikasi pengganggu"
     },
     "body": {
       "pro": "Menyembunyikan Reels tetap gratis. Pro membantumu mematuhi aturanmu sendiri.",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "Anakmu tidak bisa mengubahnya",
         "body": "Hanya kamu yang mengubah aturan."
+      },
+      "distractingApps": {
+        "title": "Mode Fokus dan Penjara Aplikasi",
+        "body": "Blokir Instagram, YouTube, dan TikTok sampai timer selesai atau kamu membebaskannya."
       }
     },
     "annual": "Tahunan",
@@ -972,7 +977,7 @@
     "breakActive": "Jeda: sisa {{time}}",
     "endBreak": "Akhiri jeda",
     "dailyLimits": "Batas harian",
-    "dailyLimitsBody": "Saat sebuah aplikasi mencapai batasnya, aplikasi itu diblokir sampai tengah malam.",
+    "dailyLimitsBody": "Saat sebuah aplikasi mencapai batasnya, aplikasi itu diblokir sampai reset berikutnya.",
     "noLimit": "Tanpa batas",
     "limitReached": "Batas hari ini sudah habis",
     "dailyLimitsNote": "Untuk membatasi aplikasi aslinya juga, tambahkan di tab Lindungi.",
@@ -1591,7 +1596,7 @@
       "sleep": "Mode Tidur",
       "dailyLimits": "Batas harian untuk setiap aplikasi",
       "together": "14 hari tanpa Reels bersama teman: grup dengan chat",
-      "postMode": "Mode Posting: aplikasi asli terbuka selama waktu yang kamu pilih: 5, 10, 15, atau 30 menit (3 kali sehari)",
+      "postMode": "Mode Posting: aplikasi asli terbuka selama waktu yang kamu pilih: 5, 10, 15, atau 30 menit (1–10 kali sehari)",
       "myReason": "Alasanmu sendiri, ditampilkan sebelum kamu mematikan perlindungan",
       "grayscale": "Skala abu-abu (di dalam OwnMinute)",
       "layout": "Layar penuh atau tata letak biasa",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "Timer tidur untuk YouTube (di dalam OwnMinute)",
       "advancedStats": "Statistik per minggu, bulan, dan tahun",
       "familyRules": "Pemblokiran, batas, dan waktu henti di ponsel anak",
-      "familyUsage": "Waktu harian anak di OwnMinute (7 hari)"
+      "familyUsage": "Waktu harian anak di OwnMinute (7 hari)",
+      "distractingApps": "Mode Fokus dan Penjara Aplikasi"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "Coba lagi",
     "privacy": "Statistik penggunaan tetap di perangkat ini. Untuk menyempurnakan aplikasi, OwnMinute menerima peristiwa penggunaan, laporan kerusakan, dan rekaman sesi yang disamarkan. Konten sosial dan kolom masuk selalu disamarkan.",
     "accountNote": "Riwayat aktivitas lengkap dan data penjelajahan media sosialmu tetap di perangkat ini. Analitik penggunaan dan laporan kerusakan membantu menyempurnakan OwnMinute."
+  },
+  "limits": {
+    "distracting": "Aplikasi pengganggu",
+    "focus": "Mode Fokus",
+    "jail": "Penjara Aplikasi",
+    "info": "Tentang pemblokiran aplikasi",
+    "infoBody": "Mode Fokus memblokir aplikasi pilihanmu sampai timer selesai. Penjara Aplikasi terus memblokir aplikasi sampai kamu membebaskannya. Keduanya berlaku di OwnMinute dan di ponselmu. Mode Posting bisa membuka aplikasi asli sebentar.",
+    "capDescription": "Batasi waktu harian di Instagram, YouTube, dan TikTok.",
+    "used": "{{time}} dipakai di OwnMinute",
+    "add": "Tambah",
+    "addFor": "Tambah batas untuk {{name}}",
+    "less": "Kurangi {{name}}",
+    "more": "Tambah nilai {{name}}",
+    "remove": "Hapus batas untuk {{name}}",
+    "postLimit": "Batas harian Mode Posting",
+    "postRemaining": "Hari ini tersisa {{left}} dari {{total}} kali untuk ketiga aplikasi. Diperbarui tengah malam.",
+    "postActive": "Mode Posting: sisa {{time}}",
+    "postEnded": "Mode Posting berakhir",
+    "endPost": "Akhiri Mode Posting",
+    "reset": "Waktu reset",
+    "nextReset": "Reset berikutnya pukul {{time}}",
+    "resetDescription": "Perubahan berlaku setelah periode saat ini selesai. Pengaturan ini untuk batas pemakaian aplikasi.",
+    "save": "Simpan",
+    "done": "Selesai",
+    "startFocus": "Mulai fokus",
+    "endFocus": "Akhiri fokus",
+    "release": "Bebaskan",
+    "block": "Blokir",
+    "select": "Pilih {{name}} untuk fokus",
+    "deselect": "Keluarkan {{name}} dari fokus",
+    "jailApp": "Masukkan {{name}} ke Penjara Aplikasi",
+    "releaseApp": "Bebaskan {{name}} dari Penjara Aplikasi",
+    "confirmRelease": "Hanya blokir ini yang berakhir. Aturan perlindungan lainnya tetap berlaku.",
+    "nativeError": "Pemblokiran di ponsel tidak tersedia. Periksa izin dan pilihan aplikasi, lalu coba lagi.",
+    "repair": "Pulihkan pemblokiran di ponsel",
+    "jailBlocked": "{{name}} ada di Penjara Aplikasi",
+    "focusBlocked": "{{name}} diblokir selama Mode Fokus"
   }
 }

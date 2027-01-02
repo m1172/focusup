@@ -1,3 +1,5 @@
+import { DistractionBlocked } from '../protection/DistractionBlocked';
+import { useDistractionBlock } from '../protection/useDistractionBlock';
 import { PRO_ENABLED } from '../../config/release';
 import { canUseFeature } from '../../services/subscription/subscriptionService';
 import { ProtectedScreen } from '../protection/ProtectedScreen';
@@ -68,7 +70,9 @@ type Props = {
  */
 export const BrowserSession = memo(function BrowserSession(props: Props) {
   const access = useFamilyBrowserAccess(props.appId);
+  const block = useDistractionBlock(props.appId);
   if (access !== 'allowed') return <FamilyBrowserBlocked appId={props.appId} reason={access} />;
+  if (block) return <DistractionBlocked appId={props.appId} block={block} />;
   return <BrowserPage {...props} />;
 });
 
@@ -135,7 +139,7 @@ const BrowserPage = memo(function BrowserPage({ appId, initialUrl: rawInitialUrl
   const sleepOver = sleepEndedIn === openCount;
   // A closed page is unmounted, so playback stops, and its time no longer counts.
   const closed = sessionOver || sleepOver;
-  const counting = visible && !closed;
+  const counting = visible && !closed && !limitReached;
   const chromeHidden = fullScreen && !showProtection && !linkSheetVisible;
   const showInstagramTabBar = appId === 'instagram' && currentRoute === 'inbox' && !instagramNav;
 

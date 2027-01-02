@@ -17,7 +17,7 @@ describe('backup extensions', () => {
     const backup = captureSettingsBackup();
     expect(backup.preferences.apps.instagram.filters).toEqual({ reels: true });
     expect(backup.preferences.schedules[0].filters).toEqual({ instagram: { reels: true } });
-    expect(backup.extensions).toEqual({ version: 1, grayscale: true, dailyLimits: { instagram: 30 }, filters: { instagram: { stories: true, messagesOnly: false } } });
+    expect(backup.extensions).toEqual({ version: 1, resetMinute: 0, postLimit: 3, grayscale: true, dailyLimits: { instagram: 30 }, filters: { instagram: { stories: true, messagesOnly: false } } });
     expect(isCloudSettings(backup)).toBe(true);
     // What an un-updated server receives after the fallback is the original format.
     expect(isCloudSettings(withoutExtensions(backup))).toBe(true);
@@ -46,7 +46,8 @@ describe('backup extensions', () => {
     const save = jest.fn().mockRejectedValueOnce(new BackendError(400, 'VALIDATION_ERROR', 'bad')).mockResolvedValueOnce(saved);
     await expect(saveCompatible(save, 1, backup)).resolves.toBe(saved);
     expect(save).toHaveBeenNthCalledWith(1, 1, backup);
-    expect(save.mock.calls[1][1]).not.toHaveProperty('extensions');
+    expect(save.mock.calls[1][1].extensions).not.toHaveProperty('resetMinute');
+    expect(save.mock.calls[1][1].extensions.dailyLimits).toEqual(backup.extensions?.dailyLimits);
     const conflict = jest.fn().mockRejectedValue(new BackendError(409, 'REVISION_CONFLICT', 'conflict'));
     await expect(saveCompatible(conflict, 1, backup)).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
     expect(conflict).toHaveBeenCalledTimes(1);
@@ -73,9 +74,12 @@ describe('backup extensions', () => {
     useWellbeingStore.setState({ sessionLimits: { instagram: 10 } });
     const backup = captureSettingsBackup();
     const saved = { revision: 2, payload: null, updatedAt: null };
-    const save = jest.fn().mockRejectedValueOnce(new BackendError(400, 'VALIDATION_ERROR', 'bad')).mockResolvedValueOnce(saved);
+    const save = jest.fn().mockRejectedValueOnce(new BackendError(400, 'VALIDATION_ERROR', 'bad')).mockRejectedValueOnce(new BackendError(400, 'VALIDATION_ERROR', 'bad')).mockResolvedValueOnce(saved);
     await expect(saveCompatible(save, 1, backup)).resolves.toBe(saved);
-    expect(save.mock.calls[1][1].extensions).toEqual({ version: 1, grayscale: true, dailyLimits: { instagram: 30 }, filters: { instagram: { stories: true } } });
+    // First without the reset time and Post mode allowance, then without the Pro filters too.
+    expect(save.mock.calls[1][1].extensions).toMatchObject({ sessionLimits: { instagram: 10 }, filters: { youtube: { searchOnly: true } } });
+    expect(save.mock.calls[1][1].extensions).not.toHaveProperty('postLimit');
+    expect(save.mock.calls[2][1].extensions).toEqual({ version: 1, grayscale: true, dailyLimits: { instagram: 30 }, filters: { instagram: { stories: true } } });
   });
 });
 

@@ -1,3 +1,4 @@
+import { blockReason, selectedApps, validFocus, type Distractions, type ResetSchedule } from './limits';
 import { canUseFeature } from '../subscription/subscriptionService';
 import type { FocusSchedule, SocialAppId, SocialAppSettings, StrictSession } from '../../types/app';
 import { isScheduleActive, parseClock } from '../schedules/time';
@@ -76,8 +77,8 @@ export function postModeMinutes(value: unknown): number {
   return (POST_MODE_CHOICES as readonly unknown[]).includes(value) ? value as number : POST_MODE_MINUTES;
 }
 
-export function postsLeft(posts: { day: string; count: number }, now = new Date()): number {
-  return Math.max(0, POSTS_PER_DAY - (posts.day === localDayKey(now) ? posts.count : 0));
+export function postsLeft(posts: { day: string; count: number }, now = new Date(), limit = POSTS_PER_DAY): number {
+  return Math.max(0, limit - (posts.day === localDayKey(now) ? posts.count : 0));
 }
 
 /** Breaks a day while Hard Mode is on. */
@@ -97,7 +98,7 @@ export function activeRoutines(routines: FocusSchedule[], now = new Date()): Foc
   return routines.filter((routine) => isScheduleActive(routine, now.getDay(), now.getHours() * 60 + now.getMinutes()));
 }
 
-type PlanInput = { baseline: SocialAppId[]; filterBlocked?: SocialAppId[]; websites?: Partial<Record<SocialAppId, string[]>>; adultFilter?: boolean; uninstallProtection?: boolean; dailyLimits?: Partial<Record<SocialAppId, number>>; routines: FocusSchedule[]; sleep: SleepPlan; strict: StrictSession | null; temporary: TemporaryAccess | null; isPro: boolean };
+type PlanInput = Partial<Distractions> & { reset?: ResetSchedule; baseline: SocialAppId[]; filterBlocked?: SocialAppId[]; websites?: Partial<Record<SocialAppId, string[]>>; adultFilter?: boolean; uninstallProtection?: boolean; dailyLimits?: Partial<Record<SocialAppId, number>>; routines: FocusSchedule[]; sleep: SleepPlan; strict: StrictSession | null; temporary: TemporaryAccess | null; isPro: boolean };
 
 /** Which timed modes apply. Schedules, sleep and daily limits are free; Hard Mode, breaks and extra apps stay Pro. */
 function modeAccess(isPro: boolean) {
@@ -134,7 +135,11 @@ export function protectionReason(platform: SocialAppId, input: PlanInput, now = 
   if (routines.some((routine) => routine.strict)) return 'strict';
   // A break lifts Hard Mode for its one app; strict routines above still win.
   const temporary = usableTemporary(input, access, now);
-  if (temporary?.platform === platform && temporary.endsAt > now.getTime()) return 'temporary';
+  const activeAccess = temporary?.platform === platform && temporary.endsAt > now.getTime() ? temporary : null;
+  if (strict && activeAccess?.kind === 'post') return 'strict';
+  const distracted = canUseFeature(input.isPro, 'distractingApps') && blockReason(platform, input, now.getTime());
+  if (distracted && activeAccess?.kind !== 'post') return 'protected';
+  if (activeAccess) return 'temporary';
   if (strict) return 'strict';
   if (access.sleep && input.sleep && activeRoutines([sleepRoutine(input.sleep)], now).some((routine) => routine.apps.includes(platform) && !routine.allowedApps?.includes(platform))) return 'sleep';
   if (routines.length) return 'routine';
@@ -144,6 +149,7 @@ export function protectionReason(platform: SocialAppId, input: PlanInput, now = 
 export function buildNativePlan(input: PlanInput, now = new Date()): NativeProtectionPlan {
   const access = modeAccess(input.isPro);
   // Short-video blocking protects its original app for everyone; Pro adds other apps and Hard Mode.
+  const paid = canUseFeature(input.isPro, 'distractingApps');
   const baseline = [...new Set([...(input.filterBlocked ?? []), ...(access.extraApps ? input.baseline : [])])];
   // Schedules, sleep and daily limits never block an app that is off on the Protect tab. A Hard Mode routine still
   // does: while it runs, the Protect tab shows its apps as on and locked.
@@ -156,6 +162,9 @@ export function buildNativePlan(input: PlanInput, now = new Date()): NativeProte
     websites: canUseFeature(input.isPro, 'blockWebsiteVersion') ? input.websites ?? {} : {},
     adultFilter: canUseFeature(input.isPro, 'adultContentFilter') && Boolean(input.adultFilter),
     uninstallProtection: canUseFeature(input.isPro, 'uninstallProtection') && Boolean(input.uninstallProtection),
+    reset: input.reset,
+    focus: paid ? validFocus(input.focus, now.getTime()) : null,
+    jailed: paid ? selectedApps(input.jailed) : [],
     dailyLimits: canUseFeature(input.isPro, 'dailyLimits') ? dailyLimits : {},
     routines,
     strict: access.strict && input.strict ? { startedAt: input.strict.startedAt ?? input.strict.endsAt - 30 * 60_000, endsAt: input.strict.endsAt, platforms: (input.strict.protectedPlatforms ?? input.strict.appIds).filter((platform) => baseline.includes(platform)) } : null,

@@ -22,8 +22,10 @@ export function isCloudOnboarding(value: unknown): value is CloudOnboarding {
 }
 /** Extensions part of a backup; the same limits as the server (backend/src/schemas.ts). */
 export function isCloudSettingsExtensions(value: unknown): boolean {
-  if (!object(value) || !keys(value, ['version', 'grayscale', 'dailyLimits', 'sessionLimits', 'filters']) || value.version !== 1) return false;
+  if (!object(value) || !keys(value, ['version', 'grayscale', 'dailyLimits', 'sessionLimits', 'filters', 'resetMinute', 'postLimit']) || value.version !== 1) return false;
   if (value.grayscale !== undefined && typeof value.grayscale !== 'boolean') return false;
+  if (value.resetMinute !== undefined && !integer(value.resetMinute, 0, 1439)) return false;
+  if (value.postLimit !== undefined && !integer(value.postLimit, 1, 10)) return false;
   if (value.dailyLimits !== undefined && !(object(value.dailyLimits) && keys(value.dailyLimits, platforms) && Object.values(value.dailyLimits).every((minutes) => integer(minutes, 1, 1440)))) return false;
   if (value.sessionLimits !== undefined && !(object(value.sessionLimits) && keys(value.sessionLimits, platforms) && Object.values(value.sessionLimits).every((minutes) => integer(minutes, 1, 180)))) return false;
   return value.filters === undefined || (object(value.filters) && keys(value.filters, platforms) && Object.values(value.filters).every((item) => object(item) && keys(item, [...EXTENSION_FILTERS]) && Object.values(item).every((flag) => typeof flag === 'boolean')));

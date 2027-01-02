@@ -421,7 +421,8 @@
       "statistics": "Tus resultados por semana, mes y año",
       "apps": "Bloquea también otras apps",
       "comments": "Mira YouTube sin comentarios",
-      "family": "Orden también en el teléfono de tu hijo"
+      "family": "Orden también en el teléfono de tu hijo",
+      "distractingApps": "Descansa de las apps que distraen"
     },
     "body": {
       "pro": "Ocultar Reels sigue siendo gratis. Pro te ayuda a cumplir la regla que te pusiste.",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "Tu hijo no puede cambiarlo",
         "body": "Solo tú cambias las reglas."
+      },
+      "distractingApps": {
+        "title": "Modo Concentración y Cárcel de apps",
+        "body": "Bloquea Instagram, YouTube y TikTok hasta que acabe el temporizador o hasta que los liberes."
       }
     },
     "annual": "Anual",
@@ -972,7 +977,7 @@
     "breakActive": "Pausa: quedan {{time}}",
     "endBreak": "Terminar la pausa",
     "dailyLimits": "Límites diarios",
-    "dailyLimitsBody": "Cuando una app llega a su límite, queda bloqueada hasta medianoche.",
+    "dailyLimitsBody": "Cuando una app llega a su límite, queda bloqueada hasta el próximo reinicio.",
     "noLimit": "Sin límite",
     "limitReached": "Se agotó el límite de hoy",
     "dailyLimitsNote": "Para limitar también la app original, añádela en la pestaña Proteger.",
@@ -1591,7 +1596,7 @@
       "sleep": "Modo sueño",
       "dailyLimits": "Límite diario para cada app",
       "together": "14 días sin Reels con amigos: un grupo y su chat",
-      "postMode": "Modo publicar: la app original se abre el tiempo que elijas: 5, 10, 15 o 30 minutos (3 veces al día)",
+      "postMode": "Modo publicar: la app original se abre el tiempo que elijas: 5, 10, 15 o 30 minutos (de 1 a 10 veces al día)",
       "myReason": "Tu propio motivo, que se muestra antes de quitar la protección",
       "grayscale": "Escala de grises (dentro de OwnMinute)",
       "layout": "Pantalla completa o diseño normal",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "Temporizador de sueño para YouTube (dentro de OwnMinute)",
       "advancedStats": "Estadísticas por semana, mes y año",
       "familyRules": "Bloqueos, límites y tiempo de descanso en el teléfono de un hijo",
-      "familyUsage": "Tiempo diario del hijo en OwnMinute (7 días)"
+      "familyUsage": "Tiempo diario del hijo en OwnMinute (7 días)",
+      "distractingApps": "Modo Concentración y Cárcel de apps"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "Intentar de nuevo",
     "privacy": "Las estadísticas de uso se quedan en este dispositivo. Para mejorar la app, OwnMinute recibe eventos de uso, informes de errores y grabaciones de sesión enmascaradas. El contenido de las redes sociales y los campos de inicio de sesión siempre se enmascaran.",
     "accountNote": "Tu historial completo de actividad y tu navegación en redes sociales se quedan en este dispositivo. Los datos de uso y los informes de errores ayudan a mejorar OwnMinute."
+  },
+  "limits": {
+    "distracting": "Apps que distraen",
+    "focus": "Modo Concentración",
+    "jail": "Cárcel de apps",
+    "info": "Sobre el bloqueo de apps",
+    "infoBody": "El Modo Concentración bloquea las apps elegidas hasta que termina el temporizador. La Cárcel de apps las mantiene bloqueadas hasta que las liberes. Ambos funcionan en OwnMinute y en tu teléfono. El Modo publicar puede abrir la app original un momento.",
+    "capDescription": "Limita el tiempo diario en Instagram, YouTube y TikTok.",
+    "used": "{{time}} de uso en OwnMinute",
+    "add": "Añadir",
+    "addFor": "Añadir un límite para {{name}}",
+    "less": "Reducir {{name}}",
+    "more": "Aumentar {{name}}",
+    "remove": "Quitar el límite de {{name}}",
+    "postLimit": "Límite diario del Modo publicar",
+    "postRemaining": "Hoy quedan {{left}} de {{total}} usos entre las tres apps. Se renueva a medianoche.",
+    "postActive": "Modo publicar: quedan {{time}}",
+    "postEnded": "Modo publicar terminado",
+    "endPost": "Terminar el Modo publicar",
+    "reset": "Hora de reinicio",
+    "nextReset": "Próximo reinicio a las {{time}}",
+    "resetDescription": "El cambio se aplica cuando termine el periodo actual. Este ajuste vale para los límites de uso de las apps.",
+    "save": "Guardar",
+    "done": "Listo",
+    "startFocus": "Empezar a concentrarme",
+    "endFocus": "Terminar la concentración",
+    "release": "Liberar",
+    "block": "Bloquear",
+    "select": "Elegir {{name}} para concentrarte",
+    "deselect": "Quitar {{name}} de la concentración",
+    "jailApp": "Meter {{name}} en la Cárcel de apps",
+    "releaseApp": "Sacar {{name}} de la Cárcel de apps",
+    "confirmRelease": "Solo terminará este bloqueo. Tus otras reglas de protección siguen activas.",
+    "nativeError": "El bloqueo en el teléfono no está disponible. Revisa los permisos y las apps elegidas e inténtalo de nuevo.",
+    "repair": "Restaurar el bloqueo en el teléfono",
+    "jailBlocked": "{{name}} está en la Cárcel de apps",
+    "focusBlocked": "{{name}} está bloqueada durante el Modo Concentración"
   }
 }

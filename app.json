@@ -27,7 +27,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.m1172.focusup",
       "buildNumber": "15",
-      "runtimeVersion": "1.2.0-ownminute",
+      "runtimeVersion": "1.2.0-focus-limits",
       "appleTeamId": "GH6PP8FUU8",
       "infoPlist": {
         "LSApplicationQueriesSchemes": ["snssdk1233"],
@@ -46,7 +46,7 @@
       "package": "com.m1172.focusup",
       "googleServicesFile": "./google-services.json",
       "versionCode": 15,
-      "runtimeVersion": "1.2.0-ownminute",
+      "runtimeVersion": "1.2.0-focus-limits",
       "adaptiveIcon": {
         "backgroundColor": "#5B4FE9",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Heading, HeroCard, ListCard, Screen, SectionTitle, Segmented, Sheet, SheetActions } from '../../components/ui';
+import { Heading, HeroCard, IconTile, ListCard, ProBadge, Screen, SettingRow, SectionTitle, Segmented, Sheet, SheetActions } from '../../components/ui';
 import { HeroBars, HeroDuration, type HeroBar } from '../../components/HeroStat';
 import { Icon, type IconName } from '../../components/Icon';
 import { AppIcon } from '../../components/AppIcon';
@@ -102,6 +102,13 @@ export function StatisticsScreen() {
           <HeroBars height={64} barWidth={barWidth} radius={Math.min(8, Math.floor(barWidth / 2))} bars={bars} accessibilityLabel={`${t('cleanModeUsageChart')}: ${formatDurationMs(statistics.cleanModeDurationMs, locale)}`} />
         </View>
       </HeroCard>
+
+      <ListCard>
+        <SettingRow icon={<IconTile name="clock" />} title={t('ui.dailyLimits')} onPress={() => router.push('/daily-limits')} last={!showPaid} />
+        {showPaid ? <SettingRow icon={<IconTile name="lock" />} title={t('limits.distracting')}
+          badge={!isPro ? <ProBadge /> : undefined}
+          onPress={() => router.push(isPro ? '/distracting-apps' : { pathname: '/pro', params: { source: 'distracting_apps' } })} last /> : null}
+      </ListCard>
 
       <ListCard>
         {platformRows.map((row, index) => <View key={row.platform} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 48, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
