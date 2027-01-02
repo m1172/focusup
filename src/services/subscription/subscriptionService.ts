@@ -26,6 +26,7 @@ export const FEATURE_ACCESS = {
   uninstallProtection: 'unavailable',
   grayscale: 'free',
   dailyLimits: 'free',
+  distractingApps: 'pro',
   tiktokFollowing: 'free',
   tiktokExplore: 'free',
   // TikTok's Friends feed was always hidden together with Following, so it stays free.

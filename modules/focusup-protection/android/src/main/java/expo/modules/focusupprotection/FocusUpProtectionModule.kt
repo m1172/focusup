@@ -40,8 +40,10 @@ class FocusUpProtectionModule : Module() {
     AsyncFunction("getStatus") {
       val plan = ProtectionPolicy.plan(context)
       val count = plan.optJSONArray("baseline")?.length() ?: 0
-      val protectedPlatforms = if (authorized() && FocusUpAccessibilityService.running) ProtectionPolicy.packages.keys.filter { ProtectionPolicy.shouldBlock(context, it) || ProtectionPolicy.blocksFeed(context, it) } else emptyList()
-      mapOf("supported" to true, "authorized" to authorized(), "selectedCount" to count, "active" to protectedPlatforms.isNotEmpty(), "protectedPlatforms" to protectedPlatforms)
+      val running = authorized() && FocusUpAccessibilityService.running
+      val fullyBlockedPlatforms = if (running) ProtectionPolicy.packages.keys.filter { ProtectionPolicy.shouldBlock(context, it) } else emptyList()
+      val protectedPlatforms = if (running) (fullyBlockedPlatforms + ProtectionPolicy.packages.keys.filter { ProtectionPolicy.blocksFeed(context, it) }).distinct() else emptyList()
+      mapOf("supportsDistractions" to true, "fullyBlockedPlatforms" to fullyBlockedPlatforms, "supported" to true, "authorized" to authorized(), "selectedCount" to count, "active" to protectedPlatforms.isNotEmpty(), "protectedPlatforms" to protectedPlatforms)
     }
     AsyncFunction("requestAuthorization") {
       if (!authorized()) context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

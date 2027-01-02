@@ -1,3 +1,4 @@
+import { blockReason } from '../services/protection/limits';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -26,13 +27,15 @@ export default function TemporaryAccessScreen() {
   const [openedAt] = useState(() => Date.now());
   const hardModeApps = strict && strict.endsAt > openedAt ? (strict.protectedPlatforms ?? strict.appIds) : [];
   // Any app OwnMinute blocks can take a break: the short-video apps, extra protected apps and Hard Mode's apps.
-  const choices = [...new Set<SocialAppId>([...shortVideoBlockedApps(apps), ...nativeApps, ...hardModeApps])];
+  const focus = useWellbeingStore(s => s.focus);
+  const jailed = useWellbeingStore(s => s.jailed);
+  const choices = [...new Set<SocialAppId>([...shortVideoBlockedApps(apps), ...nativeApps, ...hardModeApps])].filter(id => !blockReason(id, { focus, jailed }));
   const [appId, setAppId] = useState<SocialAppId>(() => raw && choices.includes(raw as SocialAppId) ? raw as SocialAppId : choices[0] ?? 'instagram');
   const [minutes, setMinutes] = useState<number>(BREAK_MINUTES[0]);
   const [busy, setBusy] = useState(false);
   const inHardMode = hardModeApps.includes(appId);
   const left = breaksLeft(breaks, new Date(openedAt));
-  const blocked = inHardMode && left === 0;
+  const blocked = !choices.includes(appId) || (inHardMode && left === 0);
 
   const allow = async () => {
     if (busy || blocked) return;

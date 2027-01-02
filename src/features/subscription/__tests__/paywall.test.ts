@@ -47,6 +47,7 @@ describe('paywallBenefits', () => {
 
 describe('paywallHeadline', () => {
   it('follows where the person came from', () => {
+    expect(paywallHeadline('pro', 'distracting_apps')).toBe('distractingApps');
     expect(paywallHeadline('pro', 'strict_mode')).toBe('hardMode');
     expect(paywallHeadline('pro', 'breaks')).toBe('breaks');
     expect(paywallHeadline('pro', 'advanced_statistics')).toBe('statistics');
@@ -68,7 +69,7 @@ describe('paywallHeadline', () => {
   });
 
   it('has text for every headline in uz, ru and en', () => {
-    const headlines: PaywallHeadline[] = ['pro', 'hardMode', 'breaks', 'statistics', 'apps', 'comments', 'filters', 'family'];
+    const headlines: PaywallHeadline[] = ['pro', 'distractingApps', 'hardMode', 'breaks', 'statistics', 'apps', 'comments', 'filters', 'family'];
     for (const language of languages) {
       for (const headline of headlines) expect(paywallTranslations[language].headline[headline]).toBeTruthy();
     }

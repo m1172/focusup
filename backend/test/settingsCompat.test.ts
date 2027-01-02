@@ -119,3 +119,36 @@ test('the Edge Function also hides the newer settings from 1.1.0 test builds', a
   assert.deepEqual((await get(v2)).payload?.extensions, extensions);
   assert.deepEqual((await get(v3)).payload?.extensions, extras);
 });
+
+// Builds from January 2027 also send `x-vaqtim-limits: 1`: they know the reset time and the Post mode allowance.
+const custom = { resetMinute: 360, postLimit: 10 };
+const withLimits: Settings = { ...settings, extensions: { ...extras, ...custom } };
+const v4 = { ...v3, 'x-vaqtim-limits': '1' };
+
+test('only builds that know the reset time and Post mode allowance see them', async (t) => {
+  const { gateway } = memoryGateway(withLimits);
+  const app = await buildApp(config, gateway); t.after(() => app.close());
+  const read = async (headers: Record<string, string>) => (await app.inject({ method: 'GET', url: '/v1/me/settings', headers })).json().payload.extensions;
+  assert.equal(await read({ authorization }), undefined);
+  assert.deepEqual(await read(v2), extensions);
+  assert.deepEqual(await read(v3), extras);
+  assert.deepEqual(await read(v4), { ...extras, ...custom });
+  const handler = createEdgeHandler({ ...config, SUPABASE_SECRET_KEY: 'server-test-secret', AUTH_REDIRECT_URL: 'focusup://auth/callback' }, async () => {}, gateway);
+  const edge = async (headers: Record<string, string>) => ((await (await handler(new Request('https://project.supabase.co/functions/v1/focusup-api/v1/me/settings', { headers }))).json()) as Backup).payload?.extensions;
+  assert.deepEqual(await edge(v3), extras);
+  assert.deepEqual(await edge(v4), { ...extras, ...custom });
+});
+
+for (const [name, headers, sent, expected] of [
+  ['1.1.0 test', v2, { ...extensions, grayscale: false }, { ...extras, ...custom, grayscale: false }],
+  ['Pro filter', v3, { ...extras, grayscale: false }, { ...extras, ...custom, grayscale: false }],
+  ['current', v4, { ...extras, resetMinute: 0, postLimit: 3 }, { ...extras, resetMinute: 0, postLimit: 3 }],
+] as const) {
+  test(`a save from a ${name} build keeps the limits it doesn't know`, async (t) => {
+    const { gateway, saves } = memoryGateway(withLimits);
+    const app = await buildApp(config, gateway); t.after(() => app.close());
+    const response = await app.inject({ method: 'PUT', url: '/v1/me/settings', headers, payload: { expectedRevision: 1, payload: { ...settings, extensions: sent } } });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(saves[0]?.extensions, expected);
+  });
+}

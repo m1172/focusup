@@ -17,6 +17,7 @@ export function appFeatures(options: { widget: boolean; instagramAccounts?: bool
     { key: 'proTiktok', status: 'experimental' },
     { key: 'sessionLimit', status: 'available' },
     { key: 'sleepTimer', status: 'available' },
+    { key: 'distractingApps', status: 'experimental' },
     { key: 'hardMode', status: 'available' },
     { key: 'breaks', status: 'available' },
     { key: 'extraApps', status: 'available' },

@@ -5,8 +5,8 @@ import { Text } from '../../components/Typography';
 import { FocusLogo } from '../../components/FocusLogo';
 
 /** `post`: Post mode, which opens the real app for a few minutes so the person can post there. */
-export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }: {
-  name: string; onOpen: () => void; onOpenLink: () => void; onLeave: () => void;
+export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post, blockedTitle }: {
+  name: string; onOpen?: () => void; onOpenLink?: () => void; onLeave: () => void; blockedTitle?: string;
   post?: { minutes: number; choices: readonly number[]; onMinutes: (minutes: number) => void; left: number; busy: boolean; onPress: () => void };
 }) {
   const { t } = useTranslation();
@@ -19,15 +19,15 @@ export function BrowserLaunchScreen({ name, onOpen, onOpenLink, onLeave, post }:
     <ScrollView contentContainerStyle={[styles.content, short && styles.contentShort]}>
       <View style={[styles.hero, short && styles.heroShort]}>
         <FocusLogo size={short ? 48 : 56} />
-        <Text accessibilityRole="header" style={styles.title}>{t('browser.launchTitle', { name })}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{blockedTitle ?? t('browser.launchTitle', { name })}</Text>
       </View>
       <View style={styles.actions}>
-        <Pressable accessibilityRole="button" onPress={onOpenLink} style={({ pressed }) => [styles.button, styles.secondary, pressed && styles.pressed]}>
+        {onOpenLink ? <Pressable accessibilityRole="button" onPress={onOpenLink} style={({ pressed }) => [styles.button, styles.secondary, pressed && styles.pressed]}>
           <Ionicons name="link-outline" size={18} color="#D8D1E1" /><Text style={styles.secondaryText}>{t('browser.openLink')}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={onOpen} style={({ pressed }) => [styles.button, styles.primary, pressed && styles.pressed]}>
+        </Pressable> : null}
+        {onOpen ? <Pressable accessibilityRole="button" onPress={onOpen} style={({ pressed }) => [styles.button, styles.primary, pressed && styles.pressed]}>
           <Text style={styles.primaryText}>{t('browser.openApp', { name })}</Text><Ionicons name="arrow-forward" size={18} color="#32223F" />
-        </Pressable>
+        </Pressable> : null}
         {post ? <View style={styles.post}>
           {post.left > 0 ? <View accessibilityRole="radiogroup" accessibilityLabel={t('browser.postModeTime')} style={styles.chips}>
             {post.choices.map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: value === post.minutes }}

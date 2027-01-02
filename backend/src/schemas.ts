@@ -22,6 +22,8 @@ export const extensionFilterNames = [...firstExtensionFilterNames, 'searchPosts'
 const extensions = z.strictObject({
   version: z.literal(1),
   grayscale: z.boolean().optional(),
+  resetMinute: z.number().int().min(0).max(1439).optional(),
+  postLimit: z.number().int().min(1).max(10).optional(),
   dailyLimits: z.partialRecord(appId, z.number().int().min(1).max(1440)).optional(),
   sessionLimits: z.partialRecord(appId, z.number().int().min(1).max(180)).optional(),
   filters: z.partialRecord(appId, z.partialRecord(z.enum(extensionFilterNames), z.boolean())).optional(),

@@ -48,7 +48,7 @@ public class FocusUpProtectionModule: Module {
       // Which authorization OwnMinute received: "child" (Family Sharing, approved by a parent) or "individual".
       let approved = AuthorizationCenter.shared.authorizationStatus == .approved
       let member: Any = approved ? (ProtectionShared.defaults?.string(forKey: "authorizationMember") ?? NSNull()) : NSNull()
-      return ["supported": supported, "authorized": approved, "selectedCount": count, "active": !protectedPlatforms.isEmpty, "protectedPlatforms": Array(protectedPlatforms), "selectedPlatforms": selectedPlatforms, "member": member]
+      return ["supportsDistractions": true, "supported": supported, "authorized": approved, "selectedCount": count, "active": !protectedPlatforms.isEmpty, "protectedPlatforms": Array(protectedPlatforms), "selectedPlatforms": selectedPlatforms, "member": member]
     }
     AsyncFunction("requestAuthorization") { () async -> Bool in
       do {
@@ -103,8 +103,13 @@ public class FocusUpProtectionModule: Module {
       let plan = try JSONDecoder().decode(ProtectionPlan.self, from: data)
       guard plan.schemaVersion == 1, plan.routines.count <= 16 else { throw NSError(domain: "FocusUp", code: 2) }
       let previous = ProtectionShared.plan()
-      do { try ProtectionShared.register(plan) } catch { if let previous = previous { try? ProtectionShared.register(previous) }; throw error }
       ProtectionShared.defaults?.set(data, forKey: "plan")
+      do { try ProtectionShared.register(plan) } catch {
+        ProtectionShared.defaults?.set(previous.flatMap { try? JSONEncoder().encode($0) }, forKey: "plan")
+        if let previous = previous { try? ProtectionShared.register(previous) }
+        ProtectionShared.apply()
+        throw error
+      }
       ProtectionShared.apply()
       await self.updateActivity(plan)
     }

@@ -421,7 +421,8 @@
       "statistics": "按周、月、年查看成果",
       "apps": "也屏蔽其他应用",
       "comments": "看 YouTube 不看评论",
-      "family": "孩子的手机也井井有条"
+      "family": "孩子的手机也井井有条",
+      "distractingApps": "暂时远离分心应用"
     },
     "body": {
       "pro": "隐藏 Reels 始终免费。Pro 帮你坚持自己的规则。",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "孩子无法更改",
         "body": "只有你能更改规则。"
+      },
+      "distractingApps": {
+        "title": "专注模式和应用禁闭",
+        "body": "屏蔽 Instagram、YouTube 和 TikTok，直到计时结束或你将其释放。"
       }
     },
     "annual": "按年",
@@ -972,7 +977,7 @@
     "breakActive": "休息：剩余 {{time}}",
     "endBreak": "结束休息",
     "dailyLimits": "每日限额",
-    "dailyLimitsBody": "应用达到限额后，会一直屏蔽到午夜。",
+    "dailyLimitsBody": "应用达到限额后，会一直屏蔽到下次重置。",
     "noLimit": "无限额",
     "limitReached": "今天的限额已用完",
     "dailyLimitsNote": "要同时限制原版应用，请在“保护”标签页添加它。",
@@ -1591,7 +1596,7 @@
       "sleep": "睡眠模式",
       "dailyLimits": "每个应用的每日限额",
       "together": "和朋友一起 14 天不看 Reels：带聊天的群组",
-      "postMode": "发帖模式：原版应用按你选择的时间开放：5、10、15 或 30 分钟（每天 3 次）",
+      "postMode": "发帖模式：原版应用按你选择的时间开放：5、10、15 或 30 分钟（每天 1–10 次）",
       "myReason": "你自己的理由，会在你关闭保护前显示",
       "grayscale": "灰度（OwnMinute 内）",
       "layout": "全屏或普通布局",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "YouTube 睡眠定时器（OwnMinute 内）",
       "advancedStats": "按周、月、年统计",
       "familyRules": "孩子手机上的屏蔽、限额和停用时间",
-      "familyUsage": "孩子在 OwnMinute 中的每日时间（7 天）"
+      "familyUsage": "孩子在 OwnMinute 中的每日时间（7 天）",
+      "distractingApps": "专注模式和应用禁闭"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "重试",
     "privacy": "使用统计只保留在此设备上。为改进应用，OwnMinute 会收到使用事件、崩溃报告和经过遮盖的会话录像。社交内容和登录栏始终会被遮盖。",
     "accountNote": "你完整的活动记录和社交浏览数据只保留在此设备上。使用分析和崩溃报告有助于改进 OwnMinute。"
+  },
+  "limits": {
+    "distracting": "分心应用",
+    "focus": "专注模式",
+    "jail": "应用禁闭",
+    "info": "关于应用屏蔽",
+    "infoBody": "专注模式会屏蔽所选应用，直到计时结束。应用禁闭会一直屏蔽应用，直到你将其释放。两者在 OwnMinute 和手机上都有效。发帖模式可以短暂打开原版应用。",
+    "capDescription": "限制每天使用 Instagram、YouTube 和 TikTok 的时间。",
+    "used": "在 OwnMinute 中已使用 {{time}}",
+    "add": "添加",
+    "addFor": "为 {{name}} 添加限额",
+    "less": "减少 {{name}}",
+    "more": "增加 {{name}}",
+    "remove": "移除 {{name}} 的限额",
+    "postLimit": "发帖模式每日限额",
+    "postRemaining": "三款应用今天共可使用 {{total}} 次，还剩 {{left}} 次。午夜重置。",
+    "postActive": "发帖模式：剩余 {{time}}",
+    "postEnded": "发帖模式已结束",
+    "endPost": "结束发帖模式",
+    "reset": "重置时间",
+    "nextReset": "下次重置时间：{{time}}",
+    "resetDescription": "更改会在当前周期结束后生效。此设置适用于应用使用限额。",
+    "save": "存储",
+    "done": "完成",
+    "startFocus": "开始专注",
+    "endFocus": "结束专注",
+    "release": "释放",
+    "block": "屏蔽",
+    "select": "选择 {{name}} 加入专注",
+    "deselect": "将 {{name}} 移出专注",
+    "jailApp": "将 {{name}} 关入应用禁闭",
+    "releaseApp": "将 {{name}} 从应用禁闭中释放",
+    "confirmRelease": "只会结束这一项屏蔽，其他保护规则仍然有效。",
+    "nativeError": "手机屏蔽不可用。请检查权限和所选应用，然后重试。",
+    "repair": "恢复手机屏蔽",
+    "jailBlocked": "{{name}} 正在应用禁闭中",
+    "focusBlocked": "专注模式期间已屏蔽 {{name}}"
   }
 }

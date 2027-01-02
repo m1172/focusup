@@ -1,3 +1,4 @@
+import { changeReset } from '../protection/limits';
 import { PRO_ENABLED } from '../../config/release';
 import * as Notifications from 'expo-notifications';
 import { useAppStore } from '../../store/appStore';
@@ -26,6 +27,7 @@ export async function restoreCloudSettings(value: unknown): Promise<void> {
   let remindersAllowed = false;
   try { remindersAllowed = (await Notifications.getPermissionsAsync()).granted; } catch { /* Do not request permission during restore. */ }
   assertRestoreAllowed();
+  const before = useWellbeingStore.getState();
   const previous = captureSettingsBackup();
   // Kept apart: a backup can't name every app language.
   const previousLanguage = useAppStore.getState().selectedLanguage;
@@ -40,12 +42,17 @@ export async function restoreCloudSettings(value: unknown): Promise<void> {
     const extended = readExtensions(snapshot);
     useAppStore.setState({ ...snapshot.preferences, selectedLanguage, apps: extended.apps });
     // A backup without extensions (an older build) leaves grayscale and daily limits as they are on this phone.
-    useWellbeingStore.setState({ ...snapshot.wellbeing, ...(extended.grayscale !== null ? { grayscale: extended.grayscale } : {}), ...(extended.dailyLimits !== null ? { dailyLimits: extended.dailyLimits } : {}), ...(extended.sessionLimits !== null ? { sessionLimits: extended.sessionLimits } : {}) });
+    useWellbeingStore.setState({ ...snapshot.wellbeing,
+      reset: snapshot.extensions?.resetMinute === undefined ? before.reset : changeReset(before.reset, snapshot.extensions.resetMinute),
+      postLimit: snapshot.extensions?.postLimit ?? before.postLimit,
+      ...(extended.grayscale !== null ? { grayscale: extended.grayscale } : {}), ...(extended.dailyLimits !== null ? { dailyLimits: extended.dailyLimits } : {}),
+      ...(extended.sessionLimits !== null ? { sessionLimits: extended.sessionLimits } : {}) });
   };
   apply(next, languageAfterRestore(previousLanguage, next.preferences.selectedLanguage));
   try { await reconcileProtection(); }
   catch {
     apply(previous, previousLanguage);
+    useWellbeingStore.setState({ reset: before.reset, postLimit: before.postLimit });
     try { await reconcileProtection(); } catch { /* Keep the original local settings; report native failure. */ }
     throw new BackendError(0, 'RESTORE_FAILED', 'Restoring protection failed; your previous settings were kept.');
   }

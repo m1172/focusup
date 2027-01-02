@@ -421,7 +421,8 @@
       "statistics": "Haftalık, aylık ve yıllık sonuçların",
       "apps": "Diğer uygulamaları da engelle",
       "comments": "YouTube’u yorumsuz izle",
-      "family": "Çocuğunun telefonunda da düzen"
+      "family": "Çocuğunun telefonunda da düzen",
+      "distractingApps": "Dikkat dağıtan uygulamalara ara ver"
     },
     "body": {
       "pro": "Reels’i gizlemek ücretsiz kalır. Pro, koyduğun kurala uymana yardım eder.",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "Çocuğun bunu değiştiremez",
         "body": "Kuralları yalnızca sen değiştirirsin."
+      },
+      "distractingApps": {
+        "title": "Odak modu ve Uygulama hapsi",
+        "body": "Instagram, YouTube ve TikTok’u süre bitene ya da sen serbest bırakana kadar engelle."
       }
     },
     "annual": "Yıllık",
@@ -972,7 +977,7 @@
     "breakActive": "Mola: {{time}} kaldı",
     "endBreak": "Molayı bitir",
     "dailyLimits": "Günlük sınırlar",
-    "dailyLimitsBody": "Bir uygulama sınırına ulaşınca gece yarısına kadar engelli kalır.",
+    "dailyLimitsBody": "Bir uygulama sınırına ulaşınca bir sonraki sıfırlamaya kadar engelli kalır.",
     "noLimit": "Sınır yok",
     "limitReached": "Bugünkü sınır doldu",
     "dailyLimitsNote": "Gerçek uygulamayı da sınırlamak için Koru sekmesinde ekle.",
@@ -1591,7 +1596,7 @@
       "sleep": "Uyku Modu",
       "dailyLimits": "Her uygulama için günlük sınır",
       "together": "Arkadaşlarla Reels’siz 14 gün: bir grup ve sohbeti",
-      "postMode": "Paylaşım modu: gerçek uygulama seçtiğin süre boyunca açılır: 5, 10, 15 veya 30 dakika (günde 3 kez)",
+      "postMode": "Paylaşım modu: gerçek uygulama seçtiğin süre boyunca açılır: 5, 10, 15 veya 30 dakika (günde 1–10 kez)",
       "myReason": "Korumayı kapatmadan önce gösterilen kendi nedenin",
       "grayscale": "Gri tonlama (OwnMinute içinde)",
       "layout": "Tam ekran veya normal düzen",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "YouTube için uyku zamanlayıcısı (OwnMinute içinde)",
       "advancedStats": "Haftalık, aylık ve yıllık istatistikler",
       "familyRules": "Çocuğun telefonunda engeller, sınırlar ve ara verme zamanı",
-      "familyUsage": "Çocuğun OwnMinute’teki günlük süresi (7 gün)"
+      "familyUsage": "Çocuğun OwnMinute’teki günlük süresi (7 gün)",
+      "distractingApps": "Odak modu ve Uygulama hapsi"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "Tekrar dene",
     "privacy": "Kullanım istatistikleri bu cihazda kalır. Uygulamayı geliştirmek için OwnMinute; kullanım olaylarını, hata raporlarını ve maskelenmiş oturum kayıtlarını alır. Sosyal medya içeriği ve giriş alanları her zaman maskelenir.",
     "accountNote": "Tüm etkinlik geçmişin ve sosyal medya gezinme verilerin bu cihazda kalır. Kullanım analizleri ve hata raporları OwnMinute’i geliştirmeye yardımcı olur."
+  },
+  "limits": {
+    "distracting": "Dikkat dağıtan uygulamalar",
+    "focus": "Odak modu",
+    "jail": "Uygulama hapsi",
+    "info": "Uygulama engelleme hakkında",
+    "infoBody": "Odak modu, seçtiğin uygulamaları süre bitene kadar engeller. Uygulama hapsi, sen serbest bırakana kadar uygulamaları engelli tutar. İkisi de hem OwnMinute’ta hem telefonunda geçerlidir. Paylaşım modu gerçek uygulamayı kısa süreliğine açabilir.",
+    "capDescription": "Instagram, YouTube ve TikTok için günlük süreyi sınırla.",
+    "used": "OwnMinute’ta {{time}} kullanıldı",
+    "add": "Ekle",
+    "addFor": "{{name}} için sınır ekle",
+    "less": "{{name}} değerini azalt",
+    "more": "{{name}} değerini artır",
+    "remove": "{{name}} sınırını kaldır",
+    "postLimit": "Günlük Paylaşım modu sınırı",
+    "postRemaining": "Bugün üç uygulama için toplam {{total}} haktan {{left}} tane kaldı. Gece yarısı yenilenir.",
+    "postActive": "Paylaşım modu: {{time}} kaldı",
+    "postEnded": "Paylaşım modu bitti",
+    "endPost": "Paylaşım modunu bitir",
+    "reset": "Sıfırlama saati",
+    "nextReset": "Sonraki sıfırlama: {{time}}",
+    "resetDescription": "Değişiklik, şu anki dönem bitince geçerli olur. Bu ayar uygulama kullanım sınırları içindir.",
+    "save": "Kaydet",
+    "done": "Bitti",
+    "startFocus": "Odaklanmaya başla",
+    "endFocus": "Odağı bitir",
+    "release": "Serbest bırak",
+    "block": "Engelle",
+    "select": "Odak için {{name}} uygulamasını seç",
+    "deselect": "{{name}} uygulamasını odaktan çıkar",
+    "jailApp": "{{name}} uygulamasını hapse koy",
+    "releaseApp": "{{name}} uygulamasını serbest bırak",
+    "confirmRelease": "Yalnızca bu engel sona erer. Diğer koruma kuralların geçerli kalır.",
+    "nativeError": "Telefonda engelleme kullanılamıyor. İzinleri ve uygulama seçimini kontrol edip tekrar dene.",
+    "repair": "Telefonda engellemeyi geri getir",
+    "jailBlocked": "{{name}} uygulama hapsinde",
+    "focusBlocked": "{{name}} Odak modu sırasında engelli"
   }
 }

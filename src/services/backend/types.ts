@@ -28,6 +28,8 @@ export type CloudSettings = {
 export type CloudSettingsExtensions = {
   version: 1;
   grayscale?: boolean;
+  resetMinute?: number;
+  postLimit?: number;
   dailyLimits?: Partial<Record<SocialAppId, number>>;
   /** Pro: minutes per sitting. Unknown to servers and builds before December 2026. */
   sessionLimits?: Partial<Record<SocialAppId, number>>;

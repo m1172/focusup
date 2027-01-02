@@ -421,7 +421,8 @@
       "statistics": "Deine Ergebnisse nach Woche, Monat und Jahr",
       "apps": "Blockiere auch andere Apps",
       "comments": "YouTube ohne Kommentare ansehen",
-      "family": "Ordnung auch auf dem Handy deines Kindes"
+      "family": "Ordnung auch auf dem Handy deines Kindes",
+      "distractingApps": "Mach Pause von ablenkenden Apps"
     },
     "body": {
       "pro": "Reels ausblenden bleibt kostenlos. Pro hilft dir, bei deiner Regel zu bleiben.",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "Dein Kind kann es nicht ändern",
         "body": "Nur du änderst die Regeln."
+      },
+      "distractingApps": {
+        "title": "Fokusmodus und App-Gefängnis",
+        "body": "Blockiere Instagram, YouTube und TikTok, bis der Timer endet oder du sie freigibst."
       }
     },
     "annual": "Jährlich",
@@ -972,7 +977,7 @@
     "breakActive": "Pause: noch {{time}}",
     "endBreak": "Pause beenden",
     "dailyLimits": "Tageslimits",
-    "dailyLimitsBody": "Erreicht eine App ihr Limit, bleibt sie bis Mitternacht blockiert.",
+    "dailyLimitsBody": "Erreicht eine App ihr Limit, bleibt sie bis zur nächsten Zurücksetzung blockiert.",
     "noLimit": "Kein Limit",
     "limitReached": "Das heutige Limit ist aufgebraucht",
     "dailyLimitsNote": "Um auch die originale App zu begrenzen, füge sie im Tab „Schützen“ hinzu.",
@@ -1591,7 +1596,7 @@
       "sleep": "Schlafmodus",
       "dailyLimits": "Tageslimit für jede App",
       "together": "14 Tage ohne Reels mit Freunden: eine Gruppe mit Chat",
-      "postMode": "Post-Modus: Die originale App öffnet sich für die gewählte Zeit: 5, 10, 15 oder 30 Minuten (3-mal am Tag)",
+      "postMode": "Post-Modus: Die originale App öffnet sich für die gewählte Zeit: 5, 10, 15 oder 30 Minuten (1- bis 10-mal am Tag)",
       "myReason": "Dein eigener Grund, der vor dem Ausschalten des Schutzes erscheint",
       "grayscale": "Graustufen (in OwnMinute)",
       "layout": "Vollbild oder normale Ansicht",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "Schlaftimer für YouTube (in OwnMinute)",
       "advancedStats": "Statistik nach Woche, Monat und Jahr",
       "familyRules": "Sperren, Limits und Auszeit auf dem Handy eines Kindes",
-      "familyUsage": "Tägliche Zeit des Kindes in OwnMinute (7 Tage)"
+      "familyUsage": "Tägliche Zeit des Kindes in OwnMinute (7 Tage)",
+      "distractingApps": "Fokusmodus und App-Gefängnis"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "Erneut versuchen",
     "privacy": "Nutzungsstatistiken bleiben auf diesem Gerät. Um die App zu verbessern, erhält OwnMinute Nutzungsereignisse, Fehlerberichte und maskierte Sitzungsaufzeichnungen. Inhalte sozialer Netzwerke und Anmeldefelder sind immer maskiert.",
     "accountNote": "Dein vollständiger Aktivitätsverlauf und deine Daten aus sozialen Netzwerken bleiben auf diesem Gerät. Nutzungsdaten und Fehlerberichte helfen, OwnMinute zu verbessern."
+  },
+  "limits": {
+    "distracting": "Ablenkende Apps",
+    "focus": "Fokusmodus",
+    "jail": "App-Gefängnis",
+    "info": "Über das Blockieren von Apps",
+    "infoBody": "Der Fokusmodus blockiert die gewählten Apps, bis der Timer endet. Im App-Gefängnis bleiben Apps blockiert, bis du sie freigibst. Beides gilt in OwnMinute und auf deinem Handy. Der Post-Modus kann die originale App kurz öffnen.",
+    "capDescription": "Begrenze die tägliche Zeit auf Instagram, YouTube und TikTok.",
+    "used": "{{time}} in OwnMinute genutzt",
+    "add": "Hinzufügen",
+    "addFor": "Limit für {{name}} hinzufügen",
+    "less": "{{name}} verringern",
+    "more": "{{name}} erhöhen",
+    "remove": "Limit für {{name}} entfernen",
+    "postLimit": "Tageslimit für den Post-Modus",
+    "postRemaining": "Heute noch {{left}} von {{total}} Starts für alle drei Apps. Um Mitternacht geht es von vorn los.",
+    "postActive": "Post-Modus: noch {{time}}",
+    "postEnded": "Post-Modus beendet",
+    "endPost": "Post-Modus beenden",
+    "reset": "Zeit der Zurücksetzung",
+    "nextReset": "Nächste Zurücksetzung um {{time}}",
+    "resetDescription": "Die Änderung gilt, sobald der laufende Zeitraum endet. Sie betrifft die Zeitlimits der Apps.",
+    "save": "Sichern",
+    "done": "Fertig",
+    "startFocus": "Fokus starten",
+    "endFocus": "Fokus beenden",
+    "release": "Freigeben",
+    "block": "Blockieren",
+    "select": "{{name}} für den Fokus auswählen",
+    "deselect": "{{name}} aus dem Fokus entfernen",
+    "jailApp": "{{name}} ins App-Gefängnis stecken",
+    "releaseApp": "{{name}} aus dem App-Gefängnis freigeben",
+    "confirmRelease": "Nur diese Sperre endet. Deine anderen Schutzregeln gelten weiter.",
+    "nativeError": "Das Blockieren auf dem Handy ist nicht verfügbar. Prüfe die Berechtigungen und die App-Auswahl und versuche es erneut.",
+    "repair": "Sperre auf dem Handy wiederherstellen",
+    "jailBlocked": "{{name}} ist im App-Gefängnis",
+    "focusBlocked": "{{name}} ist im Fokusmodus blockiert"
   }
 }

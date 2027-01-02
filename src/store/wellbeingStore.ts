@@ -1,3 +1,4 @@
+import { validFocus, selectedApps, validReset, changeReset, type ResetSchedule, type Distractions } from '../services/protection/limits';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
@@ -6,7 +7,11 @@ import type { SleepPlan, TemporaryAccess } from '../services/protection/types';
 import { ALL_PLATFORMS, isShortVideoApp, longestAccessMinutes, validateSleepPlan } from '../services/protection/engine';
 
 export const defaultSleepPlan: SleepPlan = { enabled: false, bedtime: '22:30', wakeTime: '07:00', windDownMinutes: 30, morningMinutes: 30, weekdays: [0, 1, 2, 3, 4, 5, 6], apps: ['instagram', 'youtube', 'tiktok'], allowedApps: [], notify: false };
-type WellbeingState = {
+type WellbeingState = Distractions & {
+  reset: ResetSchedule;
+  postLimit: number;
+  setReset: (minute: number) => void;
+  setPostLimit: (limit: number) => void;
   launchDestination: 'home' | 'instagram' | 'youtube' | 'tiktok';
   /** Extra blocked apps (Pro). Never Instagram, YouTube or TikTok: their Protect switch decides (appStore). */
   nativeApps: SocialAppId[];
@@ -19,7 +24,7 @@ type WellbeingState = {
   uninstallProtection: boolean;
   /** Shows the clean browser in black and white (Pro). */
   grayscale: boolean;
-  /** Minutes a day per app before it is blocked until midnight (Pro). */
+  /** Minutes a day per app before it is blocked until reset. */
   dailyLimits: Partial<Record<SocialAppId, number>>;
   /** Minutes in one sitting per app before the clean browser closes it (Pro). */
   sessionLimits: Partial<Record<SocialAppId, number>>;
@@ -53,6 +58,9 @@ export function validSessionLimits(value: unknown): Partial<Record<SocialAppId, 
 }
 
 export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
+  focus: null, jailed: [], reset: { minute: 0 }, postLimit: 3,
+  setReset: (minute) => set(state => ({ reset: changeReset(state.reset, minute) })),
+  setPostLimit: (postLimit) => { if (Number.isInteger(postLimit) && postLimit >= 1 && postLimit <= 10) set({ postLimit }); },
   launchDestination: 'home', nativeApps: [], sleep: defaultSleepPlan, temporary: null, liveActivity: false,
   adultFilter: false, uninstallProtection: false, grayscale: false, dailyLimits: {}, sessionLimits: {}, breaks: { day: '', count: 0 }, posts: { day: '', count: 0 },
   setLiveActivity: (liveActivity) => set({ liveActivity }),
@@ -83,6 +91,8 @@ export const useWellbeingStore = create<WellbeingState>()(persist((set) => ({
   return { ...current, launchDestination: raw.launchDestination === 'instagram' || raw.launchDestination === 'youtube' || raw.launchDestination === 'tiktok' ? raw.launchDestination : 'home', nativeApps: Array.isArray(raw.nativeApps) ? [...new Set(raw.nativeApps.filter((app) => ALL_PLATFORMS.includes(app) && !isShortVideoApp(app)))] : [], sleep: validateSleepPlan(raw.sleep) ? raw.sleep : defaultSleepPlan, temporary: validTemporary ? temporary : null, liveActivity: raw.liveActivity === true,
     adultFilter: raw.adultFilter === true, uninstallProtection: raw.uninstallProtection === true, grayscale: raw.grayscale === true,
     dailyLimits: validDailyLimits(raw.dailyLimits), sessionLimits: validSessionLimits(raw.sessionLimits),
+    focus: validFocus(raw.focus), jailed: selectedApps(raw.jailed), reset: validReset(raw.reset),
+    postLimit: raw.postLimit && Number.isInteger(raw.postLimit) && raw.postLimit >= 1 && raw.postLimit <= 10 ? raw.postLimit : 3,
     breaks: raw.breaks && typeof raw.breaks.day === 'string' && Number.isSafeInteger(raw.breaks.count) && raw.breaks.count >= 0 ? raw.breaks : { day: '', count: 0 },
     posts: raw.posts && typeof raw.posts.day === 'string' && Number.isSafeInteger(raw.posts.count) && raw.posts.count >= 0 ? raw.posts : { day: '', count: 0 } };
 } }));

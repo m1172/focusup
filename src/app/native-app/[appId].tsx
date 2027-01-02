@@ -1,3 +1,5 @@
+import { DistractionBlocked } from '../../features/protection/DistractionBlocked';
+import { useDistractionBlock } from '../../features/protection/useDistractionBlock';
 import { useState } from 'react';
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, Platform } from 'react-native';
@@ -26,13 +28,15 @@ export default function NativeAppHandoffScreen() {
   const [seenLink, setSeenLink] = useState(link);
   if (link !== seenLink) { setSeenLink(link); if (link === '1') setShowLinkSheet(true); }
   const { t } = useTranslation();
-  const left = useWellbeingStore((state) => postsLeft(state.posts));
+  const left = useWellbeingStore((state) => postsLeft(state.posts, new Date(), state.postLimit));
   const [posting, setPosting] = useState(false);
   const [minutes, setMinutes] = useState<number>(POST_MODE_MINUTES);
   const access = useFamilyBrowserAccess(appId as SocialAppId);
+  const block = useDistractionBlock(appId as SocialAppId);
   if (!isCleanPlatform(appId)) return <Redirect href="/protection" />;
   // A parent keeps this app closed: say so at once instead of offering a button that cannot work.
   if (access !== 'allowed') return <FamilyBrowserBlocked appId={appId} reason={access} />;
+  if (block) return <DistractionBlocked appId={appId} block={block} />;
   const open = (url: string) => router.replace({ pathname: '/browser/[appId]', params: { appId, url } });
   const name = appCatalog[appId].name;
   const post = () => {

@@ -14,7 +14,7 @@ type Filters = Record<string, boolean>;
 const withoutExtensionFilters = (filters: Filters | undefined) => filters ? Object.fromEntries(Object.entries(filters).filter(([key]) => !isExtensionFilter(key))) : filters;
 
 /** Moves the newer filters out of the old fields and adds grayscale and daily limits. */
-export function addExtensions(settings: CloudSettings, local: { grayscale: boolean; dailyLimits: Partial<Record<SocialAppId, number>>; sessionLimits?: Partial<Record<SocialAppId, number>> }): CloudSettings {
+export function addExtensions(settings: CloudSettings, local: { grayscale: boolean; dailyLimits: Partial<Record<SocialAppId, number>>; sessionLimits?: Partial<Record<SocialAppId, number>>; resetMinute?: number; postLimit?: number }): CloudSettings {
   const filters: NonNullable<CloudSettingsExtensions['filters']> = {};
   const apps = Object.fromEntries(Object.entries(settings.preferences.apps).map(([appId, app]) => {
     const moved = Object.fromEntries(Object.entries(app.filters).filter(([key]) => isExtensionFilter(key)));
@@ -27,6 +27,8 @@ export function addExtensions(settings: CloudSettings, local: { grayscale: boole
     : schedule);
   const extensions: CloudSettingsExtensions = { version: 1, grayscale: local.grayscale, dailyLimits: { ...local.dailyLimits } };
   if (local.sessionLimits && Object.keys(local.sessionLimits).length) extensions.sessionLimits = { ...local.sessionLimits };
+  if (local.resetMinute !== undefined) extensions.resetMinute = local.resetMinute;
+  if (local.postLimit !== undefined) extensions.postLimit = local.postLimit;
   if (Object.keys(filters).length) extensions.filters = filters;
   return { ...settings, preferences: { ...settings.preferences, apps, schedules }, extensions };
 }
@@ -48,12 +50,18 @@ export function withoutExtensions(settings: CloudSettings): CloudSettings {
 function withFirstExtensions(settings: CloudSettings): CloudSettings | null {
   const extensions = settings.extensions;
   if (!extensions) return null;
-  const { sessionLimits, filters, ...rest } = extensions;
+  const { sessionLimits, filters, resetMinute, postLimit, ...rest } = extensions;
   const known = Object.fromEntries(Object.entries(filters ?? {})
     .map(([appId, values]) => [appId, Object.fromEntries(Object.entries(values ?? {}).filter(([key]) => FIRST_EXTENSION_FILTERS.includes(key)))] as const)
     .filter(([, values]) => Object.keys(values).length));
-  const hasNewer = Boolean(sessionLimits) || Object.values(filters ?? {}).some((values) => Object.keys(values ?? {}).some((key) => !FIRST_EXTENSION_FILTERS.includes(key)));
+  const hasNewer = Boolean(sessionLimits) || resetMinute !== undefined || postLimit !== undefined || Object.values(filters ?? {}).some((values) => Object.keys(values ?? {}).some((key) => !FIRST_EXTENSION_FILTERS.includes(key)));
   return hasNewer ? { ...settings, extensions: { ...rest, ...(Object.keys(known).length ? { filters: known } : {}) } } : null;
+}
+
+/** Only what servers from before the reset time and Post mode allowance accept; null when the backup has neither. */
+function withoutLimits(settings: CloudSettings): CloudSettings | null {
+  const { resetMinute, postLimit, ...extensions } = settings.extensions ?? { version: 1 as const };
+  return resetMinute === undefined && postLimit === undefined ? null : { ...settings, extensions };
 }
 
 const errorCode = (error: unknown) => error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
@@ -64,7 +72,7 @@ const errorCode = (error: unknown) => error && typeof error === 'object' && 'cod
  * are sent again on the next change.
  */
 export async function saveCompatible(save: (revision: number, payload: CloudSettings) => Promise<CloudBackup>, revision: number, payload: CloudSettings): Promise<CloudBackup> {
-  const attempts = [payload, withFirstExtensions(payload), payload.extensions ? withoutExtensions(payload) : null].filter((item): item is CloudSettings => item !== null);
+  const attempts = [payload, withoutLimits(payload), withFirstExtensions(payload), payload.extensions ? withoutExtensions(payload) : null].filter((item): item is CloudSettings => item !== null);
   for (const [index, attempt] of attempts.entries()) {
     try { return await save(revision, attempt); }
     catch (error) { if (index === attempts.length - 1 || errorCode(error) !== 'VALIDATION_ERROR') throw error; }

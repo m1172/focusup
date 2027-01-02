@@ -1,3 +1,4 @@
+import { blockReason, selectedApps, validFocus, type Distractions } from './limits';
 import { PRO_ENABLED } from '../../config/release';
 import { Platform } from 'react-native';
 import { useAppStore } from '../../store/appStore';
@@ -20,6 +21,13 @@ let lastPlan = '';
 let lastNotificationPlan = '';
 let lastNotificationDay = '';
 let queue: Promise<void> = Promise.resolve();
+let changeQueue: Promise<void> = Promise.resolve();
+
+function serializeChange<T>(change: () => Promise<T>): Promise<T> {
+  const operation = changeQueue.then(change);
+  changeQueue = operation.then(() => undefined, () => undefined);
+  return operation;
+}
 /** Resolves to whether the phone's native blocking holds the current plan (false when it cannot block apps). */
 export function reconcileProtection(requireNative = false): Promise<boolean> {
   const operation = queue.then(async () => {
@@ -30,9 +38,16 @@ export function reconcileProtection(requireNative = false): Promise<boolean> {
       wellbeing.setTemporary(null);
       void track({ type: 'PROTECTION_EVENT', event: 'temporary_access_completed', platform: ended.platform, durationMs: ended.endsAt - ended.startedAt, timestamp: ended.endsAt, eventId: ended.id + ':completed' });
     }
+    const billing = useSubscriptionStore.getState();
+    // Only the server's answer ends these. Around a renewal `isPro` is briefly false; the plan below skips them until then.
+    if (billing.status?.tier === 'free' && (wellbeing.focus || wellbeing.jailed.length)) {
+      useWellbeingStore.setState({ focus: null, jailed: [] });
+    } else if (wellbeing.focus && wellbeing.focus.endsAt <= Date.now()) {
+      useWellbeingStore.setState({ focus: null });
+    }
     const latest = useWellbeingStore.getState();
     // Family rules (OwnMinute Family) are added on top of the personal plan; they never weaken it.
-    const plan = applyFamilyToPlan(buildNativePlan({ baseline: latest.nativeApps, filterBlocked: shortVideoBlockedApps(app.apps), websites: blockedWebsites(app.apps), adultFilter: latest.adultFilter, uninstallProtection: latest.uninstallProtection, dailyLimits: latest.dailyLimits, routines: app.schedules, sleep: latest.sleep, strict: app.strictSession, temporary: latest.temporary, isPro: useSubscriptionStore.getState().isPro }), currentSupervisionRules());
+    const plan = applyFamilyToPlan(buildNativePlan({ baseline: latest.nativeApps, filterBlocked: shortVideoBlockedApps(app.apps), websites: blockedWebsites(app.apps), adultFilter: latest.adultFilter, uninstallProtection: latest.uninstallProtection, dailyLimits: latest.dailyLimits, reset: latest.reset, focus: latest.focus, jailed: latest.jailed, routines: app.schedules, sleep: latest.sleep, strict: app.strictSession, temporary: latest.temporary, isPro: useSubscriptionStore.getState().isPro }), currentSupervisionRules());
     plan.locale = app.selectedLanguage;
     plan.liveActivity = PRO_ENABLED && latest.liveActivity;
     plan.utcOffsetMinutes = new Date().getTimezoneOffset();
@@ -72,9 +87,14 @@ function inStrictRoutine(platform: SocialAppId): boolean {
 function refuseDuringGroupBreak() {
   if (runningGroupBreak(useWellbeingStore.getState().temporary)) throw new Error('groupBreakRunning');
 }
-export async function startTemporaryAccess(platform: SocialAppId, minutes: number): Promise<void> {
+export function startTemporaryAccess(platform: SocialAppId, minutes: number): Promise<void> {
+  return serializeChange(() => applyBreak(platform, minutes));
+}
+
+async function applyBreak(platform: SocialAppId, minutes: number): Promise<void> {
   const app = useAppStore.getState();
   if (!canUseFeature(useSubscriptionStore.getState().isPro, 'temporaryAccess')) throw new Error('proRequired');
+  if (blockReason(platform, useWellbeingStore.getState())) throw new Error('strictActive');
   // Supervised phones have no breaks in this version.
   if (isFamilyDevice()) throw new Error('supervised');
   // Hard Mode allows a few short breaks a day; strict routines allow none.
@@ -87,6 +107,7 @@ export async function startTemporaryAccess(platform: SocialAppId, minutes: numbe
   if (!useWellbeingStore.getState().nativeApps.includes(platform) && !shortVideoBlockedApps(app.apps).includes(platform) && !hardMode) throw new Error('selectProtectedApp');
   if (status.protectedPlatforms && !status.protectedPlatforms.includes(platform) && useWellbeingStore.getState().temporary?.platform !== platform) throw new Error('selectProtectedApp');
   // iOS breaks shorter than 15 minutes end on the monitor's early warning (see ProtectionShared.register).
+  if (blockReason(platform, useWellbeingStore.getState())) throw new Error('strictActive');
   const access = createTemporaryAccess(platform, minutes, Platform.OS === 'ios' ? 5 : 1);
   const previous = useWellbeingStore.getState().temporary;
   useWellbeingStore.getState().setTemporary(access);
@@ -100,13 +121,17 @@ export async function startTemporaryAccess(platform: SocialAppId, minutes: numbe
  * Post mode (free): opens the real app for the time the person picked (5 to 30 minutes), a few times a day.
  * Not on supervised phones, not in Hard Mode, and not while a strict routine covers the app.
  */
-export async function startPostMode(platform: SocialAppId, requested?: number): Promise<void> {
+export function startPostMode(platform: SocialAppId, requested?: number, open?: () => Promise<boolean>): Promise<void> {
+  return serializeChange(() => applyPostMode(platform, requested, open));
+}
+
+async function applyPostMode(platform: SocialAppId, requested?: number, open?: () => Promise<boolean>): Promise<void> {
   const minutes = postModeMinutes(requested);
   const wellbeing = useWellbeingStore.getState();
   if (isFamilyDevice()) throw new Error('supervised');
-  if (postsLeft(wellbeing.posts) === 0) throw new Error('noPostsLeft');
-  const hardMode = inHardMode(platform);
-  if (hardMode || inStrictRoutine(platform)) throw new Error('strictActive');
+  if (postsLeft(wellbeing.posts, new Date(), wellbeing.postLimit) === 0) throw new Error('noPostsLeft');
+  // Without Pro a saved Hard Mode blocks nothing, so it must not stop a post either.
+  if (canUseFeature(useSubscriptionStore.getState().isPro, 'strictMode') && (inHardMode(platform) || inStrictRoutine(platform))) throw new Error('strictActive');
   refuseDuringGroupBreak();
   const status = await protectionBridge.getStatus();
   if (!status.supported || !status.authorized) throw new Error('nativeUnavailable');
@@ -115,6 +140,11 @@ export async function startPostMode(platform: SocialAppId, requested?: number): 
   wellbeing.setTemporary(access);
   try { lastPlan = ''; await reconcileProtection(true); }
   catch { useWellbeingStore.getState().setTemporary(previous); throw new Error('nativeUnavailable'); }
+  if (open && !await open()) {
+    useWellbeingStore.getState().setTemporary(previous);
+    await reconcileProtection().catch(() => undefined);
+    throw new Error('appNotOpened');
+  }
   useWellbeingStore.getState().recordPost(localDayKey());
   void track({ type: 'PROTECTION_EVENT', event: 'temporary_access_started', platform, durationMs: minutes * 60_000, timestamp: access.startedAt });
   if (previous) recordCompletion(previous);
@@ -123,9 +153,14 @@ export async function startPostMode(platform: SocialAppId, requested?: number): 
  * OwnMinute Together (free): opens one blocked app for a day. The phone blocks it again by itself, also when OwnMinute is
  * closed. The group hears about it from services/together/sync.ts, only after this worked.
  */
-export async function startGroupBreak(platform: SocialAppId): Promise<TemporaryAccess> {
+export function startGroupBreak(platform: SocialAppId): Promise<TemporaryAccess> {
+  return serializeChange(() => applyGroupBreak(platform));
+}
+
+async function applyGroupBreak(platform: SocialAppId): Promise<TemporaryAccess> {
   if (isFamilyDevice()) throw new Error('supervised');
-  if (inHardMode(platform) || inStrictRoutine(platform)) throw new Error('strictActive');
+  // Focus Mode and App Jail stay closed until the person ends them, like Hard Mode.
+  if (inHardMode(platform) || inStrictRoutine(platform) || blockReason(platform, useWellbeingStore.getState())) throw new Error('strictActive');
   refuseDuringGroupBreak();
   const status = await protectionBridge.getStatus();
   if (!status.supported || !status.authorized) throw new Error('nativeUnavailable');
@@ -145,7 +180,11 @@ function recordCompletion(access: NonNullable<ReturnType<typeof useWellbeingStor
   const timestamp = Math.min(Date.now(), access.endsAt);
   void track({ type: 'PROTECTION_EVENT', event: 'temporary_access_completed', platform: access.platform, durationMs: Math.max(0, timestamp - access.startedAt), timestamp, eventId: access.id + ':completed' });
 }
-export async function endTemporaryAccess(): Promise<void> {
+export function endTemporaryAccess(): Promise<void> {
+  return serializeChange(endAccess);
+}
+
+async function endAccess(): Promise<void> {
   const previous = useWellbeingStore.getState().temporary;
   useWellbeingStore.getState().setTemporary(null);
   lastPlan = '';
@@ -153,3 +192,39 @@ export async function endTemporaryAccess(): Promise<void> {
   if (previous) recordCompletion(previous);
 }
 export function resetProtectionController() { lastPlan = ''; lastNotificationPlan = ''; lastNotificationDay = ''; }
+
+/** Change only the selected app's restrictions. A failed native start must not leave a browser-only block. */
+export function changeDistractions(change: Partial<Distractions>) {
+  return serializeChange(() => applyDistractions(change));
+}
+
+async function applyDistractions(change: Partial<Distractions>) {
+  const before = useWellbeingStore.getState();
+  if (change.focus && !validFocus(change.focus)) throw new Error('unsupported');
+  const next = { focus: before.focus, jailed: before.jailed, ...change };
+  const adding = [...new Set([...(change.focus?.platforms ?? []), ...next.jailed.filter(id => !before.jailed.includes(id))])];
+  if (adding.length) {
+    if (isFamilyDevice() || !canUseFeature(useSubscriptionStore.getState().isPro, 'distractingApps')) throw new Error('proRequired');
+    if (selectedApps(adding).length !== adding.length) throw new Error('unsupported');
+    const status = await protectionBridge.getStatus();
+    if (!status.supportsDistractions || !status.authorized ||
+        (Platform.OS === 'ios' && adding.some(id => !status.selectedPlatforms?.includes(id)))) throw new Error('nativeUnavailable');
+  }
+  const access = useWellbeingStore.getState().temporary;
+  // A group break stays: the group knows about it, and these blocks win while they last.
+  const cancelBreak = access && access.kind !== 'post' && access.kind !== 'group' && blockReason(access.platform, next);
+  useWellbeingStore.setState({ ...change, ...(cancelBreak ? { temporary: null } : {}) });
+  try {
+    await reconcileProtection(adding.length > 0);
+    if (adding.length) {
+      const status = await protectionBridge.getStatus();
+      if (adding.some(id => !(access?.kind === 'post' && access.platform === id && access.endsAt > Date.now()) &&
+        !(status.fullyBlockedPlatforms ?? status.protectedPlatforms)?.includes(id))) throw new Error('nativeUnavailable');
+    }
+    if (cancelBreak) recordCompletion(access);
+  } catch (error) {
+    useWellbeingStore.setState({ focus: before.focus, jailed: before.jailed, ...(cancelBreak ? { temporary: access } : {}) });
+    await reconcileProtection().catch(() => undefined);
+    throw error;
+  }
+}

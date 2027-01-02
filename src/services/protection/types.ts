@@ -1,3 +1,4 @@
+import type { Distractions, ResetSchedule } from './limits';
 import type { FocusSchedule, Locale, SocialAppId } from '../../types/app';
 
 export type SleepPlan = {
@@ -13,7 +14,8 @@ export type SleepPlan = {
 };
 /** A break (Pro), Post mode (free, a few short ones a day for posting in the real app) or a one-day group break (free, OwnMinute Together). */
 export type TemporaryAccess = { id: string; platform: SocialAppId; startedAt: number; endsAt: number; kind?: 'break' | 'post' | 'group' };
-export type NativeProtectionPlan = {
+export type NativeProtectionPlan = Partial<Distractions> & {
+  reset?: ResetSchedule;
   schemaVersion: 1;
   /** Native builds from before a language was added show their texts in English for it. */
   locale: Locale;
@@ -26,7 +28,7 @@ export type NativeProtectionPlan = {
   adultFilter: boolean;
   /** iOS: OwnMinute cannot be deleted while this is on. */
   uninstallProtection: boolean;
-  /** Minutes a day per app before the original app is blocked until midnight. */
+  /** Minutes a day per app before the original app is blocked until reset. */
   dailyLimits: Partial<Record<SocialAppId, number>>;
   routines: FocusSchedule[];
   strict: { startedAt: number; endsAt: number; platforms: SocialAppId[] } | null;
@@ -41,7 +43,7 @@ export type NativeProtectionPlan = {
   feedNotice?: string;
 };
 export type ProtectionReason = 'unprotected' | 'protected' | 'routine' | 'sleep' | 'strict' | 'temporary';
-export type NativeProtectionStatus = { supported: boolean; authorized: boolean; selectedCount: number; active: boolean; protectedPlatforms?: SocialAppId[]; /** iOS: apps picked in Apple's list, protected or not. */ selectedPlatforms?: SocialAppId[];
+export type NativeProtectionStatus = { supportsDistractions?: boolean; fullyBlockedPlatforms?: SocialAppId[]; supported: boolean; authorized: boolean; selectedCount: number; active: boolean; protectedPlatforms?: SocialAppId[]; /** iOS: apps picked in Apple's list, protected or not. */ selectedPlatforms?: SocialAppId[];
   /** iOS: which Screen Time authorization OwnMinute last received. Missing on builds before OwnMinute Family. */
   member?: 'child' | 'individual' | null };
 /** iOS: the result of asking for Screen Time as a supervised child (a parent approves with their Apple ID). */

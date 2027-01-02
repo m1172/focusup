@@ -421,7 +421,8 @@
       "statistics": "週・月・年ごとの成果",
       "apps": "ほかのアプリもブロック",
       "comments": "コメントなしでYouTubeを見る",
-      "family": "お子さまのスマホもすっきり"
+      "family": "お子さまのスマホもすっきり",
+      "distractingApps": "気が散るアプリからひと休み"
     },
     "body": {
       "pro": "Reelsの非表示はずっと無料です。Proは自分のルールを守る手助けをします。",
@@ -476,6 +477,10 @@
       "locked": {
         "title": "お子さまは変更できません",
         "body": "ルールを変えられるのはあなただけです。"
+      },
+      "distractingApps": {
+        "title": "集中モードとアプリ禁固",
+        "body": "タイマーが終わるか自分で解除するまで、Instagram、YouTube、TikTokをブロックします。"
       }
     },
     "annual": "年額",
@@ -972,7 +977,7 @@
     "breakActive": "休憩：残り{{time}}",
     "endBreak": "休憩を終える",
     "dailyLimits": "1日の制限",
-    "dailyLimitsBody": "アプリが制限に達すると、午前0時までブロックされます。",
+    "dailyLimitsBody": "アプリが制限に達すると、次のリセットまでブロックされます。",
     "noLimit": "制限なし",
     "limitReached": "今日の制限を使い切りました",
     "dailyLimitsNote": "本物のアプリも制限するには、「保護」タブで追加してください。",
@@ -1591,7 +1596,7 @@
       "sleep": "スリープモード",
       "dailyLimits": "アプリごとの1日の制限",
       "together": "友だちとReelsなしの14日間：チャット付きグループ",
-      "postMode": "投稿モード：本物のアプリが選んだ時間だけ開きます：5分、10分、15分、30分（1日3回）",
+      "postMode": "投稿モード：本物のアプリが選んだ時間だけ開きます：5分、10分、15分、30分（1日1～10回）",
       "myReason": "保護をオフにする前に表示される自分の理由",
       "grayscale": "グレースケール（OwnMinute内）",
       "layout": "全画面または通常のレイアウト",
@@ -1613,7 +1618,8 @@
       "sleepTimer": "YouTubeのスリープタイマー（OwnMinute内）",
       "advancedStats": "週・月・年ごとの統計",
       "familyRules": "お子さまのスマホのブロック、制限、休止時間",
-      "familyUsage": "お子さまのOwnMinuteでの1日の時間（7日間）"
+      "familyUsage": "お子さまのOwnMinuteでの1日の時間（7日間）",
+      "distractingApps": "集中モードとアプリ禁固"
     }
   },
   "appName": "OwnMinute",
@@ -1854,5 +1860,42 @@
     "retry": "もう一度試す",
     "privacy": "利用統計はこの端末に残ります。アプリの改善のため、OwnMinuteは利用イベント、クラッシュレポート、マスク処理したセッション記録を受け取ります。SNSの内容とログイン欄は常にマスクされます。",
     "accountNote": "詳しいアクティビティ履歴とSNSの閲覧データは、この端末にだけ保存されます。利用状況の分析とクラッシュレポートはOwnMinuteの改善に役立ちます。"
+  },
+  "limits": {
+    "distracting": "気が散るアプリ",
+    "focus": "集中モード",
+    "jail": "アプリ禁固",
+    "info": "アプリのブロックについて",
+    "infoBody": "集中モードは、タイマーが終わるまで選んだアプリをブロックします。アプリ禁固は、解除するまでアプリをブロックし続けます。どちらもOwnMinuteとスマホの両方で有効です。投稿モードでは本物のアプリを短時間だけ開けます。",
+    "capDescription": "Instagram、YouTube、TikTokの1日の利用時間を制限します。",
+    "used": "OwnMinuteで{{time}}使用",
+    "add": "追加",
+    "addFor": "{{name}}の制限を追加",
+    "less": "{{name}}を減らす",
+    "more": "{{name}}を増やす",
+    "remove": "{{name}}の制限を削除",
+    "postLimit": "投稿モードの1日の制限",
+    "postRemaining": "今日は3つのアプリ合計で{{total}}回中、残り{{left}}回です。午前0時にリセットされます。",
+    "postActive": "投稿モード：残り{{time}}",
+    "postEnded": "投稿モードが終わりました",
+    "endPost": "投稿モードを終える",
+    "reset": "リセット時刻",
+    "nextReset": "次のリセットは{{time}}",
+    "resetDescription": "変更は現在の期間が終わってから反映されます。この設定はアプリの利用制限に適用されます。",
+    "save": "保存",
+    "done": "完了",
+    "startFocus": "集中を始める",
+    "endFocus": "集中を終える",
+    "release": "解除",
+    "block": "ブロック",
+    "select": "集中モードに{{name}}を選ぶ",
+    "deselect": "集中モードから{{name}}を外す",
+    "jailApp": "{{name}}をアプリ禁固に入れる",
+    "releaseApp": "{{name}}をアプリ禁固から解除",
+    "confirmRelease": "終了するのはこのブロックだけです。ほかの保護ルールは引き続き有効です。",
+    "nativeError": "スマホでのブロックを利用できません。権限とアプリの選択を確認して、もう一度お試しください。",
+    "repair": "スマホでのブロックを復元",
+    "jailBlocked": "{{name}}はアプリ禁固中です",
+    "focusBlocked": "集中モード中は{{name}}がブロックされます"
   }
 }
