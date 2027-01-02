@@ -10,7 +10,8 @@ import { Heading, HeroCard, IconTile, ListCard, ProBadge, Screen, SettingRow, Se
 import { HeroBars, HeroDuration, type HeroBar } from '../../components/HeroStat';
 import { Icon, type IconName } from '../../components/Icon';
 import { AppIcon } from '../../components/AppIcon';
-import { appCatalog } from '../apps/catalog';
+import { AVAILABLE_APPS, appCatalog } from '../apps/catalog';
+import { useDistractedApps } from '../protection/useDistractionBlock';
 import { getLocalAnalytics } from '../../services/analytics/localAnalytics';
 import { calculatePeriodStatistics } from '../../services/analytics/statisticsCalculator';
 import type { AnalyticsStorage } from '../../services/analytics/types';
@@ -20,11 +21,17 @@ import { useAppTheme } from '../../theme';
 import { formatDurationMs } from '../../utils/duration';
 import { useSubscription } from '../../hooks/useSubscription';
 import { canUseFeature, isFeatureAvailable } from '../../services/subscription/subscriptionService';
-import type { Period } from '../../types/app';
+import type { Period, SocialAppId } from '../../types/app';
+import { useWellbeingStore } from '../../store/wellbeingStore';
 import { timeEquivalents } from './timeEquivalents';
 import { withCount } from '../../utils/plural';
 
 const HERO_INNER_WIDTH = 298;
+
+/** The apps a row applies to right now, so its state shows without opening it. */
+function RowApps({ apps }: { apps: SocialAppId[] }) {
+  return apps.length ? <View style={{ flexDirection: 'row', gap: 5 }}>{apps.map((id) => <AppIcon key={id} appId={id} size={22} />)}</View> : null;
+}
 
 export function StatisticsScreen() {
   const c = useAppTheme();
@@ -35,6 +42,10 @@ export function StatisticsScreen() {
   const revision = useStatisticsStore((state) => state.revision);
   const isPro = useSubscription().isPro;
   const showPaid = useFamilyStore((state) => state.role === 'none') && PRO_ENABLED;
+  const dailyLimits = useWellbeingStore((state) => state.dailyLimits);
+  const distracted = useDistractedApps();
+  const limited = AVAILABLE_APPS.filter((id) => dailyLimits[id] !== undefined);
+  const blockedNow = AVAILABLE_APPS.filter((id) => distracted(id));
   const [showProSheet, setShowProSheet] = useState(false);
   const [dayTimeline, setDayTimeline] = useState<ReturnType<typeof getDailyActivityTimeline>>([]);
   const [daily, setDaily] = useState<AnalyticsStorage['daily']>({});
@@ -104,9 +115,9 @@ export function StatisticsScreen() {
       </HeroCard>
 
       <ListCard>
-        <SettingRow icon={<IconTile name="clock" />} title={t('ui.dailyLimits')} onPress={() => router.push('/daily-limits')} last={!showPaid} />
+        <SettingRow icon={<IconTile name="clock" />} title={t('ui.dailyLimits')} chevron right={<RowApps apps={limited} />} onPress={() => router.push('/daily-limits')} last={!showPaid} />
         {showPaid ? <SettingRow icon={<IconTile name="lock" />} title={t('limits.distracting')}
-          badge={!isPro ? <ProBadge /> : undefined}
+          badge={!isPro ? <ProBadge /> : undefined} chevron right={<RowApps apps={blockedNow} />}
           onPress={() => router.push(isPro ? '/distracting-apps' : { pathname: '/pro', params: { source: 'distracting_apps' } })} last /> : null}
       </ListCard>
 

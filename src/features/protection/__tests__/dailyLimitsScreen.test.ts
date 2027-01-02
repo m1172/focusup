@@ -39,13 +39,16 @@ it('lets a free user add, adjust, and remove another limit without disturbing a 
   };
   try {
     await act(async () => root.render(createElement(SafeAreaProvider, { initialMetrics: metrics }, createElement(DailyLimitsScreen))));
-    await press('Add a limit for TikTok');
+    await press('TikTok');
     expect(useWellbeingStore.getState().dailyLimits).toEqual({ instagram: 45, tiktok: 30 });
     await press('Increase TikTok');
     expect(useWellbeingStore.getState().dailyLimits.tiktok).toBe(35);
-    await press('Remove the limit for TikTok');
+    await press('TikTok');
     expect(useWellbeingStore.getState().dailyLimits).toEqual({ instagram: 45 });
-    await press('Increase Daily Post Mode Limit');
+    // Switching it back on brings the chosen time back.
+    await press('TikTok');
+    expect(useWellbeingStore.getState().dailyLimits).toEqual({ instagram: 45, tiktok: 35 });
+    await press('Increase Post mode per day');
     expect(useWellbeingStore.getState().postLimit).toBe(10);
   } finally {
     await act(async () => root.unmount());
