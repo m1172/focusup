@@ -4,8 +4,8 @@ import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../components/Typography';
 import { AppIcon } from '../components/AppIcon';
-import { Card, ListCard, Screen, SettingRow, Sheet, SheetActions, TopBar } from '../components/ui';
-import { LimitButton } from '../features/protection/LimitButton';
+import { ListCard, Screen, SettingRow, Sheet, SheetActions, Toggle, TopBar } from '../components/ui';
+import { Stepper } from '../components/Stepper';
 import { TimeStepper } from '../components/TimeStepper';
 import { useAppTheme } from '../theme';
 import { useWellbeingStore } from '../store/wellbeingStore';
@@ -18,6 +18,9 @@ import { parseClock } from '../services/schedules/time';
 import { formatDuration } from '../utils/formatDuration';
 import type { SocialAppId } from '../types/app';
 
+/** The limit a switch starts with. */
+const FIRST_LIMIT = 30;
+
 const clock = (minute: number) => [Math.floor(minute / 60), minute % 60].map(n => String(n).padStart(2, '0')).join(':');
 
 export default function DailyLimitsScreen() {
@@ -27,6 +30,8 @@ export default function DailyLimitsScreen() {
   const { dailyLimits, setDailyLimit, reset, setReset, posts, postLimit, setPostLimit } = useWellbeingStore();
   const [used, setUsed] = useState<Partial<Record<SocialAppId, number>>>({});
   const [now, setNow] = useState(() => new Date());
+  // Turning a limit off and on again brings its time back while the page is open.
+  const [lastLimits, setLastLimits] = useState(dailyLimits);
   const [draft, setDraft] = useState<string | null>(null);
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -42,48 +47,49 @@ export default function DailyLimitsScreen() {
   }, [reset]));
   const next = new Date(limitWindow(reset, now).end).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 
+  const change = (id: SocialAppId, minutes: number | null) => {
+    if (minutes !== null) setLastLimits(current => ({ ...current, [id]: minutes }));
+    setDailyLimit(id, minutes);
+  };
+
   return <Screen>
     <TopBar title={t('ui.dailyLimits')} />
-    <Text style={{ color: c.text2 }}>{t('limits.capDescription')}</Text>
     <ListCard>
       {AVAILABLE_APPS.map((id, index) => {
         const name = appCatalog[id].name;
         const limit = dailyLimits[id];
         const minutes = used[id];
-        return <View key={id} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: index === AVAILABLE_APPS.length - 1 ? 0 : 1, borderColor: c.line }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <AppIcon appId={id} size={36} />
-            <View style={{ flex: 1, minWidth: 84 }}>
-              <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>{name}</Text>
-              {minutes !== undefined ? <Text style={{ color: limit && minutes >= limit ? c.red : c.text2, fontSize: 12 }}>
-                {t('limits.used', { time: formatDuration(minutes, locale) })}
+        const reached = limit !== undefined && minutes !== undefined && minutes >= limit;
+        return <View key={id} style={{ gap: 12, paddingVertical: 12, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <AppIcon appId={id} size={40} />
+            <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+              <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{name}</Text>
+              {minutes !== undefined ? <Text style={{ color: reached ? c.red : c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>
+                {reached ? t('ui.limitReached') : t('limits.used', { time: formatDuration(minutes, locale) })}
               </Text> : null}
             </View>
-            {limit === undefined
-              ? <LimitButton label={t('limits.addFor', { name })} glyph={t('limits.add')} onPress={() => setDailyLimit(id, 30)} />
-              : <Text style={{ color: c.text, fontWeight: '700' }}>{formatDuration(limit, locale)}</Text>}
+            <Toggle label={name} value={limit !== undefined} onChange={on => change(id, on ? lastLimits[id] ?? FIRST_LIMIT : null)} />
           </View>
-          {limit !== undefined ? <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
-            <LimitButton label={t('limits.less', { name })} glyph="−" disabled={limit <= 5} onPress={() => setDailyLimit(id, Math.max(5, limit - 5))} />
-            <LimitButton label={t('limits.more', { name })} glyph="+" disabled={limit >= 600} onPress={() => setDailyLimit(id, Math.min(600, limit + 5))} />
-            <LimitButton label={t('limits.remove', { name })} glyph="×" onPress={() => setDailyLimit(id, null)} />
+          {limit !== undefined ? <View style={{ gap: 12, paddingLeft: 52 }}>
+            <View style={{ flexDirection: 'row' }}>
+              <Stepper stretch value={limit} text={formatDuration(limit, locale)} min={5} max={600} step={5} onChange={value => change(id, value)}
+                lessLabel={t('limits.less', { name })} moreLabel={t('limits.more', { name })} />
+            </View>
+            {minutes ? <View style={{ height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: c.card2 }}>
+              <View style={{ width: `${Math.min(100, (minutes / limit) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: reached ? c.red : c.accent }} />
+            </View> : null}
           </View> : null}
         </View>;
       })}
     </ListCard>
-    <Text style={{ color: c.text2, fontSize: 12 }}>{t('ui.dailyLimitsNote')}</Text>
-    <Card style={{ gap: 10 }}>
-      <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>{t('limits.postLimit')}</Text>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <LimitButton label={t('limits.less', { name: t('limits.postLimit') })} glyph="−" disabled={postLimit <= 1} onPress={() => setPostLimit(postLimit - 1)} />
-        <Text style={{ color: c.text, fontSize: 18, fontWeight: '700' }}>{postLimit}</Text>
-        <LimitButton label={t('limits.more', { name: t('limits.postLimit') })} glyph="+" disabled={postLimit >= 10} onPress={() => setPostLimit(postLimit + 1)} />
-      </View>
-      <Text style={{ color: c.text2 }}>{t('limits.postRemaining', { left: postsLeft(posts, now, postLimit), total: postLimit })}</Text>
-    </Card>
+    <Text style={{ paddingHorizontal: 4, color: c.text2, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{t('ui.dailyLimitsNote')}</Text>
     <ListCard>
       <SettingRow title={t('limits.reset')} subtitle={t('limits.nextReset', { time: next })} value={clock(reset.minute)}
-        onPress={() => setDraft(clock(reset.minute))} last />
+        onPress={() => setDraft(clock(reset.minute))} />
+      <SettingRow title={t('limits.postLimit')} subtitle={t('limits.postRemaining', { left: postsLeft(posts, now, postLimit), total: postLimit })} last
+        right={<Stepper value={postLimit} text={String(postLimit)} min={1} max={10} minWidth={26} onChange={setPostLimit}
+          lessLabel={t('limits.less', { name: t('limits.postLimit') })} moreLabel={t('limits.more', { name: t('limits.postLimit') })} />} />
     </ListCard>
     <Sheet visible={draft !== null} onClose={() => setDraft(null)} title={t('limits.reset')} message={t('limits.resetDescription')}>
       <TimeStepper label={t('limits.reset')} value={draft ?? clock(reset.minute)} onChange={setDraft} last />

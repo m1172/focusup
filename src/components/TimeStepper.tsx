@@ -1,9 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { Pressable, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from './Typography';
-import { Icon } from './Icon';
+import { StepButton } from './Stepper';
 import { useAppTheme } from '../theme';
 import { stepClock } from '../services/schedules/time';
 
@@ -11,24 +9,10 @@ import { stepClock } from '../services/schedules/time';
 export function TimeStepper({ label, value, onChange, last = false }: { label: string; value: string; onChange: (value: string) => void; last?: boolean }) {
   const c = useAppTheme();
   const { t } = useTranslation();
-  const latest = useRef(value);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => { latest.current = value; }, [value]);
-  const stop = () => { if (timer.current) clearInterval(timer.current); timer.current = null; };
-  useEffect(() => stop, []);
-  const step = (direction: 1 | -1) => { void Haptics.selectionAsync(); onChange(stepClock(latest.current, direction)); };
-  const hold = (direction: 1 | -1) => { stop(); timer.current = setInterval(() => onChange(stepClock(latest.current, direction)), 140); };
-
-  const button = (direction: 1 | -1) => <Pressable accessibilityRole="button" accessibilityLabel={t(direction > 0 ? 'simple.later' : 'simple.earlier', { label })} hitSlop={6}
-    onPress={() => step(direction)} onLongPress={() => hold(direction)} onPressOut={stop} delayLongPress={350}
-    style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-    {direction > 0 ? <Icon name="plus" size={17} color={c.ink} strokeWidth={2.4} /> : <View style={{ width: 12, height: 2.4, borderRadius: 2, backgroundColor: c.ink }} />}
-  </Pressable>;
-
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.line }}>
     <Text numberOfLines={2} style={{ flex: 1, color: c.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{label}</Text>
-    {button(-1)}
+    <StepButton direction={-1} label={t('simple.earlier', { label })} onStep={() => onChange(stepClock(value, -1))} />
     <Text accessibilityLabel={`${label}: ${value}`} style={{ minWidth: 54, textAlign: 'center', color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{value}</Text>
-    {button(1)}
+    <StepButton direction={1} label={t('simple.later', { label })} onStep={() => onChange(stepClock(value, 1))} />
   </View>;
 }

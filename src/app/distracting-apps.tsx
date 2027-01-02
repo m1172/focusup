@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, useWindowDimensions, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../components/Typography';
 import { AppIcon } from '../components/AppIcon';
-import { ActionButton, Card, ListCard, LoadingScreen, Note, Screen, SettingRow, Sheet, TopBar } from '../components/ui';
+import { PlatformPicker } from '../components/PlatformPicker';
+import { StepButton } from '../components/Stepper';
+import { ActionButton, Card, GroupLabel, HeroCard, ListCard, LoadingScreen, Note, Screen, Segmented, Sheet, StatusDot, Toggle, TopBar } from '../components/ui';
 import { useAppTheme } from '../theme';
 import { useAppStore } from '../store/appStore';
 import { useWellbeingStore } from '../store/wellbeingStore';
@@ -12,7 +14,7 @@ import { useSubscriptionStore } from '../store/subscriptionStore';
 import { useProtectionStatusStore } from '../store/protectionStatusStore';
 import { useFamilyStore } from '../store/familyStore';
 import { AVAILABLE_APPS, appCatalog } from '../features/apps/catalog';
-import { LimitButton } from '../features/protection/LimitButton';
+import { TimerRing } from '../features/protection/TimerRing';
 import { TurnOffSheet } from '../features/protection/FrictionControls';
 import { nativeBlockState, setUpNativeAppBlock } from '../features/protection/nativeAppSetup';
 import { useProtectionClock } from '../features/protection/useDistractionBlock';
@@ -23,6 +25,8 @@ import { canUseFeature } from '../services/subscription/subscriptionService';
 import { formatDuration } from '../utils/formatDuration';
 import type { SocialAppId } from '../types/app';
 
+const MIN_FOCUS = 15, MAX_FOCUS = 120;
+type Tab = 'focus' | 'jail';
 type Release = { app?: SocialAppId; unlock?: 'wait' | 'phrase'; endsAt?: number };
 
 export default function DistractingAppsScreen() {
@@ -36,10 +40,12 @@ export default function DistractingAppsScreen() {
   const supervised = useFamilyStore(state => state.role !== 'none');
   const status = useProtectionStatusStore(state => state.status);
   const checked = useProtectionStatusStore(state => state.checked);
-  const [chosen, setChosen] = useState<SocialAppId[]>(() => focus?.platforms ?? []);
+  const [chosen, setChosen] = useState<SocialAppId[]>(() => focus?.platforms ?? AVAILABLE_APPS.filter(id => useAppStore.getState().apps[id].enabled));
   const [duration, setDuration] = useState(25);
   const [busy, setBusy] = useState(false);
-  const [help, setHelp] = useState(false);
+  // On a short phone all three apps should show under the dial.
+  const short = useWindowDimensions().height < 740;
+  const [tab, setTab] = useState<Tab>(() => !focus && jailed.length ? 'jail' : 'focus');
   const [release, setRelease] = useState<Release | null>(null);
   const now = useProtectionClock(Math.max(focus?.endsAt ?? 0, release?.endsAt ?? 0));
   const active = focus && focus.endsAt > now ? focus : null;
@@ -92,53 +98,60 @@ export default function DistractingAppsScreen() {
       await changeDistractions(id ? { jailed: useWellbeingStore.getState().jailed.filter(app => app !== id) } : { focus: null });
     });
   };
-  const focusIds = active?.platforms ?? chosen;
-  const releaseTitle = t(release?.app ? 'limits.release' : 'limits.endFocus');
+  const releaseTitle = release?.app ? t('limits.releaseApp', { name: appCatalog[release.app].name }) : t('limits.endFocus');
   const wait = release?.unlock === 'wait' ? Math.max(0, Math.ceil(((release.endsAt ?? 0) - now) / 1000)) : 0;
+  const endsAt = active ? new Date(active.endsAt).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) : '';
 
-  return <Screen footer={<ActionButton title={t(active ? 'limits.endFocus' : 'limits.startFocus')}
+  return <Screen footer={tab === 'jail' ? undefined : <ActionButton title={t(active ? 'limits.endFocus' : 'limits.startFocus')}
     variant={active ? 'secondary' : 'primary'} disabled={busy || (!active && (!chosen.length || !isPro))}
     onPress={active ? () => askRelease() : start} />}>
-    <TopBar title={t('limits.distracting')} right={<LimitButton label={t('limits.info')} glyph="?" onPress={() => setHelp(true)} />} />
-    {needsRepair ? <Note icon="lock" tone="amber">{t('limits.nativeError')}</Note> : null}
-    {needsRepair ? <ActionButton title={t('limits.repair')} secondary disabled={busy} onPress={() => void run(async () => {
-      if (await prepare([...new Set([...(active?.platforms ?? []), ...jailed])])) await reconcileProtection(true);
-    })} /> : null}
-    <Card style={{ alignItems: 'center', gap: 12 }}>
-      <Text style={{ color: c.text2, fontWeight: '700' }}>{t('limits.focus')}</Text>
-      <View style={{ width: 138, height: 138, borderRadius: 69, borderWidth: 7, borderColor: c.accent, justifyContent: 'center', alignItems: 'center' }}>
-        <Text accessibilityRole={active ? 'timer' : undefined} style={{ color: c.text, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
-          {active ? displayTime : formatDuration(duration, locale)}
-        </Text>
+    <TopBar title={t('limits.distracting')} />
+    {needsRepair ? <View style={{ gap: 10 }}>
+      <Note icon="info" tone="amber">{t('limits.nativeError')}</Note>
+      <ActionButton compact secondary title={t('limits.repair')} disabled={busy} onPress={() => void run(async () => {
+        if (await prepare([...new Set([...(active?.platforms ?? []), ...jailed])])) await reconcileProtection(true);
+      })} />
+    </View> : null}
+    <Segmented<Tab> height={40} value={tab} onChange={setTab} options={[{ value: 'focus', label: t('limits.focus') }, { value: 'jail', label: t('limits.jail') }]} />
+    <Text style={{ paddingHorizontal: 4, color: c.text2, fontSize: 13, lineHeight: 18, fontWeight: '500' }}>{t(tab === 'focus' ? 'limits.focusHint' : 'limits.jailHint')}</Text>
+
+    {tab === 'focus' ? active ? <HeroCard style={{ alignItems: 'center', gap: 16, paddingVertical: 24 }}>
+      <TimerRing onHero share={(active.endsAt - now) / (active.endsAt - active.startedAt)}>
+        <Text accessibilityRole="timer" style={{ color: '#FFFFFF', fontSize: 36, lineHeight: 44, fontWeight: '700', letterSpacing: -0.8, fontVariant: ['tabular-nums'] }}>{displayTime}</Text>
+        <Text style={{ color: c.onHero, fontSize: 12, lineHeight: 17, fontWeight: '500' }}>{t('strictEndsAt', { time: endsAt })}</Text>
+      </TimerRing>
+      <View accessible accessibilityLabel={active.platforms.map(id => appCatalog[id].name).join(', ')} style={{ flexDirection: 'row', gap: 8 }}>
+        {active.platforms.map(id => <AppIcon key={id} appId={id} size={30} />)}
       </View>
-      {!active ? <View style={{ flexDirection: 'row', gap: 10 }}>
-        <LimitButton label={t('limits.less', { name: t('limits.focus') })} glyph="−" disabled={duration <= 15} onPress={() => setDuration(n => n - 5)} />
-        <LimitButton label={t('limits.more', { name: t('limits.focus') })} glyph="+" disabled={duration >= 120} onPress={() => setDuration(n => n + 5)} />
-      </View> : null}
-    </Card>
-    <ListCard>
-      {AVAILABLE_APPS.map((id, index) => <SettingRow key={id} title={appCatalog[id].name} icon={<AppIcon appId={id} size={32} />}
-        last={index === AVAILABLE_APPS.length - 1} chevron={false}
-        right={<LimitButton label={t(focusIds.includes(id) ? 'limits.deselect' : 'limits.select', { name: appCatalog[id].name })}
-          glyph={focusIds.includes(id) ? '✓' : '+'} disabled={Boolean(active) || busy || !isPro}
-          onPress={() => setChosen(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id])} />} />)}
-    </ListCard>
-    <Card style={{ gap: 6 }}>
-      <Text style={{ color: c.text, fontSize: 17, fontWeight: '800' }}>{t('limits.jail')}</Text>
-      {AVAILABLE_APPS.map((id, index) => <SettingRow key={id} title={appCatalog[id].name} icon={<AppIcon appId={id} size={32} />}
-        last={index === AVAILABLE_APPS.length - 1} chevron={false}
-        right={<LimitButton label={t(jailed.includes(id) ? 'limits.releaseApp' : 'limits.jailApp', { name: appCatalog[id].name })}
-          glyph={jailed.includes(id) ? t('limits.release') : t('limits.block')} disabled={busy || (!jailed.includes(id) && !isPro)}
-          onPress={() => jailed.includes(id) ? askRelease(id) : putInJail(id)} />} />)}
-    </Card>
-    <Sheet visible={help} onClose={() => setHelp(false)} title={t('limits.info')} message={t('limits.infoBody')}>
-      <ActionButton title={t('limits.done')} onPress={() => setHelp(false)} />
-    </Sheet>
+    </HeroCard> : <>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: short ? 14 : 24 }}>
+        <StepButton size={44} direction={-1} label={t('limits.less', { name: t('limits.focus') })} disabled={duration <= MIN_FOCUS} onStep={() => setDuration(minutes => Math.max(MIN_FOCUS, minutes - 5))} />
+        <TimerRing size={short ? 128 : 168} share={duration / MAX_FOCUS}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: short ? 96 : 132, color: c.text, fontSize: short ? 24 : 30, lineHeight: short ? 32 : 38, fontWeight: '700', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{formatDuration(duration, locale)}</Text>
+        </TimerRing>
+        <StepButton size={44} direction={1} label={t('limits.more', { name: t('limits.focus') })} disabled={duration >= MAX_FOCUS} onStep={() => setDuration(minutes => Math.min(MAX_FOCUS, minutes + 5))} />
+      </Card>
+      <GroupLabel title={t('simple.sleep.appsTitle')} />
+      <ListCard><PlatformPicker value={chosen} onChange={setChosen} /></ListCard>
+    </> : <ListCard>
+      {AVAILABLE_APPS.map((id, index) => {
+        const on = jailed.includes(id);
+        return <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: c.line }}>
+          <AppIcon appId={id} size={40} />
+          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+            <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{appCatalog[id].name}</Text>
+            {on && !needsRepair ? <StatusDot on label={t('ui.realAppBlocked')} /> : null}
+          </View>
+          <Toggle label={appCatalog[id].name} value={on} disabled={!on && !isPro} onChange={next => next ? putInJail(id) : askRelease(id)} />
+        </View>;
+      })}
+    </ListCard>}
+
     <Sheet visible={Boolean(release && release.unlock !== 'phrase')} onClose={() => setRelease(null)} title={releaseTitle}
       message={wait ? t('strictEmergencyCountdown', { seconds: wait }) : t('limits.confirmRelease')}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <ActionButton compact secondary style={{ flex: 1 }} title={t('cancel')} onPress={() => setRelease(null)} />
-        <ActionButton compact variant="destructive" style={{ flex: 1 }} title={releaseTitle} disabled={wait > 0} onPress={finishRelease} />
+        <ActionButton compact variant="destructive" style={{ flex: 1 }} title={t(release?.app ? 'limits.release' : 'limits.endFocus')} disabled={wait > 0} onPress={finishRelease} />
       </View>
     </Sheet>
     {release?.unlock === 'phrase' ? <TurnOffSheet target="hard_mode" visible name={releaseTitle} minutesPerDay={0}

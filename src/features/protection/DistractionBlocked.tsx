@@ -25,6 +25,9 @@ export function DistractionBlocked({ appId, block }: { appId: SocialAppId; block
   const strict = useAppStore(state => state.strictSession);
   const schedules = useAppStore(state => state.schedules);
   const [minutes, setMinutes] = useState<number>(POST_MODE_MINUTES);
+  const locale = useAppStore(state => state.selectedLanguage);
+  const focusEndsAt = useWellbeingStore(state => state.focus?.endsAt ?? 0);
+  const focusEnd = new Date(focusEndsAt).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   const [busy, setBusy] = useState(false);
   const now = useProtectionClock(strict?.endsAt);
   const hard = strict && strict.endsAt > now && (strict.protectedPlatforms ?? strict.appIds).includes(appId);
@@ -42,7 +45,7 @@ export function DistractionBlocked({ appId, block }: { appId: SocialAppId; block
   }
 
   return <SafeAreaView style={{ flex: 1, backgroundColor: '#302538' }}>
-    <BrowserLaunchScreen name={name} blockedTitle={t(block === 'jail' ? 'limits.jailBlocked' : 'limits.focusBlocked', { name })}
+    <BrowserLaunchScreen name={name} blocked={{ appId, title: t(block === 'jail' ? 'limits.jailBlocked' : 'limits.focusBlocked', { name }), note: block === 'jail' ? t('limits.jailNote') : t('strictEndsAt', { time: focusEnd }) }}
       onLeave={() => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)'); }}
       post={child || (strictAllowed && (hard || strictRoutine)) ? undefined : { minutes, choices: POST_MODE_CHOICES, onMinutes: setMinutes, left, busy, onPress: post }} />
   </SafeAreaView>;
