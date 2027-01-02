@@ -9,7 +9,7 @@ export const isLocale = (value: string): value is Locale => (locales as readonly
 
 // The canonical link in public/index.html uses the same address.
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ownminute.app';
-export const SUPPORT_EMAIL = 'vaqtim.app@gmail.com';
+export const SUPPORT_EMAIL = 'support@ownminute.app';
 // Store links (src/content/stores.ts). Set a NEXT_PUBLIC_* variable to an empty string at build time to show
 // "coming soon" instead.
 export const STORE = { ios: process.env.NEXT_PUBLIC_APP_STORE_URL ?? APP_STORE_URL, android: process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? PLAY_STORE_URL };

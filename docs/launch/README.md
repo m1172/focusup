@@ -24,7 +24,7 @@ Everything needed to publish the iOS app, the Android app and the website, in or
 
 ## Selling Pro and Family (after 1.0)
 
-The free app above ships first. The paid launch has its own list, in order, with who does each step: [selling-checklist.md](selling-checklist.md). The texts to paste into the stores are in [store-drafts.md](store-drafts.md). The support address is `vaqtim.app@gmail.com` everywhere (website, `eas.json`); `npm run release:check` fails if they differ.
+The free app above ships first. The paid launch has its own list, in order, with who does each step: [selling-checklist.md](selling-checklist.md). The texts to paste into the stores are in [store-drafts.md](store-drafts.md). The support address is `support@ownminute.app` everywhere (website, `eas.json`); `npm run release:check` fails if they differ.
 
 ## Decided
 

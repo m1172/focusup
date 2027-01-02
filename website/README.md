@@ -47,11 +47,11 @@ Then replace the button icons with Apple's and Google's official store badges, a
 
 1. **Domain:** `ownminute.app` is bought at Porkbun; its nameservers point to Cloudflare.
 2. **Host on Cloudflare Pages (free):** connect the repository, set root directory `website`, build command `npm run build` and output directory `out`. Add `ownminute.app` and `www.ownminute.app` as custom domains. `SITE_URL` in `src/content/site.ts` and the canonical link in `public/index.html` already use it. Keep `vaqtim.pages.dev` online: installed builds still use it.
-3. **Email:** the site's support address is `vaqtim.app@gmail.com` (`SUPPORT_EMAIL` in `src/content/site.ts`). To use `support@ownminute.app` later, turn on Cloudflare Email Routing to forward it, then change `SUPPORT_EMAIL`.
+3. **Email:** the site's support address is `support@ownminute.app` (`SUPPORT_EMAIL` in `src/content/site.ts`). Cloudflare Email Routing forwards it to our support Gmail. Forwarding only receives: a reply from that mailbox shows its own address.
 4. **Point the app at the site** in `.env` and the EAS production environment:
    - `EXPO_PUBLIC_PRIVACY_POLICY_URL=https://ownminute.app/privacy/`
    - `EXPO_PUBLIC_TERMS_URL=https://ownminute.app/terms/`
-   - `EXPO_PUBLIC_SUPPORT_EMAIL=vaqtim.app@gmail.com`
+   - `EXPO_PUBLIC_SUPPORT_EMAIL=support@ownminute.app`
 5. **Store listings:** the same Privacy Policy URL in App Store Connect and Google Play, and `https://ownminute.app/delete-account/` as Google Play's account deletion URL.
 6. **Sign-in prompt:** iOS shows "wants to use vrmfrhvzvjrktiosptdp.supabase.co to Sign In". A Supabase custom domain such as `auth.ownminute.app` (paid Supabase add-on) shows your own domain instead.
 
