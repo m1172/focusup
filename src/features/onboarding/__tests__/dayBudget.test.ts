@@ -48,6 +48,7 @@ describe('formatting', () => {
   it('groups thousands', () => {
     expect(formatInteger(54787, 'en')).toBe('54,787');
     expect(formatInteger(54787, 'ru')).toBe('54 787');
+    expect([formatInteger(54787, 'de'), formatInteger(54787, 'fr'), formatInteger(54787, 'hi')]).toEqual(['54.787', '54 787', '54,787']);
     expect(formatInteger(512, 'en')).toBe('512');
   });
 
@@ -58,6 +59,7 @@ describe('formatting', () => {
     expect(unitFor('ru', '11', forms)).toBe('дней');
     expect(unitFor('ru', '1 091', forms)).toBe('день');
     expect(unitFor('ru', '6,5', forms)).toBe('дня');
+    expect([unitFor('de', '1', ['Tag', 'Tage', 'Tage']), unitFor('de', '1.001', ['Tag', 'Tage', 'Tage']), unitFor('fr', '1,5', ['an', 'ans', 'ans']), unitFor('fr', '2,5', ['an', 'ans', 'ans'])]).toEqual(['Tag', 'Tage', 'an', 'ans']);
     expect(unitFor('en', '1', ['day', 'days', 'days'])).toBe('day');
     expect(unitFor('en', '1,096', ['day', 'days', 'days'])).toBe('days');
   });

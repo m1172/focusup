@@ -10,6 +10,8 @@ import { captureSettingsBackup } from './settingsBackup';
 import { isCloudSettings } from './settingsValidation';
 import { applyCloudOnboarding } from './onboardingBackup';
 import { readExtensions } from './settingsExtensions';
+import { languageAfterRestore } from '../../utils/languages';
+import type { Locale } from '../../types/app';
 
 export function assertRestoreAllowed() {
   const app = useAppStore.getState();
@@ -25,6 +27,8 @@ export async function restoreCloudSettings(value: unknown): Promise<void> {
   try { remindersAllowed = (await Notifications.getPermissionsAsync()).granted; } catch { /* Do not request permission during restore. */ }
   assertRestoreAllowed();
   const previous = captureSettingsBackup();
+  // Kept apart: a backup can't name every app language.
+  const previousLanguage = useAppStore.getState().selectedLanguage;
   const next = JSON.parse(JSON.stringify(value)) as typeof value;
   if (PRO_ENABLED && !remindersAllowed) {
     next.preferences.completionNotifications = false;
@@ -32,16 +36,16 @@ export async function restoreCloudSettings(value: unknown): Promise<void> {
     next.wellbeing.sleep.notify = false;
   }
   // Onboarding answers are applied separately below, never as app settings.
-  const apply = (snapshot: typeof value) => {
+  const apply = (snapshot: typeof value, selectedLanguage: Locale) => {
     const extended = readExtensions(snapshot);
-    useAppStore.setState({ ...snapshot.preferences, apps: extended.apps });
+    useAppStore.setState({ ...snapshot.preferences, selectedLanguage, apps: extended.apps });
     // A backup without extensions (an older build) leaves grayscale and daily limits as they are on this phone.
     useWellbeingStore.setState({ ...snapshot.wellbeing, ...(extended.grayscale !== null ? { grayscale: extended.grayscale } : {}), ...(extended.dailyLimits !== null ? { dailyLimits: extended.dailyLimits } : {}), ...(extended.sessionLimits !== null ? { sessionLimits: extended.sessionLimits } : {}) });
   };
-  apply(next);
+  apply(next, languageAfterRestore(previousLanguage, next.preferences.selectedLanguage));
   try { await reconcileProtection(); }
   catch {
-    apply(previous);
+    apply(previous, previousLanguage);
     try { await reconcileProtection(); } catch { /* Keep the original local settings; report native failure. */ }
     throw new BackendError(0, 'RESTORE_FAILED', 'Restoring protection failed; your previous settings were kept.');
   }

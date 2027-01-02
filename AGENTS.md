@@ -15,7 +15,7 @@ Vaqtim (repo and slug `focusup`) is a free iPhone and Android app that helps peo
 - **Free extras:** Explore, recommendation and Home filters, Instagram Stories and messages-only mode, YouTube Explore/Trending, grayscale (inside Vaqtim), schedules, sleep mode, daily limits and Post mode (the real app opens for 5, 10, 15 or 30 minutes to post, 3 times a day). My reason shows a personal reminder during the one-minute wait to turn protection off. It stays out of settings backups and analytics.
 - **Pro extras (switched on for 1.1.0, from the `release/1.1-all-features` branch):** Hard Mode (strict mode), breaks (temporary access), blocking extra apps, advanced statistics, a time limit per session, a YouTube sleep timer, and extra filters inside each app (`src/services/blockers/filterAccess.ts` lists them). Everything that was free before these filters stays free.
 - **Vaqtim Together (switched on in the app for the next store build, server open):** a free group of 2 to 8 friends that leaves Reels together for 14 days, with its own chat. A break means writing the admission text to the group, and lasts a day at most. Design: `docs/superpowers/specs/2026-12-30-vaqtim-together-design.md`.
-- **Languages:** Uzbek, Russian and English, everywhere: app, store listings and website. A new user starts in the phone's language, or in English when Vaqtim doesn't have it (`src/utils/phoneLanguage.ts`).
+- **Languages:** the app has 14: Uzbek, Russian, English, Spanish, French, German, Portuguese, Turkish, Indonesian, Hindi, Bengali, Simplified Chinese, Japanese and Korean (`src/utils/languages.ts`). Store listings, the website and the server have Uzbek, Russian and English only. A new user starts in the phone's language, or in English when Vaqtim doesn't have it (`src/utils/phoneLanguage.ts`). See "Languages" in section 9.
 
 | Item | Value |
 |---|---|
@@ -53,7 +53,7 @@ These come straight from the project owner. Following them matters more than fin
 10. **Protect tab: an app counts as "added" only while its real app is blocked.** On iOS that means Screen Time access is given and the app is picked in Apple's list. On Android it means the Accessibility service is on. No path may add an app without the block: no "add anyway" button, and no silent adding when blocking isn't available. If access is taken away later, the app stops showing as added. The rule is `isRealAppBlocked()` in `src/features/protection/nativeAppSetup.ts`, used by `src/features/protection/useAppConnection.tsx`. The other way round too (owner, 31 December 2026): **an app that is off on the Protect tab is never blocked.** Daily limits, schedules and sleep skip it (`buildNativePlan`), and the Pro extra-apps list (`nativeApps`) never holds Instagram, YouTube or TikTok. Only a running Hard Mode routine, which shows the app as on and locked, and a parent's Family rules may block it.
 11. **Short-video feeds are always hidden inside Vaqtim.** Free users can't turn Reels, Shorts or For You back on.
 12. **Only new users do onboarding.** Someone who signs in to an existing account (one that has a cloud settings backup) goes straight to Home. See `leaveAuth()` in `src/features/auth/navigation.ts`. The last step, blocking the free apps and asking for notifications (`src/app/onboarding/protect.tsx`), opens on Home after the account exists, so a blocked app never leaves someone without Vaqtim; `afterOnboarding()` decides whether it opens.
-13. **Every piece of user-facing text exists in uz, ru and en.** `src/translations/__tests__/resources.test.ts` fails if a key is missing in any language. Don't hard-code text in components.
+13. **Every piece of user-facing text in the app exists in all 14 languages.** `src/translations/__tests__/resources.test.ts` fails if a key, a list item or a placeholder is missing in any language. Don't hard-code text in components.
 14. **No made-up claims.** No fake user counts, testimonials, expert quotes or statistics, in the app, the store listing or the website.
 15. **Page scripts are untrusted.** Anything a WebView page sends (`ReactNativeWebView.postMessage`) must pass the strict checks in `src/services/social-browser/messages.ts` before the app acts on it.
 16. **Only Instagram cookies are touched.** The account switcher reads and writes cookies for `instagram.com` only, through the native functions `getSiteCookies`, `setSiteCookies` and `clearSiteData`. Saved sign-ins live in SecureStore, split into pieces of 1800 characters or less.
@@ -106,7 +106,7 @@ src/services/
   backend/               Account session and API client
   analytics/             PostHog product analytics
 src/store/               zustand stores (persisted with AsyncStorage; secrets use SecureStore)
-src/translations/        All app text: uz, ru, en
+src/translations/        All app text: uz, ru and en by area, the other 11 languages in languages/<code>.json
 src/config/release.ts    Release switches (section 3)
 src/theme/, src/components/ui.tsx   Vaqtim's design tokens and shared components; use these for new UI
 modules/focusup-protection/   Local Expo module: Swift (Screen Time, Shield, Monitor, cookies) and Kotlin (Accessibility, cookies)
@@ -202,5 +202,6 @@ Store builds are made **locally** (Xcode and Gradle), not with EAS Build. The fu
 - New UI uses Vaqtim's theme (`src/theme`) and components (`src/components/ui.tsx`), works in light and dark mode, and fits small phones.
 - Add or update tests with every behaviour change: a pure function plus a unit test is the usual pattern.
 - Keep code comments short and plain.
+- **Languages.** A new text goes in uz, ru and en in its area file and, under the same key, in every `src/translations/languages/<code>.json`. Texts that iOS and Android show themselves are in `locales/`, `modules/focusup-protection/ios/ProtectionText.swift`, `ShieldText.kt`, `res/values-*/strings.xml` and `plugins/withFocusUpProtection.js`; those need a new store build. The server, cloud backups, builds from before 2027 and the website's legal pages accept only uz, ru and en, so always send them `serverLanguage(...)` (`src/utils/languages.ts`). Hindi, Bengali, Chinese, Japanese and Korean use the phone's font, because Manrope has no letters for them (`src/components/Typography.tsx`).
 - When a user's report doesn't match what the code should do, find the cause before changing anything, and explain it in plain words.
 - When you learn a new lasting rule from the owner, add it to section 2 of this file.

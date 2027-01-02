@@ -1,0 +1,8 @@
+<resources>
+  <string name="focusup_protection_label">Vaqtim 保护</string>
+  <string name="focusup_accessibility_description">经你允许，Vaqtim 会检查当前打开的是哪个应用，以便在你选择的应用上显示保护屏幕。在 Instagram 和 YouTube 中，它还会通过屏幕元素的 ID 识别 Reels 和 Shorts 页面，在其打开时返回，并遮住底部栏中的 Reels 或 Shorts 按钮，应用的其余部分照常使用。在 TikTok 中，它通过形状识别底部标签栏，并在“推荐”标签打开时切换到“收件箱”标签。它不会读取消息、密码、输入的文字、图片或屏幕上的其他内容，任何信息都不会离开你的手机。你可以随时在 Android 无障碍设置中关闭此服务。</string>
+  <string name="focusup_quick_description">在 Vaqtim 中打开清爽的 Instagram、YouTube 和 TikTok。</string>
+  <string name="focusup_quick_instagram">在 Vaqtim 中打开 Instagram</string>
+  <string name="focusup_quick_youtube">在 Vaqtim 中打开 YouTube</string>
+  <string name="focusup_quick_tiktok">在 Vaqtim 中打开 TikTok</string>
+</resources>

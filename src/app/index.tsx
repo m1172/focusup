@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { FocusLogo } from '../components/FocusLogo';
+import { Icon } from '../components/Icon';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../store/appStore';
 import { useAccountStore } from '../store/accountStore';
@@ -15,6 +16,7 @@ import { useFamilyStore } from '../store/familyStore';
 import { FAMILY_ENABLED } from '../config/release';
 import { useAppTheme } from '../theme';
 import { ActionButton, BackgroundGlow } from '../components/ui';
+import { languageName } from '../utils/languages';
 import { ScreenStatusBar } from '../components/ScreenStatusBar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
@@ -42,7 +44,6 @@ export default function SplashScreen() {
   const small = useWindowDimensions().height < 740;
   const logo = small ? 64 : 80;
   const language = useAppStore((state) => state.selectedLanguage);
-  const setLanguage = useAppStore((state) => state.setLanguage);
   const account = useAccountStore();
   const completed = useAppStore((state) => state.onboardingCompleted);
   const destination = useWellbeingStore((state) => state.launchDestination);
@@ -91,20 +92,12 @@ export default function SplashScreen() {
           <Text style={{ color: c.text2, fontSize: 14, fontWeight: '500' }}>{t('cloudAuth.haveAccount')}</Text>
           <Text style={{ color: c.accent, fontSize: 14, fontWeight: '700' }}>{t('cloudAuth.signIn')}</Text>
         </Pressable> : null}
-        <View accessibilityRole="radiogroup" style={{ alignSelf: 'center', flexDirection: 'row', padding: 3, borderRadius: 13, backgroundColor: c.seg }}>
-          {(['uz', 'ru', 'en'] as const).map((lang) => {
-            const selected = language === lang;
-            return <Pressable
-              key={lang}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              onPress={() => { void Haptics.selectionAsync(); setLanguage(lang); }}
-              style={{ width: 48, height: 28, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? c.segOn : 'transparent', boxShadow: selected ? c.segSh : undefined }}
-            >
-              <Text style={{ color: selected ? c.text : c.text2, fontSize: 12, fontWeight: selected ? '700' : '500', letterSpacing: 0.26 }}>{lang.toUpperCase()}</Text>
-            </Pressable>;
-          })}
-        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${t('language')}: ${languageName(language)}`} onPress={() => { void Haptics.selectionAsync(); router.push('/language'); }} hitSlop={6}
+          style={({ pressed }) => ({ alignSelf: 'center', minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, borderRadius: 13, backgroundColor: c.seg, opacity: pressed ? 0.6 : 1 })}>
+          <Icon name="globe" size={15} color={c.text2} />
+          <Text style={{ color: c.text, fontSize: 13, fontWeight: '600' }}>{languageName(language)}</Text>
+          <Icon name="chevron" size={12} color={c.text2} />
+        </Pressable>
       </View>
     </View>
   );

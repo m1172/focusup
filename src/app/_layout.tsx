@@ -172,7 +172,8 @@ export default function RootLayout() {
     <Stack.Protected guard={familyRole === 'pending' || (FAMILY_ENABLED && familyRole === 'none' && !account.user)} redirectTo={familyRole === 'child' ? 'family/supervised' : 'start'}>
       <Stack.Screen name="family/connect" />
     </Stack.Protected>
-    <Stack.Screen name="privacy" /><Stack.Screen name="capabilities" />
+    {/* Language is also chosen on the first page, before there is an account. */}
+    <Stack.Screen name="privacy" /><Stack.Screen name="capabilities" /><Stack.Screen name="language" />
     <Stack.Protected guard={Boolean(account.user) && isBackendConfigured()} redirectTo="start">
       <Stack.Screen name="account" /><Stack.Screen name="support" />
     </Stack.Protected>
@@ -185,7 +186,7 @@ export default function RootLayout() {
       <Stack.Screen name="browser/[appId]" options={{ animation: 'fade', animationDuration: 120, statusBarHidden: Platform.OS === 'ios' }} />
       {/* Android widget link: real app or browser, decided by openSocialApp. */}
       <Stack.Screen name="open/[appId]" options={{ animation: 'none' }} />
-      <Stack.Screen name="permissions" /><Stack.Screen name="language" /><Stack.Screen name="theme" />
+      <Stack.Screen name="permissions" /><Stack.Screen name="theme" />
       <Stack.Protected guard={familyRole === 'none'} redirectTo="(tabs)">
         <Stack.Screen name="my-reason" />
       </Stack.Protected>

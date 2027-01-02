@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Permita que o site social use sua câmera quando você escolher capturar ou enviar mídia.",
+    "NSMicrophoneUsageDescription": "Permita que o site social grave áudio quando você escolher um recurso de vídeo ou voz.",
+    "NSPhotoLibraryUsageDescription": "Escolha fotos ou vídeos para enviar diretamente ao site social. O Vaqtim não os envia para o próprio servidor."
+  }
+}

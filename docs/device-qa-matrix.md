@@ -2,6 +2,23 @@
 
 What was really looked at on a simulator, an emulator or a phone, newest first. "Seen" means the screen was opened and looked at in that build. **Nothing in this file was tested on a real phone.** The checks a real phone still has to pass are in [launch/selling-checklist.md](launch/selling-checklist.md), section E.
 
+## 1 January 2027 · Eleven more languages
+
+Android emulator `Vaqtim_Redesign`, an older debug build running this branch's JavaScript. A temporary page set the language, the theme and a made-up account, and was removed afterwards.
+
+### Seen
+
+- The first page: the language button opens the list of 14, and choosing French there changed the page at once.
+- At 360 x 640 points and at normal size, different languages on different screens: Home, Protect, Friends, Statistics, Settings, Sleep, Daily limits, Hard Mode, Permissions, Vaqtim features, the Pro page, creating a group, sign-up and three onboarding pages. Hindi, Bengali and Chinese also in dark mode. Nothing was cut off after the tab labels were allowed to shrink (German "Einstellungen").
+- Hindi, Bengali, Chinese, Japanese and Korean use the phone's own font, with real bold letters.
+- The sentence to type, half typed, in Hindi, Bengali and Korean: no letter is split between two colours.
+
+### Not checked
+
+- Any iPhone. Typing the sentences with a real Hindi, Bengali, Chinese, Japanese or Korean keyboard (only the rules are tested).
+- The blocking pages, the Android service description, the widget and the iOS permission texts in the new languages: they need a new store build. `expo prebuild` generated them for both platforms, and the Swift texts compile on their own; the Kotlin was not compiled.
+- No native speaker has read the translations yet.
+
 ## 31 December 2026 · My reason
 
 Tested on the existing Android emulator `Vaqtim_Redesign` with Vaqtim 1.1.0 (12), the development build, at 320 dp wide. A local test launcher opened this branch’s screens with in-memory settings, a sample reason and no account or analytics. The Android Accessibility service was already enabled. The native status reported Instagram, YouTube and TikTok protected.

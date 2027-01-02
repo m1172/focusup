@@ -5,17 +5,17 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Typography';
 import { useAppTheme } from '../../theme';
-import { acceptTyping, phraseMatches, typingProgress } from './turnOffFriction';
+import { acceptTyping, phraseMatches, typingParts, typingProgress } from './turnOffFriction';
 
 /** The sentence with typed letters in green, the first wrong one in red and the next one underlined. */
 function TypingTarget({ phrase, input }: { phrase: string; input: string }) {
   const c = useAppTheme();
   const { correct, mistake } = typingProgress(input, phrase);
-  const next = phrase.slice(correct, correct + 1);
+  const { done, next, rest } = typingParts(phrase, correct);
   return <Text selectable={false} style={{ fontSize: 16, lineHeight: 22, fontWeight: '600', letterSpacing: -0.17, color: c.text3 }}>
-    <Text style={{ color: c.mintInk }}>{phrase.slice(0, correct)}</Text>
+    <Text style={{ color: c.mintInk }}>{done}</Text>
     {next ? <Text style={mistake ? { color: c.red, backgroundColor: c.redSoft } : { color: c.text, textDecorationLine: 'underline', textDecorationColor: c.accent }}>{next}</Text> : null}
-    <Text>{phrase.slice(correct + 1)}</Text>
+    <Text>{rest}</Text>
   </Text>;
 }
 

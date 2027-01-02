@@ -1,0 +1,8 @@
+<resources>
+  <string name="focusup_protection_label">Perlindungan Vaqtim</string>
+  <string name="focusup_accessibility_description">Dengan izinmu, Vaqtim memeriksa aplikasi mana yang terbuka untuk menampilkan layar perlindungan pada aplikasi yang kamu pilih. Di Instagram dan YouTube, Vaqtim juga mencari layar Reels dan Shorts lewat ID elemen layarnya, kembali saat salah satunya terbuka, dan menutupi tombol Reels atau Shorts di bilah bawah, sehingga bagian lain aplikasi tetap berfungsi. Di TikTok, Vaqtim menemukan bilah tab bawah dari bentuknya dan membuka tab Kotak Masuk saat tab Untuk Anda terbuka. Layanan ini tidak membaca pesan, kata sandi, teks yang diketik, gambar, atau isi layar lainnya, dan tidak ada yang keluar dari ponselmu. Kamu bisa menonaktifkan layanan ini kapan saja di setelan Aksesibilitas Android.</string>
+  <string name="focusup_quick_description">Buka Instagram, YouTube, dan TikTok yang bersih di Vaqtim.</string>
+  <string name="focusup_quick_instagram">Buka Instagram di Vaqtim</string>
+  <string name="focusup_quick_youtube">Buka YouTube di Vaqtim</string>
+  <string name="focusup_quick_tiktok">Buka TikTok di Vaqtim</string>
+</resources>

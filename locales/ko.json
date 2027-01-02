@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "촬영하거나 미디어를 업로드할 때 소셜 웹사이트가 카메라를 사용하도록 허용하세요.",
+    "NSMicrophoneUsageDescription": "동영상이나 음성 기능을 사용할 때 소셜 웹사이트가 오디오를 녹음하도록 허용하세요.",
+    "NSPhotoLibraryUsageDescription": "소셜 웹사이트에 직접 업로드할 사진이나 동영상을 고르세요. Vaqtim은 자체 서버에 업로드하지 않아요."
+  }
+}

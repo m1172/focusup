@@ -22,7 +22,7 @@ The ID list is data, never code. It comes from the app or from `vaqtim.pages.dev
 
 The optional `buttons` list in the same file is checked the same way (at most 4 per app, the app's own package prefix, a place of 0 to 11, colours as `#RRGGBB`, no other keys), and again in Kotlin (`ProtectionPolicy.feedButtons`). The service also refuses to cover anything wider than half the screen or taller than a sixth of it. So the worst a changed file can do is draw a small patch that takes no touches inside Instagram or YouTube, or remove it. It cannot cover a screen, catch a tap or draw over another app.
 
-The in-app access page and the Android settings description say this in plain words in all three languages. The Play declaration must match: use the text in [launch/store-drafts.md](launch/store-drafts.md).
+The in-app access page and the Android settings description say this in plain words in every app language. The Play declaration must match: use the text in [launch/store-drafts.md](launch/store-drafts.md).
 
 ## Required staging gate
 

@@ -14,8 +14,8 @@ struct ProtectionPicker: View {
   let locale: String
   var body: some View {
     NavigationStack { FamilyActivityPicker(selection: $selection).navigationTitle("Vaqtim").toolbar {
-      ToolbarItem(placement: .cancellationAction) { Button(locale == "uz" ? "Bekor qilish" : locale == "ru" ? "Отмена" : "Cancel") { finish(nil) } }
-      ToolbarItem(placement: .confirmationAction) { Button(locale == "uz" ? "Saqlash" : locale == "ru" ? "Сохранить" : "Save") { finish(selection) } }
+      ToolbarItem(placement: .cancellationAction) { Button(ProtectionText.cancel(locale)) { finish(nil) } }
+      ToolbarItem(placement: .confirmationAction) { Button(ProtectionText.save(locale)) { finish(selection) } }
     } }
   }
 }
@@ -188,7 +188,7 @@ public class FocusUpProtectionModule: Module {
     guard plan.liveActivity, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
     let temporary = plan.temporary, strict = plan.strict
     guard let endsAt = strict?.endsAt ?? temporary?.endsAt, endsAt > Date().timeIntervalSince1970 * 1000 else { return }
-    let title: String = strict != nil ? (plan.locale == "uz" ? "Qattiq rejim" : plan.locale == "ru" ? "Строгий режим" : "Strict Mode") : (plan.locale == "uz" ? "Vaqtinchalik kirish" : plan.locale == "ru" ? "Временный доступ" : "Temporary Access")
+    let title = strict != nil ? ProtectionText.strict(plan.locale) : ProtectionText.temporary(plan.locale)
     let date = Date(timeIntervalSince1970: endsAt / 1000)
     _ = try? Activity.request(attributes: FocusUpActivityAttributes(brand: "Vaqtim"), content: ActivityContent(state: .init(title: title, endsAt: date), staleDate: date), pushType: nil)
   }

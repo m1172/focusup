@@ -1,4 +1,6 @@
-export type Locale = 'uz' | 'ru' | 'en';
+/** The languages the server and the website know. Every other app language is sent to them as English (src/utils/languages.ts). */
+export type ServerLocale = 'uz' | 'ru' | 'en';
+export type Locale = ServerLocale | 'es' | 'fr' | 'de' | 'pt' | 'tr' | 'id' | 'hi' | 'bn' | 'zh' | 'ja' | 'ko';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type SocialAppId = 'instagram' | 'youtube' | 'tiktok' | 'x' | 'reddit' | 'snapchat' | 'facebook' | 'linkedin';
 

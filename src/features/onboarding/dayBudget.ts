@@ -1,4 +1,5 @@
 import type { Locale } from '../../types/app';
+import { pluralForm } from '../../utils/plural';
 import { timeEquivalents } from '../statistics/timeEquivalents';
 
 /** Onboarding is focused on the three apps FocusUp targets first. */
@@ -152,26 +153,28 @@ export function reclaimedFreeDays(dailyMinutes: number, cut: number) {
   return Math.max(0, yearCost(dailyMinutes).freeDays - yearCost(targetMinutes(dailyMinutes, cut)).freeDays);
 }
 
-/** "22,812" in English, "22 812" in Russian and Uzbek. Avoids Intl, which Hermes may not ship. */
+/** The mark between thousands; where it is a comma the decimal mark is a point, and the other way round. */
+function thousandsMark(locale: Locale | string) {
+  if (['uz', 'ru', 'fr'].includes(locale)) return ' ';
+  return ['es', 'de', 'pt', 'tr', 'id'].includes(locale) ? '.' : ',';
+}
+
+/** "22,812" in English, "22 812" in Russian and Uzbek, "22.812" in German. Avoids Intl, which Hermes may not ship. */
 export function formatInteger(value: number, locale: Locale | string) {
-  const separator = locale === 'en' ? ',' : ' ';
-  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, thousandsMark(locale));
 }
 
 /**
  * Word form for a possibly fractional count. Russian uses the genitive singular for fractions
- * ("6,5 года"); otherwise it follows the [one, few, many] forms used across the app.
+ * ("6,5 года") and French and Portuguese the singular below two; otherwise it follows the [one, few, many]
+ * forms used across the app.
  */
 export function unitFor(locale: Locale | string, display: string, forms: readonly string[]) {
-  const n = Number(locale === 'en' ? display.replace(/,/g, '') : display.replace(/\s/g, '').replace(',', '.'));
-  if (!Number.isInteger(n)) return locale === 'ru' ? forms[1] : forms[2];
-  if (locale === 'ru') {
-    const mod10 = n % 10, mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return forms[0];
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
-    return forms[2];
-  }
-  return n === 1 ? forms[0] : forms[2];
+  const mark = thousandsMark(locale);
+  const n = Number(display.replace(/\s/g, '').split(mark).join('').replace(',', '.'));
+  if (!Number.isInteger(n) && locale === 'ru') return forms[1];
+  if (!Number.isInteger(n) && locale !== 'fr' && locale !== 'pt') return forms[2];
+  return pluralForm(locale, n, forms);
 }
 
 /** Tap-to-pick answer ranges: [from, to) with the value a tap selects. `to` of the last one is open. */

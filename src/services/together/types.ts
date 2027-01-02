@@ -1,3 +1,5 @@
+import type { ServerLocale } from '../../types/app';
+
 /** What the server sends about Vaqtim Together (supabase/migrations/202612300001_together.sql, `together_view`). */
 export type TogetherState = 'gathering' | 'active' | 'finished' | 'closed';
 export type TogetherKind = 'text' | 'break' | 'joined' | 'left' | 'started' | 'moved' | 'back' | 'finished' | 'closed';
@@ -14,7 +16,7 @@ export type TogetherInvite = { name: string; creatorName: string; startsAt: stri
 
 /** The group rules people accept before they create or join; the server checks the same value (backend/src/togetherSchemas.ts). */
 export const TOGETHER_RULES_VERSION = '2027-01';
-type TogetherMe = { displayName: string; locale: 'uz' | 'ru' | 'en'; utcOffset: number; rulesVersion: string };
+type TogetherMe = { displayName: string; locale: ServerLocale; utcOffset: number; rulesVersion: string };
 export type CreateTogetherBody = TogetherMe & { name: string; startsAt: string; minPeople: number };
 export type JoinTogetherBody = TogetherMe & { code: string };
 /** `secondsAgo`, not a time: the phone's clock may be wrong, and it may have been offline. */

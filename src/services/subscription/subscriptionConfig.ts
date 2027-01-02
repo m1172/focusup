@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import type { Locale } from '../../types/app';
+import { serverLanguage } from '../../utils/languages';
 
 export const PRO_ENTITLEMENT_ID = 'pro';
 export const DEFAULT_OFFERING_ID = 'default';
@@ -27,13 +28,14 @@ export function hasRevenueCatPublicKey(platform: string = Platform.OS): boolean 
 
 /**
  * The configured Terms or Privacy address, or null when it is missing or not https. Vaqtim's site has these pages
- * in every app language, but its short links (/terms/, /privacy/) always open Uzbek, so the language is added here.
+ * in Uzbek, Russian and English, but its short links (/terms/, /privacy/) always open Uzbek, so the language is added
+ * here; every other app language opens the English page.
  */
 export function getConfiguredLegalUrl(value: string, language: Locale): string | null {
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:') return null;
     const page = /^\/(terms|privacy)\/?$/.exec(url.pathname)?.[1];
-    return page && VAQTIM_HOSTS.includes(url.hostname) ? `${url.origin}/${language}/${page}/` : url.toString();
+    return page && VAQTIM_HOSTS.includes(url.hostname) ? `${url.origin}/${serverLanguage(language)}/${page}/` : url.toString();
   } catch { return null; }
 }

@@ -5,7 +5,7 @@ const plist = require('@expo/plist');
 
 const allExtensions = [
   { name: 'FocusUpMonitor', point: 'com.apple.deviceactivity.monitor-extension', files: ['ProtectionShared.swift', 'FocusUpMonitor.swift'] },
-  { name: 'FocusUpShield', point: 'com.apple.ManagedSettingsUI.shield-configuration-service', files: ['ProtectionShared.swift', 'FocusUpShield.swift'] },
+  { name: 'FocusUpShield', point: 'com.apple.ManagedSettingsUI.shield-configuration-service', files: ['ProtectionShared.swift', 'ProtectionText.swift', 'FocusUpShield.swift'] },
   { name: 'FocusUpShieldAction', point: 'com.apple.ManagedSettings.shield-action-service', files: ['FocusUpShieldAction.swift'] },
   { name: 'FocusUpLiveActivity', point: 'com.apple.widgetkit-extension', files: ['FocusUpActivityAttributes.swift', 'FocusUpLiveActivity.swift'] },
   // Home Screen quick launch. Its own extension, so it never changes the Live Activity.
@@ -18,6 +18,17 @@ const quickLaunchStrings = {
   en: 'Open clean Instagram, YouTube and TikTok in Vaqtim.',
   ru: 'Открывайте чистые Instagram, YouTube и TikTok в Vaqtim.',
   uz: 'Vaqtim’da toza Instagram, YouTube va TikTok’ni oching.',
+  es: 'Abre Instagram, YouTube y TikTok limpios en Vaqtim.',
+  fr: 'Ouvrez Instagram, YouTube et TikTok épurés dans Vaqtim.',
+  de: 'Öffne Instagram, YouTube und TikTok aufgeräumt in Vaqtim.',
+  pt: 'Abra Instagram, YouTube e TikTok limpos no Vaqtim.',
+  tr: 'Sade Instagram, YouTube ve TikTok’u Vaqtim’de aç.',
+  id: 'Buka Instagram, YouTube, dan TikTok yang bersih di Vaqtim.',
+  hi: 'Vaqtim में साफ़ Instagram, YouTube और TikTok खोलें।',
+  bn: 'Vaqtim-এ পরিষ্কার Instagram, YouTube ও TikTok খুলুন।',
+  'zh-Hans': '在 Vaqtim 中打开清爽的 Instagram、YouTube 和 TikTok。',
+  ja: 'すっきりしたInstagram、YouTube、TikTokをVaqtimで開きます。',
+  ko: 'Vaqtim에서 깔끔한 Instagram, YouTube, TikTok을 여세요.',
 };
 // Screen Time (Family Controls) needs Apple's distribution approval before TestFlight/App Store builds can be signed.
 // With { "familyControls": false } the entitlement and the three Screen Time extensions are left out; the Live

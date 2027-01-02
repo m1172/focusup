@@ -28,16 +28,14 @@ class FocusUpShieldActivity : Activity() {
       val handoff = Intent(Intent.ACTION_VIEW, Uri.parse("focusup://native-app/$platform")).setPackage(packageName)
       if (runCatching { startActivity(handoff); true }.getOrDefault(false)) { finish(); return }
     }
-    val locale = ProtectionPolicy.plan(this).optString("locale", "en")
-    val title = if (locale == "uz") "Biroz to‘xtang" else if (locale == "ru") "Сделайте паузу" else "Take a moment"
-    val explanation = if (locale == "uz") "Bu ilova Vaqtim bilan himoyalangan. Uning toza versiyasini Vaqtim’da oching." else if (locale == "ru") "Это приложение защищено Vaqtim. Откройте его чистую версию в Vaqtim." else "Vaqtim is protecting this app. Open its clean version in Vaqtim."
+    val shield = ShieldText.of(ProtectionPolicy.plan(this).optString("locale", "en"))
     val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(48, 48, 48, 48); setBackgroundColor(Color.rgb(20, 18, 38)) }
     fun text(value: String, size: Float) { layout.addView(TextView(this).apply { this.text = value; textSize = size; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, 18, 0, 18) }) }
-    text("Vaqtim", 18f); text(title, 30f); text(explanation, 17f)
+    text("Vaqtim", 18f); text(shield.title, 30f); text(shield.explanation, 17f)
     fun button(label: String, path: String) { layout.addView(Button(this).apply { this.text = label; setTextColor(Color.WHITE); background = GradientDrawable().apply { setColor(Color.rgb(108, 71, 255)); cornerRadius = 24f }; layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = 18 }; setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("focusup://$path")).setPackage(packageName)); finish() }.onFailure { goHome() } } }) }
-    if (platform == "instagram" || platform == "youtube" || platform == "tiktok") button(if (locale == "uz") "Vaqtim’da ochish" else if (locale == "ru") "Открыть в Vaqtim" else "Open in Vaqtim", "native-app/$platform")
-    button(if (locale == "uz") "Himoya sozlamalari" else if (locale == "ru") "Настройки защиты" else "Protection settings", "protection")
-    layout.addView(Button(this).apply { text = if (locale == "uz") "Orqaga" else if (locale == "ru") "Назад" else "Go back"; setOnClickListener { goHome() } })
+    if (platform == "instagram" || platform == "youtube" || platform == "tiktok") button(shield.open, "native-app/$platform")
+    button(shield.settings, "protection")
+    layout.addView(Button(this).apply { text = shield.back; setOnClickListener { goHome() } })
     layout.minimumHeight = resources.displayMetrics.heightPixels
     setContentView(ScrollView(this).apply { isFillViewport = true; addView(layout) }); handler.post(check)
   }
