@@ -146,7 +146,7 @@ Instagram — Meta Platforms, Inc., YouTube — Google LLC, TikTok — ByteDance
 | Feature graphic | 1024 × 500 PNG/JPG | To make (logo + "Instagram, YouTube and TikTok without the short-video feeds") |
 | Phone screenshots | 2–8, 9:16, at least 1080 px wide | See the screenshot plan in [README.md](README.md) |
 
-**Category:** Productivity. **Contact email:** vaqtim.app@gmail.com (switch to support@ownminute.app once it forwards mail). **Website:** https://ownminute.app. **Privacy policy:** https://ownminute.app/privacy/
+**Category:** Productivity. **Contact email:** support@ownminute.app. **Website:** https://ownminute.app. **Privacy policy:** https://ownminute.app/privacy/
 
 ## 3. App content (Policy → App content)
 
