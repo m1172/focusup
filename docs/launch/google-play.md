@@ -44,7 +44,12 @@ PRIVATE BY DESIGN
 • You sign in on Instagram's, Google's and TikTok's own pages. Your social media passwords never reach our servers.
 • Delete your account and its data in the app at any time.
 
-OwnMinute is free and available in English, Russian and Uzbek.
+LEAVE REELS WITH FRIENDS
+Start a group of up to 8 friends and go 14 days without Reels together, with a group chat. Friends see only your status, never what you watch. Groups are free.
+
+OwnMinute is free to use. The optional OwnMinute Pro subscription adds Hard Mode, short breaks, more filters, more blocked apps and detailed statistics.
+
+Available in 14 languages: English, Spanish, French, German, Portuguese, Turkish, Indonesian, Hindi, Bengali, Chinese (Simplified), Japanese, Korean, Russian and Uzbek.
 
 Instagram is a trademark of Meta Platforms, Inc., YouTube is a trademark of Google LLC and TikTok is a trademark of ByteDance Ltd. OwnMinute is not affiliated with, endorsed or sponsored by them.
 ```
@@ -81,7 +86,12 @@ OwnMinute показывает, сколько времени короткие �
 • Вы входите на страницах самих Instagram, Google и TikTok. Пароли от соцсетей не попадают на наши серверы.
 • Аккаунт и его данные можно удалить в приложении в любой момент.
 
-OwnMinute бесплатный, на русском, английском и узбекском языках.
+БЕЗ REELS ВМЕСТЕ С ДРУЗЬЯМИ
+Соберите группу до 8 друзей и проведите 14 дней без Reels вместе, с общим чатом. Друзья видят только ваш статус, но не то, что вы смотрите. Группы бесплатны.
+
+OwnMinute можно пользоваться бесплатно. Необязательная подписка OwnMinute Pro добавляет строгий режим, короткие перерывы, больше фильтров, блокировку других приложений и подробную статистику.
+
+Доступно на 14 языках: русский, узбекский, английский, испанский, французский, немецкий, португальский, турецкий, индонезийский, хинди, бенгальский, китайский (упрощённый), японский и корейский.
 
 Instagram — товарный знак Meta Platforms, Inc., YouTube — товарный знак Google LLC, TikTok — товарный знак ByteDance Ltd. OwnMinute не связан с ними и не одобрен ими.
 ```
@@ -118,7 +128,12 @@ MAXFIYLIK
 • Siz Instagram, Google va TikTok’ning o‘z sahifalarida kirasiz. Ijtimoiy tarmoq parollaringiz serverlarimizga yetib bormaydi.
 • Hisobingiz va ma’lumotlarini ilovada istalgan vaqtda o‘chirasiz.
 
-OwnMinute bepul, o‘zbek, rus va ingliz tillarida.
+DO‘STLAR BILAN REELS’SIZ
+8 kishigacha guruh oching va birga 14 kun Reels’siz yashang, umumiy suhbat ham bor. Do‘stlaringiz faqat holatingizni ko‘radi, nima ko‘rganingizni emas. Guruhlar bepul.
+
+OwnMinute’dan bepul foydalanish mumkin. Ixtiyoriy OwnMinute Pro obunasi qattiq rejim, qisqa tanaffuslar, ko‘proq filtrlar, boshqa ilovalarni bloklash va batafsil statistikani qo‘shadi.
+
+14 tilda: o‘zbek, rus, ingliz, ispan, fransuz, nemis, portugal, turk, indonez, hind, bengal, xitoy (soddalashtirilgan), yapon va koreys.
 
 Instagram — Meta Platforms, Inc., YouTube — Google LLC, TikTok — ByteDance Ltd. savdo belgilari. OwnMinute ular bilan bog‘liq emas va ular tomonidan ma’qullanmagan.
 ```
@@ -204,10 +219,10 @@ The code side is in [subscriptions-setup.md](../subscriptions-setup.md). These a
 
 1. **Subscriptions:** `focusup_pro` and `focusup_family`, each with `monthly` and `annual` auto-renewing base plans, names and benefits in English, Russian and Uzbek. Add licence testers (Settings → License testing) so test purchases are free.
 2. **Billing library:** the build uses Play Billing Library 8 (through `react-native-purchases`), which Google requires for updates since 1 November 2026. Check Google's deadline table before each `react-native-purchases` downgrade or long gap between releases.
-3. **Store listing:** replace "OwnMinute is free and available in English, Russian and Uzbek." with the lines below, and add the Family paragraph. Google requires monitoring features to be described in the listing.
+3. **Store listing:** section 2 already covers Pro. When Family comes back, replace its "OwnMinute is free to use…" sentence with the line below and add the Family paragraph. Google requires monitoring features to be described in the listing.
 
 ```
-OwnMinute is free to use. Optional OwnMinute Pro and OwnMinute Family subscriptions add extra tools. Available in English, Russian and Uzbek.
+OwnMinute is free to use. Optional OwnMinute Pro and OwnMinute Family subscriptions add extra tools.
 
 OWNMINUTE FAMILY
 A parent can link a child's phone with a code that the child enters on their own phone. The parent can then block apps and set daily limits and downtime, and sees the child's daily time in OwnMinute's browsers. The child's phone always shows a notification that it is supervised and a screen listing what the parent can see. OwnMinute Family is for parents and their children only. It does not show messages, location, browsing history or screen content.
